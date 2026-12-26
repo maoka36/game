@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>炉印与远征 · 双主角试绘</title>
+<style>
+:root{--paper:#f8f2e7;--text:#302c2d;--sub:#806850;--teal:#155e5b;--line:#d9c8a9;--t:"Songti SC","STSong","Noto Serif CJK SC",serif}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text);font:15px/1.5 "PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1440px;margin:auto;padding:0 clamp(12px,4vw,68px) 24px}
+header,nav,footer,.set,.brand{display:flex;align-items:center;justify-content:center}
+header{justify-content:space-between;margin:auto;gap:20px;min-height:96px;border-bottom:1px solid var(--line)}
+.brand{gap:13px}.brand svg{width:43px;color:#b45131}.brand div{font:800 22px/1.4 var(--t);letter-spacing:.07em}.brand small{display:block;font:600 11px/1.3 system-ui;letter-spacing:.25em;color:var(--sub)}
+button{font:inherit;cursor:pointer;background:none;color:inherit;padding:9px 14px;border:0;white-space:nowrap;border-radius:6px;touch-action:manipulation}
+nav{gap:4px}nav button{font-weight:600}nav button[aria-pressed=true]{background:var(--teal);color:#fffae9}button:focus-visible{outline:2px solid #e38e43;outline-offset:2px}button:hover{background:#eae1cf}
+#gallery{display:grid;justify-items:center}article{text-align:center;width:100%;overflow:visible;position:relative}
+h2{font:800 22px/1.4 var(--t);display:flex;gap:12px;align-items:center;justify-content:center;margin:22px 0 0;letter-spacing:.1em}
+h2:before,h2:after{content:"";height:1px;width:60px;background:linear-gradient(90deg,transparent,#bc925a)}h2:after{transform:rotate(180deg)}
+.duo{display:flex;justify-content:center;align-items:end;position:relative;margin:auto}figure{width:min(50%,54vh,492px);margin:0;position:relative}figure svg{display:block;width:100%;max-height:60svh;margin:auto;overflow:visible}figcaption{font:700 15px/1.4 var(--t);letter-spacing:.1em;margin:0 0 12px}figcaption i{display:inline-block;background:var(--teal);width:6px;height:6px;transform:rotate(45deg);margin:0 8px 3px 0}figure+figure i{background:#b15232}
+.note{font-size:14px;color:#7a624b;min-height:23px;margin:0 0 20px}
+footer{gap:16px;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+.set{background:#eee5d4;border-radius:9px;gap:2px;padding:4px}.set button[aria-pressed=true]{background:#fffcf3;color:var(--teal);font-weight:650;box-shadow:0 1px 4px #44322218}
+#pause{display:flex;gap:6px;align-items:center;color:var(--teal);font-size:14px;font-weight:bold}
+.grid #gallery{grid-template-columns:repeat(3,1fr);gap:0;padding:38px 0}
+.grid article+article{border-left:1px solid var(--line)}.grid h2{margin:0 0 22px}.grid .note{font-size:13px;margin:4px 8px 0}
+.mini .duo{min-height:245px;align-items:center;gap:14px}.mini figure{width:60px}.mini figure svg{height:70px}.mini figcaption{margin:9px 0 0;font-size:12px;letter-spacing:0}
+.mini i{display:none}
+@media(max-width:900px){header{flex-direction:column;gap:14px;padding:18px 0 13px}.brand svg{width:36px}.brand div{font-size:19px}.brand small{font-size:10px}.grid #gallery{grid-template-columns:1fr;padding:0}.grid article+article{border-left:0;border-top:1px solid var(--line)}.grid h2,h2{font-size:18px;margin:18px auto 10px}.grid figure{max-width:214px}.grid .note{margin:5px 0 14px}.grid footer{position:sticky;bottom:0;background:#f8f2e7f7;padding-bottom:9px}footer{gap:8px}}
+@media(max-width:550px){.grid footer{padding:8px 0;gap:6px}main{padding-inline:10px}nav{gap:1px;width:100%}button{font-size:13px;padding:10px 9px}nav button{padding:11px 7px;font-size:13px}nav button:last-of-type{padding-inline:9px}h2{margin:24px auto 18px}figcaption{font-size:13px;margin:7px 0 11px}.note{font-size:13px;margin-bottom:22px}footer{padding-top:12px;gap:8px}.set{padding:3px}.set button{padding-inline:9px}#pause{font-size:13px;padding-inline:8px}}
+@media(max-width:360px){nav button,.set button,#pause{font-size:12px;padding-inline:5px}.brand div{font-size:18px}.note{font-size:12px}}
+@media(max-width:350px){nav{justify-content:space-evenly}button{padding:9px 5px}.set{padding-inline:0}footer{gap:5px}}body.sheet main{padding:0 12px;max-width:none}body.sheet header,body.sheet footer{display:none}body.sheet #gallery{padding-top:36px}body.sheet figure{width:50%}body.sheet .note{display:none}body.sheet figure svg{max-height:none}body.sheet h2{font-size:25px}body.sheet figcaption{margin-bottom:0}
+</style></head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 60 60" fill="currentColor" aria-hidden="true"><path d="M29 0L57 15v30L30 60 3 45V15Z"/><path d="M10 23h16v-4h21l-1 9-9 2-3 7 7 5H21l6-6-3-6-8-2zM20 10l1 6 5 1-5 1-1 4-1-4-5-1 5-1z" fill="#fff4dd"/></svg><div>炉印与远征<small>双主角 · 造型试绘</small></div></div>
+<nav aria-label="画风"><button data-s="0">日系赛璐珞</button><button data-s="1">软陶 Q 版</button><button data-s="2">木刻绘本</button><button data-s="3">并排看</button></nav></header>
+<div id="gallery"></div>
+<footer><div class="set" aria-label="动作"><button data-a="0">待机</button><button data-a="1">走路</button><button data-a="2">挥锤</button></div>
+<div class="set" aria-label="尺寸"><button data-z="0">大图</button><button data-z="1">约 64 px</button></div>
+<button id="pause" aria-label="暂停或继续">Ⅱ　暂停</button></footer></main>
+<script>
+// Original procedural vector characters. All parts below use local joint coordinates.
+// cel / clay / print share the same pivots and actions, and supply different silhouettes.
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function smith(style, girl, uid){
+ const toy=style===1,cut=style===2,cel=style===0;
+ const ink=cut?'#202d38':toy?'#6d3f34':'#342537',deep=cut?'#202d38':'#382732',dark=cut?'#203341':'#332a3b',white=cut?'#ffedc7':'#fff6db',gold=cut?'#efa937':'#f5b343',hi=cut?'#fff0c7':'#ffea8f',red=cut?'#cd472b':'#cf4732',leather=girl?'#a94632':'#a05634',burn=cut?'#692f2b':'#5c2a2c',hide='#cb7240',stitch='#ffcc7a',jade=cut?'#00736b':'#078481',pool=cut?'#133f46':'#0c4955',mint=cut?'#60c1a8':'#53dec3',skin=cut?'#ffc27d':girl?'#ffd6ac':'#ffbf8c',rose=cut?'#de6437':girl?'#ef8a69':'#d96d53',hair=girl?(cut?'#d94826':'#ca492a'):(cut?'#192c3b':'#30344a'),lock=girl?'#87273a':'#1e1b32',gloss=girl?(cut?'#ffa933':'#f77732'):(cut?'#32606a':'#535a76'),flare=girl?'#ffb955':'#909cbb';
+ const U=(n)=>'url(#'+uid+n+')',str=(color,w)=>color&&w!==0?' stroke="'+color+'" stroke-width="'+w+'"':'',
+ p=(d,c='none',s=null,w=2,prop='')=>'<path d="'+d+'" fill="'+c+'"'+str(s,w)+' '+prop+'/>',
+ l=(d,c=ink,w=1.9,prop='')=>p(d,'none',c,w,prop),
+ shape=(d,c,st=ink,w=2.8)=>p(d,c,st,toy?.75:cut?3.5:w),
+ e=(x,y,a,b,c,s=null,w=2)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'"'+str(s,w)+'/>',
+ g=(tr,s,cl='')=>'<g transform="'+tr+'" class="'+cl+'">'+s+'</g>',
+ at=(x,y,s,cl='')=>g('translate('+x+' '+y+')',s,cl),joint=(n,s)=>g('',s,n),
+ star=(x,y,r,c)=>g('translate('+x+' '+y+') scale('+r+')',p('M0 -1Q.1 -.11 .8 0Q.1 .12 0 1Q-.1 .12 -.8 0Q-.1 -.11 0 -1',c)),
+ linework=(d,c=stitch,w=1.5)=>l(d,c,w,'stroke-dasharray="3.1 4.1"'),
+ gr=(n,cols,rad=true,opts='')=>{const tag=rad?'radialGradient':'linearGradient';return '<'+tag+' id="'+uid+n+'" '+(opts||(rad?'cx=".35" cy=".23" r=".82"':'x1="0" y1="0" x2=".18" y2="1"'))+'>'+cols.map((v,i)=>'<stop offset="'+i/(cols.length-1)+'" stop-color="'+v+'"/>').join('')+'</'+tag+'>'},
+ tint=(c,n)=>toy?U(n):c;
+ const defs='<defs>'+gr('skin',['#fff1ce','#ffd4a3','#ffbd87','#d67b51'])+gr('hair',girl?['#ffb456','#f57734','#c14323','#7c2730']:['#76869b','#445575','#252b48','#181328'])+gr('gold',['#fff9c0','#ffce51','#e8972b','#994921','#692936'])+gr('glass',['#12334b','#125676','#228da0','#8ef4de'],false)+gr('eye',[girl?'#351727':'#171a29',girl?'#924523':'#22626c',girl?'#ffb731':'#66dfc7'],false)+gr('hide',['#fca764','#c16233','#893724','#521d29'])+gr('jade',['#88f3d3','#1eb8a5','#007571','#103d48'])+gr('white',['#fffef0','#fff1cd','#dfae83','#965447'])+gr('shoe',['#996044','#703c2f','#4c2530','#251429'])+gr('pant',['#657685','#444965','#30324a','#242034'])+gr('steel',['#bad5d2','#8098ae','#46536b','#1e223b'])+gr('glove',['#ab6250','#783832','#4d2330','#311628'])+
+ '<pattern id="'+uid+'hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(26)">'+l('M1 -1V6',ink,1.4)+'</pattern><pattern id="'+uid+'grain" patternUnits="userSpaceOnUse" width="17" height="19">'+Array.from({length:14},(_,i)=>e((i*43.61)%17,(i*17.52)%19,.46,.82,i%3?'#fff7d659':'#25182544')).join('')+'</pattern></defs>';
+ function stud(x,y,r=3){return e(x,y,r,r,toy?U('gold'):gold,deep,.95)+e(x-r*.23,y-r*.35,r*.47,r*.36,white)}
+ function band(){
+ if(cut)return p('M-77 -66L-71 -94 33 -122 68 -101 65 -81 -70 -54Z',ink)+p('M-75 -76L-72 -85 33 -113 64 -92 64 -86 32 -105Z',gold);
+ return shape('M-72 -68Q-18 -122 59 -101L64 -82Q-2 -99 -68 -54Z',tint(burn,'shoe'))+l('M-68 -68Q-38 -96 -10 -97',hide,3)
+ }
+ function lens(x,y,a,sc){
+ let w=cut?'M-23 -9L-11 -23 10 -23 23 -11 23 10 10 22 -12 22 -23 10Z':'';
+ let lens= cut?shape(w,gold)+g('scale(.74)',p(w,ink))+p('M-15 -4L-6 -14 6 -14 -14 5Z M-2 14L14 -2V6L5 14Z',mint)+p('M-12 -6L-4 -15H2L-14 0Z',hi):
+ e(0,1,25,25,deep)+e(0,0,23,23,tint('#b55928','gold'),ink,toy?1:1.8)+p('M-22 -4A22 22 0 0 1 22 -4Q8 -10 -3 2L-19 9Z',toy?'#ffe9937d':gold)+l('M-19 -10Q-13 -21 0 -21',white,2.3)+e(0,0,17,17,deep,burn,2)+e(0,-.4,14.4,14.4,U('glass'))+l('M-8 11Q0 16 9 10',mint,1.6)+p('M-13 -2Q-10 -13 -1 -13L4 -12 -12 4Z','#fffbe4c7')+p('M-10 6L7 -11L10 -9 -7 9Z','#c6fafa85')+e(7,6,2,2,white)+stud(0,20,1.6);
+ return g('translate('+x+' '+y+') rotate('+a+') scale('+sc+' 1)',lens)
+ }
+ function goggles(){
+ const model=band()+shape('M-10 -104L35 -105 33 -91 -10 -89Z',tint(hide,'gold'))+lens(-11,-94,-10,1.09)+lens(39,-98,-4,.91)+shape('M-46 -84L-32 -86 -30 -72 -44 -70Z',gold,deep,1.6)+stud(-39,-78,3)+star(-24,-110,7,white);
+ return toy?g('translate(-3 -2) rotate(-3 0 -94)',model):model
+ }
+ function eye(x,y,sx){
+ let iris=girl?'#85311a':pool;
+ let a=toy?
+ e(0,0,10.5,14,deep)+e(0,0,9.6,13,U('eye'))+e(0,-3,7.3,9.5,'#251728')+e(-3.2,-6,3.6,4.1,'#fffdf4')+e(4,4,1.8,1.8,white):
+ shape('M-15 -6Q-2 -16 14 -8Q16 3 9 10Q-6 15 -13 6Z','#fff5e6',rose,1.3)+
+ e(1,.2,9.3,11.9,deep)+e(1,0,8.3,10.9,U('eye'))+e(1,-2,5.3,8.5,deep)+
+ p('M-5 6Q1 10 7 4Q5 12 -1 10Z',girl?'#ffcc59':mint)+
+ e(-2.6,-5.7,3.6,3.2,'#fff')+e(5,4,1.7,1.9,white)+
+ p(girl?'M-20 -13L-14 -11Q-5 -16 11 -11L16 -7Q-4 -12 -12 -5L-14 0Z':'M-18 -16Q-8 -13 12 -9L16 -5Q0 -9 -13 -5L-15 -1Z',ink)+l('M-8 10L-3 11',iris,1.05);
+ if(girl&&toy)a+=l('M-7 -7Q-13 -8 -14 -11M-7 -5L-14 -6',ink,2.1);
+ return g('translate('+x+' '+y+') scale('+sx+' 1)',joint('eyelid',a)+l('M-10 1Q0 6 10 1',ink,3.3,'class="shut" opacity="0"'))
+ }
+ function tail(){
+ if(!girl)return '';
+ let a=cut?shape('M-1 -2L-33 -27 -76 -10 -94 31 -86 75 -103 93 -129 84 -114 115 -67 132 -29 114 -50 93 -25 103 -47 65 -49 22 1 41Z',hair)+p('M-32 -16L-65 -5 -83 35 -64 82 -75 96 -66 52 -69 25Z M-119 100L-79 116 -48 109 -71 124Z',gold)+p('M-48 14L-56 45 -55 62 -74 90 -63 100 -38 89 -50 63 -53 26Z',U('hatch')):
+ shape('M1 6C-19 -23 -54 -24 -73 4C-90 31 -74 68 -89 87Q-103 103 -113 86Q-114 112 -90 119Q-70 127 -49 110L-60 127Q-26 119 -26 84C-25 59 -63 34 -24 25L-1 33Z',tint(hair,'hair'))+
+ p('M-13 17C-69 -8 -83 30 -76 65Q-71 94 -98 104Q-58 105 -63 70C-70 21 -50 13 -13 17',toy?'#ffdb8478':gloss)+
+ p('M-7 19Q-44 3 -53 32C-65 63 -29 79 -62 108Q-24 89 -46 48Q-52 28 -30 25Z',toy?'#86243565':lock)+l('M-95 113Q-77 121 -63 108M-72 15Q-65 -4 -40 -7',flare,2.4);
+ return at(-43,-108,joint('ponytail',g('scale('+(toy?'.82 .89':' .86 1')+')',a)+shape('M-13 11Q-42 -28 -56 -22L-47 5 -34 6 -43 16Q-32 19 -13 11',tint(jade,'jade'))+shape('M-16 8L-22 -3 -4 -9 7 6 -3 24Z',tint(gold,'gold'))+stud(-12,5,4)))
+ }
+ function cutHead(){
+ return tail()+
+ shape(girl?'M-65 -29L-75 -75 -55 -119 -23 -137 23 -130 58 -108 62 -58 43 -14 6 0 -36 -4Z':'M-65 -13L-59 -39 -81 -66 -68 -88 -75 -111 -36 -110 -48 -138 -4 -130 16 -150 27 -129 61 -125 80 -87 43 -16Z',hair)+
+ shape('M-47 -79L29 -94 55 -66 57 -42 70 -30 56 -24 47 -7 13 2 -27 -13 -44 -40Z',skin)+
+ p('M-43 -58L-28 -62 -29 -30 9 -1 -31 -18 -49 -39Z',rose)+
+ p('M22 -63L45 -64 49 -40 66 -32 42 -30Z',white)+
+ p('M-45 -42L-60 -53 -71 -45 -67 -29 -53 -18 -41 -26Z',skin,ink,3)+l('M-63 -39L-55 -42 -50 -31',burn,2)+stud(-58,-24,4)+
+ p('M-31 -74L-37 -29 -50 -55 -72 -64 -45 -93 46 -114 68 -76 49 -89 33 -69 28 -81 -6 -56 -4 -73Z',hair)+
+ p('M-64 -95L-41 -113 -22 -112 -55 -80Z M-55 -69L-39 -87 -45 -54Z',gloss)+
+ p('M-23 -68L10 -59 4 -72 -19 -53 -26 -42Z',hair)+
+ p('M-17 -50L6 -48 12 -42 -15 -45Z M34 -53L53 -56 52 -51 35 -49Z',ink)+
+ at(-2,-35,joint('eyelid',e(0,0,3.8,7,ink))+l('M-6 1L5 1',ink,2.6,'class="shut" opacity="0"'))+
+ at(44,-41,joint('eyelid',e(0,0,3,6,ink))+l('M-5 1L4 1',ink,2.6,'class="shut" opacity="0"'))+
+ e(-15,-24,10,6,rose)+p('M-34 -31L-9 -8 -27 -13Z',U('hatch'))+l('M21 -17L30 -14 43 -19',ink,2.5)+p('M29 -13L40 -16 35 -10Z',red)+
+ goggles()+l('M-68 -108L-51 -103M-27 -125L-13 -115M17 -139L14 -128',white,2.8)
+ }
+ function head(){
+ if(cut)return cutHead();
+ let face=toy?'M-69 -76C-84 10 -26 6 5 6C57 6 74 -14 69 -68Q65 -117 0 -113Q-53 -116 -69 -76Z':
+ 'M-58 -81Q-65 -23 -28 -12C-9 -3 8 5 18 2Q61 -9 62 -39L62 -75Q52 -114 -1 -109Z';
+ let outline=toy?'M-65 -21Q-95 -55 -71 -103Q-47 -143 6 -137C78 -136 88 -70 67 -37L49 -17Z':
+ girl?'M-62 -17Q-91 -42 -78 -82C-75 -117 -49 -135 -10 -134C42 -139 71 -115 73 -77L60 -29 36 -12Z':
+ 'M-41 -6L-66 -19 -62 -32Q-81 -35 -89 -56L-75 -52Q-90 -78 -84 -95L-74 -87 -89 -121 -60 -113 -59 -136 -30 -125Q-21 -144 8 -149L2 -135 44 -139 39 -129Q66 -126 75 -98L63 -102Q80 -72 63 -46L31 -27Z';
+ let fringe=toy?'M-73 -62Q-57 -91 -29 -90L45 -100Q81 -78 70 -42Q55 -49 46 -74Q44 -60 29 -61L27 -77Q4 -51 -18 -58L-10 -72Q-38 -50 -44 -49L-47 -28Q-61 -34 -64 -58Z':
+ girl?'M-67 -74L-30 -101Q22 -117 56 -101Q78 -90 72 -48L52 -77 54 -64Q44 -68 33 -82Q29 -61 -1 -53L7 -71Q-5 -56 -26 -54L-18 -68Q-41 -56 -38 -27L-48 -38 -44 -18Q-60 -31 -59 -62Z':
+ 'M-68 -66L-34 -107 49 -109 70 -78 67 -53 48 -76 48 -63 30 -76 8 -52 10 -68 -15 -54 -7 -69 -37 -59 -45 -31 -51 -45 -55 -26 -60 -60Z';
+ let a=tail()+shape(outline,tint(hair,'hair'))+shape(face,tint(skin,'skin'))+
+ (toy?'':p('M-52 -61Q-44 -8 10 0L-24 -10Q-56 -20 -59 -56L-50 -78 -15 -69 -24 -51 11 -61 5 -46 33 -68 57 -55 62 -46 61 -78 -33 -92Z','#cd4f4e65'))+
+ e(-56,-38,toy?16:13,14,tint(rose,'skin'),ink,toy?.5:2.2)+l('M-63 -38Q-60 -47 -51 -36L-57 -34',burn,1.7)+stud(-57,-25,3.3)+
+ shape(fringe,tint(hair,'hair'),toy?hair:ink,2.1)+
+ p('M-65 -82Q-58 -129 -7 -129Q-32 -119 -39 -103L-31 -108 -52 -83Z M-33 -73L-10 -86 -22 -69Z M6 -73L25 -88 16 -72Z',toy?'#fff8ae47':gloss)+
+ l('M-49 -104L-42 -110M-58 -95L-55 -98M17 -120Q30 -121 40 -117',flare,2.9)+goggles();
+ if(!girl&&!toy)a+=p('M-55 -73L-70 -50 -63 -54 -71 -42 -61 -44 -51 -53Z',hair,ink,1.8);
+ let y=toy?-34:-38;
+ a+=e(-31,y+14,11,4.5,girl?'#f7675e67':'#f7675e43')+e(53,y+11,7,4,'#f7675e66')+l(girl?'M-32 -52Q-21 -59 -8 -55M32 -57Q41 -60 50 -56':'M-31 -56L-5 -49M30 -51L51 -59',lock,2.75)+eye(-16,y,1)+eye(42,y-2,-.81)+
+ (toy?e(14,-21,3,2.3,'#dc845a'):p('M17 -33L21 -25 14 -25Z',rose))+
+ (girl?l('M5 -15Q15 -7 24 -16',burn,2.3):l('M4 -14Q13 -10 24 -16',burn,2.35));
+ if(cel&&!girl)a+=p('M-32 -27L-20 -21 -23 -17 -34 -23Z',white,burn,.8)+l('M-29 -25L-31 -22M-25 -23L-27 -20',rose,.8)+p('M-55 -128L-34 -121 -47 -118Z M-23 -136L-14 -140 -19 -132Z M-70 -95L-67 -89 -60 -94Z',gloss);
+ if(cel&&girl)a+=p('M-45 -55Q-52 -34 -39 -19Q-38 -9 -44 -5Q-28 -8 -37 -30Q-41 -45 -35 -54Z',hair,lock,1.3)+l('M-42 -42Q-42 -31 -38 -26',gloss,1.9)+star(-56,-19,6,gold);
+ if(girl)a+=e(-32,-25.5,1.1,1.1,white)+e(-25,-22,1.4,1.3,white)+e(51,-26,1.2,1.2,white);
+ return a
+ }
+
+ function boot(dir){
+ let side=dir===-1;
+ let sole=toy?'M-23 65Q-34 86 -27 113Q-9 121 31 119Q55 118 46 96Q44 89 29 84L20 64Z':cut?'M-24 58L20 57 23 92 46 105 43 117 2 117 -8 111 -9 117 -24 117Z':
+ 'M-21 63L20 61 21 81 16 87 27 94Q50 99 46 113L35 118H8L-8 113 -10 117 -25 115 -25 102 -21 87 -25 79Z';
+ return shape(cut?'M-26 -21L32 -21 26 22 18 51 24 70 -15 70 -19 42 -29 25Z':'M-25 -21L27 -18Q39 14 23 31L25 40 15 61 -21 62 -26 46 -24 38Q-33 27 -25 -21Z',tint(side?dark:'#42445b','pant'))+
+ (toy?'':p('M-26 -1L15 11 -6 16 20 27 -15 23 -2 40 -28 30Z',cut?U('hatch'):'#252337'))+
+ shape(sole,tint(cut?burn:'#623137','shoe'))+
+ (toy?p('M-27 108Q9 113 47 106Q48 120 35 120H-14Q-28 118 -27 108',deep)+l('M21 92Q31 88 39 96','#ffdf927e',3):
+ p('M-24 104L-4 104 8 110 44 106 45 113 36 117 9 117 -8 111 -10 116 -25 114Z',deep)+p('M10 105L21 91 28 95Q41 97 44 104L23 107Z',cut?gold:leather)+l('M12 109L42 106',gold,1.8))+
+ shape('M-30 44L26 40 25 64 -26 70Z',tint(cut?hide:leather,'hide'))+l('M-26 49L23 45',toy?'#ffd99689':gold,2.8)+
+ shape('M-24 73L21 67 25 76 -23 85Z',tint(cut?ink:burn,'glove'),deep,1.7)+shape('M-4 71L14 68 16 80 -2 83Z',gold,burn,1.6)+p('M1 74L10 73 11 77 1 78Z',ink)+stud(-18,58,2.5)+
+ (cut?p('M-21 90L11 81 -4 102 -19 101Z',U('hatch')):l('M-14 89L-7 97M-22 90L-15 99',hide,2))
+ }
+ function mallet(){
+ let stone=toy?'M-44 -100Q-40 -109 -32 -107H30Q41 -107 42 -100L44 -67Q43 -60 34 -60H-36Q-44 -61 -44 -71Z':'M-44 -101L-37 -109H34L43 -101V-68L35 -60H-38L-44 -67Z';
+ return shape('M-6 -95L5 -95 8 31 4 37 -6 36 -9 31Z',tint('#a55530','hide'))+l('M-3 -60V-20',gold,2)+shape('M-9 21H8V32H-9Z',tint(gold,'gold'),deep,1.5)+
+ shape(stone,tint('#46516a','steel'))+
+ (toy?l('M-37 -93Q-37 -101 -26 -101H27','#e8feff88',3):p('M-41 -98L-36 -106 31 -106 39 -98Z',cut?white:'#adbfc3')+p('M-41 -72L38 -72 33 -62 -36 -62Z',dark)+p('M-35 -96L-23 -96 -34 -76Z',cut?gold:'#8ea2b8'))+
+ shape('M-11 -110H10V-58H-11Z',tint(gold,'gold'),ink,2)+p('M-11 -69H10V-59H-11Z',burn)+star(0,-86,9,white)+l('M-31 -106V-64M30 -106V-64',toy?gold:ink,2.6)+stud(-21,-84)+stud(21,-84)
+ }
+ function arm(lead){
+ let sle=girl?'M-13 -10Q0 -19 17 -10Q35 3 28 31Q20 43 -13 39Q-31 24 -13 -10Z':cut?'M-17 -12L13 -9 23 6 21 37 -27 37Z':'M-20 -4Q-8 -18 14 -10L22 -2 21 29 15 40 -20 34 -24 20Z';
+ let skinPart=shape('M-18 28L17 26 15 64 -17 65Z',tint(skin,'skin'))+shape(sle,tint(white,'white'))+
+ (toy?'':p('M-18 3L-4 26 16 20 4 34 -15 35 -24 22Z',cut?U('hatch'):'#d5936b'))+
+ shape('M-24 31L21 32 20 43 -22 42Z',tint(white,'white'),ink,2)+l('M-16 36L8 37',rose,1.55);
+ let cuff=shape('M-22 0L20 0 17 39 -19 40Z',tint(burn,'glove'))+shape('M-22 0H21V9H-22Z',tint(hide,'hide'),ink,2)+
+ shape('M-21 28H20V36H-21Z',tint(leather,'hide'),ink,1.6)+
+ (toy?stud(0,17,5):l('M-8 10L6 18 -7 26M7 10L-8 18 6 26',stitch,2.3));
+ let fist=shape(toy?'M-20 2Q-18 -18 5 -16Q22 -14 21 6Q21 22 6 23H-8Q-23 20 -20 2':'M-17 -9Q-4 -16 7 -14L17 -11 20 1 16 14 4 18 -12 16 -20 7Z',tint('#864133','glove'))+
+ (toy?'':p('M-18 5L-9 10 9 8 16 5 15 14 6 17 -12 15Z',deep)+l('M-6 7L-5 13M4 6L4 14M12 6L11 13',ink,2))+
+ e(-12,-4,8,10,tint('#ae5731','hide'),ink,toy?.6:1.7)+l('M-9 -9L-3 -12',hide,1.6);
+ return skinPart+at(0,53,joint(lead?'elbow':'rearElbow',cuff+at(0,47,(lead?joint('hammer',g('scale(.92)',mallet())):'')+fist)))
+ }
+ function crest(){
+ return p('M-22 -5L-9 -5 -9 -10 21 -10 19 -2 11 0 8 8 14 12 -13 12 -7 7 -10 0 -16 -1Z',tint(gold,'gold'),burn,1.5)+l('M-8 -9L18 -9',hi,1.8)+star(-15,-14,5,white)
+ }
+ function apron(){
+ const base=girl?'M-39 18L36 13 41 72 66 153 22 177 0 163 -23 180 -69 152 -43 81Z':cut?'M-42 15L38 13 51 166 5 185 -53 170Z':'M-38 10L34 14 45 76 55 167 4 182 -55 169 -44 77Z';
+ return shape('M-49 31L-58 22 -35 1 15 -7 44 12 53 44 41 79 48 143 -54 141Z',tint(white,'white'))+
+ shape(base,tint(cut?burn:leather,'hide'))+
+ p('M-40 41L-19 63 -31 85 -18 105 -28 167 -49 166 -41 94Z',toy?'#45152136':cut?U('hatch'):'#702a30')+
+ (toy?'':p('M-37 22L26 23 33 65 13 79 23 46 -9 36 -34 39Z',cut?leather:hide))+
+ linework(girl?'M-36 107L-58 149 -23 170 0 155 23 168 56 149 37 107':'M-39 106L-46 164 3 174 46 161 39 107')+
+ shape('M-46 76Q-9 88 45 74L48 98Q4 112 -49 99Z',tint(deep,'shoe'))+
+ l('M-44 80Q1 90 42 78',hide,2)+
+ shape('M-11 82H15L18 103H-12Z',tint(gold,'gold'),burn,1.6)+p('M-6 86H10V98H-6Z',deep)+l('M-11 92H3',gold,3)+
+ stud(29,90,2.3)+stud(-24,90,2.3)+
+ at(-40,103,g('rotate(10)',shape('M-19 -7H17L20 27 9 33H-14L-20 27Z',tint(hide,'hide'))+shape('M-22 -10H19V4L1 12 -21 4Z',tint(leather,'hide'),ink,2)+stud(0,6,3.5)))+
+ (cut?l('M-23 125L-7 141 10 125 23 138M-19 136L-7 149 11 135 20 147',gold,2.8):
+ shape('M7 118L37 115 40 143 23 151 9 145Z',tint(burn,'hide'),burn,1.9)+linework('M11 121L34 119 36 141 23 147 13 143'))+
+ at(0,54,crest())+stud(-32,34)+stud(31,34)+
+ (cut?star(0,119,7,white):girl?star(23,132,8,hi):l('M16 126L19 134 25 124 29 132',stitch,1.7))
+ }
+ function collar(){
+ return shape(cut?'M-49 2L-18 -19 34 -12 49 18 8 40 -39 24Z':'M-53 5Q-40 -19 -23 -16L26 -12Q50 -4 47 17Q31 31 5 35Q-40 29 -53 5Z',tint(jade,'jade'))+
+ (toy?l('M-28 15Q-6 32 18 26',pool,2):
+ p('M-50 5Q-32 25 9 15L40 3 24 21 42 17 4 33 -32 23Z',pool)+p('M-42 0Q-21 15 24 5L-15 14Z',mint)+l('M-36 15L0 25 9 24',mint,2))+
+ g('translate(-29 20) rotate(9)',shape('M-10 -6L0 -12 10 -6 10 5 0 12 -10 6Z',tint(gold,'gold'),burn,2)+p('M-5 0L0 -6 6 0 0 6Z',pool)+star(0,0,4,white))
+ }
+ function flap(){
+ return shape(cut?'M0 0L-43 8 -100 -7 -67 21 -100 37 -55 35 -23 53Z':'M0 0Q-38 1 -57 20T-102 24L-87 43 -100 58Q-55 59 -41 36T-4 34Z',tint(jade,'jade'))+
+ (cut?p('M-11 13L-52 32 -83 31 -54 25Z',mint):l('M-52 20Q-76 36 -92 29',mint,3)+l('M-75 34L-78 48',hi,3))
+ }
+ let sy=toy?.68:cut?1.14:1, sx=toy?.9:cut?.96:girl?.95:1;
+ let hs=toy?1.37:cut?.84:1,hy=toy?1.58:cut?.78:1;
+ const h=443-278*sy;
+ let torso=at(-29,4,joint('scarf',flap()))+at(-46,27,joint('rear',arm(false)))+apron()+
+ at(47,25,joint('front',arm(true)))+collar();
+ let figure=g('scale('+sx+' '+sy+')',
+ at(-30,158,joint('legL',g('scale(-1 1)',boot(-1)))) +at(28,158,joint('legR',boot(1)))+joint('breast',torso))+
+ joint('nod',g('scale('+hs+' '+hy+')',head()));
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-202 -13 404 484" role="img" aria-label="'+(girl?'女':'男')+'主角" stroke-linecap="round" stroke-linejoin="'+(cut?'miter':'round')+'">'+defs+
+ e(0,444,toy?98:86,11,'#7754301b')+e(-1,444,65,6,'#5f362120')+
+ g('translate(0 '+h+') scale('+(girl?-1:1)+' 1)',joint('rig',figure))+'</svg>'
+}
+
+
+const styles=['日系赛璐珞','软陶 Q 版','木刻绘本'],notes=['分色清晰，适合比较发型、围巾和装备。','圆润的大头和手套，小尺寸下也能认人。','硬边、排线和套色，保留手工印刷感。'];
+let active=0,act=0,small=0,stop=matchMedia('(prefers-reduced-motion: reduce)').matches,time=0,prev=0,actors=[];
+function render(){
+ let html='';
+ for(let i of active===3?[0,1,2]:[active]){
+ html+='<article><h2>'+styles[i]+'</h2><div class="duo">';
+ for(let a=0;a<2;a++)html+='<figure>'+smith(i,!!a,'s'+i+a)+'<figcaption><i></i>'+(a?'艾拉':'莱恩')+'</figcaption></figure>';
+ html+='</div><div class="note">'+notes[i]+'</div></article>'
+ }
+ $('#gallery').innerHTML=html;
+ document.body.classList.toggle('grid',active===3);
+ actors=$$('figure svg').map(svg=>Object.fromEntries(['legL','legR','rig','nod','front','rear','elbow','rearElbow','hammer','scarf','breast','ponytail','eyelid','shut'].map(n=>[n,[...svg.querySelectorAll('.'+n)]])));
+ sync();pose(time)
+}
+function sync(){
+ document.body.classList.toggle('mini',!!small);
+ for(let [k,n] of [['s',active],['a',act],['z',small]])for(let b of $$('[data-'+k+']'))b.setAttribute('aria-pressed',+b.dataset[k]===n);
+ $('#pause').textContent=stop?'▷　继续':'Ⅱ　暂停';$('#pause').setAttribute('aria-pressed',String(stop))
+}
+for(let b of $$('button'))b.onclick=()=>{
+ const {s,a,z}=b.dataset;
+ if(s!==undefined){active=+s;render()}
+ else if(a!==undefined){act=+a;time=act===2?.56:act===1?.16:.1;pose(time)}
+ else if(z!==undefined)small=+z;else stop=!stop;
+ sync()
+};
+function pose(t){
+ const {sin,cos,PI,abs,max,min}=Math,walking=act===1,hammering=act===2;
+ let step=walking?sin(t*8):0,f=(t%1.56)/1.56;
+ const ease=(u)=>.5-.5*cos(PI*max(0,min(1,u)));
+ const lift=hammering?ease(f/.36)-ease((f-.38)/.15):0;
+ const hit=hammering?ease((f-.38)/.15)-ease((f-.595)/.29):0;
+ for(let [i,a]of actors.entries()){
+ function tr(k,v){for(let e of a[k])e.setAttribute('transform',v)}
+ const rot=(k,n)=>tr(k,'rotate('+n.toFixed(2)+')'),shift=(x,y)=>'translate('+x.toFixed(2)+' '+y.toFixed(2)+')';
+ let w=sin(t*2.6+i%2*.7),breath=walking?-4*abs(step):1.6*w,blink=(t+i%2*.83)%3.6>3.46;
+ for(let el of a.shut)el.setAttribute('opacity',+blink);
+ for(let el of a.eyelid)el.setAttribute('opacity',+!blink);
+ tr('breast',shift(0,breath)+ ' rotate('+(hit*3.3)+' 0 94)');
+ tr('nod',shift(hit*5,breath+hit*7)+' rotate('+(w*1.25+step+hit*8)+' 0 -5)');
+ tr('legL',shift(0,-max(0,step)*17)+' rotate('+(4-6*step)+')');
+ tr('legR',shift(0,-max(0,-step)*17)+' rotate('+(-4+7*step)+')');
+ rot('ponytail',4*w+step*7+lift*12-hit*15);rot('scarf',-5+w*3+step*7+12*lift);
+ rot('rear',12-step*10+hit*10);rot('rearElbow',-8-step*3);
+ rot('front',-16+step*6-48*lift+9*hit+76*lift*hit);
+ rot('elbow',-15-step*4-58*lift+8*hit);
+ rot('hammer',59-step*2+w*2+85*lift+60*hit-166*lift*hit);
+ }
+}
+function frame(ms){
+ if(!prev)prev=ms;
+ if(ms-prev>30){if(!stop){time+=Math.min(.055,(ms-prev)/1000);pose(time)}prev=ms}
+ requestAnimationFrame(frame)
+}
+render();requestAnimationFrame(frame)
+</script></body></html>

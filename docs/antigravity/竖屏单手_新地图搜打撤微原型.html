@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 m-0 select-none">
+  <div class="max-w-2xl mx-auto space-y-2.5">
+    <!-- 顶部模式对比切换栏 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+      <div class="flex items-center gap-1.5">
+        <button id="btnPortrait" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+          竖屏单手 · 站撸拼数值
+        </button>
+        <button id="btnLandscape" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] transition">
+          横屏双手 · 微动作劈砍
+        </button>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+        <span id="modeHint">按住底部单摇杆移动，靠近怪自动站撸，残血拉回城门</span>
+        <button id="btnReset" class="px-2.5 py-1 rounded border border-[var(--border)] text-[var(--foreground)] hover:opacity-80">重置</button>
+      </div>
+    </div>
+
+    <!-- 游戏模拟视窗 -->
+    <div class="flex justify-center">
+      <div id="phoneFrame" class="relative rounded-2xl overflow-hidden border-2 border-[var(--border)] shadow-lg bg-[#231912]" style="width: 380px;">
+        <!-- 顶部状态条 -->
+        <div class="flex items-center justify-between px-3 py-1.5 bg-[#3b2618] border-b border-[#5c3d26] text-xs text-[#fff3dc]">
+          <div class="flex items-center gap-2">
+            <span id="zoneTag" class="px-2 py-0.5 rounded bg-[#d99b38] text-[#2b1506] font-bold">0圈·石头古城(安全)</span>
+            <span id="weaponTag" class="text-[#9fd6ff] font-bold">凡品铁剑 · 攻55</span>
+          </div>
+          <div class="flex items-center gap-2 font-mono">
+            <span class="text-[#ffd873]" id="goldText">💰60</span>
+          </div>
+        </div>
+
+        <!-- 大地图画布 -->
+        <div class="relative">
+          <canvas id="mapCv" width="380" height="370" class="block w-full touch-none cursor-grab active:cursor-grabbing"></canvas>
+          <!-- 浮动提示 -->
+          <div id="toast" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-lg bg-[#f2dfb8] text-[#3b2210] text-xs font-bold shadow opacity-0 transition-opacity duration-200 whitespace-nowrap"></div>
+          <!-- 回城铁匠铺快捷操作条（站在铺子旁自动浮现） -->
+          <div id="shopPanel" class="hidden absolute bottom-2 left-2 right-2 p-2 rounded-xl bg-[#f3e2bc]/95 text-[#38200f] border-2 border-[#5c3b20] shadow-lg space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span>🔥 铁匠铺据点（已回满血 & 入库战利品）</span>
+              <span id="oreCount" class="text-[#8a3b12]">库存矿: 2</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btnForge" class="py-1.5 px-2 rounded-lg bg-[#e09a35] text-[#2f1605] text-xs font-bold shadow active:translate-y-0.5">
+                ⚒️ 开炉赌新刀 (耗2矿)
+              </button>
+              <button id="btnBagUp" class="py-1.5 px-2 rounded-lg bg-[#6b482c] text-[#fff3dc] text-xs font-bold shadow active:translate-y-0.5">
+                🎒 扩背包格 (80金)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 随身网格背包（点格子可装备掉落好剑，或锁进右侧金色安全格） -->
+        <div class="px-2.5 py-2 bg-[#2e1d12] border-t border-[#5c3d26]">
+          <div class="flex items-center justify-between text-xs text-[#e2c79c] mb-1">
+            <span id="bagTitle">随身背包 (0/6) · 点武器直接换装，点材料锁进安全格</span>
+            <span class="text-[#ffd35c] font-bold">🔒安全格</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div id="bagGrid" class="flex-1 grid grid-cols-6 gap-1"></div>
+            <div class="w-px h-9 bg-[#6b482c]"></div>
+            <div id="safeSlot" class="w-11 h-10 rounded-lg border-2 border-[#e5b241] bg-[#4a3216] flex flex-col items-center justify-center text-xs text-[#ffd97d] cursor-pointer" title="贴身安全格：倒下也绝不掉落">
+              <span>🔒空</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 操控区：竖屏单手仅一个居中拇指摇杆（无闪避键）；横屏切换为左摇杆+右双键 -->
+        <div id="ctrlBar" class="flex items-center justify-center py-2.5 px-4 bg-[#24160d] border-t border-[#472d1b]">
+          <div id="joyWrap" class="relative w-24 h-24 rounded-full bg-[#3a2518] border-2 border-[#7a5232] flex items-center justify-center touch-none">
+            <div class="text-xs text-[#9c7855] pointer-events-none">单手推摇杆</div>
+            <div id="joyKnob" class="absolute w-10 h-10 rounded-full bg-gradient-to-b from-[#ffd97d] to-[#c98228] border-2 border-[#47280d] shadow pointer-events-none" style="transform: translate(0px, 0px);"></div>
+          </div>
+          <div id="actionBtns" class="hidden items-center gap-2.5 ml-auto">
+            <button id="btnSlash" class="w-14 h-14 rounded-full bg-[#d99132] border-2 border-[#4a280b] text-[#2b1406] text-xs font-extrabold shadow active:scale-95">挥砍</button>
+            <button id="btnHeavy" class="w-16 h-16 rounded-full bg-[#c94a2e] border-2 border-[#4a180b] text-[#fff3dc] text-xs font-extrabold shadow active:scale-95">重劈<br/>破甲</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 极简「大地图搜打撤」双模式原型 ======
+    // 世界坐标：宽 2500 x 高 920
+    // x: 0~520 [0圈 古城安全区] | 520~1180 [1圈 近郊草甸] | 1180~1860 (上:流寇营 / 下:青石矿道) | 1860~2460 [3圈 熔岩禁区]
+    const W_WORLD = 2480, H_WORLD = 900, GATE_X = 520;
+    const GRADES = [
+      { name: '凡品', color: '#b7afa4', mult: 1.0 },
+      { name: '良品', color: '#75d46e', mult: 1.35 },
+      { name: '精品', color: '#56b0ff', mult: 1.85 },
+      { name: '神器', color: '#ffd047', mult: 2.6 },
+      { name: '传说', color: '#ff5747', mult: 3.5 },
+    ];
+
+    const cv = document.getElementById('mapCv');
+    const ctx = cv.getContext('2d');
+    const frame = document.getElementById('phoneFrame');
+    let mode = 'portrait'; // 'portrait' | 'landscape'
+
+    let state;
+    function initState() {
+      state = {
+        gold: 60,
+        storeOre: 3,
+        bagCap: 6,
+        bag: [],      // { kind:'ore'|'crystal'|'sword', name, grade, atk?, count }
+        safe: null,
+        weapon: { name: '粗铁剑', grade: 0, atk: 55 },
+        p: { x: 250, y: 450, hp: 320, maxHp: 320, dirX: 1, dirY: 0, cd: 0, swingT: 0, heavyT: 0 },
+        extractT: 0,
+        floats: [],
+        drops: [],
+        ents: spawnEntities(),
+        quests: { banditKilled: 0, banditDone: false },
+      };
+    }
+
+    function spawnEntities() {
+      return [
+        // 0圈 主城木桩
+        { id: 'dummy', kind: 'dummy', name: '试刀木桩', x: 390, y: 360, hp: 9999, maxHp: 9999, atk: 0, r: 20, color: '#c48f52' },
+        // 1圈 近郊草甸
+        { kind: 'mob', name: '草地史莱姆', x: 700, y: 370, hp: 130, maxHp: 130, atk: 16, r: 18, color: '#6fd98a', tier: 1 },
+        { kind: 'mob', name: '灰毛野狼', x: 880, y: 540, hp: 200, maxHp: 200, atk: 26, r: 19, color: '#8d99ae', tier: 1 },
+        { kind: 'human', name: '巡路小兵', x: 1030, y: 420, hp: 240, maxHp: 240, atk: 30, r: 19, color: '#e07a5f', tier: 1, swordChance: 0.45 },
+        { kind: 'ore', name: '露头铁矿', x: 780, y: 630, hp: 110, maxHp: 110, atk: 0, r: 20, color: '#9fb1c7', tier: 1 },
+        // 2圈北（上方 y < 450）：流寇街营（人形怪，高掉金币与武器！）
+        { kind: 'human', name: '断桥刀匪', x: 1360, y: 240, hp: 390, maxHp: 390, atk: 48, r: 20, color: '#d9534f', tier: 2, swordChance: 0.55 },
+        { kind: 'human', name: '持盾恶霸', x: 1560, y: 300, hp: 520, maxHp: 520, atk: 56, r: 22, color: '#b56576', tier: 2, shield: true, swordChance: 0.65 },
+        { kind: 'human', name: '流寇头目★', x: 1740, y: 210, hp: 780, maxHp: 780, atk: 76, r: 25, color: '#ff9f1c', tier: 2, swordChance: 0.9 },
+        // 2圈南（下方 y >= 450）：青石矿道（硬壳怪 + 富矿脉）
+        { kind: 'mob', name: '青石甲虫', x: 1380, y: 640, hp: 480, maxHp: 480, atk: 52, r: 22, color: '#7a7265', tier: 2, shell: 22 },
+        { kind: 'ore', name: '秘银富矿脉', x: 1560, y: 710, hp: 260, maxHp: 260, atk: 0, r: 24, color: '#7ce0f4', tier: 2 },
+        { kind: 'ore', name: '黑曜富矿脉', x: 1730, y: 610, hp: 320, maxHp: 320, atk: 0, r: 24, color: '#8f75c4', tier: 2 },
+        // 3圈 熔岩禁区
+        { kind: 'mob', name: '熔岩火蜥', x: 2040, y: 360, hp: 960, maxHp: 960, atk: 98, r: 24, color: '#ff6b35', tier: 3 },
+        { kind: 'ore', name: '极品冰晶簇', x: 2140, y: 620, hp: 420, maxHp: 420, atk: 0, r: 25, color: '#72efdd', tier: 3, crystal: true },
+        { kind: 'boss', name: '熔岩巨像 BOSS', x: 2310, y: 450, hp: 2400, maxHp: 2400, atk: 145, r: 36, color: '#ff3b30', tier: 3, swordChance: 1.0 },
+      ];
+    }
+
+    const EXTRACTS = [
+      { name: '1号马车撤离', x: 1090, y: 230, r: 44 },
+      { name: '2号矿车撤离', x: 1680, y: 790, r: 46 },
+      { name: '3号烽火撤离', x: 2220, y: 230, r: 48 },
+    ];
+
+    initState();
+
+    // ====== 提示与 UI 更新 ======
+    let toastTimer = 0;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => (el.style.opacity = '0'), 2000);
+    }
+
+    function zoneNameAt(x, y) {
+      if (x < GATE_X) return ['0圈·石头古城(安全)', '#d99b38'];
+      if (x < 1180) return ['1圈·近郊草甸', '#6ec468'];
+      if (x < 1860) return y < 450 ? ['2圈北·断桥流寇营', '#e07848'] : ['2圈南·青石矿道', '#5aa9e6'];
+      return ['3圈·熔岩裂谷(高危)', '#ef4747'];
+    }
+
+    function renderHUD() {
+      const [zn, zc] = zoneNameAt(state.p.x, state.p.y);
+      const zt = document.getElementById('zoneTag');
+      zt.textContent = zn;
+      zt.style.background = zc;
+      const w = state.weapon, g = GRADES[w.grade];
+      const wt = document.getElementById('weaponTag');
+      wt.textContent = `${g.name}${w.name} · 攻${w.atk}`;
+      wt.style.color = g.color;
+      document.getElementById('goldText').textContent = `💰${state.gold}`;
+      document.getElementById('oreCount').textContent = `库存矿: ${state.storeOre}`;
+
+      const used = state.bag.length;
+      document.getElementById('bagTitle').textContent = `随身背包 (${used}/${state.bagCap}) · 点武器换装，点材料锁安全格`;
+      const grid = document.getElementById('bagGrid');
+      grid.style.gridTemplateColumns = `repeat(${Math.min(8, state.bagCap)}, minmax(0, 1fr))`;
+      grid.innerHTML = Array.from({ length: state.bagCap }, (_, i) => {
+        const it = state.bag[i];
+        if (!it) return `<div class="h-10 rounded bg-[#1d120b] border border-[#4a301d]"></div>`;
+        const col = GRADES[it.grade].color;
+        const icon = it.kind === 'sword' ? '🗡️' : it.kind === 'crystal' ? '💎' : '🪨';
+        return `<button data-bag="${i}" class="h-10 rounded px-0.5 bg-[#3c2718] border-2 flex flex-col items-center justify-center text-xs leading-tight truncate" style="border-color:${col};color:${col}" title="${it.name}">
+          <span>${icon}${it.kind === 'sword' ? it.atk : '×' + it.count}</span>
+        </button>`;
+      }).join('');
+
+      const sf = document.getElementById('safeSlot');
+      if (state.safe) {
+        const col = GRADES[state.safe.grade].color;
+        const icon = state.safe.kind === 'sword' ? '🗡️' : state.safe.kind === 'crystal' ? '💎' : '🪨';
+        sf.style.borderColor = col;
+        sf.innerHTML = `<span style="color:${col}">${icon}${state.safe.kind === 'sword' ? state.safe.atk : '×' + state.safe.count}</span>`;
+      } else {
+        sf.style.borderColor = '#e5b241';
+        sf.innerHTML = `<span>🔒空</span>`;
+      }
+    }
+
+    document.getElementById('bagGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-bag]');
+      if (!btn) return;
+      const idx = +btn.dataset.bag;
+      const it = state.bag[idx];
+      if (!it) return;
+      if (it.kind === 'sword') {
+        const old = state.weapon;
+        state.weapon = { name: it.name, grade: it.grade, atk: it.atk };
+        state.bag[idx] = { kind: 'sword', name: old.name, grade: old.grade, atk: old.atk, count: 1 };
+        showToast(`换上【${GRADES[it.grade].name}${it.name}】攻击 → ${it.atk}！`);
+      } else {
+        const prevSafe = state.safe;
+        state.safe = it;
+        if (prevSafe) state.bag[idx] = prevSafe;
+        else state.bag.splice(idx, 1);
+        showToast(`已锁进贴身安全格：${GRADES[it.grade].name}${it.name}`);
+      }
+      renderHUD();
+    });
+
+    document.getElementById('safeSlot').addEventListener('click', () => {
+      if (!state.safe) return;
+      if (state.safe.kind === 'sword') {
+        const old = state.weapon;
+        state.weapon = { name: state.safe.name, grade: state.safe.grade, atk: state.safe.atk };
+        state.safe = { kind: 'sword', name: old.name, grade: old.grade, atk: old.atk, count: 1 };
+        showToast(`换上安全格武器，攻击 → ${state.weapon.atk}`);
+        renderHUD();
+      }
+    });
+
+    // ====== 铁匠铺回城结算、赌刀与扩容 ======
+    function settleToTown() {
+      let oreAdd = 0, goldAdd = 0;
+      const unload = item => {
+        if (!item) return;
+        if (item.kind === 'ore') oreAdd += item.count * (1 + item.grade * 0.5);
+        else if (item.kind === 'crystal') { oreAdd += 3; goldAdd += 65; }
+      };
+      // 保留背包里的武器供玩家自由换或卖，矿石全部入库！
+      const keptSwords = [];
+      for (const it of state.bag) {
+        if (it.kind === 'sword') {
+          if (it.atk > state.weapon.atk) {
+            state.weapon = { name: it.name, grade: it.grade, atk: it.atk };
+            goldAdd += 25;
+          } else goldAdd += 20 + it.grade * 25;
+        } else unload(it);
+      }
+      state.bag = keptSwords;
+      if (state.safe && state.safe.kind !== 'sword') {
+        unload(state.safe);
+        state.safe = null;
+      }
+      oreAdd = Math.round(oreAdd);
+      state.storeOre += oreAdd;
+      state.gold += goldAdd;
+      state.p.hp = state.p.maxHp;
+      if (oreAdd > 0 || goldAdd > 0) {
+        showToast(`安全回城！入库矿+${oreAdd}，卖战利品+${goldAdd}金，血回满`);
+      }
+      renderHUD();
+    }
+
+    document.getElementById('btnForge').addEventListener('click', () => {
+      if (state.storeOre < 2) { showToast('库存矿石不足 2 份，出城砍怪挖矿带回来吧！'); return; }
+      state.storeOre -= 2;
+      // 概率锻造摇奖：10%炸炉, 20%良品, 42%精品, 22%神器, 6%传说
+      const r = Math.random();
+      if (r < 0.10) {
+        state.gold += 8;
+        showToast('💥 炸炉了！废铁折算 +8 金，下次再战');
+        renderHUD();
+        return;
+      }
+      const g = r < 0.30 ? 1 : r < 0.72 ? 2 : r < 0.94 ? 3 : 4;
+      const names = ['铁剑', '精钢刀', '寒光重剑', '破甲巨刃', '天火神刀'];
+      const atk = Math.round((62 + Math.random() * 18) * GRADES[g].mult);
+      if (atk > state.weapon.atk) {
+        state.weapon = { name: names[g], grade: g, atk };
+        showToast(`✨ 出货【${GRADES[g].name}${names[g]}】攻击 ${atk}（已自动换上！）`);
+      } else {
+        state.gold += 25 + g * 20;
+        showToast(`打出【${GRADES[g].name}${names[g]}(攻${atk})】不如当前，已卖 +${25 + g * 20}金`);
+      }
+      renderHUD();
+    });
+
+    document.getElementById('btnBagUp').addEventListener('click', () => {
+      if (state.bagCap >= 8) { showToast('原型演示背包已满级 (8格)'); return; }
+      if (state.gold < 80) { showToast('金币不足 80 金，去北路流寇营刷小兵爆金币！'); return; }
+      state.gold -= 80;
+      state.bagCap++;
+      showToast(`🎒 背包扩充至 ${state.bagCap} 格！`);
+      renderHUD();
+    });
+
+    // ====== 摇杆与输入（支持单手底部摇杆 + 直接在画布拖拉 + 键盘 WASD） ======
+    const joy = { active: false, dx: 0, dy: 0 };
+    const keys = {};
+    window.addEventListener('keydown', e => (keys[e.key.toLowerCase()] = true));
+    window.addEventListener('keyup', e => (keys[e.key.toLowerCase()] = false));
+
+    function bindJoystick(el, radius) {
+      let ox = 0, oy = 0;
+      el.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        el.setPointerCapture(e.pointerId);
+        const rect = el.getBoundingClientRect();
+        ox = el === cv ? e.clientX : rect.left + rect.width / 2;
+        oy = el === cv ? e.clientY : rect.top + rect.height / 2;
+        joy.active = true;
+        updateJoy(e.clientX - ox, e.clientY - oy, radius);
+      });
+      el.addEventListener('pointermove', e => {
+        if (!joy.active) return;
+        updateJoy(e.clientX - ox, e.clientY - oy, radius);
+      });
+      const stop = () => {
+        joy.active = false; joy.dx = 0; joy.dy = 0;
+        document.getElementById('joyKnob').style.transform = 'translate(0px, 0px)';
+      };
+      el.addEventListener('pointerup', stop);
+      el.addEventListener('pointercancel', stop);
+    }
+    function updateJoy(vx, vy, maxR) {
+      const len = Math.hypot(vx, vy) || 1;
+      const cl = Math.min(maxR, len);
+      joy.dx = (vx / len) * (cl / maxR);
+      joy.dy = (vy / len) * (cl / maxR);
+      document.getElementById('joyKnob').style.transform = `translate(${joy.dx * 24}px, ${joy.dy * 24}px)`;
+    }
+    bindJoystick(document.getElementById('joyWrap'), 34);
+    bindJoystick(cv, 42);
+
+    // 横屏手动挥砍按钮
+    function doAttack(heavy) {
+      const p = state.p;
+      if (p.cd > 0) return;
+      p.cd = heavy ? 0.62 : 0.36;
+      p.swingT = 0.2;
+      if (heavy) p.heavyT = 0.25;
+      const reach = heavy ? 74 : 58;
+      for (const e of state.ents) {
+        if (e.dead) continue;
+        const d = Math.hypot(e.x - p.x, e.y - p.y);
+        if (d <= reach + e.r) hitEntity(e, heavy);
+      }
+    }
+    document.getElementById('btnSlash').addEventListener('click', () => doAttack(false));
+    document.getElementById('btnHeavy').addEventListener('click', () => doAttack(true));
+
+    function hitEntity(e, heavy) {
+      const crit = Math.random() < 0.24;
+      let dmg = state.weapon.atk * (heavy ? 1.75 : 1) * (crit ? 1.6 : 1);
+      if (e.shield && !heavy) dmg *= 0.45;
+      if (e.shell && !heavy) dmg = Math.max(8, dmg - e.shell);
+      dmg = Math.round(dmg);
+      if (e.kind !== 'dummy') e.hp -= dmg;
+      state.floats.push({ x: e.x, y: e.y - e.r - 8, text: `${crit ? '暴击 ' : ''}-${dmg}`, color: crit ? '#ffd34d' : '#ffffff', life: 0.7 });
+      if (e.kind !== 'dummy' && e.hp <= 0) {
+        e.dead = true;
+        e.respawn = 9;
+        spawnLoot(e);
+      }
+    }
+
+    function spawnLoot(e) {
+      const gRoll = Math.random();
+      const baseG = e.tier === 1 ? (gRoll < 0.7 ? 0 : gRoll < 0.95 ? 1 : 2)
+        : e.tier === 2 ? (gRoll < 0.35 ? 1 : gRoll < 0.82 ? 2 : 3)
+        : (gRoll < 0.4 ? 2 : gRoll < 0.82 ? 3 : 4);
+
+      if (e.kind === 'human' || e.kind === 'boss') {
+        const coins = e.tier * 22 + Math.round(Math.random() * 18);
+        state.gold += coins;
+        state.floats.push({ x: e.x, y: e.y - 24, text: `+${coins}金`, color: '#ffd873', life: 1.0 });
+      }
+      // 人形怪 & Boss 有概率直接爆出成品好刀！
+      if (e.swordChance && Math.random() < e.swordChance) {
+        const wg = Math.min(4, Math.max(1, baseG));
+        const wNames = ['粗铁刀', '制式战刀', '流寇精钢刀', '秘银斩铁剑', '熔岩龙脊刀'];
+        const atk = Math.round((56 + e.tier * 22 + Math.random() * 14) * GRADES[wg].mult * 0.72);
+        state.drops.push({ x: e.x + 12, y: e.y, kind: 'sword', name: wNames[wg], grade: wg, atk, count: 1 });
+      } else if (e.crystal) {
+        state.drops.push({ x: e.x, y: e.y, kind: 'crystal', name: '冰晶核', grade: Math.max(2, baseG), count: 1 });
+      } else {
+        const mNames = ['轻铁矿', '精钢矿', '黑曜矿'];
+        state.drops.push({ x: e.x, y: e.y, kind: 'ore', name: mNames[e.tier - 1], grade: baseG, count: 1 });
+      }
+      renderHUD();
+    }
+
+    function pickup(d) {
+      if (d.kind === 'ore') {
+        const same = state.bag.find(b => b.kind === 'ore' && b.name === d.name && b.grade === d.grade && b.count < 3);
+        if (same) { same.count++; renderHUD(); return true; }
+      }
+      if (state.bag.length >= state.bagCap) {
+        showToast('🎒 背包格子满了！快回城门或马车撤离点卸货');
+        return false;
+      }
+      state.bag.push({ kind: d.kind, name: d.name, grade: d.grade, atk: d.atk, count: d.count });
+      if (d.kind === 'sword') showToast(`🎉 爆出武器【${GRADES[d.grade].name}${d.name}(攻${d.atk})】点背包可换装！`);
+      renderHUD();
+      return true;
+    }
+
+    // ====== 模式切换 ======
+    function setMode(m) {
+      mode = m;
+      const pBtn = document.getElementById('btnPortrait'), lBtn = document.getElementById('btnLandscape');
+      if (m === 'portrait') {
+        frame.style.width = '380px';
+        cv.width = 380; cv.height = 370;
+        document.getElementById('actionBtns').classList.add('hidden');
+        document.getElementById('actionBtns').classList.remove('flex');
+        document.getElementById('modeHint').textContent = '单手推摇杆：靠近怪/矿石自动站撸拼血条，打不过就拉开回城';
+        pBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] transition';
+        lBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] transition';
+      } else {
+        frame.style.width = '600px';
+        cv.width = 600; cv.height = 300;
+        document.getElementById('actionBtns').classList.remove('hidden');
+        document.getElementById('actionBtns').classList.add('flex');
+        document.getElementById('modeHint').textContent = '双手横屏：左手摇杆走位拉扯，右手点「挥砍」或「重劈破甲」';
+        lBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] transition';
+        pBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] transition';
+      }
+    }
+    document.getElementById('btnPortrait').addEventListener('click', () => setMode('portrait'));
+    document.getElementById('btnLandscape').addEventListener('click', () => setMode('landscape'));
+    document.getElementById('btnReset').addEventListener('click', () => { initState(); renderHUD(); showToast('已重置地图与角色'); });
+
+    // ====== 主循环 ======
+    let last = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const p = state.p;
+
+      let mx = joy.dx, my = joy.dy;
+      if (!joy.active) {
+        mx = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
+        my = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
+        const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
+      }
+      if (Math.hypot(mx, my) > 0.05) { p.dirX = mx; p.dirY = my; }
+      const wasOutside = p.x >= GATE_X;
+      p.x = Math.max(40, Math.min(W_WORLD - 40, p.x + mx * 185 * dt));
+      p.y = Math.max(60, Math.min(H_WORLD - 60, p.y + my * 185 * dt));
+      if (wasOutside && p.x < GATE_X) settleToTown();
+
+      // 站在铁匠铺炉台附近显示打造面板
+      const nearForge = p.x < 330 && Math.hypot(p.x - 175, p.y - 450) < 125;
+      document.getElementById('shopPanel').classList.toggle('hidden', !nearForge);
+      if (p.x < GATE_X && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + 120 * dt);
+
+      p.cd = Math.max(0, p.cd - dt);
+      p.swingT = Math.max(0, p.swingT - dt);
+      p.heavyT = Math.max(0, p.heavyT - dt);
+
+      // 竖屏单手模式核心：靠近敌人/矿脉/木桩 自动站撸挥砍拼数值！
+      if (mode === 'portrait' && p.cd <= 0) {
+        const target = state.ents.find(e => !e.dead && Math.hypot(e.x - p.x, e.y - p.y) <= 52 + e.r);
+        if (target) {
+          p.dirX = Math.sign(target.x - p.x) || 1;
+          doAttack(false);
+        }
+      }
+
+      // 怪物拼数值互砍 & 刷新
+      for (const e of state.ents) {
+        if (e.dead) {
+          e.respawn -= dt;
+          if (e.respawn <= 0) { e.dead = false; e.hp = e.maxHp; }
+          continue;
+        }
+        if (e.atk <= 0) continue;
+        const d = Math.hypot(e.x - p.x, e.y - p.y);
+        // 轻度追击范围（跑远即脱战，方便单手残血拉走撤离！）
+        if (d < 155 && d > e.r + 24 && p.x > GATE_X + 20) {
+          e.x += ((p.x - e.x) / d) * 62 * dt;
+          e.y += ((p.y - e.y) / d) * 62 * dt;
+        }
+        e.cd = (e.cd ?? 0.6) - dt;
+        if (d <= e.r + 36 && e.cd <= 0) {
+          e.cd = 0.95;
+          p.hp -= e.atk;
+          state.floats.push({ x: p.x, y: p.y - 30, text: `-${e.atk}`, color: '#ff6b6b', life: 0.65 });
+          if (p.hp <= 0) {
+            // 倒下保护：主武器与安全格 100% 保留，普通背包散料遗失
+            const lost = state.bag.length;
+            state.bag = [];
+            p.x = 220; p.y = 450; p.hp = p.maxHp;
+            showToast(`⚠️ 拼数值没打过被抬回铺子！主刀与安全格完好，普通格遗失 ${lost} 件`);
+            renderHUD();
+          }
+        }
+      }
+
+      // 拾取掉落物
+      state.drops = state.drops.filter(d => {
+        if (Math.hypot(d.x - p.x, d.y - p.y) < 34) return !pickup(d);
+        return true;
+      });
+
+      // 野外马车/矿车撤离点读条（2.2秒回城）
+      const ex = EXTRACTS.find(x => Math.hypot(x.x - p.x, x.y - p.y) < x.r);
+      if (ex && p.x >= GATE_X) {
+        state.extractT += dt;
+        if (state.extractT >= 2.2) {
+          state.extractT = 0;
+          p.x = 240; p.y = 450;
+          settleToTown();
+        }
+      } else state.extractT = 0;
+
+      state.floats.forEach(f => { f.y -= 28 * dt; f.life -= dt; });
+      state.floats = state.floats.filter(f => f.life > 0);
+
+      draw();
+      renderTopZoneOnly();
+      requestAnimationFrame(tick);
+    }
+
+    let lastZoneStr = '';
+    function renderTopZoneOnly() {
+      const [zn, zc] = zoneNameAt(state.p.x, state.p.y);
+      if (zn !== lastZoneStr) {
+        lastZoneStr = zn;
+        const zt = document.getElementById('zoneTag');
+        zt.textContent = zn; zt.style.background = zc;
+      }
+    }
+
+    function draw() {
+      const W = cv.width, H = cv.height, p = state.p;
+      const camX = Math.max(0, Math.min(W_WORLD - W, p.x - W / 2));
+      const camY = Math.max(0, Math.min(H_WORLD - H, p.y - H / 2));
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // 四大圈层地表底色
+      ctx.fillStyle = '#5f554b'; ctx.fillRect(0, 0, GATE_X, H_WORLD);            // 0圈 石头古城
+      ctx.fillStyle = '#47693e'; ctx.fillRect(GATE_X, 0, 660, H_WORLD);          // 1圈 近郊草地
+      ctx.fillStyle = '#5e4b3c'; ctx.fillRect(1180, 0, 680, 450);                // 2圈北 流寇街营
+      ctx.fillStyle = '#364554'; ctx.fillRect(1180, 450, 680, 450);              // 2圈南 青石矿道
+      ctx.fillStyle = '#47221e'; ctx.fillRect(1860, 0, 620, H_WORLD);            // 3圈 熔岩裂谷
+
+      // 道路与分界线
+      ctx.fillStyle = 'rgba(220,190,140,0.18)';
+      ctx.fillRect(140, 410, 1040, 80);
+      ctx.fillRect(1140, 210, 740, 70);
+      ctx.fillRect(1140, 610, 740, 70);
+      ctx.fillRect(1840, 210, 80, 470);
+
+      // 东城门墙体
+      ctx.fillStyle = '#382e27';
+      ctx.fillRect(GATE_X - 14, 0, 28, 375);
+      ctx.fillRect(GATE_X - 14, 525, 28, 375);
+      ctx.fillStyle = '#ffd873';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('← 进东城门安全回城', GATE_X - 74, 454);
+      ctx.fillText('出城搜刮 →', GATE_X + 58, 454);
+
+      // 区域路牌文字
+      ctx.fillStyle = 'rgba(255,243,220,0.55)';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.fillText('【北路：断桥流寇营 · 爆金币与好刀】', 1510, 120);
+      ctx.fillText('【南路：青石荒矿道 · 硬壳怪与富矿脉】', 1510, 525);
+      ctx.fillText('【深渊：熔岩裂谷 · 巨像BOSS与水晶】', 2160, 140);
+
+      // 铁匠铺本体
+      ctx.fillStyle = '#7a4d2c';
+      ctx.fillRect(95, 385, 145, 120);
+      ctx.strokeStyle = '#2b1a10'; ctx.lineWidth = 3;
+      ctx.strokeRect(95, 385, 145, 120);
+      ctx.fillStyle = '#ff9233';
+      ctx.beginPath(); ctx.arc(168, 445, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff3dc'; ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('🔥自家铁匠铺', 168, 373);
+
+      // 撤离点光圈
+      for (const ex of EXTRACTS) {
+        ctx.strokeStyle = '#6ef29a'; ctx.lineWidth = 3;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(110,242,154,0.14)';
+        ctx.fill();
+        ctx.fillStyle = '#b9ffd0'; ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(`🚩${ex.name}`, ex.x, ex.y + 4);
+      }
+
+      // 地上战利品
+      for (const d of state.drops) {
+        const col = GRADES[d.grade].color;
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(d.x, d.y, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1d120b'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(d.kind === 'sword' ? `🗡️${d.name}` : d.name, d.x, d.y - 14);
+      }
+
+      // 怪物 / 小兵 / 矿脉（头顶清晰血条 + 攻击力数值对比！）
+      for (const e of state.ents) {
+        if (e.dead) continue;
+        ctx.fillStyle = e.color;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1f130c'; ctx.lineWidth = 3; ctx.stroke();
+        if (e.shield) {
+          ctx.strokeStyle = '#d9e2ec'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(e.x - 6, e.y, e.r + 4, 2.3, 4.0); ctx.stroke();
+        }
+        // 名称与攻防标签
+        ctx.fillStyle = '#fff3dc'; ctx.font = 'bold 12px sans-serif';
+        const tag = e.atk > 0 ? `${e.name} [攻${e.atk}]` : e.name;
+        ctx.fillText(tag, e.x, e.y - e.r - 17);
+        // 血条
+        if (e.kind !== 'dummy') {
+          const bw = 48, bh = 6;
+          ctx.fillStyle = '#1f120d'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 11, bw, bh);
+          ctx.fillStyle = e.atk > state.weapon.atk * 1.1 ? '#ff4d4d' : '#70e06a';
+          ctx.fillRect(e.x - bw / 2, e.y - e.r - 11, bw * Math.max(0, e.hp / e.maxHp), bh);
+        }
+      }
+
+      // 挥刀扇形弧光
+      if (p.swingT > 0) {
+        const ang = Math.atan2(p.dirY, p.dirX);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(ang);
+        ctx.fillStyle = p.heavyT > 0 ? 'rgba(255,130,50,0.48)' : 'rgba(255,235,175,0.42)';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, p.heavyT > 0 ? 74 : 56, -0.85, 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 玩家本体 + 头顶血条与攻击力
+      ctx.fillStyle = '#f4c095';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = GRADES[state.weapon.grade].color; ctx.lineWidth = 4; ctx.stroke();
+      const pw = 54, ph = 7;
+      ctx.fillStyle = '#1a0f0a'; ctx.fillRect(p.x - pw / 2, p.y - 33, pw, ph);
+      ctx.fillStyle = '#5ce068'; ctx.fillRect(p.x - pw / 2, p.y - 33, pw * Math.max(0, p.hp / p.maxHp), ph);
+      ctx.fillStyle = '#ffe599'; ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(`我 [血${Math.max(0, Math.round(p.hp))}·攻${state.weapon.atk}]`, p.x, p.y - 39);
+
+      // 撤离进度环
+      if (state.extractT > 0) {
+        ctx.strokeStyle = '#6ef29a'; ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 27, -Math.PI / 2, -Math.PI / 2 + (state.extractT / 2.2) * Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 伤害飘字
+      for (const f of state.floats) {
+        ctx.fillStyle = f.color;
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(f.text, f.x, f.y);
+      }
+
+      ctx.restore();
+
+      // 右上角极简迷你雷达图
+      const mw = 92, mh = 36, mx = W - mw - 8, my = 8;
+      ctx.fillStyle = 'rgba(20,12,8,0.72)';
+      ctx.fillRect(mx, my, mw, mh);
+      ctx.strokeStyle = '#8c6239'; ctx.lineWidth = 1.5; ctx.strokeRect(mx, my, mw, mh);
+      ctx.fillStyle = '#d99b38'; ctx.fillRect(mx + 1, my + 1, (GATE_X / W_WORLD) * mw, mh - 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(mx + (p.x / W_WORLD) * mw, my + (p.y / H_WORLD) * mh, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    renderHUD();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

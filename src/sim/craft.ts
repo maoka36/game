@@ -1,5 +1,5 @@
 import {
-  ADDITIVES, ASSEMBLE, BASE_CRIT, BASE_CRIT_DMG, BASE_DUR, BLOCK, CRIT_GAIN, CRYSTAL_MULT, Elem, GRADES, HeroDef, INLAY_MULT,
+  ADDITIVES, ASSEMBLE, BASE_CRIT, BASE_CRIT_DMG, BASE_DUR, BLOCK, CRIT_GAIN, CRYSTAL_MULT, Elem, FORGE_ODDS, GRADES, HeroDef, INLAY_MULT,
   JUDGES, KINDS, Kind, LETTERS, MACHINE_SCORE, MAT, Material, NO_TOUGH, OVER_MAX, OVER_PENALTY, QUALITY, RANKS, ROUTES, Route, Step, TIGHT,
 } from './data';
 
@@ -71,12 +71,112 @@ const ROLE: Record<Route, { power: Step; tough: Step }> = {
   beast: { power: 'fit', tough: 'bind' },
 };
 
-export function forge(spec: Spec, uid = 0): Gear {
+export interface ForgeOddsOpts {
+  stepCount?: number;
+  pity?: number;
+  failStreak?: number;
+  safe?: boolean;
+  allMachine?: boolean;
+  avgOverride?: number;
+}
+export interface ForgeOdds {
+  avg: number;
+  eff: number;
+  maxGrade: number;
+  ceilingTip: string;
+  fail: number;
+  grades: number[];
+  cracked: boolean;
+}
+export type RolledOutcome = { failed: true } | { failed: false; grade: number };
+
+export function avgQualityOf(cells: Cell[]) {
+  return cells.length ? cells.reduce((a, c) => a + c.q, 0) / cells.length : 1;
+}
+
+/** 计算本炉的真实出货概率：fail + sum(grades) === 1，显示与摇奖共用同一结果 */
+export function forgeOdds(spec: Pick<Spec, 'kind' | 'route' | 'cells' | 'scores'>, opts: ForgeOddsOpts = {}): ForgeOdds {
+  const list = ROUTES[spec.route].steps.map(s => spec.scores[s]).filter((x): x is number => x !== undefined);
+  const avg = opts.avgOverride ?? (list.length ? list.reduce((a, b) => a + b, 0) / list.length : 75);
+  const mat = mainMaterial(spec.cells);
+  const avgQ = avgQualityOf(spec.cells);
+  const steps = opts.stepCount ?? (list.length || ROUTES[spec.route].steps.length);
+  const cracked = spec.route === 'metal' && spec.scores.quench !== undefined && spec.scores.quench <= 40;
+
+  let maxGrade = 4;
+  let ceilingTip = '稀有工艺，最高可冲传说';
+  if (opts.allMachine) {
+    maxGrade = 2;
+    ceilingTip = '全机器代工稳出货，最高精品（亲手做可冲神器）';
+  } else if (spec.route === 'metal') {
+    if (steps <= 3) {
+      maxGrade = 2;
+      ceilingTip = '未解锁淬火与开刃，最高可出精品';
+    } else if (steps === 4) {
+      if (mat.star >= 2) {
+        maxGrade = 3;
+        ceilingTip = '稀有金属但未开刃，最高可出神器';
+      } else {
+        maxGrade = 2;
+        ceilingTip = '未解锁开刃，1★ 材料最高可出精品';
+      }
+    } else if (mat.star >= 2 || avgQ >= FORGE_ODDS.rareQuality) {
+      maxGrade = 4;
+      ceilingTip = '全工序 + 稀有/极品用料，最高可冲传说';
+    } else {
+      maxGrade = 3;
+      ceilingTip = '五步齐全，最高可冲神器（换二星料或极品成色可冲传说）';
+    }
+  }
+
+  const streak = opts.failStreak ?? 0;
+  let fail = 0;
+  if (!opts.safe && !opts.allMachine && spec.route !== 'gem' && streak < FORGE_ODDS.failStreakSafe) {
+    if (avg < FORGE_ODDS.failZeroAt || cracked) {
+      const baseFail = avg >= FORGE_ODDS.failZeroAt ? 0
+        : avg >= FORGE_ODDS.failMidAt
+          ? ((FORGE_ODDS.failZeroAt - avg) / (FORGE_ODDS.failZeroAt - FORGE_ODDS.failMidAt)) * FORGE_ODDS.failMidRate
+          : FORGE_ODDS.failMidRate + (FORGE_ODDS.failMidAt - avg) * FORGE_ODDS.failSlopeLow;
+      const qAdj = FORGE_ODDS.qualityFail[Math.max(0, Math.min(4, Math.round(avgQ)))];
+      const cAdj = cracked ? FORGE_ODDS.crackFail : 0;
+      fail = clamp(baseFail + qAdj + cAdj, 0, FORGE_ODDS.failMax);
+      if (streak === 1) fail *= FORGE_ODDS.failStreakMult;
+    }
+  }
+
+  const stepOff = spec.route === 'metal' ? (FORGE_ODDS.stepOffset[Math.min(5, Math.max(3, steps))] ?? 0) : 0;
+  const pity = clamp(opts.pity ?? 0, 0, FORGE_ODDS.pityMax);
+  const eff = avg + stepOff + (avgQ - 1) * FORGE_ODDS.qualityStep + pity;
+  const denom = 2 * FORGE_ODDS.sigma * FORGE_ODDS.sigma;
+  const raw = FORGE_ODDS.centers.map((c, i) => (i > maxGrade ? 0 : Math.exp(-((eff - c) ** 2) / denom)));
+  const rawSum = raw.reduce((a, b) => a + b, 0) || 1;
+  let best = 0;
+  for (let i = 1; i < raw.length; i++) if (raw[i] > raw[best]) best = i;
+  const pruned = raw.map((w, i) => (i !== best && w / rawSum < 0.005 ? 0 : w));
+  const sum = pruned.reduce((a, b) => a + b, 0) || 1;
+  const grades = pruned.map(w => (w / sum) * (1 - fail));
+  return { avg, eff, maxGrade, ceilingTip, fail, grades, cracked };
+}
+
+/** 按 forgeOdds 摇出最终结果：炸炉或对应品级 */
+export function rollForgeOutcome(odds: ForgeOdds, rand: () => number): RolledOutcome {
+  let r = rand();
+  if (r < odds.fail) return { failed: true };
+  r -= odds.fail;
+  let last = 0;
+  for (let i = 0; i < odds.grades.length; i++) {
+    if (odds.grades[i] > 0) last = i;
+    if ((r -= odds.grades[i]) < 0) return { failed: false, grade: i };
+  }
+  return { failed: false, grade: last };
+}
+
+export function forge(spec: Spec, uid = 0, forcedGrade?: number): Gear {
   const { scores, kind, route } = spec;
   const base = baseOf(spec);
   const list = ROUTES[route].steps.map(s => scores[s]).filter((x): x is number => x !== undefined);
   const avg = list.reduce((a, b) => a + b, 0) / list.length;
-  const grade = gradeOf(avg);
+  const grade = forcedGrade ?? gradeOf(avg);
   const gm = GRADES[grade].mult;
   const asm = scores.assemble ?? 0;
   const tight = TIGHT.findIndex(t => asm >= t.min);

@@ -57,8 +57,8 @@ export function gearIcon(g: Pick<Gear, 'kind' | 'main' | 'handle' | 'elem' | 'ad
 // ---------- 人物 ----------
 export type Burden = 0 | 1 | 2; // 轻松 / 吃力 / 拖地
 export function heroSvg(id: string, gear: { weapon?: Gear | null; chest?: Gear | null; helmet?: Gear | null } = {}, burden: Burden = 0, cls = '') {
-  const big = id === 'dashi';
-  const skin = '#f2c49a', hair = big ? '#6b3a1e' : '#2f4f7a', cloth = big ? '#a4452f' : '#3f7a5c';
+  const big = id === 'dashi', knight = id === 'ailin';
+  const skin = '#f2c49a', hair = big ? '#6b3a1e' : knight ? '#e8c266' : '#2f4f7a', cloth = big ? '#a4452f' : knight ? '#3c629c' : '#3f7a5c';
   const arm = gear.chest ? MAT[gear.chest.main].color : null, hel = gear.helmet ? MAT[gear.helmet.main].color : null;
   const body = big
     ? `<path d="M44 126l-4 26h16l4-22M80 126l6 26H70l-6-22" fill="#5b4632"/>

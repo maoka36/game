@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GRADES, HEROES, KINDS, LINE, MATERIALS, PITY, QUALITY, STAGES, Step } from '../src/sim/data';
-import { CRACK_AT, Spec, forge, gradeOf, judgeHit, lineAverage, mainMaterial, might, scoreAssemble, scoreHammer, scoreHeat, scoreQuench, slowdown } from '../src/sim/craft';
+import { FORGE_ODDS, GRADES, HEROES, KINDS, LINE, MATERIALS, PITY, QUALITY, STAGES, Step } from '../src/sim/data';
+import { CRACK_AT, Spec, forge, forgeOdds, gradeOf, judgeHit, lineAverage, mainMaterial, might, rollForgeOutcome, scoreAssemble, scoreHammer, scoreHeat, scoreQuench, slowdown } from '../src/sim/craft';
 import { Forge, newSave } from '../src/sim/state';
 import { Cannon } from '../src/sim/cannon';
 import { rng } from './bot';
@@ -104,3 +104,83 @@ describe('废品大炮', () => {
   it('只扣真正打出去的废品', () => { const c = new Cannon(5, rng(2)); expect(c.ownUsed).toBe(0); while (c.ammo.length > 0 && c.state === 'run') { c.fire(0.7, 0.9); c.step(0.5); } expect(c.ownUsed).toBe(5); });
 });
 it('三种装备的步骤都有对应属性', () => { for (const k of Object.keys(KINDS) as (keyof typeof KINDS)[]) { const g = forge({ ...sword(), kind: k, cells: sword().cells.slice(0, KINDS[k].cells) }); expect(g.power).toBeGreaterThan(0); expect(k === 'sword' ? g.crit : g.block).toBeGreaterThan(0); } });
+
+describe('概率锻造', () => {
+  it('开局 3 步工序绝不出神器与传说，人生第一把剑绝不炸炉', () => {
+    const f = new Forge(newSave(), rng(11));
+    const s3 = sword('iron', 1, { heat: 100, hammer: 100, assemble: 95 });
+    const odds = f.oddsOf(s3, ['heat', 'hammer', 'assemble']);
+    expect(odds.maxGrade).toBe(2);
+    expect(odds.fail).toBe(0);
+    expect(odds.grades[3]).toBe(0);
+    expect(odds.grades[4]).toBe(0);
+    for (let i = 0; i < 200; i++) {
+      const r = rollForgeOutcome(odds, rng(i + 1));
+      expect(r.failed).toBe(false);
+      if (!r.failed) expect(r.grade).toBeLessThanOrEqual(2);
+    }
+  });
+  it('五步全开后，1★普通料上限神器，2★稀有或极品成色解锁传说', () => {
+    const f = rich(2); for (const st of [1, 2, 3]) f.win(st);
+    expect(f.oddsOf(sword('steel', 1, all(95))).maxGrade).toBe(3);
+    expect(f.oddsOf(sword('steel', 3, all(95))).maxGrade).toBe(4);
+    expect(f.oddsOf(sword('obsidian', 1, all(95))).maxGrade).toBe(4);
+  });
+  it('显示概率和实际 5 万次摇奖一致', () => {
+    const odds = forgeOdds(sword('steel', 1, all(78)), { stepCount: 5, pity: 0, failStreak: 0 });
+    expect(odds.fail + odds.grades.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6);
+    const r = rng(42), N = 50000;
+    let fails = 0; const counts = [0, 0, 0, 0, 0];
+    for (let i = 0; i < N; i++) {
+      const o = rollForgeOutcome(odds, r);
+      if (o.failed) fails++; else counts[o.grade]++;
+    }
+    expect(Math.abs(fails / N - odds.fail)).toBeLessThan(0.01);
+    for (let i = 0; i < 5; i++) expect(Math.abs(counts[i] / N - odds.grades[i])).toBeLessThan(0.01);
+  });
+  it('手艺越高：炸炉率不升、期望品级严格上升', () => {
+    const expGrade = (score: number) => {
+      const o = forgeOdds(sword('obsidian', 1, all(score)), { stepCount: 5 });
+      const mean = o.grades.reduce((a, p, i) => a + p * i, 0) / (1 - o.fail);
+      return { fail: o.fail, mean };
+    };
+    const low = expGrade(55), mid = expGrade(75), hi = expGrade(95);
+    expect(low.fail).toBeGreaterThan(mid.fail);
+    expect(mid.fail).toBeGreaterThan(hi.fail);
+    expect(hi.fail).toBe(0);
+    expect(hi.mean).toBeGreaterThan(mid.mean);
+    expect(mid.mean).toBeGreaterThan(low.mean);
+  });
+  it('炸炉自动进废料桶、涨炉火保底，且连炸 2 次后下炉必不炸炉', () => {
+    let seed = 1;
+    let exploded = false;
+    while (seed < 200 && !exploded) {
+      const f = new Forge(newSave(), rng(seed++));
+      f.addMat('iron', 1, 60);
+      f.s.crafted = 1; // 跳过首把剑保护
+      const out = f.forgeRoll(sword('iron', 1, { heat: 45, hammer: 45, assemble: 45 }), ['heat', 'hammer', 'assemble']);
+      if (out && !out.ok) {
+        exploded = true;
+        expect(out.scrapGain).toBe(FORGE_ODDS.scrapGain);
+        expect(f.s.scrap).toBe(FORGE_ODDS.scrapGain);
+        expect(f.s.forgePity).toBe(FORGE_ODDS.pityFail);
+        expect(f.s.failStreak).toBe(1);
+        const nextOdds = f.oddsOf(sword('iron', 1, { heat: 45, hammer: 45, assemble: 45 }));
+        expect(nextOdds.fail).toBeLessThan(out.odds.fail);
+        f.s.failStreak = FORGE_ODDS.failStreakSafe;
+        expect(f.oddsOf(sword('iron', 1, { heat: 45, hammer: 45, assemble: 45 })).fail).toBe(0);
+      }
+    }
+    expect(exploded).toBe(true);
+  });
+  it('整块宝石不炸炉；全机器代工不炸炉且上限精品', () => {
+    const f = rich(5); for (const st of [1, 2, 3]) f.win(st);
+    f.s.crafted = 3;
+    const gemSpec: Spec = { kind: 'sword', route: 'gem', cells: [{ mat: 'icecrystal', q: 1 }], scores: { carve: 40, grind: 40, light: 40, assemble: 45 }, handle: 'wood', inlay: null, adds: [] };
+    expect(f.oddsOf(gemSpec).fail).toBe(0);
+    for (const s of ['heat', 'hammer', 'quench', 'grind'] as Step[]) f.s.machines[s] = 2;
+    const autoOdds = f.oddsOf(sword('obsidian', 4, { heat: 85, hammer: 85, quench: 85, grind: 85, assemble: 95 }), ['assemble']);
+    expect(autoOdds.fail).toBe(0);
+    expect(autoOdds.maxGrade).toBe(2);
+  });
+});
