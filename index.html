@@ -2,20 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>妖怪夜市</title>
-<meta name="claude:search" content="妖怪夜市：竖屏网页小游戏，模拟经营加塔防。玩家在街边摆烧烤、冰粉、麻辣烫、臭豆腐、奶茶摊，进货补货，喂饱路过的 Q 版妖怪，撑过七晚并喂饱饕餮。深紫夜色配灯笼暖色，粗描边卡通风。Tower defense and restaurant management game.">
+<title>铁匠铺与讨伐小队</title>
+<meta name="claude:search" content="铁匠铺与讨伐小队：竖屏网页小游戏 demo，锻造加自动闯关。玩家亲手配料、烧火、锻打、淬火、开刃、组装，打出从凡品到传说的剑和胸甲，交给冒险小队去讨伐怪物，带回随机掉落的材料。异世界古城风格，木抽屉和羊皮纸界面。Blacksmith crafting and auto battle game, like a forge tycoon with skill minigames.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<style>
-html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#1b1440 60%,#2f2154);overscroll-behavior:none}
-/* 避开刘海屏和底部手势区 */
-#game{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-canvas{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-#loading{position:fixed;inset:0;display:grid;place-items:center;color:#ffe9b0;font:700 20px "PingFang SC","Microsoft YaHei",sans-serif}
-</style>
 </head>
 <body>
-<div id="game"></div>
-<div id="loading">夜市正在点灯…</div>
+<div id="app"></div>
+<div id="loading">炉子正在生火…</div>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
