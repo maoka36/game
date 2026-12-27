@@ -33,7 +33,10 @@ def grade(rid,a,M,r):
         b=t('banner','crest'); gh=cv2.cvtColor(np.array(Image.open(B+'hall_ink.png').convert('RGB').resize((M.shape[1],M.shape[0]),Image.BOX)),cv2.COLOR_RGB2HSV); g=b&(gh[...,0]>12)&(gh[...,0]<34)&(gh[...,1]>90)&(gh[...,2]>60); g=(cv2.morphologyEx(g.astype('uint8'),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)))>0)&b; ramp(a,g,GOLD); ramp(a,b&~g,NAVY,2,98)   # 哪里是金边哪里是蓝底，听灰模的
         u=t('runner'); g=u&(gh[...,0]>12)&(gh[...,0]<34)&(gh[...,1]>90)&(gh[...,2]>60); ramp(a,g,GOLD[1:]); ramp(a,u&~g,NAVY[:3],2,98); checker(a,M,r)
         cornice(a,M,r)
-    else: a=cv2.cvtColor(L.astype('float32'),cv2.COLOR_LAB2RGB).clip(0,1)*255; ramp(a,t('cutwall'),SOOT)
+    else:   # 后屋：东墙过曝压回奶油色，整体再暖、再亮一点
+        l=L[...,0]; w=t('wall-n','wall-e')&(l>58); L[...,0]=np.where(w,58+(l-58)*.62,l); L[...,1]=np.where(w,L[...,1]*.6+4.5,L[...,1]); L[...,2]=np.where(w,np.minimum(L[...,2]*.9+3,27),L[...,2])
+        d=~w&~t('window-river','cutwall'); L[...,0]=np.where(d,L[...,0]*1.05+2.5,L[...,0]); L[...,1]=np.where(d,L[...,1]*1.1+1,L[...,1]); L[...,2]=np.where(d,L[...,2]*1.1+1,L[...,2])
+        a=cv2.cvtColor(L.astype('float32'),cv2.COLOR_LAB2RGB).clip(0,1)*255; ramp(a,t('cutwall'),SOOT)
     return a
 for rid,r in R.items():
     n=VIEW[rid]; W,Hh=r['size']; p=SRC+n+'.png'; p=p if SRC and os.path.exists(p) else B+n+'_ink.png'; a=np.array(Image.open(p).convert('RGB').resize((W,Hh),Image.BOX)).astype('float32'); a=(a+(a-cv2.GaussianBlur(a,(0,0),.8))*.6).clip(0,255); M=idm(n,W,Hh); a=grade(rid,a,M,r) if SRC and p.startswith(SRC) else a; shape=cv2.morphologyEx((M>0).astype('uint8'),cv2.MORPH_CLOSE,np.ones((5,5)))>0

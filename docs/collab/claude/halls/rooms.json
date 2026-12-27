@@ -391,7 +391,7 @@
   },
   "lamp-backroom": {
    "roomId": "lamp-backroom",
-   "name": "街灯公会 · 面包房后屋",
+   "name": "街灯公会 · 后屋",
    "doorKey": "lamp-guild",
    "spotKey": "lamp-door",
    "worldAnchor": "bakeryBackroom",
@@ -497,6 +497,12 @@
      [158.5, 307.1],
      [141.8, 281.4],
      [69.5, 293.2]
+    ],
+    [
+     [181, 202.5],
+     [253.2, 190.8],
+     [244.6, 177.5],
+     [172.3, 189.2]
     ]
    ],
    "occluders": [

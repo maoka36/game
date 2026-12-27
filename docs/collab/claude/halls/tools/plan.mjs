@@ -37,14 +37,14 @@ const hall = {
   replaceable: ['base', 'occluders', 'greven', 'trader', 'carrier', 'register'], anchors: { stool: H.p(-78, 214), forgeStamp: H.p(-28, 250, 48) }
 };
 const lamp = {
-  roomId: 'lamp-backroom', name: '街灯公会 · 面包房后屋', doorKey: 'lamp-guild', spotKey: 'lamp-door', worldAnchor: 'bakeryBackroom', origin: [1632, -128], size: [352, 352], floorHeight: 0, view: 0.62,
+  roomId: 'lamp-backroom', name: '街灯公会 · 后屋', doorKey: 'lamp-guild', spotKey: 'lamp-door', worldAnchor: 'bakeryBackroom', origin: [1632, -128], size: [352, 352], floorHeight: 0, view: 0.62,
   points: {
     entry: { at: L.p(964, 158), face: 'up' }, exit: { at: L.p(964, 140), r: 34, face: 'down', text: '回巷子' },
     maeve: { at: L.p(958, 214), r: 40, face: 'up', npc: L.p(930, 292), text: '和梅芙说话' }, rack: { at: L.p(1030, 318), r: 44, face: 'up', object: L.p(1037, 345, 70), text: '看巡防剑架' },
     window: { at: L.p(984, 330), r: 28, face: 'up', object: L.p(960, 350, 80), text: '看窗外' }, chair: { at: L.p(926, 178), r: 24, face: 'side', object: L.p(894, 215, 24), text: '看椅子' }
   },
   floor: [L.poly([946, 112], [982, 112], [982, 144], [1066, 144], [1066, 338], [916, 338], [916, 296], [864, 296], [864, 144], [946, 144])],
-  block: [L.rect(846, 918, 290, 350), L.ring(872, 268, 24), L.rect(878, 984, 226, 284), L.rect(876, 914, 196, 234), L.rect(1026, 1086, 152, 270), L.rect(850, 926, 130, 184)],
+  block: [L.rect(846, 918, 290, 350), L.ring(872, 268, 24), L.rect(878, 984, 226, 284), L.rect(876, 914, 196, 234), L.rect(1026, 1086, 152, 270), L.rect(850, 926, 130, 184), L.rect(1012, 1088, 322, 350)],
   occluders: [
     { key: 'table', ids: ['table2'], base: L.base(888, 972, 234) }, { key: 'chair', ids: ['chair'], base: L.base(884, 908, 204) }, { key: 'bench', ids: ['bench-work'], base: L.base(1038, 1074, 160) },
     { key: 'sacks', ids: ['sacks'], base: L.base(858, 918, 148) }, { key: 'stove', ids: ['kettle'], base: L.base(856, 888, 256) }, { key: 'front', ids: ['cutwall', 'door-post'], base: [...L.base(840, 940, 122), ...L.base(988, 1090, 122)] }
