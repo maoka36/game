@@ -14,6 +14,10 @@ import { createJoystickController } from './joystick.js';
 import { WorldEngine } from './world-engine.js';
 import { WorldRenderer } from './renderer.js';
 import { mountLicenseOverlay, mountSimpleInfoSheet } from './overlays.js';
+import { mountBranOverlay, mountNoraOverlay, mountGrevenOverlay, mountLeaWorldOverlay } from './npc-overlays.js';
+import { mountWorldForgeOverlay } from './forge-overlay.js';
+import { mountCounterOverlay } from './counter-overlay.js';
+import { evaluateFeatherOrder } from './pricing.js';
 import { sfx } from '../../audio/sfx.js';
 
 const params = new URLSearchParams(window.location.search);
@@ -106,6 +110,38 @@ function handleInteract(target) {
 
   // Contextual close-up sheets (expanded fully across Batches 2–7!)
   setModalOpen(true);
+  if (target.action === 'open-forge') {
+    mountWorldForgeOverlay(overlayLayer, {
+      onToast: showToast,
+      onClose: closeOverlay,
+      onEquipChanged: () => engine.syncEquippedStats(),
+    });
+    return;
+  }
+  if (target.action === 'open-counter') {
+    mountCounterOverlay(overlayLayer, {
+      onToast: showToast,
+      onClose: closeOverlay,
+      onEquipChanged: () => engine.syncEquippedStats(),
+    });
+    return;
+  }
+  if (target.action === 'talk-bran') {
+    mountBranOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'talk-nora') {
+    mountNoraOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'talk-greven') {
+    mountGrevenOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'talk-lea-world') {
+    mountLeaWorldOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
   if (target.action === 'interact-cart') {
     mutateWorld((st) => { st.westCart.discovered = true; });
     mountSimpleInfoSheet(overlayLayer, {
@@ -159,6 +195,14 @@ function syncHudUI() {
   dockSafeTxt.textContent = s.bag.safeSlot ? `安全格:${s.bag.safeSlot.name}` : '安全格:空';
   document.body.classList.toggle('reduce-flash', !!s.settings.reduceFlash);
 }
+
+// W12: Draw / Sheathe stance button right on top HUD
+document.getElementById('btn-stance')?.addEventListener('click', () => {
+  engine.smithDrawn = !engine.smithDrawn;
+  if (engine.smithDrawn) sfx.drawSword(); else sfx.tap();
+  const b = document.getElementById('btn-stance');
+  if (b) b.textContent = engine.smithDrawn ? '🗡️收剑' : '⚔️拔剑';
+});
 
 // Dock buttons (Bag / Map / Ledger / Settings — closeable, never teleport!)
 document.getElementById('btn-dock-bag')?.addEventListener('click', () => {
@@ -266,6 +310,11 @@ window.__WORLD_TEST__ = {
       licensed: s.smith.licensed,
       smithName: s.smith.name,
       smithGender: s.smith.gender,
+      smithDrawn: engine.smithDrawn,
+      signboardHung: s.smith.signboardHung,
+      bran: { ...s.bran },
+      lea: { ...s.lea },
+      guild: { ...s.guild },
       zone: engine.getZoneTitle(),
       nearby: engine.nearby ? { id: engine.nearby.id, action: engine.nearby.action, label: engine.nearby.label } : null,
       joyActive: joystick.isActive(),
@@ -274,9 +323,13 @@ window.__WORLD_TEST__ = {
       cashCheck: verifyCashInvariant(),
       visited: [...s.map.visited],
       westCart: { ...s.westCart },
+      items: JSON.parse(JSON.stringify(s.items)),
+      receipts: [...s.receipts],
+      materials: { ...s.materials },
       storageOk: isWorldStorageOk(),
       modalOpen,
     };
   },
+  evaluateFeatherOrder,
   getStorageKey: () => WORLD_STORAGE_KEY,
 };
