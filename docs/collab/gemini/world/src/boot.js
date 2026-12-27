@@ -177,6 +177,7 @@ function handleInteract(target) {
   }
   if (target.action === 'open-counter') {
     mountCounterOverlay(overlayLayer, {
+      initialSlipKey: scenery.preferredOrder?.(s),
       onToast: showToast,
       onClose: closeOverlay,
       onEquipChanged: () => engine.syncEquippedStats(),

@@ -5,15 +5,15 @@
 
 import { getWorldState, mutateWorld } from './state.js';
 import { WORLD_REASON_TEXT } from './pricing.js';
-import { getOrderSpecById } from './forge-data.js';
+import { getOrderSpecById, ORDER_SLIPS } from './forge-data.js';
 import { evaluateCraftOrder } from './forge-rules.js';
 import { applyItemDestination, takeSmallGuildDeposit, refundSmallGuildDeposit } from './forge-tx.js';
 import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { sfx } from '../../audio/sfx.js';
 
-export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged }) {
-  let activeSlipKey = 'whiteFeather'; // 'whiteFeather' | 'heavyBreaker' | 'goldCollector' | 'smallGuildBatch'
+export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged, initialSlipKey }) {
+  let activeSlipKey = Object.hasOwn(ORDER_SLIPS, initialSlipKey) ? initialSlipKey : 'whiteFeather';
   let selectedId = null;
   let confirmStep = false;
   let deliverLock = false;

@@ -1,3 +1,4 @@
+import { preferredOrder } from "./orders.js";
 import { installForgeBoard } from './pixel/forge-board.js';
 import boardCss from './pixel/forge-board.css?inline';
 import skinCss from './pixel/forge-skin.css?inline';
@@ -59,6 +60,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
 
   return {
     forgeContext,
+    preferredOrder,
     tap(engine) {
       if (engine.area === 'capital') return district.tap();
       return data.rooms[engine.area] && rooms.tap();

@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { restoreScene, northGate, streetStops, locateStreet, patrolPoint } from './space.js';
@@ -34,4 +34,18 @@ test('out of range city coordinates recover to the shop door on the correct map'
   restoreScene(s, rooms);
   assert.deepEqual(s.location.overworldPos, { x: 895, y: 3430 });
   assert.deepEqual([s.location.x,s.location.y],streetStops.shop);
+});
+
+import { preferredOrder } from './orders.js';
+test('a carried ticket takes precedence over the introduction, which does not settle an order', () => {
+  const guild = { smallOrderAccepted: true, smallOrderDone: false };
+  const s = { social: { smallGuild: guild }, forge: {} };
+  assert.equal(preferredOrder(s), 'smallGuildBatch');
+  s.forge.activeOrderSlip = { slipKey: 'whiteFeather', orderId: 'a' };
+  assert.equal(preferredOrder(s), 'whiteFeather');
+  s.forge.orderStates = { a: 'settled' };
+  assert.equal(preferredOrder(s), 'smallGuildBatch');
+  assert.equal(guild.smallOrderDone, false);
+  guild.smallOrderDone = true;
+  assert.equal(preferredOrder(s), 'whiteFeather');
 });

@@ -1,0 +1,252 @@
+"""Package acceptance via real keys and Chromium touch events. No save writes or teleports."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import argparse, json, shutil, time
+
+src = Path(__file__).resolve().parent.parent
+args = argparse.ArgumentParser()
+args.add_argument("url")
+args.add_argument("--size", default="390x844")
+args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
+args.add_argument("--route", choices=["story","field","trade","wander","saves"], default="story")
+args.add_argument("--chrome", default=shutil.which("chromium"))
+opt = args.parse_args()
+width,height = map(int,opt.size.split("x"))
+out = opt.out/(opt.route+"-"+opt.size)
+out.mkdir(parents=True,exist_ok=True)
+pw = sync_playwright().start()
+browser = pw.chromium.launch(executable_path=opt.chrome, args=["--disable-dev-shm-usage"])
+page = browser.new_page(viewport={"width":width,"height":height}, device_scale_factor=2, has_touch=True)
+cdp = page.context.new_cdp_session(page)
+page.set_default_timeout(6000)
+errors = []
+page.on("pageerror", lambda e: errors.append(e.stack[:400]))
+page.on("console", lambda m: errors.append(m.text[:200]) if m.type=="error" else None)
+page.on("response", lambda r: errors.append(str(r.status)+r.url[:110]) if r.status>=400 else None)
+wait = page.wait_for_timeout
+
+def snap():
+    return page.evaluate("() => __WORLD_TEST__.getSnapshot()")
+
+def record(name):
+    s = snap()
+    log = {k:s[k] for k in ("area","x","y","nearby","decor","gold","door","closeup","cashCheck")}
+    print(json.dumps([name,log],ensure_ascii=False),flush=True)
+    page.screenshot(path=out/(name+".png"),scale="css")
+    assert log["cashCheck"]["ok"] and not errors, errors
+    return s
+
+def drives():
+    def js(file): return (src/file).read_text().replace("export ","")
+    page.evaluate("""() => {
+      const rooms = ("""+js("halls/rooms.json")+""").rooms;
+    """+js("royal/play/scene.js")+"""
+    { const onRoom = (room,x,y)=>room.floor.some(q=>inside(q,x,y))&&!room.block.some(q=>inside(q,x,y));
+    """+js("tests/drive.js")+"\n}}")
+
+def ready():
+    page.wait_for_function("()=>!!window.__WORLD_TEST__ && !document.getElementById('load')")
+    wait(350)
+    assert page.evaluate("()=>__WORLD_TEST__.getStorageKey()")=="forge_world_v01"
+    drives()
+
+def reload():
+    wait(240)
+    before = snap()
+    page.reload()
+    ready()
+    after = snap()
+    for k in ["area","smithName","smithGender","licensed","gold","chapter1","decor"]:
+        assert after[k]==before[k],(k,after[k],before[k])
+    if after["area"]!="overworld":
+        assert abs(before["x"]-after["x"])+abs(before["y"]-after["y"])<3
+
+def tap(selector):
+    page.locator(selector).first.tap()
+    wait(125)
+
+def act(action=None):
+    if action: assert snap()["nearby"]["action"]==action, snap()["nearby"]
+    tap("#btn-ctx-primary")
+    wait(620)
+
+def walk(at,name):
+    result = page.evaluate("a=>typeof a==='string' ? (a==='out'?__OUT__():__IN__(a)):__GO__(a)",at)
+    wait(240)
+    s=record(name)
+    assert result in ("到","出去了"),result
+    return s
+
+def point(tx,ty,tol=12):
+    # A single thumb held on the canvas, correcting course from read-only player feedback.
+    px,py=int(width*.4),int(height*.52)
+    def finger(kind,x=0,y=0):
+        points=[] if kind=="touchEnd" else [{"x":px+x,"y":py+y,"id":0}]
+        cdp.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":points})
+    end=time.monotonic()+7
+    finger("touchStart")
+    try:
+        while time.monotonic()<end:
+            s=snap()
+            dx,dy=tx-s["x"],ty-s["y"]
+            d=(dx*dx+dy*dy)**.5
+            if d<tol: break
+            length=min(55,1.7*d)
+            finger("touchMove",round(dx/d*length),round(dy/d*length))
+            wait(42)
+        else: raise AssertionError(("stuck",s["area"],s["x"],s["y"],tx,ty))
+    finally:
+        finger("touchEnd")
+    wait(225)
+
+def exit_shop():
+    page.keyboard.down("ArrowDown")
+    page.wait_for_function("()=>__WORLD_TEST__.getSnapshot().area==='capital'")
+    page.keyboard.up("ArrowDown")
+    wait(650)
+    record("street")
+
+def counter():
+    point(256,446)
+    act("open-counter")
+
+def trade():
+    counter()
+    tab='[data-slip-tab="smallGuildBatch"]'
+    if opt.route=="story":
+        assert page.locator("#cnt-take-slip").get_attribute("data-take-slip")=="smallGuildBatch"
+    tap(tab)
+    record("slip")
+    tap("#cnt-take-slip")
+    tap("#cnt-close")
+    point(212,416)
+    point(206,369)
+    act("open-forge")
+    record("materials")
+    tap("#wf-start")
+    record("hammer")
+    for i in range(9):
+        tap('[data-seg="%s"]'%(i%3))
+        if i==5:
+            tap("#wf-correct")
+            reload()
+            act("open-forge")
+            record("resumed")
+    tap("#wf-finish")
+    record("stamp")
+    tap("#wf-do-stamp")
+    s=record("sword")
+    sw=next(item for item in s["items"].values() if item["itemId"].startswith("sw-forged-") and item["owner"]=="warehouse")
+    sid=sw["itemId"]
+    tap("#wf-keep-rack")
+    point(218,420)
+    counter()
+    tap(tab)
+    tap('[data-pick-item="'+sid+'"]')
+    tap("#cnt-open-confirm")
+    record("confirm")
+    tap("#cnt-do-deliver")
+    wait(500)
+    record("receipt")
+    tap("#cnt-close")
+    reload()
+    paid=record("paid")
+    rack=paid["roomDisplays"]["byKey"]["lamp-backroom/rack"]
+    assert rack["itemId"]==sid and rack["ledgerId"] and rack["receiptNo"]
+    assert paid["decor"]["rack"]=="delivered" and paid["gold"]>s["gold"]
+    print("receipt",sid,rack["receiptNo"],rack["ledgerId"],flush=True)
+    return sid,paid["gold"]
+
+def story():
+    exit_shop()
+    walk([955,337],"lion")
+    act("hall-enter")
+    walk("greven","greven")
+    act("interact-royal-steps")
+    record("choice")
+    tap("#ch1-greven-firm")
+    reload()
+    assert walk("register","register")["decor"]["register"]=="pencilled"
+    act("hall-look")
+    assert record("record")["closeup"]=="register"
+    page.keyboard.press("e")
+    walk("out","plaza")
+    walk([1194,426],"nora")
+    act("interact-royal-gutter-nora")
+    tap("#ch1-nora-accept")
+    walk([1838,191],"bakery")
+    act("hall-enter")
+    walk("maeve","maeve")
+    act("interact-maeve-bakery")
+    record("trial")
+    tap("#ch1-maeve-accept")
+    reload()
+    assert walk("rack","rack")["decor"]["rack"]=="empty"
+    act("hall-look")
+    assert record("empty")["closeup"]=="rack"
+    page.keyboard.press("e")
+    walk("out","canal")
+    walk([160,370],"home")
+    act("enter-shop")
+    sid,gold=trade()
+    point(216,474)
+    exit_shop()
+    walk([1838,191],"revisit")
+    act("hall-enter")
+    walk("rack","full")
+    act("hall-look")
+    final=record("delivered")
+    assert final["closeup"]=="rack" and final["gold"]==gold
+    assert final["roomDisplays"]["byKey"]["lamp-backroom/rack"]["itemId"]==sid
+
+def field():
+    exit_shop()
+    walk([430,313],"gate")
+    act("go-north")
+    assert record("field")["area"]=="overworld"
+    reload()
+    point(1100,2900,22)
+    point(1100,3010,17)
+    page.keyboard.down("ArrowDown")
+    page.wait_for_function("()=>__WORLD_TEST__.getSnapshot().area==='capital'")
+    page.keyboard.up("ArrowDown")
+    wait(600)
+    reload()
+    walk([160,370],"home")
+    act("enter-shop")
+    assert record("returned")["area"]=="shop"
+
+try:
+    page.goto(opt.url)
+    ready()
+    record("sign")
+    tap('[data-g="1"]')
+    tap("#wlic-stamp")
+    wait(490)
+    record("shop")
+    if opt.route=="trade":
+        point(213,373)
+        point(158,321)
+        point(200,273)
+        point(220,281)
+        record("bran")
+        act("talk-bran")
+        for _ in range(3): tap("#btn-bran-hit")
+        if snap()["modalOpen"]: tap("#ov-close")
+        point(160,321)
+        point(210,370)
+        point(212,420)
+        trade()
+    elif opt.route=="story": story()
+    elif opt.route=="field": field()
+    else: raise ValueError(opt.route)
+    assert not errors,errors
+    print("PASS",opt.route,opt.size)
+except Exception:
+    print(errors,flush=True)
+    page.screenshot(path=out/"failure.png",scale="css")
+    print(page.locator("#overlay-layer button:visible").evaluate_all("els=>els.map(e=>e.id)"),snap()["nearby"])
+    raise
+finally:
+    browser.close()
+    pw.stop()

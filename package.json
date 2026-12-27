@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:capital": "node capital/build.mjs",
-    "test:capital": "node --test capital/*.test.mjs"
+    "test:capital": "vitest run capital"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
