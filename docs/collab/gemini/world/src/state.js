@@ -1,6 +1,6 @@
 // Single-source-of-truth persistent world state (`gemini_world_v1`).
 // STRICT INVARIANTS:
-//   - Only reads/writes `gemini_world_v1` (NEVER touches `forge-squad-v1` or `gemini_feather_proto_v1`).
+//   - Only reads/writes the selected key (default `gemini_world_v1`) (NEVER touches `forge-squad-v1` or `gemini_feather_proto_v1`).
 //   - Graceful fallback on corrupted JSON or blocked `localStorage` (SecurityError).
 //   - Every physical sword/equipment item has unique `itemId`, immutable `creatorId`/`creatorName`/`makerMark`, and single `owner`.
 //   - Every cash movement passes through `recordCash()` so `initialGold + sum(in) - sum(out) === gold`.
@@ -11,7 +11,16 @@ import {
   syncMaterialsView,
 } from './inventory.js';
 
-export const WORLD_STORAGE_KEY = 'gemini_world_v1';
+export let WORLD_STORAGE_KEY = 'gemini_world_v1';
+// Set by the entry point before reading storage. A scene with different coordinate
+// units must never replace a save owned by the original world preview.
+let profileStart;
+export function configureWorldProfile({ storageKey, areas, shopSpawn }) {
+  WORLD_STORAGE_KEY = storageKey;
+  for (const area of areas) VALID_AREAS.add(area);
+  profileStart = shopSpawn;
+}
+
 export const SCHEMA_VERSION = 1;
 
 export function createDefaultWorldState() {
@@ -35,8 +44,8 @@ export function createDefaultWorldState() {
     // Current playable area & coordinates (W03, W05, W09, W28)
     location: {
       area: 'shop', // 'shop' | 'overworld' | 'guild' | 'mine'
-      x: 220,
-      y: 230,
+      x: profileStart?.x ?? 220,
+      y: profileStart?.y ?? 230,
       facing: 1,
       overworldPos: { x: 895, y: 3430 }, // Last overworld position / door return point
       lastReturnDoor: 'shopDoor',

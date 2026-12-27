@@ -38,7 +38,7 @@ import { sfx } from '../../audio/sfx.js';
 
 const SEG_NAMES = ['剑根', '剑腹', '剑尖'];
 
-export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChanged }) {
+export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChanged, forgeContext }) {
   const initState = getWorldState();
   const initActiveSlip = initState.forge.activeOrderSlip && initState.forge.orderStates?.[initState.forge.activeOrderSlip.orderId] !== 'settled'
     ? getOrderSpecById(initState.forge.activeOrderSlip.orderId)
@@ -908,7 +908,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       });
 
       const cv = layerEl.querySelector('#wf-cv');
-      const ctx = cv?.getContext('2d');
+      const ctx = cv && (forgeContext?.(cv) ?? cv.getContext('2d'));
       let lastT = performance.now();
       function tick(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
