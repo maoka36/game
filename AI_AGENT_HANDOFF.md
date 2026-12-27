@@ -1217,3 +1217,7 @@ Codex 使用云环境状态、插件目录、Git 和 shell 核对可用渠道、
   5. **无好感数字叙事与城内小公会生态（F25–F30）**：全界面零好感/羁绊数值；格雷文公会试刀会支持拒绝、落败给线索、首胜 +60 金与 `mithril_light_sword` 且再胜不重奖；铁炉互助会小公会三阶段成长独立于评级；诺拉城卫护臂委托可延后并经三锤完工自然解锁防具与行囊护甲分区；学徒芬恩仅做已掌握常规方禁止偷做隐藏剑；五分流水账本区分进货/工费/赏金/寄售/非现金估值；手记出门钉目标跨重载持久。
   6. **Claude 美术接口、四视口实触与一键回归（F31–F36）**：暴露 `window.__CLAUDE_ART_HOOKS__` v1.0、CSS 主题变量、统一 SVG 注册表与 3 处可跳过非阻塞表现接口（`orderAccept`/`firstDiscovery`/`chapterSignoff`）；覆盖 `320×568`、`375×667`、`390×844`、`844×390` 四视口四键底栏与触屏越界/切后台恢复；验证旧第二轮存档升级迁移、锻造中途草稿重载与坏档降级；提供独立一键脚本 `docs/collab/gemini/world/tests/run-forge-all.mjs`（6/6 全通过）及证据包。
 - **验证边界**：全部浏览器校验基于 macOS 桌面无头 Chromium CDP (`Input.dispatchTouchEvent`)，**未在真实 iOS/Android 手机或 B 站 Toy 容器内测试**；交回 Codex 验收前不合并 `main`。
+
+## Codex · 第三轮后分工（2026-12-27）
+
+按主创授权，以 Git 核对 maoka36/game 的远端分支和 455f6a219867e6d5d0e34f91062645ccc7dbb1d3。读项目规则、玩法、创意、剧情讨论与第二三轮验收，使用独立工作树、Shell 和 Python 整理[协作入口](docs/collab/README.md)、玩家旅程与交接边界。Gemini 返工、Claude 美术分支各自推进。美术方向由主创与 Claude 商定，Codex 复核整合。以前的指派、试算和全绿自报仅作历史参考。本次没有改动游戏行为、正式数值、主线和 main。

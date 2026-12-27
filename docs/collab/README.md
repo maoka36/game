@@ -1,78 +1,13 @@
-# 三方协作试单 · 莉雅要一把单手剑
+# 炉印与远征 · 本轮协作入口
 
-> **当前任务 · 第三轮**　请从 `gemini/forge-research` 读取 [F01–F36](GEMINI_FORGE.md) 与[锻造参考](FORGE_REFERENCE.md)。从第一批开始连续实现和自测，每批推送后继续。下面是过往任务记录。
+两条工作线从已验收的游戏快照 `455f6a219867e6d5d0e34f91062645ccc7dbb1d3` 出发。仓库为 `maoka36/game`。请先确认自己在哪条分支，已有他人提交就先读差异，保留本地工作。若客户端限制写入特定前缀，从指定分支最新提交另开自己的可写分支，交回准确分支名和提交号，不要覆盖原分支。
 
-> **第二轮归档**　[铁匠亲自走到西桥 · 八批 48 项](GEMINI_WORLD.md)，使用 `gemini/world-exploration`。附[首轮复核](codex/GEMINI_REVIEW.md)和[可运行的路网检查](codex/WORLD_CHECKS.md)。以下为首轮协作档案，首轮分支和停工点仅供追溯。
->
-> 给 Gemini 的指令　请获取 maoka36/game 的 gemini/world-exploration 分支，先读 docs/collab/GEMINI_WORLD.md，直接实现 W01–W48。先交可实走的第一批，再逐批测试、提交、推送并继续。不要停在计划、首批或截图，不要改主游戏或合并 main。
-
-**当前顺序**　先由 Gemini 连续完成[六批 24 项任务](GEMINI_TASKS.md)，第一批使用[共用样例](feather.json)。Claude 的任务保留，Gemini 可以独立推进。主游戏规则保持原样，项目所有者决定何时接入。
-
-这次试一笔具体的生意。莉雅左手要拉缰，想用右手拔剑。玩家手里有两把同样精良的剑，应该能看出她愿意买哪把、差在哪里、交货会收到多少钱。
-
-| 负责人 | 本轮交付 | 独立目录 | 谁来验 |
+| 谁 | 本轮分支 | 打开该分支后先读 | 本轮产物 |
 |---|---|---|---|
-| Codex | 核对现状、准备样例、比较两边结果、列出接入改动和风险 | 本目录下的 README、feather.json 和 codex/ | Claude 复核样例，用户看试玩效果 |
-| Gemini | 从白羽小票到西桥回访的独立试玩、可复用美术与交互 | gemini/ | Codex 复测手机操作，Claude 后续核对规则 |
-| Claude | 独立的验收函数、自动测试和经济核对 | claude/ | Gemini 对照拒收提示，Codex 复跑测试 |
+| Gemini | [gemini/forge-rework](https://github.com/maoka36/game/tree/gemini/forge-rework) | [GEMINI_REWORK.md](https://github.com/maoka36/game/blob/gemini/forge-rework/docs/collab/GEMINI_REWORK.md) | 修复游戏行为、接通真实数据、补反例测试 |
+| Claude | [claude/art-direction](https://github.com/maoka36/game/tree/claude/art-direction) | [CLAUDE_ART.md](https://github.com/maoka36/game/blob/claude/art-direction/docs/collab/CLAUDE_ART.md) | 和主创一起选方向，做可体验、可复用的美术与交互 |
+| Codex | 两条线各自交回后 | 以两个提交 SHA 分别复核 | 验收规则和视觉、接线、解决冲突、整体验收 |
 
-## 可复制的开工指令
+[玩家旅程与交接约定](ROUND4_CONTEXT.md)是共同背景。各自在自己的分支工作即可，不必等另一方开工。请用中文与主创交流。主创保留具体风格、剧情、平衡和正式开发顺序的决定权。
 
-**给 Gemini**
-
-> 请在 maoka36/game 的 gemini/feather-ui 分支读取 docs/collab/GEMINI_TASKS.md。从第一项未完成的任务开始，连续实现到 G24，每批验收、记录并推送本分支后继续。不等 Claude，不改主游戏，不合并 main。
-
-**给 Claude**
-
-> 请从 maoka36/game 的 codex/ai-collab 分支读取 docs/collab/README.md，在独立分支 claude/feather-rules 完成 Claude 任务。独立核算共用的 8 个样例，交回验收函数、测试结果、经济核对、分支和提交号。不要修改主游戏或合并到 main。
-
-**交回 Codex**
-
-> 请核查 maoka36/game 的 gemini/feather-ui 和 claude/feather-rules，对照 codex/ai-collab 中的白羽订单逐例验收，列出差异和整合建议。先报告检查结果，保留原分支。
-
-## Git 版本约定
-
-白羽订单共用[起点提交 9e19e73](https://github.com/maoka36/game/commit/9e19e7398597a0a9aaaa3737c56f7539607d26c4)。它在主线 `aca926a` 上增加了任务单和八个样例。后续说明可以继续更新，验收仍以这份样例为准。
-
-- **开工**　各自获取协作分支。Gemini 使用已含任务单的 `gemini/feather-ui`。如分支尚未创建，从最新 `codex/ai-collab` 创建。其他已有工作可继续沿用，先用 `git merge-base --is-ancestor 9e19e73 HEAD` 检查是否包含起点。保留未提交的工作。
-- **交付**　每次提交只做一件事。将分支推送到仓库后，附上分支名、`git rev-parse HEAD` 输出和测试结果。用 `git diff --stat 9e19e73...HEAD` 自查改动范围。修订追加提交，便于对照两次结果。
-- **验收**　Codex 按交回的两个提交号在独立分支验证，记录输入提交、整合提交和测试结果。由用户决定是否合入 `main`。
-- **发布与撤回**　正式版本用带注释的 Git 标签标记通过验收的提交，版本号与发布包一致。撤回共享改动时用 `git revert` 创建反向提交，保留历史。游戏存档另行备份。
-
-## 如何并行
-
-1. 先读根目录 [AGENTS.md](../../AGENTS.md) 和 [CLAUDE.md](../../CLAUDE.md)，按约定读[创意档案](../IDEA.md)摘要、第 06、07、13、15 节、[交接记录](../../AI_AGENT_HANDOFF.md)和[玩法设计](../玩法设计.md)。现有实现见 [公会交单](../../src/sim/state.ts) 和 [选货界面](../../src/ui/app.ts)。
-2. 按上方 Git 约定分支工作，建议用 `gemini/feather-ui` 与 `claude/feather-rules`。发现基线不一致就先对照差异。
-3. 两方先各自用样例工作，无须等待对方。仅在各自目录写成果。项目要求的交接记录在各自分支文末追加并标明角色，整合时由 Codex 依次保留双方记录。需要调整样例时先写明理由和反例。此轮不改主程序、正式数值、存档或依赖。
-4. 各自交回分支名、提交号或补丁、复现方法、实际结果和遗留问题。只读仓库也可交补丁。能看到对方交付后，先复核再提出问题，由原作者修改。用户指定整合后，Codex 读取两份结果并验证。分支不会自动唤醒其他会话。
-
-## 共同规则与样例
-
-本轮沿用创意档案第 07 节的**试算值**。现有随机订单按种类、主材星级和品级验收。下表只用于这张新手定制单。
-
-| 条件 | 试单处理 |
-|---|---|
-| 闲置单手剑，重量不超过 12，精钢至少 2 份 | 基础款 126 金。首单不设品级门槛 |
-| 达标且配皮缠柄 | 另加 12 金。木柄仍能交付 |
-| 已穿戴、已预留或已经交付 | 禁止再次交货，预览金额为 0 |
-| 太重、钢不足或种类不符 | 显示具体原因，保留原物 |
-
-使用 [feather.json](feather.json) 的 `order` 和每个 `cases[].item` 做输入。`expected` 仅供预览与断言。所有样例相互独立，重量为成品重量。第一轮用简化快照，接入时由 Codex 从装备和订单记录读取真实状态。预览不扣料、不改库存、不发钱。
-
-### Gemini · 手机界面
-
-交付 `docs/collab/gemini/index.html` 和必要的本地资源。用现有画风做四行小票、可点选的候选装备、拒收理由、基础款与小费、确认和取消。可直接用样例预期值驱动画面，标明模拟交付。保留一处 `renderPreview(order, item, result)` 入口，方便接入实际计算。不要复制一套计价公式。
-
-在仓库根目录运行 `npm run dev`，访问开发服务的 `/docs/collab/gemini/index.html`。通过相对路径加载样例。检查 320×568 和 390×844 两种竖屏。换剑后金额、原因、可操作状态同步更新，取消能返回原选择。交回截图或无法实测的原因。
-
-### Claude · 规则与经济
-
-在 `docs/collab/claude/evaluate.mjs` 导出纯函数 `evaluate(order, item)`，返回与 `expected` 同结构的对象。使用 Node 内置测试，根目录运行 `node --test docs/collab/claude/evaluate.test.mjs`。遍历样例，另测改报价、改重量上限、重复调用和输入不变。遇到多项不符时依次判断状态、种类、重量、精钢。不得按样例编号返回答案。
-
-复算两钢八铁与六钢四铁的材料估值。说明皮缠柄何时能买、一次解锁和每单成本的区别。指出一处可能让玩家误解价格或误交装备的地方。用独立说明记录建议，保留现有定价。
-
-### Codex · 复核与接入
-
-收到成果后，逐例对照规则返回值、屏幕报价和可点击状态。重点看普通木柄剑能否交货、超重的好剑能否留给布兰、已经售出的旧剑能否再次交付。提交一张差异表，列出复现步骤与负责方。
-
-如用户决定接入主程序，由 Codex 统一处理选货、结算、存档和正式文档。先解决背包重复归属和部分拾取丢失。验证交货、取消、重复点击、读档回城与西桥回访，核对旧档不丢装备，运行 `npm test` 和 `npm run build`。预览样例通过不能证明真实结算已修复。
+**上一轮已经结束。** [旧派工记录](ROUND1_TO_3.md)、旧分支名、阶段停工点、给 Claude 的经济核对任务、旧图与旧画风设想均仅供追溯。此前的全绿自报不能代替实玩验收。当前许可是独立原型的返工与美术探索。不要向 main、另一方或历史分支写入，不合并、不部署、不清库。
