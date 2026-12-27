@@ -12,9 +12,11 @@ for n in ('square','quay','bakery'):
     if os.path.exists(RAW+n+'.png'): s=(SCENES[n]['w'],SCENES[n]['h']); A[n]=down(Image.open(RAW+n+'.png'),s); I[n]=idmap(n,s)
 FAR={0}|{ids[k] for k in ids if k in ('river','bridge','far-bank','clock-tower','quay-ground','quay-wall','lamp-quay','lamp-trail','boat','quay-gutter')}
 def soft(m,e=2): m=cv2.erode(m.astype('uint8'),np.ones((e*2+1,e*2+1)),borderValue=1).astype('float32'); return cv2.GaussianBlur(m,(0,0),1.2)[...,None]
+def teal(n,hw): c=np.array(Image.open(B+n+'_color.png').convert('RGB').resize(hw[::-1],0)).astype(int); return (c[...,1]-c[...,0]>14)&(c[...,1]>c[...,0]*1.4)&(c[...,1]>c[...,2]*.75)
 def grade(n,a):   # 石头收一点紫，旗和盾底回到藏蓝
     L=cv2.cvtColor(a.astype('float32')/255,cv2.COLOR_RGB2LAB); g=I[n]; stone=np.isin(g,[v for k,v in ids.items() if k in STONE]); m=cv2.GaussianBlur(stone.astype('float32'),(0,0),1); L[...,1]-=m*np.clip(L[...,1],0,20)*.45; L[...,2]+=m*4.5; L[...,0]*=1-m*.06
-    b=cv2.GaussianBlur(np.isin(g,[ids['guild-banner'],ids['guild-crest']]).astype('float32'),(0,0),.7)*(L[...,2]<12); t=np.stack([np.clip((L[...,0]-14)*.52+8,7,52),4+0*L[...,0],-31+0*L[...,0]],-1); L=L*(1-b[...,None]*.8)+t.astype('float32')*b[...,None]*.8
+    b=cv2.GaussianBlur(np.isin(g,[ids['guild-banner'],ids['guild-crest']]).astype('float32'),(0,0),.7)*(L[...,2]<12); t=np.stack([np.clip((L[...,0]-14)*.52+8,7,52),9+0*L[...,0],-33+0*L[...,0]],-1); L=L*(1-b[...,None]*.8)+t.astype('float32')*b[...,None]*.8
+    c=cv2.GaussianBlur((np.isin(g,[ids[k] for k in ('lamp-trail','lamp-guild','guide-post')])&teal(n,g.shape)).astype('float32'),(0,0),.6)*np.clip((6-L[...,2])/10,0,1)*np.clip((L[...,0]-22)/12,0,1); L[...,1]+=(-24-L[...,1])*c*.85; L[...,2]+=(-3-L[...,2])*c*.85   # 青绿铜帽：街灯公会的记号
     return cv2.cvtColor(L.astype('float32'),cv2.COLOR_LAB2RGB).clip(0,1)*255
 STONE=('ground','gutter','stairs','guild-center','guild-wing','guild-tower','arch','arch-room','quay-ground','quay-wall','bridge','lane-ground','fountain','cut','guild-back')
 for n in A: A[n]=grade(n,A[n])
@@ -38,7 +40,7 @@ if 'quay' in A and 'bakery' in A:   # 64 像素重叠带渐变
 GROUP=lambda t:'far' if t in ('sky','river','far-bank','clock-tower','bridge','boat') else 'ground' if t.endswith('ground') or 'gutter' in t or t=='stairs' else 'sign' if t in('guild-crest','guild-banner','lamp-sign','awning') else 'front' if t in ('house-west','notice-board','lamp-square','lion','fountain','bench','arch','lamp-quay','lamp-trail','guide-post','lamp-guild','yard','lantern-row') else 'building'
 os.makedirs(O+'scenes',exist_ok=True); os.makedirs(O+'layers',exist_ok=True); info={}
 for n,a in A.items():
-    h,w=a.shape[:2]; q=quant(a.clip(0,255).reshape(-1,3),200).reshape(h,w,3); Image.fromarray(q).quantize(256,dither=0).save(O+f'scenes/{n}.png',optimize=True)
+    h,w=a.shape[:2]; z=I[n]==0; q=a.clip(0,255); q[z]=quant(q[z],72); q[~z]=quant(q[~z],180); q=q.astype('uint8'); Image.fromarray(q).quantize(256,dither=0).save(O+f'scenes/{n}.png',optimize=True)
     g=np.vectorize(lambda v:['far','ground','building','front','sign'].index(GROUP(name.get(v,'sky'))))(I[n]); info[n]={}
     for i,l in enumerate(['far','ground','building','front','sign']):
         m=g==i
