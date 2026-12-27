@@ -12,10 +12,19 @@
 
 ### 出单快照
 
-- Gemini `gemini/world-continuity` 在出单时为 `f6f6297adc281f19b584a776c4a4d84a2e655fc2`。已有王都街区、第一章、存读保护相关提交。用户确认仍在开发。仅作接口依据，上轮最终 SHA 和验收结论均待定。
+- Gemini `gemini/world-continuity` 在出单时为 `f6f6297adc281f19b584a776c4a4d84a2e655fc2`。已有王都街区、第一章、存读保护相关提交。该快照仅作出单记录，最终交付见下。
 - Claude `claude/art-direction` 当前参考为 `eee038a59496d6ee317d0e01722aa970c7702139`。第六轮王都样片、街区 JSON 和连帧已看过，静态通路曾核对。此前尚未由 Codex 在可用浏览器中完整试玩。
 - 下一轮独立任务与相同的 ROOMS.md 已在 GitHub 逐文件读回，两个任务分支相较出单基线各仅新增两份 Markdown。旧工作分支、main、游戏代码、存档和资源均未由 P00 修改。没有在 P00 运行游戏测试。
 
 ### 本阶段结果
 
-Claude 可立即启动，Gemini 排在上轮之后。两室共用交接表把点位和显示状态分开，Claude 可以先画，Gemini 可以先用占位场景验证。Codex 后续承担存档兼容、地图衔接、整合与实机验收。
+Claude 和 Gemini 均可独立工作。两室共用交接表把点位和显示状态分开，Claude 可以先画，Gemini 可以先用占位场景验证。Codex 后续承担存档兼容、地图衔接、整合与实机验收。
+
+### Gemini 上轮交付与最小启动检查
+
+[上轮报告](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/CONTINUITY_PROGRESS.md) · [独立试玩包](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/world-continuity-preview.zip) · [新任务](https://github.com/maoka36/game/blob/1bb2a2db0cbc1278978dc884b80ed8d5d9b23859/docs/collab/p00/GEMINI.md)
+
+- 用户报 19% 并确认上轮完成。原分支交付 `24d58a8de96c93366249ab941bce0687c528e125` 与 Gemini 报告的受测版本 `0cdfac780cbc599abe05a4faaac598e41772fa29` 相差一次提交，只有报告、交接、测试说明与 ZIP。Gemini 自报十阶段回归通过，Codex 未复跑全套。
+- Gemini 新任务分支 `1bb2a2db0cbc1278978dc884b80ed8d5d9b23859` 已包含完整交付和原任务单历史。GitHub 对比相较上轮只新增 GEMINI.md 与 ROOMS.md。两个分支不必再次合并。未启动外部模型。
+- 下载原包并校验 Git 对象、ZIP 完整性、文件列表和 SHA-256 `3a96f416d84bb543dd5929b0ca4ddb45a0760fdde2805e26568ab77cb16e7afd`。在隔离浏览器用 Chromium 390×844 触摸模拟，通过本机 HTTP 子目录打开、盖章、刷新后保持开业、画布可见。该检查独立运行退出码 0，无页面异常。另测 file:// 被当前浏览器策略阻止，未确认直接双击、真机或平台适配。
+- 后续独立验收查旧档保护、交剑账本、实际走到西桥与东矿、重载冷却和两次重生。报告指出野外相邻敌人偶尔一同被击杀。固定同一版本，分别记录单杀和双杀结果，避免把偶发双杀误记成读档复活。
