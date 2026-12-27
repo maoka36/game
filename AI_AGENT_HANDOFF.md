@@ -1258,3 +1258,21 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **工具**：WebSearch、连接器查询、Shell、Python（torch、diffusers、onnxruntime、OpenCV、Pillow）、Vite、Playwright Chromium、Git、claude.ai 私有页面。
 - **验证**：四种视口、跳过、自动收起、其他委托、减弱动态，均通过，无脚本错误。未做真机测试；主工程未改，未跑主工程测试。
 - **待确认**：画风；是否接受 AI 生成素材及平台标注要求。
+
+## Claude · 美术第四轮：全游戏改精细像素风，先做铁匠铺（2026-12-27，分支 `claude/art-direction`）
+
+- **主创决定**：看过第三轮演示后，整个游戏改用像素风格表达；人物和场景都要精细，否则没有意义；把现有演示的人物和模型全部换掉，做一个新试样，看过再定下一步。前三轮画风作废，世界观和人物外貌设定不变。
+- **做了什么**：新增 `docs/collab/claude/pixel/`。
+  - `pixel-shop.js` + `shop-scene.js`：448×560 像素铺子，替换 `WorldRenderer.renderInterior('shop')`、`resize` 和 `WorldEngine.stepInterior`（仅 shop）；多边形地面与障碍、家具前后遮挡、镜头跟随、炉火、火星、窗光、浮尘、呼吸、眨眼、芬恩抡锤。莱恩有正、背、侧行走帧。
+  - `pixel-forge.js`：接管 `#wf-cv` 的绘图指令，用同样的轮廓、火温、火花重画成像素。
+  - `pixel-sword.js`：五档剑和燕返剑型，走 `registerPatternRenderer`。
+  - `pixel-card.js`：莉雅接单演出，走 `registerPresentationHook('orderAccept')`。
+  - `pixel-ui.css`、`pixel-icons.js`：界面皮肤、手工 16×16 图标替换系统表情；字体为 Fusion Pixel 12px 子集（OFL-1.1）。
+  - `main.js`、`build.mjs`、`index.html`：演示入口、打包脚本、单文件成品。`tools/`：原图、提示词、像素化脚本。
+- **素材**：本机 CPU 运行 FLUX.2 klein 4B（Apache-2.0）出场景和人物底图，再用脚本缩小、限色、描边。生成时没有外传项目内容。墙上的剑、莉雅的单侧辫子和白羽、行走过渡帧做过修正。
+- **没有动**：Gemini 的文件、玩法、数值、存档结构、主工程。铺内走动速度和碰撞形状随新场景重做，属于画面侧。
+- **请 Gemini / Codex 注意**：接入时别带 `main.js`（它会关掉通往街上的门、用内存存档）。`INTERIORS.shop` 的互动点坐标会在运行时被改写成新背景的像素坐标。新增文案若有新字，要重做字体子集。
+- **没做**：街道、野外、公会、矿场、战斗；艾拉只有站姿；布兰离店是站姿平移；地图面板的路线图仍是矢量图。
+- **工具**：Shell、Python（torch、diffusers、OpenCV、Pillow、fontTools）、Vite、Playwright Chromium、Git、claude.ai 私有页面。
+- **验证**：见 `ART_PROGRESS.md` 第四轮。未做真机测试，未跑主工程测试。
+- **待确认**：像素效果；铺开顺序；是否接受 AI 生成素材及平台标注要求。
