@@ -491,9 +491,11 @@ export class WorldEngine {
   }
 
   stepOverworld(dt, joyVec, s) {
-    // Drive the REAL WorldSim with the joystick vector!
-    this.sim.moveX = joyVec.x;
-    this.sim.moveY = joyVec.y;
+    // Drive the REAL WorldSim with the joystick vector (brief 0.22s settle right after crossing a doorway
+    // so held exit drags do not lurch the player 40px past the threshold before the thumb releases!)
+    const transitionSettle = this.doorCooldown > 0.33;
+    this.sim.moveX = transitionSettle ? 0 : joyVec.x;
+    this.sim.moveY = transitionSettle ? 0 : joyVec.y;
     // Keep roaming wild mobs just outside the West Bridge cart story encounter while the bridge wolf fight is active
     if (this.cartEvent.active) {
       for (const e of this.sim.ents) {
