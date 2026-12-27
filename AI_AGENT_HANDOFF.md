@@ -1291,6 +1291,7 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **布兰同行**：已在街上点过「邀布兰同行护路」，会跟随、避让、进巷子。
 - **字体**：≤、≥、− 不在 Fusion Pixel 里，仍回退到系统字体。
 - **提交**：美术内容 `dc202da`，已推送 `claude/art-direction`；私有可玩页面已更新到同一版。
+- **仓库清理**：`tools/.gitignore` 忽略 Python 缓存 `__pycache__/`，并把上一轮误提交的一个缓存文件移出版本管理。
 - **没有动**：玩法、数值、存档结构、Gemini 目录、正式入口、`main`。
 - **请 Codex 看**：`docs/collab/claude/pixel/street/README.md` 末尾的场景数据和未接入项。街角替换了 `renderOverworld` 的画面和街面碰撞，引擎位置、门点、进店仍走原流程。
 - **素材**：本机 CPU 运行 FLUX.2 klein 4B 出底图，作业在 `tools/jobs/`，原图在 `tools/raw/`；其余由脚本拆件、摆姿势、限色、描边。没有外传项目内容。
