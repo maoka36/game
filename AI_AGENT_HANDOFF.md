@@ -1229,3 +1229,19 @@ Codex 在 gemini/forge-rework 放入 [R01–R24](https://github.com/maoka36/game
 ### Claude · 开放美术委托
 
 Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.com/maoka36/game/blob/claude/art-direction/docs/collab/CLAUDE_ART.md)，从剧情联编草案摘取人物、势力和章节供创作参考，用 Python 按同一 itemId 核对新档的出炉、售后、护车和返修，附六张未改动截图和精简作品数据。美术方向未定。请与主创讨论后展开，保留创作判断与可复用资产，Codex 负责最终整合。此单取代旧的 Claude 经济核对分工。
+
+---
+
+## 18. Gemini 第三轮返工交付 · 让每一份料、每一把剑和每一笔钱都能对上（R01–R24，分支 `gemini/forge-rework`）
+
+> **边界与数据声明**：本节记录 Gemini 在分支 `gemini/forge-rework`（基线 `58df22b75bbbd4d5fddeaa3fedc844560442bab3`）上按 `docs/collab/GEMINI_REWORK.md` 连续完成的六批 24 项返工（`R01–R24`）。全部改动集中于 `docs/collab/gemini/world/` 与本交接记录；主程序 `src/`、`tests/`、`package.json`、`index.html`、第一轮入口、`docs/collab/feather.json`、`docs/collab/world-routes.json`、`docs/collab/codex/` 与正式存档 `forge-squad-v1` 均**零改动**。全部数值仍为试玩模拟数据，不代 Codex 签最终验收。
+
+- **被测代码 SHA**：本地 `fb62402a9d9492568cf14ef6f555ee48ddab6d4f`（远端同步 `77b13936a5f1bf92d3cfb897c46ba0ef22e86620`），详细进度、R14 对比表、R21 旧脚本合法前置说明与最短试玩路径见 `docs/collab/gemini/world/REWORK_PROGRESS.md`。
+- **六批核心修复（R01–R24）**：
+  1. **交易与订单守恒（R01–R04）**：抽出 `src/forge-tx.js` 单一原子压印与去向层，彻底杜绝零料负截零、零锤压印和重复处置；按 `orderId` 与精确有理数 `steelTwelfths` 统一白羽/合金票判定（`docs/collab/codex/rework/order-check.mjs` 由 42/43 升至 **43/43 exit 0**，新档真采羽钢实收 138 金）；分离 `buyerId`/`buyerOrg`/`wielderId`（塞文记 `sold:savin`、已结清票撤离炉前）。
+  2. **单一库存与野外/经营同步（R05–R08）**：建立 `src/inventory.js`（`warehouseMaterials` + `bag` 互斥单一事实源），将 `WorldSim` 野外击敌拾钱/矿/剑同步入玩家账本与物品表；双满包下米拉铜扣暂存待领、矿洞溢出双矿可拾且保留塌石伤害、商驿满包随身拒扣 0 金与直运仓分流、两批 84 金 FIFO 单笔复购准确计 42 金成本；学徒芬恩补齐已掌握常规钢剑门槛与防连点锁。
+  3. **续打、坏档容错与新手节奏（R09–R12）**：完整持久化半炉 `draftState`（含柄/留脊/内折/淬火/开刃，失焦取消蓄力且无离线降温）；`sanitizeWorldState` 无崩溃修复 `bag.slots:null` 等受损字段并保住余额/作品/旧护臂；锁格冲突弹三选保护与完整预设；清除新档手记与传闻全部开局泄题，实装简易校刃改旧剑与淬火→开刃两段式开放。
+  4. **实战统一、作品随人与实走归因（R13–R16）**：永久包装 `WorldSim.syncSquad` 并把大地图/西桥/试刀全部并入 `computeWielderCombatProfile` 与 `computeLiveStrikeDamage`（修复艾拉出店变大石 40 攻、西桥写死姓名伤害）；修正开刃锐角斜率兑现薄刃维护取舍并输出 3 人 × 3 剑 12s/90s 全表；升级 `window.__CLAUDE_ART_HOOKS__` 至 **v1.1**（接入大地图/室内统一 Canvas 武器渲染器 `registerCanvasWeaponRenderer` 与 `world.css` 主题变量消费）；补齐室内障碍物 LOS、移除莉雅 280px 瞬移与 `riverInn` 误标、阻断远程面板断绳、强化风车/西向狼旗前后对比。
+  5. **真实事件、三段式小公会与普通开敌双路线（R17–R20）**：西桥通车即刻写入个人经历与组织贡献并触发莉雅/布兰/米拉/诺拉/格雷文次日反应（全界面零好感数字）；拆实「铁炉互助会」三段成长（首批单 → Tier 1 真实 35 金订金预收/退还/余款抵扣续单 → Tier 2 开启格雷文/柜台可接可推辞的大公会合作试单 → Tier 3，与角色评级独立）；普通开敌下将 1 阶头领 `wolf_rider` 从西桥粮车旁顺移至西北林地 `(340,2560)` 消除交谈夹击，全流程跑通双路线普通开敌新档。
+  6. **防竞态回归、四视口/性能采样与干净副本全测（R21–R24）**：消除空闲 0.6s 自动写档竞态（`check-batch3.mjs` 连跑 3/3 全绿）；修复 `375×667` 过场横幅遮挡关闭键与 `skipAnim` 残留；新增 `run-rework-all.mjs` 总入口，在独立干净工作树实测全通：**`npm test` 37/37**、**`npm run build` 0 错**、**`order-check.mjs` 43/43**、**`run-rework-all.mjs` 7/7（含开真敌）**、**`run-forge-all.mjs` 6/6**、**`run-all.mjs` 9/9（含首轮 8/8）**。
+- **未测边界与留待定案项**：全部触控与切后台校验基于 macOS 桌面无头 Chromium CDP 模拟（已区分模拟失焦/visibilitychange 与实体系统切后台），**未在实体 iOS/Android 手机或 B 站 Toy 容器内测试**；断绳后败退奖励规则与试刀会 `680` 门槛保留现行实现供主创定案。

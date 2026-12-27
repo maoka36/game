@@ -1,0 +1,57 @@
+{
+  "executedAt": "2026-12-27T12:36:00.890Z",
+  "envLabel": "darwin 24.5.0 (arm64) · Node v24.22.3",
+  "passed": 7,
+  "failed": 0,
+  "summary": [
+    {
+      "id": "Order-Check-43",
+      "label": "Codex 43-case Alloy & Order Rule Matrix",
+      "pass": true,
+      "ms": 45,
+      "exitCode": 0
+    },
+    {
+      "id": "Rework-B1-R01-R04",
+      "label": "Block 0-Mat/0-Hit Exploits, Atomic Commit, Exact Rational Alloy & Order Lifecycle",
+      "pass": true,
+      "ms": 103872,
+      "exitCode": 0
+    },
+    {
+      "id": "Rework-B2-R05-R08",
+      "label": "Single Inventory/Wild Loot (LIVE Enemies), Full-Bag Conservation, FIFO Caravan & Finn Mastery",
+      "pass": true,
+      "ms": 68252,
+      "exitCode": 0
+    },
+    {
+      "id": "Rework-B3-R09-R12",
+      "label": "Mid-Forge Full Resume, Corrupted Save Sanitizer, Lock Protection & Spoiler-Free Onboarding",
+      "pass": true,
+      "ms": 46105,
+      "exitCode": 0
+    },
+    {
+      "id": "Rework-B4-R13-R16",
+      "label": "Unified Live/Sparring Combat (LIVE Enemies), 3x3 12s/90s Matrix, Canvas/CSS Hooks & Real-Walk Attribution",
+      "pass": true,
+      "ms": 70661,
+      "exitCode": 0
+    },
+    {
+      "id": "Rework-B5-R17-R20",
+      "label": "Real-Event Reactions, 3-Stage Small Guild Growth, Right to Pause & Dual LIVE-Enemy Fresh Routes",
+      "pass": true,
+      "ms": 163318,
+      "exitCode": 0
+    },
+    {
+      "id": "Rework-B6-R22",
+      "label": "4 Viewports Touch, Drag/2nd-Finger/Cancel, Settings Real Behavior, J1-J4 (LIVE Enemies) & Perf Sampling",
+      "pass": true,
+      "ms": 71356,
+      "exitCode": 0
+    }
+  ]
+}

@@ -8,6 +8,15 @@
 npx vite --host --port 5181 --strictPort
 ```
 
+### 1.0 第四轮返工总入口（R01–R24，7 组一键复测，含普通开敌无参数入口）
+
+```bash
+WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
+node docs/collab/gemini/world/tests/run-rework-all.mjs
+```
+
+（内部按序执行 `docs/collab/codex/rework/order-check.mjs` 43/43 + `check-rework-b1..b6.mjs`，其中 B2/B4/B5/B6 均使用**不带 `?noEnemies=1`** 的默认开真敌入口，结果写入 `evidence/rework-summary-report.json` 与 `evidence/rework-b6-report.json`，任一失败返回非零退出码。）
+
 ### 1.1 第三轮锻造研究与配方发现套件（F01–F36，6 组一键复测）
 
 另开终端执行（失败返回非零退出码，结果写入 `evidence/forge-summary-report.json`）：
@@ -43,6 +52,13 @@ node docs/collab/gemini/art/export-svgs.mjs
 
 | 脚本 | 覆盖编号 | 实测内容 |
 |---|---|---|
+| `run-rework-all.mjs` | R01–R24 | 返工总入口：串行运行 `order-check.mjs`（43/43）与 `check-rework-b1..b6.mjs`（含普通开敌实测） |
+| `check-rework-b1.mjs` | R01–R04 | 零黄金与零锤压印拦截、原子压印与两步寄售确认、精确有理数羽钢 138 金柜台实收、商驿买够 10 金交付塞文 `sold:savin`（580 金）与结清票撤离炉前 |
+| `check-rework-b2.mjs` | R05–R08 | 开真敌野外击敌拾钱/矿/剑同步入账、仓库+行囊互斥消耗（矿洞 4 秘银造燕返归 0）、双满包铜扣待领与洞内溢出拾取/血量重载保留、商驿满包拒扣与两批 84 金 FIFO 单笔 42 金成本、芬恩熟方门槛与防连点 |
+| `check-rework-b3.mjs` | R09–R12 | 半炉 55% 全状态（柄/留脊/内折/淬火/开刃）重载续打、失焦取消蓄力不离线降温、`bag.slots:null` 错型档零崩溃保资产、锁格冲突三选与撤回、新档四页零泄题、简易校刃实改旧剑、淬火→开刃两段式教学 |
+| `check-rework-b4.mjs` | R13–R16 | 开真敌艾拉穿戴 `sw-shelf-pref` 出店/遭遇/重载统一战斗数值、同坯对照与 3 人 × 3 剑（12s/90s）全表、Claude CSS 主题实消费与 `swallow_return` Canvas 渲染器实调用、室内柜台背面 LOS 拦截、莉雅无瞬移、面板远程断绳拦截、过桥不误标河湾已到访、布兰护车零莉雅磨损 |
+| `check-rework-b5.mjs` | R17–R20 | 双路线普通开敌新档完整端到端（Route A 莉雅燕返通车即刻入记→返修引荐→试刀；Route B 先西桥→布兰护车→铁炉互助会三段真实订金预收/退款/抵扣/大公会推辞与接单→停下权利与手记钉草图） |
+| `check-rework-b6.mjs` | R22 | 四视口（`320×568`/`375×667`/`390×844`/`844×390`）真坐标触控（纸票/铁砧/手记/行囊滑出+双指+取消/设置暂停/切后台恢复）、`reduceFlash` 与 `skipAnim` 实效、开真敌 J1–J4 回放样本与移动/桥战/切场帧耗时及零 DOM 泄漏采样 |
 | `check-forge-b1.mjs` | F01–F06 | 新手单剑入口（隐藏盔甲/附魔/锁表）、四行可折叠牛皮纸小票、十格配料实时预览/撤回/换轻提示、重剑下限 `tooLight`、公会寄售/自佩/货架单归属、触屏回城 |
 | `check-forge-b2.mjs` | F07–F12 | 轻剑/破甲剑独立轮廓、点按轻修 vs 蓄力重锤、帮助停表与回炉/纠偏、重16不可无损变12、淬火/开刃与单条下一锤提示、单一暴击表、同坯两剑固定序列试刀 |
 | `check-forge-b3.mjs` | F13–F18 | 12 材/11 样例/8 合金表、`starChimeSteel` 仅查表不开放、老档补领铜料、三条合金熔炼守恒、十格锁位与手记预设、白羽三种截然不同达标解、铁剑 vs 秘银维修费差 |

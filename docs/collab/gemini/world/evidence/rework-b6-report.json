@@ -1,0 +1,101 @@
+{
+  "executedAt": "2026-12-27T12:34:49.696Z",
+  "platform": {
+    "os": "darwin 24.5.0 (arm64)",
+    "node": "v24.22.3",
+    "browser": "Chrome Headless CDP (Input.dispatchTouchEvent)",
+    "simulatedBlurTested": true,
+    "simulatedVisibilityChangeTested": true,
+    "realOsBackgroundSwitchTested": false,
+    "physicalIosAndroidPhoneTested": false,
+    "bilibiliToyContainerTested": false
+  },
+  "viewports": [
+    {
+      "viewport": "320x568",
+      "overflowX": false,
+      "dockInside": true,
+      "bagDragClean": true,
+      "slipAndAnvilHit": true,
+      "recovered": true
+    },
+    {
+      "viewport": "375x667",
+      "overflowX": false,
+      "dockInside": true,
+      "bagDragClean": true,
+      "slipAndAnvilHit": true,
+      "recovered": true
+    },
+    {
+      "viewport": "390x844",
+      "overflowX": false,
+      "dockInside": true,
+      "bagDragClean": true,
+      "slipAndAnvilHit": true,
+      "recovered": true
+    },
+    {
+      "viewport": "844x390",
+      "overflowX": false,
+      "dockInside": true,
+      "bagDragClean": true,
+      "slipAndAnvilHit": true,
+      "recovered": true
+    }
+  ],
+  "settingsVerification": {
+    "reduceFlashBodyClass": true,
+    "skipAnimSkippedBanner": true
+  },
+  "jSamples": {
+    "J1": {
+      "liveEnemies": true,
+      "forgedCount": 1,
+      "ironLeft": 8,
+      "gold": 80
+    },
+    "J2": {
+      "liveEnemies": true,
+      "enemiesAlive": 31,
+      "posAfterMove": {
+        "x": 897.7,
+        "y": 3451.3
+      }
+    },
+    "J3": {
+      "liveEnemies": true,
+      "bridgeActive": true
+    },
+    "J4": {
+      "finalArea": "overworld",
+      "domDelta": 0
+    }
+  },
+  "perfSamples": {
+    "overworldMovement": {
+      "frames": 58,
+      "avgMs": 16.5,
+      "p95Ms": 16.8,
+      "maxMs": 16.8,
+      "domStart": 39,
+      "domEnd": 38
+    },
+    "bridgeBattle": {
+      "frames": 58,
+      "avgMs": 16.53,
+      "p95Ms": 16.8,
+      "maxMs": 16.8,
+      "domStart": 39,
+      "domEnd": 39
+    },
+    "sceneTransitions": {
+      "frames": 73,
+      "avgMs": 16.5,
+      "p95Ms": 16.7,
+      "maxMs": 16.8,
+      "domStart": 39,
+      "domEnd": 39
+    }
+  }
+}
