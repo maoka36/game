@@ -323,9 +323,10 @@ button:focus-visible { outline: 2.5px solid var(--brass-hi); outline-offset: 2px
 }
 .sheet-head h2 {
   margin: 0;
-  font: 800 17px/1.2 var(--serif);
+  font: 800 16px/1.2 var(--serif);
   color: #3b1f10;
 }
+.sheet-head > .row { flex-wrap: nowrap; flex-shrink: 0; }
 .sheet-close {
   min-width: 32px;
   min-height: 32px;
@@ -418,11 +419,11 @@ button:focus-visible { outline: 2.5px solid var(--brass-hi); outline-offset: 2px
 }
 .signed-row strong { font: 900 italic 20px/1.2 var(--serif); color: #341d17; letter-spacing: 0.12em; }
 
-/* Toast */
+/* Toast — top-aligned so it never covers bottom action buttons or modals */
 .toast {
   position: absolute;
   left: 50%;
-  bottom: 62px;
+  top: 58px;
   transform: translateX(-50%);
   z-index: 50;
   max-width: calc(100% - 22px);
