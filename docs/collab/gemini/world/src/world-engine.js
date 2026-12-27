@@ -291,7 +291,7 @@ export class WorldEngine {
     // Prevents idle localStorage overwrite races & eliminates unnecessary idle JSON serialization — R21/W13–18!)
     const activeMotion = Math.hypot(joyVec.x, joyVec.y) > 0.04
       || this.cartEvent.active
-      || s.westCart.ropeCut
+      || (s.westCart.ropeCut && !s.westCart.cleared)
       || s.bran.state === 'walking'
       || s.lea.state === 'walkingToBridge';
     if (activeMotion) {
