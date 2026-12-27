@@ -138,6 +138,7 @@ export class WorldEngine {
 
     this.time = 0;
     this.saveAccum = 0;
+    this.motionDirty = false;
     this.doorCooldown = 0; // Prevents immediate bounce-back after crossing a door (W03)
     this.smithDrawn = false; // W12: Draw / Sheathe stance toggle
     this.onToast = opts.onToast || null;
@@ -254,6 +255,8 @@ export class WorldEngine {
   enterArea(targetArea, spawnX, spawnY) {
     this.sim.moveX = 0;
     this.sim.moveY = 0;
+    this.saveAccum = 0;
+    this.motionDirty = false;
     this.doorCooldown = 0.55;
 
     mutateWorld((s) => {
@@ -332,9 +335,11 @@ export class WorldEngine {
     // Compute closest valid proximity interactable (W08)
     this.nearby = this.findNearestInteractable(s);
 
-    // Periodic lightweight autosave (~every 0.6s ONLY while moving or live world actor/event is active!
-    // Prevents idle localStorage overwrite races & eliminates unnecessary idle JSON serialization — R21/W13–18!)
-    const activeMotion = Math.hypot(joyVec.x, joyVec.y) > 0.04
+    // Periodic lightweight autosave (~every 0.6s ONLY while moving or live world actor/event is active,
+    // plus one trailing-edge flush when player finishes a joystick move so short walks persist while idle stays 0 writes — R21/77b1393!)
+    const joyMoving = Math.hypot(joyVec.x, joyVec.y) > 0.04;
+    if (joyMoving) this.motionDirty = true;
+    const activeMotion = joyMoving
       || this.cartEvent.active
       || (s.westCart.ropeCut && !s.westCart.cleared)
       || s.bran.state === 'walking'
@@ -343,8 +348,13 @@ export class WorldEngine {
       this.saveAccum += dt;
       if (this.saveAccum >= 0.6) {
         this.saveAccum = 0;
+        this.motionDirty = false;
         saveWorldState();
       }
+    } else if (this.motionDirty) {
+      this.saveAccum = 0;
+      this.motionDirty = false;
+      saveWorldState();
     }
   }
 

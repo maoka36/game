@@ -25,6 +25,7 @@ const SUITES = [
   { id: 'Rework-B4-R13-R16', label: 'Unified Live/Sparring Combat (LIVE Enemies), 3x3 12s/90s Matrix, Canvas/CSS Hooks & Real-Walk Attribution', file: 'docs/collab/gemini/world/tests/check-rework-b4.mjs', url: BASE_URL },
   { id: 'Rework-B5-R17-R20', label: 'Real-Event Reactions, 3-Stage Small Guild Growth, Right to Pause & Dual LIVE-Enemy Fresh Routes', file: 'docs/collab/gemini/world/tests/check-rework-b5.mjs', url: BASE_URL },
   { id: 'Rework-B6-R22', label: '4 Viewports Touch, Drag/2nd-Finger/Cancel, Settings Real Behavior, J1-J4 (LIVE Enemies) & Perf Sampling', file: 'docs/collab/gemini/world/tests/check-rework-b6.mjs', url: BASE_URL },
+  { id: 'Save-Durability-S1-S2', label: 'S1 Incompatible/Corrupt Save Protection & S2 Overworld Weapon Durability Persistence (LIVE Enemies)', file: 'docs/collab/gemini/world/tests/check-save-durability.mjs', url: BASE_URL },
 ];
 
 function runScript(relPath, url) {
