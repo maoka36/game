@@ -1,0 +1,63 @@
+{
+  "order": {
+    "customer": "莉雅",
+    "squad": "白羽游侠队",
+    "purpose": "西桥护运",
+    "kind": "sword",
+    "maxWeight": 12,
+    "minSteel": 2,
+    "preferredHandle": "leather",
+    "baseGold": 126,
+    "tipGold": 12
+  },
+  "cases": [
+    {
+      "id": "plain",
+      "label": "两钢八铁 · 凡品木柄剑",
+      "item": { "kind": "sword", "status": "free", "weight": 12, "steel": 2, "handle": "wood", "grade": 0 },
+      "expected": { "eligible": true, "reason": "ok", "base": 126, "tip": 0, "total": 126 }
+    },
+    {
+      "id": "preferred",
+      "label": "两钢八铁 · 精品皮缠柄剑",
+      "item": { "kind": "sword", "status": "free", "weight": 12, "steel": 2, "handle": "leather", "grade": 2 },
+      "expected": { "eligible": true, "reason": "ok", "base": 126, "tip": 12, "total": 138 }
+    },
+    {
+      "id": "heavy",
+      "label": "六钢四铁 · 精品皮缠柄重剑",
+      "item": { "kind": "sword", "status": "free", "weight": 16, "steel": 6, "handle": "leather", "grade": 2 },
+      "expected": { "eligible": false, "reason": "tooHeavy", "base": 0, "tip": 0, "total": 0 }
+    },
+    {
+      "id": "tooLittleSteel",
+      "label": "一钢九铁 · 少一份精钢",
+      "item": { "kind": "sword", "status": "free", "weight": 11, "steel": 1, "handle": "wood", "grade": 2 },
+      "expected": { "eligible": false, "reason": "needSteel", "base": 0, "tip": 0, "total": 0 }
+    },
+    {
+      "id": "wrongKind",
+      "label": "钢制头盔 · 种类不符",
+      "item": { "kind": "helmet", "status": "free", "weight": 7, "steel": 2, "handle": null, "grade": 2 },
+      "expected": { "eligible": false, "reason": "wrongKind", "base": 0, "tip": 0, "total": 0 }
+    },
+    {
+      "id": "worn",
+      "label": "队员正在使用的剑",
+      "item": { "kind": "sword", "status": "worn", "weight": 12, "steel": 2, "handle": "wood", "grade": 1 },
+      "expected": { "eligible": false, "reason": "worn", "base": 0, "tip": 0, "total": 0 }
+    },
+    {
+      "id": "reserved",
+      "label": "已为另一位客人留好的剑",
+      "item": { "kind": "sword", "status": "reserved", "weight": 12, "steel": 2, "handle": "leather", "grade": 2 },
+      "expected": { "eligible": false, "reason": "reserved", "base": 0, "tip": 0, "total": 0 }
+    },
+    {
+      "id": "sold",
+      "label": "已交给莉雅的剑 · 仅保留交易记录",
+      "item": { "kind": "sword", "status": "sold", "weight": 12, "steel": 2, "handle": "leather", "grade": 2 },
+      "expected": { "eligible": false, "reason": "sold", "base": 0, "tip": 0, "total": 0 }
+    }
+  ]
+}
