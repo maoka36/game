@@ -93,11 +93,13 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     if (s.bran.following && bran.on) put(cast, 'bran', '布兰', bran.x, bran.y, 26, (x, y) => cast.draw('bran', bran.gait.pose, x, y, t, 4.1), false); else if (s.bran.state === 'atSquare' && fade < 0.6) put(cast, 'bran', '布兰', 233, 361, 26, (x, y) => cast.idle('bran', x, y, false, t, 4.1));
     crowd = side === 'front' ? Q.filter((q) => q.solid).map((q) => ({ x: q.x, y: q.y, r: 27 })) : [];
     const who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan'; put(cast, who, '', lx, ly, 20, (x, y) => cast.draw(who, hero.gait.pose, x, y, t), false);
-    Q.sort((a, b) => a.y - b.y); for (const q of Q) cast.shadow(q.x, q.y, q.r); hero.drawDust(g, dt, '196,190,196');
+    const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y); for (const q of Q) cast.shadow(q.x, q.y, q.r); hero.drawDust(g, dt, '196,190,196');
+    let lost = false;
     for (const q of Q) { q.fn(q.x, q.y); for (const o of occ) {
       if (q.x + 45 < o.x || q.x - 45 > o.x + o.w || q.y >= baseAt(o.base, q.x) || q.y - q.top > o.y + o.h) continue;
-      const a = o.state === 'both' ? 1 : o.state === 'back' ? fade : 1 - fade; if (a <= 0) continue; g.globalAlpha = a; g.drawImage(occI, o.sx, o.sy, o.w, o.h, o.x, o.y, o.w, o.h); g.globalAlpha = 1;
+      const a = o.state === 'both' ? 1 : o.state === 'back' ? fade : 1 - fade; if (a <= 0) continue; g.globalAlpha = a; g.drawImage(occI, o.sx, o.sy, o.w, o.h, o.x, o.y, o.w, o.h); g.globalAlpha = 1; if (q === me && o.key === 'house-west') lost = true;
     } }
+    if (lost) { g.globalAlpha = 0.34; me.fn(me.x, me.y); g.globalAlpha = 1; }   // 掌柜走到房子背后，透出一点人影，不会找不到自己
 
     // 光、烟、水花、落叶
     g.globalCompositeOperation = 'lighter'; const fl = calm ? 0.5 : 0.5 + 0.25 * Math.sin(t * 7.3) + 0.25 * Math.sin(t * 11.9 + 1);

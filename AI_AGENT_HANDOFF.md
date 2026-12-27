@@ -1308,12 +1308,24 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 ## Claude · 美术第六轮：统一镜头与三处重要建筑（2026-12-27，分支 `claude/art-direction`，起点 `2144c10`）
 
 - **主创要求**：全游戏视角统一，切场景不违和，复杂建筑有表现力和纵深，兼顾大世界扩展与复用；先做重要建筑，再定后续地图。
-- **结论（待主创选定）**：一台固定镜头，平行投影，朝向 18 度，地面纵深 0.50，墙和人 1:1。A 高位 0.85、B 低位 0.30 作对照。
-- **做法**：`docs/collab/claude/royal/tools/world.js` 用 three.js 搭整片街区灰模，`render.html`、`shoot.cjs` 出颜色图、编号图、法线深度图，`ink.py` 描边；本机 CPU 运行 FLUX.2 klein 4B 按灰模绘制（`tools/jobs.json`、`tools/raw/`）；`finish.py` 缩小、限色、合并重叠区、拆层；`kit.py` 切可复用件；`board.py`、`story.py`、`sheets.py`、`walk.py` 用真实人物帧和真实界面框拼手机画面、说明图和走动演示。
+- **结论（主创已把角度交给美术定，按此执行）**：一台固定镜头，平行投影，朝向 18 度，地面纵深 0.50，墙和人 1:1。A 高位 0.85、B 低位 0.30 作对照。
+- **做法**：`docs/collab/claude/royal/tools/world.js` 用 three.js 搭整片街区灰模，`render.html`、`shoot.cjs` 出颜色图、编号图、法线深度图，`ink.py` 描边；本机 CPU 运行 FLUX.2 klein 4B 按灰模绘制（`tools/jobs.json`、`tools/raw/`）；`finish.py` 缩小、限色、合并重叠区、拆层；`kit.py` 切可复用件；`sheets.py` 出说明图。
 - **坐标**：第五轮街角左上角是原点，加 (735,3074) 得现有世界坐标。`district.json` 有各场景位置、可走地面、障碍、遮挡线、门点、衔接。
 - **衔接设计**：街角—广场、河岸—后巷是同一块地面。过侧拱中线时公会换成剖到脚踝高的版本，拱门柱子保留，广场与远景在两张图里用同一批像素。广场上人放低到画面 84% 处，只平移，不缩放。
 - **认路规则**：青绿铜帽小灯 = 街灯公会；冷白灯、大石板 = 皇家公会；暖黄灯、小卵石 = 街坊；水沟从台阶流到河里。
 - **没有动**：第五轮可玩样片、Gemini 目录、正式入口、玩法、数值、存档、`main`。
 - **工具**：Shell、Python（torch、diffusers、OpenCV、Pillow、fontTools）、Node、three 0.170（装在临时目录，未加进项目依赖）、Playwright Chromium、ffmpeg、Git、claude.ai 私有页面。
-- **状态**：进行中，场景底图正在绘制。
+- **主创追加（2026-12-27）**：“继续完成河岸和面包房，然后按你自己定的视角做到游戏里给我看成品，希望你能做好一点，没有 bug 和错误。”因此本轮从静态稿扩成可玩样片。
+- **可玩样片** `docs/collab/claude/royal/play/`：
+  - `index.html` 单文件成品；`main.js` 入口，复用第五轮的铺子、配料板、交剑、图标模块。
+  - `pixel-district.js`：`installPixelDistrict({WorldRenderer,WorldEngine}, 素材, {onEdge})`。替换 `stepOverworld`、`renderOverworld`、`findNearestInteractable`（仅街面）、`getZoneTitle`、`playerPos`（给旧地图报缩小后的位置，黄点落在王都）。旧大地图照常推进，但始终当掌柜站在铺门口，避免碰到旧地形和野怪。
+  - `scene.js`：可走地面、障碍、换面规则、镜头、人物、互动点、边界提示、灯光。是走动数据的唯一来源，`export.mjs` 由它写出 `../district.json`。
+  - `check.mjs` 查连通和卡死点；`test.cjs` 真浏览器自动测试（walk、talk、monkey、ui、mates、touch、shop、sizes、misc）；`shots.cjs` 截图；`record.cjs` 逐帧录屏。
+- **两面**：`front` 是整片街区，`back` 是公会剖到脚踝高的河岸。人过拱门中线、东侧通道或后巷时换面，约 0.2 秒淡入，来回留余量防闪。
+- **互动**：诺拉走 `talk-nora`，公会门走 `talk-greven`，都是原有面板；卫兵、文书、告示板、路牌、面包窗、后屋门用新的说话框，只有几句环境话，没有改剧情和数值。
+- **底图管线**：`tools/tiles.json` 分块，`join.py` 拼接，`finish.py` 调色、统一天空、去脏斑、拆层，`pave.py` 按砖缝网格补地面，`game.py` 合成游戏底图和遮挡图集，`kit.py` 切可复用件和配角。
+- **修过的问题**：右侧民居被切成两半；同处建筑两张图颜色不一；天空盖掉塔檐；限色把面包和木头变红；旧地图黄点跑到图边；掌柜走到民居背后看不见（现在透出人影）；边界走不动却没有提示。
+- **验证**：见 `ART_PROGRESS.md` 第六轮。未做真机测试；主工程未改，未跑主工程测试。
+- **请 Codex 看**：接入时只需 `play/pixel-district.js`、`play/scene.js`、`play/art/`。街角巷口往北仍是透视远景，和大地图北门的衔接要另画一段。
+- **待确认**：街区观感；下一段先画公会大厅、街灯公会屋里，还是铁匠街往北到河边；是否接受 AI 生成素材及平台标注要求。
 

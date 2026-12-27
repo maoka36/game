@@ -14,7 +14,4 @@ FLOOR={
 BLOCK={'fountain':ring(112,-470,84),'notice-board':poly((-256,-176),(-172,-176),(-172,-160),(-256,-160)),'lamp-square':ring(-262,-318,11),'bench':poly((168,-82),(236,-82),(236,-58),(168,-58)),'lamp-quay':ring(196,212,11),'lamp-quay-2':ring(586,212,11), 'lamp-trail':ring(340,150,11),'guide-post':ring(748,62,9)}
 # 前景遮挡：人的脚底在 base 线以北（画面上方）时，把这件盖在人前面
 OCC={'house-west':[(-434,-254),(-348,-254)],'house-east':[(338,70),(520,70)],'guild-wing':[(-238,62),(238,62)],'notice-board':[(-256,-168),(-172,-168)],'lamp-square':[(-270,-318),(-254,-318)],'lion':[(-146,-214),(146,-214)],'fountain':[(30,-470),(194,-470)],'bench':[(168,-70),(236,-70)],'arch':[(238,2),(338,2)],'lamp-quay':[(188,212),(204,212)],'lamp-trail':[(330,150),(350,150)],'guide-post':[(705,62),(786,62)],'lamp-guild':[(909,125),(1043,125)],'yard':[(1050,0),(1130,0)]}
-DOORS={'shop':dict(at=[160,356],to='铺内'),'guild':dict(at=P(0,6,54),to='公会大厅（未做）'),'lamp-guild':dict(at=P(964,112),to='街灯公会后屋内景（未做）')}
-LINKS=[dict(a='street',b='square',at=[576,600],how='同一地面直接走，镜头连续卷动'),dict(a='square',b='quay',at=P(288,28),how='镜头不动；人过拱门中线，公会剖到脚踝高，约 0.25 秒'),dict(a='square',b='quay',at=P(606,62),how='绕过东侧民居，同一地面直接走'),dict(a='quay',b='bakery',at=P(690,130),how='同一地面直接走，镜头连续卷动')]
-if __name__=='__main__':
-    json.dump(dict(unit='1 = 1 美术像素；世界坐标 = 街区坐标 + (735,3074)',camera=dict(yaw=18,depth=D,person=110,view=[260,523],foot=dict(street=.62,square=.8,quay=.72,bakery=.68)),scenes=SCENES,floor=FLOOR,block=BLOCK,occluders={k:[P(*a) for a in v] for k,v in OCC.items()},doors=DOORS,links=LINKS),open(HERE+'../district.json','w'),ensure_ascii=False,indent=1)
+# 成品数据以 play/scene.js 为准，district.json 由 play/export.mjs 写出

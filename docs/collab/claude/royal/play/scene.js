@@ -3,6 +3,7 @@
 const C = Math.cos(Math.PI / 10), S = Math.sin(Math.PI / 10), R = (v) => Math.round(v * 10) / 10;
 export const P = (e, n, h = 0) => [R(950 + e * C - n * S), R(384 - 0.5 * (e * S + n * C) - h)];   // 东、北、高 → 画面
 export const north = (x, y) => (384 - y) / 0.5 * C - (x - 950) * S;                                 // 平地上的画面点 → 往北多少
+const east = (x, y) => (x - 950) * C + ((384 - y) / 0.5) * S;
 const poly = (...q) => q.map((a) => P(...a)), ring = (e, n, r) => Array.from({ length: 16 }, (_, i) => P(e + r * Math.cos(i * Math.PI / 8), n + r * Math.sin(i * Math.PI / 8)));
 export const DOOR = [160, 356], WORLD = [735, 3074];
 const ARCH = poly([256, -46], [320, -46], [320, 84], [256, 84]), EAST = poly([532, -60], [694, -60], [694, 90], [532, 90]);
@@ -45,7 +46,8 @@ export const zone = (side, x, y) => (x > 1545 ? '面包房后巷' : side === 'ba
 // 走到画面尽头时的提示
 export const EDGE = [
   { over: (s, x, y) => s === 'front' && y < 292 && x < 500 && x > 360, dir: [0, -1], text: '坡巷只画了远景。去河边走公会右侧的拱门' },
-  { over: (s, x, y) => s === 'front' && y > 640, dir: [0, 1], text: '南边的街区还没画' },
+  { over: (s, x, y) => (s === 'front' && (y > 640 || x > 640 && x < 1560 && north(x, y) < -530)) || (x > 1560 && north(x, y) < -228), dir: [0, 1], text: '南边的街区还没画' },
+  { over: (s, x, y) => s === 'front' && x > 1300 && north(x, y) < -262 && east(x, y) > 672, dir: [1, 0], text: '这头还没画，沿房子边上走' },
   { over: (s, x) => s === 'back' && x < 1030, dir: [-1, 0], text: '上游的河岸还没画' },
   { over: (s, x, y) => s === 'back' && y < 222 && x > 1440 && x < 1580, dir: [0, -1], text: '桥那头还没画' },
   { over: (s, x) => x > 2050, dir: [1, 0], text: '巷子那头还没画' }

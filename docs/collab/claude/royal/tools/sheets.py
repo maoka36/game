@@ -35,18 +35,15 @@ def cams(W):
         if i==2: d.rectangle((x-10,170,x+w+10,190+q.height),fill=GOLD)
         im.paste(q,(x,180)); y=text(d,(x,212+q.height),a,24,c,w); text(d,(x,y+4),b,24,DIM,w)
     im.save(OUT+'01-角度对照.png',optimize=True)
-def city(W,cut=False):
-    im=Image.new('RGBA',(2112,1060),(*BG,255)); oy=352
-    for n in ['bakery','quay','street','seam','square']:
-        if n in W.im: q=SCENES.get(n) or dict(x=320,y=300); im.alpha_composite(W.im[n],(q['x'],q['y']+oy))
-    return im,oy
+def city(W,cut=False):   # 就是游戏里那张底图
+    im=Image.new('RGBA',(2112,1152)); x=0
+    for i in range(6): t=Image.open(O+f'play/art/front{i}.png').convert('RGBA'); im.paste(t,(x,0)); x+=t.width
+    return im,352
 def route(W):
     im,oy=city(W); im=im.resize((im.width*2,im.height*2),0); ov=Image.new('RGBA',im.size); d=ImageDraw.Draw(ov); m=lambda L:[(x*2,(y+oy)*2) for x,y in L]
-    fl_=dict(FLOOR); fl_['street']=[[110,360],[204,340],[290,344],[352,326],[392,284],[482,284],[512,356],[536,394],[572,470],[600,574],[620,706],[330,706],[330,566],[6,566],[6,384],[64,366]]
-    for k,v in fl_.items():
-        if k=='quay': continue
-        d.polygon(m(v),fill=(70,230,170,54))
-    for v in BLOCK.values(): d.polygon(m(v),fill=(255,80,80,120))
+    J=json.load(open(O+'district.json'))
+    for v in J['floor']['front']: d.polygon(m(v),fill=(70,230,170,54))
+    for v in J['block']['front']+J['block']['both']: d.polygon(m(v),fill=(255,80,80,120))
     for k,v in OCC.items():
         if k in('guild-wing','house-east','lamp-quay','lamp-trail'): continue
         d.line(m([P(*q) for q in v]),fill=(255,214,60,255),width=8)
@@ -63,7 +60,7 @@ def route(W):
     im.alpha_composite(ov); d=ImageDraw.Draw(im)
     def tag(x,y,t,c=INK,dx=0,dy=0):
         X,Y=x*2+dx,(y+oy)*2+dy; w=width(t,36)+36; d.rectangle((X-w/2,Y-30,X+w/2,Y+30),fill=(33,26,40,255),outline=c,width=3); text(d,(X,Y-20),t,36,c,mid=True)
-    tag(130,140,'铁匠街七号'); tag(470,60,'往河边的坡巷',DIM); tag(*p(0,40,300),'金狮皇家公会',GOLD); tag(*p(-277,0,250),'大钟楼',DIM); tag(*p(288,0,215),'侧拱',TEAL); tag(*p(440,600,-30),'河对岸钟塔（走不到）',DIM,0,40); tag(*p(560,360),'石桥',DIM); tag(*p(960,130,190),'街灯公会后屋',TEAL); tag(*p(860,220,300),'面包房'); tag(*p(112,-560),'喷泉',DIM,0,10); tag(*p(606,-150),'绕行也能到河岸',(255,170,90)); tag(560,660,'街角与广场直接相连',INK)
+    tag(130,140,'铁匠街七号'); tag(462,20,'坡巷（远景，走不通）',DIM); tag(*p(0,40,300),'金狮皇家公会',GOLD); tag(*p(-277,0,250),'大钟楼',DIM); tag(*p(288,0,215),'侧拱',TEAL); tag(*p(440,600,-30),'对岸钟塔和石桥（走不到）',DIM,0,-250); tag(*p(960,130,190),'街灯公会后屋',TEAL); tag(*p(860,220,300),'面包房'); tag(*p(112,-560),'喷泉',DIM,0,10); tag(*p(606,-150),'绕行也能到河岸',(255,170,90)); tag(560,640,'街角与广场直接相连',INK)
     y=im.height; f=Image.new('RGB',(im.width,y+150),BG); f.paste(im.convert('RGB'),(0,0)); d=ImageDraw.Draw(f); x=50
     for c,t in (((70,200,150),'可走地面'),((255,80,80),'实物，走不过去'),((255,214,60),'遮挡线：人在线后面会被挡住'),((255,255,255),'进公会'),((120,240,225),'循灯找街灯公会，虚线段走在建筑后面'),((255,170,90),'绕行')): d.rectangle((x,y+52,x+44,y+92),fill=c); text(d,(x+60,y+52),t,36); x+=int(width(t,36))+150
     f=f.resize((f.width*2//3,f.height*2//3),Image.LANCZOS); f.save(OUT+'02-路线草图.png',optimize=True)
