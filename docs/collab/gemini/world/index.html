@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>炉印与远征 · 铁匠亲自走到西桥（摇杆大世界试玩）</title>
+  <link rel="stylesheet" href="./world.css">
+</head>
+<body>
+  <div id="world-app">
+    <main class="viewport-wrap" id="viewport-wrap">
+      <canvas id="game-cv" aria-label="可自由行走的北境大世界，单指按下拖动摇杆移动"></canvas>
+
+      <header class="hud-top" aria-label="状态栏">
+        <div class="hud-pill hud-loc">
+          <strong id="hud-zone">铁匠街七号</strong>
+          <small id="hud-sub">莱恩 · D级</small>
+        </div>
+        <div class="hud-right">
+          <div class="hud-pill hp-mini" title="体力与试玩金币">
+            <span class="hp-bar"><i id="hud-hp-bar" style="width:100%"></i></span>
+            <b id="hud-hp-txt">100</b>
+            <span>·</span>
+            <b style="color:#ffe27a" id="hud-gold">80</b><span style="font-size:10px;color:#ebd3a6">金</span>
+          </div>
+          <button type="button" class="hud-ico-btn" id="btn-dock-settings" aria-label="设置">⚙️</button>
+        </div>
+      </header>
+
+      <!-- Floating virtual thumbstick shown at touch point -->
+      <div class="joy-ring" id="joy-ring" hidden aria-hidden="true">
+        <div class="joy-knob" id="joy-knob"></div>
+      </div>
+
+      <!-- Proximity contextual action pill (W08) -->
+      <div class="ctx-action-wrap" id="ctx-wrap" aria-live="polite"></div>
+
+      <!-- Closeable overlays (License / Forge / Counter / Bag / Map / Ledger) -->
+      <div id="overlay-layer" class="overlay-layer" hidden></div>
+
+      <div id="toast" class="toast" hidden role="status"></div>
+    </main>
+
+    <!-- Slim bottom dock keeps map viewport >= 80% vertical height (W07) -->
+    <footer class="bottom-dock" aria-label="随身栏">
+      <button type="button" class="dock-btn" id="btn-dock-bag">🎒 <span id="dock-bag-txt">行囊 2/12</span></button>
+      <button type="button" class="dock-btn safe-pill" id="btn-dock-safe">🔒 <span id="dock-safe-txt">安全格:空</span></button>
+      <button type="button" class="dock-btn" id="btn-dock-map">🗺️ 羊皮图</button>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

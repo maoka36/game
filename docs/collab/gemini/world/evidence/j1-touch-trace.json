@@ -1,0 +1,1772 @@
+{
+  "env": "darwin/arm64 Node v24.22.3",
+  "route": "J1",
+  "waypoints": 18,
+  "samples": 196,
+  "trace": [
+    {
+      "tMs": 21,
+      "label": "shopDoorInside",
+      "area": "shop",
+      "x": 177.5,
+      "y": 204.5,
+      "dist": 109,
+      "nearby": null
+    },
+    {
+      "tMs": 138,
+      "label": "shopDoorInside",
+      "area": "shop",
+      "x": 184.4,
+      "y": 220.6,
+      "dist": 92,
+      "nearby": null
+    },
+    {
+      "tMs": 225,
+      "label": "shopDoorInside",
+      "area": "shop",
+      "x": 190.2,
+      "y": 234,
+      "dist": 77,
+      "nearby": null
+    },
+    {
+      "tMs": 313,
+      "label": "shopDoorInside",
+      "area": "shop",
+      "x": 196,
+      "y": 247.3,
+      "dist": 62,
+      "nearby": null
+    },
+    {
+      "tMs": 423,
+      "label": "shopDoorInside",
+      "area": "shop",
+      "x": 203.8,
+      "y": 266.2,
+      "dist": 42,
+      "nearby": "shop-door"
+    },
+    {
+      "tMs": 527,
+      "label": "shopDoorInside",
+      "area": "overworld",
+      "x": 895,
+      "y": 3430,
+      "dist": 0,
+      "nearby": "shopDoor"
+    },
+    {
+      "tMs": 42,
+      "label": "square",
+      "area": "overworld",
+      "x": 901.8,
+      "y": 3446.6,
+      "dist": 220,
+      "nearby": "shopDoor"
+    },
+    {
+      "tMs": 178,
+      "label": "square",
+      "area": "overworld",
+      "x": 921.1,
+      "y": 3437.1,
+      "dist": 199,
+      "nearby": "shopDoor"
+    },
+    {
+      "tMs": 267,
+      "label": "square",
+      "area": "overworld",
+      "x": 937.2,
+      "y": 3429.3,
+      "dist": 181,
+      "nearby": "shopDoor"
+    },
+    {
+      "tMs": 358,
+      "label": "square",
+      "area": "overworld",
+      "x": 956.5,
+      "y": 3419.8,
+      "dist": 160,
+      "nearby": "shopDoor"
+    },
+    {
+      "tMs": 446,
+      "label": "square",
+      "area": "overworld",
+      "x": 972.6,
+      "y": 3412,
+      "dist": 142,
+      "nearby": null
+    },
+    {
+      "tMs": 533,
+      "label": "square",
+      "area": "overworld",
+      "x": 988.7,
+      "y": 3404.1,
+      "dist": 124,
+      "nearby": null
+    },
+    {
+      "tMs": 625,
+      "label": "square",
+      "area": "overworld",
+      "x": 1008,
+      "y": 3394.7,
+      "dist": 102,
+      "nearby": null
+    },
+    {
+      "tMs": 713,
+      "label": "square",
+      "area": "overworld",
+      "x": 1024.1,
+      "y": 3386.8,
+      "dist": 84,
+      "nearby": null
+    },
+    {
+      "tMs": 800,
+      "label": "square",
+      "area": "overworld",
+      "x": 1040.2,
+      "y": 3379,
+      "dist": 66,
+      "nearby": null
+    },
+    {
+      "tMs": 891,
+      "label": "square",
+      "area": "overworld",
+      "x": 1059.6,
+      "y": 3369.5,
+      "dist": 45,
+      "nearby": null
+    },
+    {
+      "tMs": 980,
+      "label": "square",
+      "area": "overworld",
+      "x": 1075.7,
+      "y": 3361.7,
+      "dist": 27,
+      "nearby": null
+    },
+    {
+      "tMs": 28,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1082.1,
+      "y": 3358.5,
+      "dist": 269,
+      "nearby": null
+    },
+    {
+      "tMs": 161,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1083.4,
+      "y": 3337.1,
+      "dist": 248,
+      "nearby": null
+    },
+    {
+      "tMs": 250,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1084.5,
+      "y": 3319.2,
+      "dist": 230,
+      "nearby": null
+    },
+    {
+      "tMs": 345,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1085.9,
+      "y": 3297.7,
+      "dist": 208,
+      "nearby": null
+    },
+    {
+      "tMs": 433,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1087,
+      "y": 3279.8,
+      "dist": 190,
+      "nearby": null
+    },
+    {
+      "tMs": 527,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1088.3,
+      "y": 3258.4,
+      "dist": 169,
+      "nearby": null
+    },
+    {
+      "tMs": 616,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1089.5,
+      "y": 3240.5,
+      "dist": 151,
+      "nearby": null
+    },
+    {
+      "tMs": 703,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1090.6,
+      "y": 3222.6,
+      "dist": 133,
+      "nearby": null
+    },
+    {
+      "tMs": 795,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1091.9,
+      "y": 3201.1,
+      "dist": 111,
+      "nearby": null
+    },
+    {
+      "tMs": 883,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1093,
+      "y": 3183.3,
+      "dist": 94,
+      "nearby": null
+    },
+    {
+      "tMs": 1012,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1095.3,
+      "y": 3154.7,
+      "dist": 65,
+      "nearby": null
+    },
+    {
+      "tMs": 1146,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1097.2,
+      "y": 3126.1,
+      "dist": 36,
+      "nearby": null
+    },
+    {
+      "tMs": 1279,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1099.4,
+      "y": 3097.5,
+      "dist": 8,
+      "nearby": null
+    },
+    {
+      "tMs": 29,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1100,
+      "y": 3090.4,
+      "dist": 100,
+      "nearby": null
+    },
+    {
+      "tMs": 162,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1100,
+      "y": 3068.9,
+      "dist": 79,
+      "nearby": null
+    },
+    {
+      "tMs": 250,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1100,
+      "y": 3051,
+      "dist": 61,
+      "nearby": null
+    },
+    {
+      "tMs": 345,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1100,
+      "y": 3029.4,
+      "dist": 39,
+      "nearby": null
+    },
+    {
+      "tMs": 432,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1100,
+      "y": 3011.5,
+      "dist": 22,
+      "nearby": null
+    },
+    {
+      "tMs": 28,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 3004.4,
+      "dist": 264,
+      "nearby": null
+    },
+    {
+      "tMs": 161,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2982.9,
+      "dist": 243,
+      "nearby": null
+    },
+    {
+      "tMs": 247,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2964.9,
+      "dist": 225,
+      "nearby": null
+    },
+    {
+      "tMs": 335,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2947,
+      "dist": 207,
+      "nearby": null
+    },
+    {
+      "tMs": 427,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2925.5,
+      "dist": 186,
+      "nearby": null
+    },
+    {
+      "tMs": 514,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2907.6,
+      "dist": 168,
+      "nearby": null
+    },
+    {
+      "tMs": 602,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2889.7,
+      "dist": 150,
+      "nearby": null
+    },
+    {
+      "tMs": 694,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2868.2,
+      "dist": 128,
+      "nearby": null
+    },
+    {
+      "tMs": 781,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2850.3,
+      "dist": 110,
+      "nearby": null
+    },
+    {
+      "tMs": 869,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2832.4,
+      "dist": 92,
+      "nearby": null
+    },
+    {
+      "tMs": 962,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2810.9,
+      "dist": 71,
+      "nearby": null
+    },
+    {
+      "tMs": 1049,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2793,
+      "dist": 53,
+      "nearby": null
+    },
+    {
+      "tMs": 1143,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2771.4,
+      "dist": 31,
+      "nearby": null
+    },
+    {
+      "tMs": 1231,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2753.6,
+      "dist": 14,
+      "nearby": null
+    },
+    {
+      "tMs": 29,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 1100,
+      "y": 2746.4,
+      "dist": 423,
+      "nearby": null
+    },
+    {
+      "tMs": 160,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 1080.7,
+      "y": 2736.9,
+      "dist": 402,
+      "nearby": null
+    },
+    {
+      "tMs": 248,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 1064.6,
+      "y": 2729.1,
+      "dist": 384,
+      "nearby": null
+    },
+    {
+      "tMs": 337,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 1048.5,
+      "y": 2721.2,
+      "dist": 366,
+      "nearby": null
+    },
+    {
+      "tMs": 427,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 1029.2,
+      "y": 2711.8,
+      "dist": 344,
+      "nearby": null
+    },
+    {
+      "tMs": 516,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 1013.1,
+      "y": 2703.9,
+      "dist": 327,
+      "nearby": null
+    },
+    {
+      "tMs": 610,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 993.8,
+      "y": 2694.5,
+      "dist": 305,
+      "nearby": null
+    },
+    {
+      "tMs": 698,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 977.7,
+      "y": 2686.6,
+      "dist": 287,
+      "nearby": null
+    },
+    {
+      "tMs": 787,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 961.6,
+      "y": 2678.8,
+      "dist": 269,
+      "nearby": null
+    },
+    {
+      "tMs": 878,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 942.3,
+      "y": 2669.3,
+      "dist": 248,
+      "nearby": null
+    },
+    {
+      "tMs": 965,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 926.2,
+      "y": 2661.5,
+      "dist": 230,
+      "nearby": null
+    },
+    {
+      "tMs": 1053,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 910.1,
+      "y": 2653.6,
+      "dist": 212,
+      "nearby": null
+    },
+    {
+      "tMs": 1145,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 890.8,
+      "y": 2644.2,
+      "dist": 190,
+      "nearby": null
+    },
+    {
+      "tMs": 1232,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 874.6,
+      "y": 2636.3,
+      "dist": 172,
+      "nearby": null
+    },
+    {
+      "tMs": 1320,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 858.5,
+      "y": 2628.4,
+      "dist": 154,
+      "nearby": null
+    },
+    {
+      "tMs": 1410,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 839.2,
+      "y": 2619,
+      "dist": 133,
+      "nearby": null
+    },
+    {
+      "tMs": 1499,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 823.1,
+      "y": 2611.1,
+      "dist": 115,
+      "nearby": null
+    },
+    {
+      "tMs": 1587,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 807,
+      "y": 2603.3,
+      "dist": 97,
+      "nearby": null
+    },
+    {
+      "tMs": 1678,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 787.7,
+      "y": 2593.8,
+      "dist": 76,
+      "nearby": null
+    },
+    {
+      "tMs": 1765,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 771.6,
+      "y": 2586,
+      "dist": 58,
+      "nearby": null
+    },
+    {
+      "tMs": 1895,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 746.1,
+      "y": 2573.1,
+      "dist": 29,
+      "nearby": null
+    },
+    {
+      "tMs": 1984,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 730.1,
+      "y": 2564.9,
+      "dist": 11,
+      "nearby": null
+    },
+    {
+      "tMs": 30,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 723.7,
+      "y": 2561.6,
+      "dist": 282,
+      "nearby": null
+    },
+    {
+      "tMs": 160,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 710.4,
+      "y": 2544.8,
+      "dist": 260,
+      "nearby": null
+    },
+    {
+      "tMs": 249,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 699.3,
+      "y": 2530.7,
+      "dist": 242,
+      "nearby": null
+    },
+    {
+      "tMs": 352,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 686,
+      "y": 2513.8,
+      "dist": 221,
+      "nearby": null
+    },
+    {
+      "tMs": 444,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 672.7,
+      "y": 2497,
+      "dist": 199,
+      "nearby": null
+    },
+    {
+      "tMs": 532,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 661.6,
+      "y": 2482.9,
+      "dist": 181,
+      "nearby": null
+    },
+    {
+      "tMs": 619,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 650.4,
+      "y": 2468.8,
+      "dist": 163,
+      "nearby": null
+    },
+    {
+      "tMs": 713,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 637.1,
+      "y": 2452,
+      "dist": 142,
+      "nearby": null
+    },
+    {
+      "tMs": 845,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 619.6,
+      "y": 2429.2,
+      "dist": 113,
+      "nearby": null
+    },
+    {
+      "tMs": 979,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 602,
+      "y": 2406.7,
+      "dist": 85,
+      "nearby": null
+    },
+    {
+      "tMs": 1067,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 590.9,
+      "y": 2392.6,
+      "dist": 67,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 1196,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 573.4,
+      "y": 2369.9,
+      "dist": 38,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 1329,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 555.7,
+      "y": 2347.3,
+      "dist": 9,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 11,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 551.3,
+      "y": 2341.7,
+      "dist": 122,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 128,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 550.8,
+      "y": 2320.2,
+      "dist": 100,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 245,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 550.8,
+      "y": 2295.1,
+      "dist": 75,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 361,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2270,
+      "dist": 50,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 477,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 550.2,
+      "y": 2245,
+      "dist": 25,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 14,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 550.2,
+      "y": 2241.4,
+      "dist": 91,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 129,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 550.2,
+      "y": 2219.9,
+      "dist": 70,
+      "nearby": null
+    },
+    {
+      "tMs": 216,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 550.2,
+      "y": 2202,
+      "dist": 52,
+      "nearby": null
+    },
+    {
+      "tMs": 302,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 550.2,
+      "y": 2184,
+      "dist": 34,
+      "nearby": null
+    },
+    {
+      "tMs": 395,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 550.2,
+      "y": 2162.5,
+      "dist": 13,
+      "nearby": null
+    },
+    {
+      "tMs": 15,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 550.2,
+      "y": 2159,
+      "dist": 232,
+      "nearby": null
+    },
+    {
+      "tMs": 131,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 539,
+      "y": 2140.6,
+      "dist": 211,
+      "nearby": null
+    },
+    {
+      "tMs": 219,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 529.7,
+      "y": 2125.3,
+      "dist": 193,
+      "nearby": null
+    },
+    {
+      "tMs": 306,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 520.4,
+      "y": 2110,
+      "dist": 175,
+      "nearby": null
+    },
+    {
+      "tMs": 398,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 509.2,
+      "y": 2091.7,
+      "dist": 154,
+      "nearby": null
+    },
+    {
+      "tMs": 487,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 499.9,
+      "y": 2076.4,
+      "dist": 136,
+      "nearby": null
+    },
+    {
+      "tMs": 581,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 488.7,
+      "y": 2058,
+      "dist": 114,
+      "nearby": null
+    },
+    {
+      "tMs": 670,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 479.4,
+      "y": 2042.7,
+      "dist": 96,
+      "nearby": null
+    },
+    {
+      "tMs": 772,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 468.2,
+      "y": 2024.3,
+      "dist": 75,
+      "nearby": "riverpost"
+    },
+    {
+      "tMs": 864,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 457,
+      "y": 2006,
+      "dist": 53,
+      "nearby": "riverpost"
+    },
+    {
+      "tMs": 996,
+      "label": "riverpost",
+      "area": "overworld",
+      "x": 442.4,
+      "y": 1981.3,
+      "dist": 25,
+      "nearby": "riverpost"
+    },
+    {
+      "tMs": 28,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 438.8,
+      "y": 1975.1,
+      "dist": 207,
+      "nearby": "riverpost"
+    },
+    {
+      "tMs": 161,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 450.3,
+      "y": 1993.3,
+      "dist": 186,
+      "nearby": "riverpost"
+    },
+    {
+      "tMs": 294,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 465.8,
+      "y": 2017.4,
+      "dist": 157,
+      "nearby": "riverpost"
+    },
+    {
+      "tMs": 428,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 481.2,
+      "y": 2041.5,
+      "dist": 128,
+      "nearby": null
+    },
+    {
+      "tMs": 516,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 490.8,
+      "y": 2056.7,
+      "dist": 110,
+      "nearby": null
+    },
+    {
+      "tMs": 611,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 502.3,
+      "y": 2074.8,
+      "dist": 89,
+      "nearby": null
+    },
+    {
+      "tMs": 698,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 511.9,
+      "y": 2089.9,
+      "dist": 71,
+      "nearby": null
+    },
+    {
+      "tMs": 794,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 523.5,
+      "y": 2108.1,
+      "dist": 50,
+      "nearby": null
+    },
+    {
+      "tMs": 881,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 533.1,
+      "y": 2123.2,
+      "dist": 32,
+      "nearby": null
+    },
+    {
+      "tMs": 987,
+      "label": "westBank",
+      "area": "overworld",
+      "x": 544.6,
+      "y": 2141.4,
+      "dist": 10,
+      "nearby": null
+    },
+    {
+      "tMs": 29,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2150.5,
+      "dist": 70,
+      "nearby": null
+    },
+    {
+      "tMs": 163,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2172,
+      "dist": 48,
+      "nearby": null
+    },
+    {
+      "tMs": 250,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2189.9,
+      "dist": 30,
+      "nearby": null
+    },
+    {
+      "tMs": 337,
+      "label": "westBridge",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2207.8,
+      "dist": 12,
+      "nearby": null
+    },
+    {
+      "tMs": 28,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2218.5,
+      "dist": 122,
+      "nearby": null
+    },
+    {
+      "tMs": 162,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2240,
+      "dist": 100,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 272,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2261.5,
+      "dist": 79,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 365,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2283,
+      "dist": 57,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 452,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2300.9,
+      "dist": 39,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 544,
+      "label": "westCart",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2322.4,
+      "dist": 18,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 30,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 550.3,
+      "y": 2329.6,
+      "dist": 286,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 162,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 562.9,
+      "y": 2347.1,
+      "dist": 265,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 296,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 579.9,
+      "y": 2370.1,
+      "dist": 236,
+      "nearby": "westCart"
+    },
+    {
+      "tMs": 429,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 596.7,
+      "y": 2393.3,
+      "dist": 207,
+      "nearby": null
+    },
+    {
+      "tMs": 562,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 613.7,
+      "y": 2416.4,
+      "dist": 179,
+      "nearby": null
+    },
+    {
+      "tMs": 649,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 624.4,
+      "y": 2430.8,
+      "dist": 161,
+      "nearby": null
+    },
+    {
+      "tMs": 738,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 635.1,
+      "y": 2445.2,
+      "dist": 143,
+      "nearby": null
+    },
+    {
+      "tMs": 830,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 647.9,
+      "y": 2462.4,
+      "dist": 121,
+      "nearby": null
+    },
+    {
+      "tMs": 919,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 658.6,
+      "y": 2476.8,
+      "dist": 103,
+      "nearby": null
+    },
+    {
+      "tMs": 1011,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 671.4,
+      "y": 2494.1,
+      "dist": 82,
+      "nearby": null
+    },
+    {
+      "tMs": 1146,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 688.2,
+      "y": 2517.3,
+      "dist": 53,
+      "nearby": null
+    },
+    {
+      "tMs": 1278,
+      "label": "westBend",
+      "area": "overworld",
+      "x": 705.5,
+      "y": 2540.2,
+      "dist": 25,
+      "nearby": null
+    },
+    {
+      "tMs": 30,
+      "label": "fork",
+      "area": "overworld",
+      "x": 709.8,
+      "y": 2545.9,
+      "dist": 436,
+      "nearby": null
+    },
+    {
+      "tMs": 165,
+      "label": "fork",
+      "area": "overworld",
+      "x": 729.1,
+      "y": 2555.3,
+      "dist": 414,
+      "nearby": null
+    },
+    {
+      "tMs": 252,
+      "label": "fork",
+      "area": "overworld",
+      "x": 745.2,
+      "y": 2563.2,
+      "dist": 396,
+      "nearby": null
+    },
+    {
+      "tMs": 338,
+      "label": "fork",
+      "area": "overworld",
+      "x": 761.3,
+      "y": 2571,
+      "dist": 379,
+      "nearby": null
+    },
+    {
+      "tMs": 429,
+      "label": "fork",
+      "area": "overworld",
+      "x": 780.6,
+      "y": 2580.5,
+      "dist": 357,
+      "nearby": null
+    },
+    {
+      "tMs": 517,
+      "label": "fork",
+      "area": "overworld",
+      "x": 796.7,
+      "y": 2588.3,
+      "dist": 339,
+      "nearby": null
+    },
+    {
+      "tMs": 605,
+      "label": "fork",
+      "area": "overworld",
+      "x": 812.8,
+      "y": 2596.2,
+      "dist": 321,
+      "nearby": null
+    },
+    {
+      "tMs": 695,
+      "label": "fork",
+      "area": "overworld",
+      "x": 832.2,
+      "y": 2605.6,
+      "dist": 300,
+      "nearby": null
+    },
+    {
+      "tMs": 829,
+      "label": "fork",
+      "area": "overworld",
+      "x": 857.7,
+      "y": 2618.6,
+      "dist": 271,
+      "nearby": null
+    },
+    {
+      "tMs": 917,
+      "label": "fork",
+      "area": "overworld",
+      "x": 873.7,
+      "y": 2626.7,
+      "dist": 253,
+      "nearby": null
+    },
+    {
+      "tMs": 1047,
+      "label": "fork",
+      "area": "overworld",
+      "x": 899.4,
+      "y": 2639.4,
+      "dist": 224,
+      "nearby": null
+    },
+    {
+      "tMs": 1178,
+      "label": "fork",
+      "area": "overworld",
+      "x": 925,
+      "y": 2652.4,
+      "dist": 196,
+      "nearby": null
+    },
+    {
+      "tMs": 1311,
+      "label": "fork",
+      "area": "overworld",
+      "x": 950.7,
+      "y": 2665.1,
+      "dist": 167,
+      "nearby": null
+    },
+    {
+      "tMs": 1445,
+      "label": "fork",
+      "area": "overworld",
+      "x": 976.3,
+      "y": 2678,
+      "dist": 138,
+      "nearby": null
+    },
+    {
+      "tMs": 1531,
+      "label": "fork",
+      "area": "overworld",
+      "x": 992.2,
+      "y": 2686.2,
+      "dist": 120,
+      "nearby": null
+    },
+    {
+      "tMs": 1662,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1017.9,
+      "y": 2698.9,
+      "dist": 92,
+      "nearby": null
+    },
+    {
+      "tMs": 1749,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1034,
+      "y": 2706.7,
+      "dist": 74,
+      "nearby": null
+    },
+    {
+      "tMs": 1880,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1059.6,
+      "y": 2719.7,
+      "dist": 45,
+      "nearby": null
+    },
+    {
+      "tMs": 1968,
+      "label": "fork",
+      "area": "overworld",
+      "x": 1075.5,
+      "y": 2727.8,
+      "dist": 27,
+      "nearby": null
+    },
+    {
+      "tMs": 29,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1081.9,
+      "y": 2731.1,
+      "dist": 260,
+      "nearby": null
+    },
+    {
+      "tMs": 162,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1083.2,
+      "y": 2752.5,
+      "dist": 238,
+      "nearby": null
+    },
+    {
+      "tMs": 250,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1084.4,
+      "y": 2770.4,
+      "dist": 220,
+      "nearby": null
+    },
+    {
+      "tMs": 338,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1085.5,
+      "y": 2788.3,
+      "dist": 202,
+      "nearby": null
+    },
+    {
+      "tMs": 429,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1086.8,
+      "y": 2809.8,
+      "dist": 181,
+      "nearby": null
+    },
+    {
+      "tMs": 563,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1089.1,
+      "y": 2838.4,
+      "dist": 152,
+      "nearby": null
+    },
+    {
+      "tMs": 697,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1091,
+      "y": 2867,
+      "dist": 123,
+      "nearby": null
+    },
+    {
+      "tMs": 829,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1093.2,
+      "y": 2895.5,
+      "dist": 95,
+      "nearby": null
+    },
+    {
+      "tMs": 963,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1095.2,
+      "y": 2924.1,
+      "dist": 66,
+      "nearby": null
+    },
+    {
+      "tMs": 1050,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1096.3,
+      "y": 2942,
+      "dist": 48,
+      "nearby": null
+    },
+    {
+      "tMs": 1179,
+      "label": "gateOutside",
+      "area": "overworld",
+      "x": 1098.5,
+      "y": 2970.6,
+      "dist": 19,
+      "nearby": null
+    },
+    {
+      "tMs": 30,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1099.1,
+      "y": 2977.7,
+      "dist": 112,
+      "nearby": null
+    },
+    {
+      "tMs": 162,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1099.1,
+      "y": 2999.2,
+      "dist": 91,
+      "nearby": null
+    },
+    {
+      "tMs": 250,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1099.1,
+      "y": 3017.1,
+      "dist": 73,
+      "nearby": null
+    },
+    {
+      "tMs": 379,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1099.5,
+      "y": 3045.8,
+      "dist": 44,
+      "nearby": null
+    },
+    {
+      "tMs": 467,
+      "label": "gateInside",
+      "area": "overworld",
+      "x": 1099.9,
+      "y": 3063.7,
+      "dist": 26,
+      "nearby": null
+    },
+    {
+      "tMs": 29,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3070.9,
+      "dist": 279,
+      "nearby": null
+    },
+    {
+      "tMs": 161,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3092.4,
+      "dist": 258,
+      "nearby": null
+    },
+    {
+      "tMs": 249,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3110.3,
+      "dist": 240,
+      "nearby": null
+    },
+    {
+      "tMs": 338,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3128.2,
+      "dist": 222,
+      "nearby": null
+    },
+    {
+      "tMs": 428,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3149.7,
+      "dist": 200,
+      "nearby": null
+    },
+    {
+      "tMs": 517,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3167.6,
+      "dist": 182,
+      "nearby": null
+    },
+    {
+      "tMs": 604,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3185.5,
+      "dist": 165,
+      "nearby": null
+    },
+    {
+      "tMs": 695,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3207,
+      "dist": 143,
+      "nearby": null
+    },
+    {
+      "tMs": 784,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3225,
+      "dist": 125,
+      "nearby": null
+    },
+    {
+      "tMs": 878,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3246.5,
+      "dist": 104,
+      "nearby": null
+    },
+    {
+      "tMs": 965,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3264.4,
+      "dist": 86,
+      "nearby": null
+    },
+    {
+      "tMs": 1054,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3282.3,
+      "dist": 68,
+      "nearby": null
+    },
+    {
+      "tMs": 1144,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3303.8,
+      "dist": 46,
+      "nearby": null
+    },
+    {
+      "tMs": 1232,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3321.7,
+      "dist": 28,
+      "nearby": null
+    },
+    {
+      "tMs": 1320,
+      "label": "square",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3339.6,
+      "dist": 10,
+      "nearby": null
+    },
+    {
+      "tMs": 28,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 1100.1,
+      "y": 3346.8,
+      "dist": 221,
+      "nearby": null
+    },
+    {
+      "tMs": 168,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 1080.2,
+      "y": 3354.9,
+      "dist": 200,
+      "nearby": null
+    },
+    {
+      "tMs": 262,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 1060.3,
+      "y": 3363.1,
+      "dist": 178,
+      "nearby": null
+    },
+    {
+      "tMs": 349,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 1043.7,
+      "y": 3369.8,
+      "dist": 160,
+      "nearby": null
+    },
+    {
+      "tMs": 438,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 1027.1,
+      "y": 3376.6,
+      "dist": 142,
+      "nearby": null
+    },
+    {
+      "tMs": 562,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 1000.5,
+      "y": 3387.3,
+      "dist": 114,
+      "nearby": null
+    },
+    {
+      "tMs": 696,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 974,
+      "y": 3398.1,
+      "dist": 85,
+      "nearby": null
+    },
+    {
+      "tMs": 828,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 947.4,
+      "y": 3408.8,
+      "dist": 57,
+      "nearby": "shopDoor"
+    },
+    {
+      "tMs": 961,
+      "label": "shopDoor",
+      "area": "overworld",
+      "x": 920.8,
+      "y": 3419.6,
+      "dist": 28,
+      "nearby": "shopDoor"
+    }
+  ]
+}

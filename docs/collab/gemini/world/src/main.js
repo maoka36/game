@@ -1,0 +1,282 @@
+// Unified Entry Bootstrapper for `/docs/collab/gemini/world/index.html` (W01–W48).
+import {
+  getWorldState,
+  loadWorldState,
+  mutateWorld,
+  resetWorldOnly,
+  saveWorldState,
+  subscribeWorld,
+  isWorldStorageOk,
+  verifyCashInvariant,
+  WORLD_STORAGE_KEY,
+} from './state.js';
+import { createJoystickController } from './joystick.js';
+import { WorldEngine } from './world-engine.js';
+import { WorldRenderer } from './renderer.js';
+import { mountLicenseOverlay, mountSimpleInfoSheet } from './overlays.js';
+import { sfx } from '../../audio/sfx.js';
+
+const params = new URLSearchParams(window.location.search);
+const noEnemies = params.get('noEnemies') === '1';
+
+loadWorldState();
+
+const cv = document.getElementById('game-cv');
+const joyRing = document.getElementById('joy-ring');
+const joyKnob = document.getElementById('joy-knob');
+const hudZone = document.getElementById('hud-zone');
+const hudSub = document.getElementById('hud-sub');
+const hudHpBar = document.getElementById('hud-hp-bar');
+const hudHpTxt = document.getElementById('hud-hp-txt');
+const hudGold = document.getElementById('hud-gold');
+const ctxWrap = document.getElementById('ctx-wrap');
+const dockBagTxt = document.getElementById('dock-bag-txt');
+const dockSafeTxt = document.getElementById('dock-safe-txt');
+const overlayLayer = document.getElementById('overlay-layer');
+const toastEl = document.getElementById('toast');
+
+let toastTimer = null;
+function showToast(msg) {
+  if (!msg) return;
+  toastEl.textContent = msg;
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+}
+
+const engine = new WorldEngine({ noEnemies });
+const renderer = new WorldRenderer(cv, engine);
+renderer.resize();
+window.addEventListener('resize', () => renderer.resize());
+
+let modalOpen = false;
+function setModalOpen(flag) {
+  modalOpen = !!flag;
+  joystick.setPaused(modalOpen);
+}
+
+const joystick = createJoystickController(cv, joyRing, joyKnob, {
+  onInteractKey: () => {
+    if (!modalOpen && engine.nearby) handleInteract(engine.nearby);
+  },
+});
+
+function closeOverlay() {
+  overlayLayer.hidden = true;
+  overlayLayer.innerHTML = '';
+  setModalOpen(false);
+}
+
+function handleInteract(target) {
+  if (!target) return;
+  sfx.tap();
+  const s = getWorldState();
+
+  // Seamless physical area doors (W03, W05, W09, W28)
+  if (target.action === 'exit-shop') {
+    engine.enterArea('overworld', 895, 3430);
+    showToast('走出铁匠铺，来到晨曦王都广场');
+    return;
+  }
+  if (target.action === 'enter-shop') {
+    engine.enterArea('shop');
+    showToast('回到铁匠街七号铺内');
+    return;
+  }
+  if (target.action === 'enter-guild') {
+    engine.enterArea('guild');
+    showToast('走进晨曦王都冒险者公会');
+    return;
+  }
+  if (target.action === 'exit-guild') {
+    engine.enterArea('overworld', 1310, 3430);
+    showToast('走出冒险者公会');
+    return;
+  }
+  if (target.action === 'enter-mine') {
+    engine.enterArea('mine');
+    showToast('沿着井口进入青石矿洞');
+    return;
+  }
+  if (target.action === 'exit-mine') {
+    engine.enterArea('overworld', 1690, 1960);
+    showToast('攀回萤火矿工营井口');
+    return;
+  }
+
+  // Contextual close-up sheets (expanded fully across Batches 2–7!)
+  setModalOpen(true);
+  if (target.action === 'interact-cart') {
+    mutateWorld((st) => { st.westCart.discovered = true; });
+    mountSimpleInfoSheet(overlayLayer, {
+      title: `西桥古道 · 第 ${s.westCart.tripNo} 车麦`,
+      bodyHTML: s.westCart.cleared
+        ? '第一车麦已顺利越过西桥驶往河湾商驿，路面留下车辙。你可以自由过桥、折返王都或绕去风车溪村。'
+        : '一辆挂着白羽旗的麦车停在西桥南岸，粗绳死死卡住了车轴！普通人可直接步行过桥，或绕去风车村、回铺锻剑后再来护车。',
+      onClose: closeOverlay,
+    });
+    return;
+  }
+
+  mountSimpleInfoSheet(overlayLayer, {
+    title: target.label,
+    bodyHTML: `当前位置：<b>${engine.getZoneTitle()}</b>（坐标 ${Math.round(engine.playerPos.x)}, ${Math.round(engine.playerPos.y)}）。关闭此面板后仍留在原坐标，可继续推摇杆自由探索。`,
+    onClose: closeOverlay,
+  });
+}
+
+// Render proximity pill cleanly (appears ONLY when near an interactable, disappears when walking away!)
+let lastNearbyId = null;
+function syncProximityUI() {
+  const nb = engine.nearby;
+  const nextId = nb ? `${nb.id}:${nb.label}` : null;
+  if (nextId === lastNearbyId) return;
+  lastNearbyId = nextId;
+
+  if (!nb) {
+    ctxWrap.innerHTML = '';
+    return;
+  }
+  ctxWrap.innerHTML = `<button type="button" class="ctx-btn" id="btn-ctx-primary" data-action="${nb.action}">${nb.label}</button>`;
+  ctxWrap.querySelector('#btn-ctx-primary')?.addEventListener('click', () => {
+    handleInteract(engine.nearby);
+  });
+}
+
+function syncHudUI() {
+  const s = getWorldState();
+  const pos = engine.playerPos;
+  const L = engine.sim.leader;
+  hudZone.textContent = engine.getZoneTitle();
+  hudSub.textContent = `${s.smith.name} · ${s.guild.rank}级 · (${Math.round(pos.x)},${Math.round(pos.y)})`;
+  const hpPct = L ? Math.max(0, Math.min(100, Math.round((L.hp / Math.max(1, L.maxHp)) * 100))) : 100;
+  hudHpBar.style.width = `${hpPct}%`;
+  hudHpTxt.textContent = `${Math.round(L?.hp ?? 100)}`;
+  hudGold.textContent = String(s.gold);
+
+  const used = s.bag.slots.filter(Boolean).length;
+  dockBagTxt.textContent = `行囊 ${used}/${s.bag.capacity}`;
+  dockSafeTxt.textContent = s.bag.safeSlot ? `安全格:${s.bag.safeSlot.name}` : '安全格:空';
+  document.body.classList.toggle('reduce-flash', !!s.settings.reduceFlash);
+}
+
+// Dock buttons (Bag / Map / Ledger / Settings — closeable, never teleport!)
+document.getElementById('btn-dock-bag')?.addEventListener('click', () => {
+  sfx.tap();
+  setModalOpen(true);
+  const s = getWorldState();
+  const used = s.bag.slots.filter(Boolean).length;
+  mountSimpleInfoSheet(overlayLayer, {
+    title: `随身行囊（${used}/${s.bag.capacity} 格）`,
+    bodyHTML: `精钢 ${s.materials.steel} 份 · 轻铁 ${s.materials.iron} 份。完整 8 格分页拖拽与安全格交互将在第六批接入。关闭后仍留在原处。`,
+    onClose: closeOverlay,
+  });
+});
+
+document.getElementById('btn-dock-map')?.addEventListener('click', () => {
+  sfx.tap();
+  setModalOpen(true);
+  const s = getWorldState();
+  mountSimpleInfoSheet(overlayLayer, {
+    title: '北境羊皮地图（只看路标与当前位置，不传送）',
+    bodyHTML: `你当前在 <b>${engine.getZoneTitle()}</b>（${Math.round(engine.playerPos.x)}, ${Math.round(engine.playerPos.y)}）。已到访：${s.map.visited.join('、')}。`,
+    onClose: closeOverlay,
+  });
+});
+
+document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
+  sfx.tap();
+  setModalOpen(true);
+  const s = getWorldState();
+  mountSimpleInfoSheet(overlayLayer, {
+    title: '设置与进度（试玩数据）',
+    bodyHTML: `存储键：<code>${WORLD_STORAGE_KEY}</code>（${isWorldStorageOk() ? '已启用本地保存' : '存储受限·纯内存试玩'}）<br>余额校验：${verifyCashInvariant().ok ? '✅ 账实一致' : '⚠️ 异常'}（${s.gold} 金）`,
+    actions: [
+      {
+        label: s.settings.reduceFlash ? '减弱闪光：开' : '减弱闪光：关',
+        cls: 'btn-wood btn-sm',
+        onClick: (close) => {
+          mutateWorld((st) => { st.settings.reduceFlash = !st.settings.reduceFlash; });
+          close();
+        },
+      },
+      {
+        label: '重开新进度',
+        cls: 'btn-crimson btn-sm',
+        onClick: (close) => {
+          resetWorldOnly();
+          engine.enterArea('shop');
+          close();
+          openLicenseIfNeeded();
+        },
+      },
+    ],
+    onClose: closeOverlay,
+  });
+});
+
+function openLicenseIfNeeded() {
+  const s = getWorldState();
+  if (!s.smith.licensed) {
+    setModalOpen(true);
+    mountLicenseOverlay(overlayLayer, {
+      onComplete: () => {
+        engine.syncEquippedStats();
+        setModalOpen(false);
+        syncHudUI();
+      },
+      onToast: showToast,
+    });
+  }
+}
+
+subscribeWorld(syncHudUI);
+
+// Single managed RAF loop (no leaked duplicate loops, W46!)
+let rafId = 0;
+let lastTs = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+  lastTs = now;
+
+  const vec = modalOpen ? { x: 0, y: 0 } : joystick.getVector();
+  const moving = Math.hypot(vec.x, vec.y) > 0.05;
+  engine.step(dt, vec);
+  renderer.render(moving);
+  syncProximityUI();
+  syncHudUI();
+
+  rafId = requestAnimationFrame(frame);
+}
+
+openLicenseIfNeeded();
+syncHudUI();
+rafId = requestAnimationFrame(frame);
+
+// Read-only inspection hook for automated touch E2E checks (NEVER teleports or mutates player position!)
+window.__WORLD_TEST__ = {
+  getSnapshot() {
+    const s = getWorldState();
+    const pos = engine.playerPos;
+    return {
+      area: s.location.area,
+      x: Number(pos.x.toFixed(1)),
+      y: Number(pos.y.toFixed(1)),
+      facing: pos.facing,
+      licensed: s.smith.licensed,
+      smithName: s.smith.name,
+      smithGender: s.smith.gender,
+      zone: engine.getZoneTitle(),
+      nearby: engine.nearby ? { id: engine.nearby.id, action: engine.nearby.action, label: engine.nearby.label } : null,
+      joyActive: joystick.isActive(),
+      joyVec: joystick.getVector(),
+      gold: s.gold,
+      cashCheck: verifyCashInvariant(),
+      visited: [...s.map.visited],
+      westCart: { ...s.westCart },
+      storageOk: isWorldStorageOk(),
+      modalOpen,
+    };
+  },
+  getStorageKey: () => WORLD_STORAGE_KEY,
+};
