@@ -18,6 +18,14 @@ def grade(n,a):   # 石头收一点紫，旗和盾底回到藏蓝
     return cv2.cvtColor(L.astype('float32'),cv2.COLOR_LAB2RGB).clip(0,1)*255
 STONE=('ground','gutter','stairs','guild-center','guild-wing','guild-tower','arch','arch-room','quay-ground','quay-wall','bridge','lane-ground','fountain','cut','guild-back')
 for n in A: A[n]=grade(n,A[n])
+CL=Image.open(H+'cloud.png'); CLOUDS=[(640,-190,1),(1010,-262,-1),(1240,-120,.7),(1480,-205,1),(1890,-110,-.8),(2010,-225,.6)]   # 街区坐标：左上角、缩放，负数为镜像
+def sky(sc):
+    q=SCENES[sc]; y=np.arange(q['h'])+q['y']; g=np.stack([np.interp(y,[-352,-60,110],v) for v in ((112,150,190),(170,208,228),(232,248,250))],-1); im=Image.fromarray(np.repeat(g[:,None],q['w'],1).astype('uint8')).convert('RGBA')
+    for x,yy,k in CLOUDS:
+        c=CL.resize((round(CL.width*abs(k)),round(CL.height*abs(k))),0); c=c.transpose(0) if k<0 else c; t=Image.new('RGBA',im.size); t.paste(c,(x-q['x'],yy-q['y'])); im.alpha_composite(t)
+    return np.array(im.convert('RGB')).astype('float32')
+for n in A:   # 天空统一重铺，深色描边留着
+    m=(I[n]==0).astype('float32'); L=cv2.cvtColor(A[n].astype('float32')/255,cv2.COLOR_RGB2LAB)[...,0]; m*=np.clip((L-45)/15,0,1); A[n]=A[n]*(1-m[...,None])+sky(n)*m[...,None]
 def align(dst,src,b,a,m,far=.7):   # 把 dst 的大块明暗色调对到 src；离重叠区越远，越只用平均差
     ref=np.zeros_like(dst); ref[b]=src[a]; k=np.zeros(dst.shape[:2],'float32'); k[b]=m; den=cv2.GaussianBlur(k,(0,0),30)+1e-3; d=(ref-dst)*k[...,None]; mean=d.sum((0,1))/max(k.sum(),1); low=cv2.GaussianBlur(d,(0,0),30)/den[...,None]; w=np.clip(den*2,0,1)[...,None]; return (dst+low*w+mean*far*(1-w)).clip(0,255)
 if 'square' in A and 'quay' in A:   # 两张图重叠处：远景取河岸图，近处取广场图；两边写同一个结果，切换时一个像素都不动
