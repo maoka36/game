@@ -1,0 +1,403 @@
+# unit
+
+> forge-squad@0.2.0 test
+> vitest run
+
+
+ RUN  v5.1.2 c16
+
+
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  06:30:51
+   Duration  1.24s (tests 72%, transform 19%, import 7%, worker 2%)
+
+    Isolate  4 workers spawned · ~89ms startup each (spawn + environment, per file)
+             at least ~268ms faster with isolate: false — reuses workers across files instead of one per file
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+# order
+{
+  "total": 43,
+  "failures": []
+}
+
+# verify
+[
+  {
+    "id": "S1",
+    "played": true,
+    "preserved": {
+      "boot": true,
+      "firstAction": true,
+      "reload": true
+    },
+    "pass": true
+  },
+  {
+    "id": "S2",
+    "pre": {
+      "area": "overworld",
+      "x": 960,
+      "y": 2860,
+      "id": "sw-shelf-pref",
+      "dur": 68
+    },
+    "worn": {
+      "area": "overworld",
+      "x": 960,
+      "y": 2860,
+      "id": "sw-shelf-pref",
+      "dur": 67
+    },
+    "saved": true,
+    "loaded": {
+      "area": "overworld",
+      "x": 960,
+      "y": 2860,
+      "id": "sw-shelf-pref",
+      "dur": 67
+    },
+    "pass": true
+  }
+]
+
+# independent
+[
+  {
+    "id": "missing",
+    "pass": true,
+    "notice": false,
+    "temporary": false,
+    "licensed": true,
+    "unchanged": false,
+    "reloaded": true,
+    "otherOK": true
+  },
+  {
+    "id": "empty",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "space",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "future",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "truncated",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "null-bag.slots",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-settings",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-westCart",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-bran",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-lea",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "meadow-reload",
+    "pass": false,
+    "error": "Error: First kill not isolated, rerun the live route"
+  }
+]
+
+# continuity
+
+====================================================================
+Gemini World Continuity Verification Suite (C01–C15)
+Platform: linux 6.18.64 (x64) · Node v24.22.3
+LIVE_WORLD_URL: http://127.0.0.1:5211/docs/collab/gemini/world/index.html
+NOTE: Desktop headless Chromium CDP touch simulation; physical iOS/Android & Bilibili Toy NOT tested.
+====================================================================
+
+
+▶ [Codex-Continuity-11] Codex 11-Case Continuity Check (Empty Key, 5 Null Subtrees, Live Meadow Reload)
+[
+  {
+    "id": "missing",
+    "pass": true,
+    "notice": false,
+    "temporary": false,
+    "licensed": true,
+    "unchanged": false,
+    "reloaded": true,
+    "otherOK": true
+  },
+  {
+    "id": "empty",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "space",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "future",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "truncated",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "null-bag.slots",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-settings",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-westCart",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-bran",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-lea",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "meadow-reload",
+    "pass": true,
+    "initial": 31,
+    "pre": {
+      "alive": 30,
+      "x": 965.5,
+      "y": 2864.6,
+      "gold": 92,
+      "dur": 66,
+      "id": "sw-shelf-pref"
+    },
+    "post": {
+      "alive": 30,
+      "x": 965,
+      "y": 2865,
+      "gold": 92,
+      "dur": 66,
+      "id": "sw-shelf-pref"
+    },
+    "stayed": {
+      "alive": 30,
+      "x": 965,
+      "y": 2865,
+      "gold": 92,
+      "dur": 66,
+      "id": "sw-shelf-pref"
+    },
+    "elapsed": 3109,
+    "stayedDead": true,
+    "sameSword": true
+  }
+]
+✔ [Codex-Continuity-11] PASSED (50950ms)
+
+▶ [Continuity-B1-C01-C04] Empty/Write-Fail, Evidence Reconciliation, Conflict Guard, Cooldown Continuity & 2 Natural Respawns
+--- [C01 & C02] Empty Key, Write-Failure Notice, Field Repair, Paid Evidence Reconciliation & Conflict Guard ---
+  ✅ PASS  C01 & C02 (empty/space/truncated/future, write-fail notice, deep repair, paid evidence reconciliation, conflict guard)
+--- [C03 & C04] Spawn Cooldown Continuity, Continuous Reloads, Indoor Round-Trip, 2 Spawns, Drop Identity & 2 Natural Respawns ---
+  ✅ PASS  C03 & C04 (continuous cooldown across double reload + indoor trip, 2 spawns, drop identity, 2 natural respawns, 0 idle writes)
+  ✅ PASS  Continuity Batch 1 (C01–C04) ALL PASSED (0 errors)
+✔ [Continuity-B1-C01-C04] PASSED (68535ms)
+
+▶ [Continuity-B2-C05-C08-C14] Spatial Anchors, 2-Segment Placeholder Consumer Hot-Swap, Wall LOS, Bounded Cache & 3-Viewport Touch/Media
+  ✅ PASS  Continuity Batch 2 + C14 verified (anchors exact, 2-segment consumer hot-swap, wall LOS, bounded cache, 3 viewports, 8 screenshots + 118 trace samples, 0 errors)
+✔ [Continuity-B2-C05-C08-C14] PASSED (25960ms)
+
+▶ [Continuity-B3-C09-C13] Dawn Capital Street Loop, Chapter 1 & Dual Pure-Fresh LIVE-Enemy Routes (Ella & Ryan) + Veteran Guard
+--- [C13 Route A · 艾拉] Pure Fresh LIVE-Enemy Playthrough (Bran -> Greven -> Nora -> Maeve Defer -> Reload -> Small Guild Real Forge & Delivery) ---
+  ✅ PASS  C13 Route A (艾拉 · gold=193, sword=sw-forged-my6feqsk-qh1, receipt=OD-1806, 0 errors)
+--- [C13 Route B · 莱恩] Pure Fresh LIVE-Enemy Self-Discovery (Alley First -> Out North Gate -> Kill sp_m1 -> Reload Cooldown -> Return to Greven Alt Reply) ---
+  ✅ PASS  C13 Route B (莱恩 · self-discovered Maeve, sp_m1 reload cooldown, firm_self reply, fork reached + B-rank veteran skip, 0 errors)
+  ✅ PASS  Continuity Batch 3 + C13 Dual Free Routes ALL PASSED (0 errors)
+✔ [Continuity-B3-C09-C13] PASSED (84030ms)
+
+====================================================================
+FINAL CONTINUITY RESULT: 4/4 groups passed, 0 failed (linux 6.18.64 (x64) · Node v24.22.3)
+====================================================================
+
+
+# rework
+
+====================================================================
+Gemini Round-4 Rework Verification Suite (R01–R24)
+Platform: linux 6.18.64 (x64) · Node v24.22.3
+LIVE_WORLD_URL: http://127.0.0.1:5211/docs/collab/gemini/world/index.html
+NOTE: Desktop headless Chromium CDP touch simulation; physical iOS/Android & Bilibili Toy NOT tested.
+====================================================================
+
+
+▶ [Order-Check-43] Codex 43-case Alloy & Order Rule Matrix
+{
+  "total": 43,
+  "failures": []
+}
+✔ [Order-Check-43] PASSED (53ms)
+
+▶ [Rework-B1-R01-R04] Block 0-Mat/0-Hit Exploits, Atomic Commit, Exact Rational Alloy & Order Lifecycle
+  ✅ PASS  R03 pure rules & Codex order-check.mjs (43/43, exact rational steelEquiv)
+  ✅ PASS  R01 zero-gold & 0-hit unformed exploits completely blocked (cash stays 80, 0 items/receipts/unlocks)
+  ✅ PASS  R02/R03 real fresh-save featherSteel craft & counter 138g delivery verified
+  ✅ PASS  R01–R04 Batch 1 Rework verified (0-gold/0-hit blocked, single atomic stamp & 2-step consign, real featherSteel 138g, real Savin 580g, 0 errors)
+✔ [Rework-B1-R01-R04] PASSED (107852ms)
+
+▶ [Rework-B2-R05-R08] Single Inventory/Wild Loot (LIVE Enemies), Full-Bag Conservation, FIFO Caravan & Finn Mastery
+  ✅ PASS  R05 live wild combat loot synced (enemies 31->30, gold 80->92, leader=莱恩 atk=284)
+  ✅ PASS  R05 disjoint warehouse+bag consumption verified (mined 4 mithril consumed from bag -> 0 left)
+  ✅ PASS  R08 Apprentice mastery gate, stock reservation, single refund & idempotent claim verified
+  ✅ PASS  R05–R08 Batch 2 Rework verified (single-source inventory, live wild loot sync, zero-swallow full bag, FIFO 42g batch cost, apprentice mastery gate, 0 errors)
+✔ [Rework-B2-R05-R08] PASSED (68854ms)
+
+▶ [Rework-B3-R09-R12] Mid-Forge Full Resume, Corrupted Save Sanitizer, Lock Protection & Spoiler-Free Onboarding
+  ✅ PASS  R12 zero opening spoilers, real simple repair, 2-stage Quench->Hone & isolated clues verified
+  ✅ PASS  R11 locked-slot conflict protection, undo & full personal preset (handle/profile/ridge/guard) verified
+  ✅ PASS  R09 mid-forge full reload resume (55%, wood/ridge/inward/quench=88/hone=80), blur cancel & abandon verified
+  ✅ PASS  R10 malformed nested schema (bag.slots=null), unknown version & corrupt JSON recovery verified
+  ✅ PASS  R09–R12 Batch 3 Rework verified (0 errors)
+✔ [Rework-B3-R09-R12] PASSED (24522ms)
+
+▶ [Rework-B4-R13-R16] Unified Live/Sparring Combat (LIVE Enemies), 3x3 12s/90s Matrix, Canvas/CSS Hooks & Real-Walk Attribution
+=== [R14] 同坯不同手法对照 & 3人×3剑 (12s / 90s, seed 104729, armor 6) ===
+  Same-billet 12s: 粗磨 867dmg(2暴,修5g) vs 精淬薄刃 1018dmg(5暴,修10g)
+  Same-billet 90s: 粗磨 5186dmg(余耐0,钝39,修22g) vs 精淬薄刃 5283dmg(余耐0,钝53,修37g)
+  [lea  ] 秘银轻剑(w11)   | 12s: 15击 1050伤 5暴 余耐  60 | 90s: 118击 5722伤 钝60 修31g (料148g)
+  [lea  ] 燕返(w11)     | 12s: 15击 1296伤 8暴 余耐51.8 | 90s: 118击 6174伤 钝73 修78g (料224g)
+  [lea  ] 重型钢剑(w16)   | 12s: 10击  711伤 1暴 余耐 116 | 90s:  78击 5484伤 钝 0 修24g (料132g)
+  [bran ] 秘银轻剑(w11)   | 12s: 12击  871伤 3暴 余耐64.2 | 90s:  96击 5381伤 钝38 修31g (料148g)
+  [bran ] 燕返(w11)     | 12s: 12击 1051伤 5暴 余耐  57 | 90s:  96击 5732伤 钝51 修78g (料224g)
+  [bran ] 重型钢剑(w16)   | 12s: 11击  837伤 1暴 余耐114.6 | 90s:  85击 6397伤 钝 0 修26g (料132g)
+  [smith] 秘银轻剑(w11)   | 12s: 14击 1031伤 5暴 余耐61.4 | 90s: 105击 5453伤 钝47 修31g (料148g)
+  [smith] 燕返(w11)     | 12s: 14击 1231伤 7暴 余耐53.5 | 90s: 105击 5859伤 钝60 修78g (料224g)
+  [smith] 重型钢剑(w16)   | 12s: 13击  981伤 2暴 余耐111.8 | 90s: 100击 6976伤 钝 7 修29g (料132g)
+  ✅ PASS  R13 live overworld unified combat (艾拉 atk=284, interval=0.85, enemies 31→30)
+  ✅ PASS  R13–R16 Batch 4 verified (live overworld combat sync, 3×3 12s/90s matrix, unified Canvas weapon + CSS theme, interior LOS, no Lea teleport, no remote rope cut, no false riverInn visited, Bran attribution, 0 errors)
+✔ [Rework-B4-R13-R16] PASSED (71190ms)
+
+▶ [Rework-B5-R17-R20] Real-Event Reactions, 3-Stage Small Guild Growth, Right to Pause & Dual LIVE-Enemy Fresh Routes
+=== [R20 Route A] 新档普通开敌完整旅程（首铁→真采→燕返→莉雅西桥→返修→试刀→重载） ===
+  ✅ PASS  R20 Route A (LIVE enemies 31→31, gold=424, receipts=1, swallow=sw-forged-my6fmgye-18u, memories=4, contribs=5)
+=== [R20 Route B + R18 + R19] 另一顺序新档（先西桥→东路→布兰护车→小公会三段真实成长→停下权利） ===
+  ✅ PASS  R17–R20 Batch 5 verified (Dual LIVE-enemy fresh-save routes A & B, immediate bridge memory & NPC reactions, 3-stage Small Guild deposit/refund/deduct/Big Guild Coop, R19 pause/defer/trial, 0 errors)
+✔ [Rework-B5-R17-R20] PASSED (163299ms)
+
+▶ [Rework-B6-R22] 4 Viewports Touch, Drag/2nd-Finger/Cancel, Settings Real Behavior, J1-J4 (LIVE Enemies) & Perf Sampling
+  ✅ PASS  R22 Four viewports (320x568, 375x667, 390x844, 844x390) + bag drag/2nd-finger/cancel + reduceFlash/skipAnim verified
+  ✅ PASS  R22 J1–J4 replayable samples (LIVE enemies ON) & perf sampling verified (move avg 16.48ms, bridge avg 16.52ms, transition avg 16.49ms, DOM delta 0)
+  ✅ SAVED evidence/rework-b6-report.json
+✔ [Rework-B6-R22] PASSED (56842ms)
+
+▶ [Save-Durability-S1-S2] S1 Incompatible/Corrupt Save Protection & S2 Overworld Weapon Durability Persistence (LIVE Enemies)
+--- S1: Save Protection & Temporary Memory Session ---
+  ✅ PASS  S1-A/B/D + QuotaExceeded verified
+  ✅ PASS  S1-C blocked localStorage SecurityError verified
+--- S2-A: Real Fresh Player Touch Walk + Live Overworld Wear + Reload + Capital Repair ---
+  ✅ PASS  S2-A real touch walk wear (68 -> 67 -> reload 66 -> Bag UI 65/68 -> Dawn Capital 68) verified
+--- S2-B: Edge Cases (Swap, 0-Durability, Unarmed, Non-Repair Interiors, Volcano 2x, Bran Escort + 6s Idle Write Guard) ---
+  ✅ PASS  S2-B edge cases (two-sword swap, 0-durability dull blade, unarmed Infinity, mine/guild non-repair, volcano 2x wear, Bran escort, 6.2s idle-write guard) verified
+  ✅ PASS  ALL S1 & S2 Save-Durability Regression Checks PASSED (0 errors)
+✔ [Save-Durability-S1-S2] PASSED (52287ms)
+
+====================================================================
+FINAL REWORK RESULT: 8/8 groups passed, 0 failed (linux 6.18.64 (x64) · Node v24.22.3)
+====================================================================

@@ -1,0 +1,5 @@
+# quick
+{"mode":"quick","node":"v24.22.3","elapsedMs":8875,"baseline":{"baseline":"24d58a8","materials":9,"samples":11,"orders":6,"wearers":5,"alloys":3,"featherCases":8,"patrolWoodGold":108,"lightTargetCritRate":0.055,"lightTargetCritMult":1.5,"passed":true},"x01Ms":11,"x02":{"unique":43758,"perm":3486784401,"ms":2919},"x03Ms":5297,"x04":{"replayFit":98,"ms":2},"x05":{"n":80,"ms":85},"x06":{"qualifying":356,"coverage":0.008135655194478723,"ms":406},"passed":true}
+
+# full
+{"mode":"full","node":"v24.22.3","elapsedMs":9005,"baseline":{"baseline":"24d58a8","materials":9,"samples":11,"orders":6,"wearers":5,"alloys":3,"featherCases":8,"patrolWoodGold":108,"lightTargetCritRate":0.055,"lightTargetCritMult":1.5,"passed":true},"x01Ms":3,"x02":{"unique":43758,"perm":3486784401,"ms":2016},"x03Ms":4886,"x04":{"replayFit":98,"ms":2},"x05":{"n":400,"ms":853},"x06":{"qualifying":356,"coverage":0.008135655194478723,"ms":1185},"passed":true}

@@ -1,0 +1,47 @@
+# check
+通过：可走 40059 格，6 个互动点和 4 个人都到得了
+
+# mates
+通过 mates 
+   广场到60,100 拱到57,93 巷到59,94 []
+
+# misc
+通过 misc 
+   河岸起步在背面✓ 河岸走回街上:到✓ 从门进铺✓ 出铺回到街上:overworld,160,428✓ 帧率/最长帧 60,17 []
+
+# monkey
+通过 monkey 
+   {"off":0,"nan":0,"flips":5,"frames":2671,"cells":81,"area":"overworld"} []
+
+# shop
+通过 shop 
+   shop-bran面板 shop-hearth面板 shop-anvil面板 shop-counter面板 shop-apprentice面板 shop-door— []
+
+# sizes
+通过 sizes 
+   360x640:true,true 430x932:true,true 820x1180:true,true 844x390:true,true 1440x900:true,true
+
+# talk
+通过 talk 
+   nora→nora 到 面板:公会书记 · 诺拉 ✕ “
+   guard-r→guard-r 到 说:台阶擦过了，慢点走。
+   guild-door→guild-door 到 面板:冒险者公会会长 · 格雷文（
+   guard-l→guard-l 到 说:进门登记，出门左转。
+   board→board 到 说:委托、寻人、旧告示，一层压一层。
+   clerk→clerk 到 说:委托单都在板上，自己看。
+   guide→guide 到 说:石牌画着金狮，指回广场。
+   bread→bread 到 说:窗台上的面包还是热的。
+   lamp-door→lamp-door 到 说:门里亮着灯，有人在说话。
+   shop-door→shop-door 到 进铺 []
+
+# touch
+通过 touch 
+   拖动走了 153，松手停稳；说话「门里亮着灯，有人在说话。」→「街灯公会的屋里还没画，先到这儿。」 []
+
+# ui
+通过 ui 
+   btn-stance— btn-dock-settings面板 btn-dock-bag面板 btn-dock-safe面板 btn-dock-notebook面板 btn-dock-map面板 4 倍降速帧率 44 []
+
+# walk
+通过 walk 
+   街角:到 广场:到 台阶上:到 拱门前:到 河岸:到 桥头:到 后巷:到 巷尾:到 东侧通道:到 广场东:到 铺门口:到 {"flips":2,"stuck":[],"off":0} []

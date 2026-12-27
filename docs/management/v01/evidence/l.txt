@@ -1,0 +1,15 @@
+# check-city-life-b1
+  ✅ PASS  City-Life Batch 1 (L01–L04: read-only facts, ROOMS.md two-room states, colliding receiptNo, broken/conflicting guards, follow-up preservation & immutability)
+
+# check-city-life-b2
+  ✅ PASS  City-Life Batch 2 (L05–L08: Eileen patrol movement/stops, pause/resume dialogue, shop round-trip, blur/reload, 3 viewports 2-finger/cancel & 0 idle writes)
+
+# check-city-life-b3
+  ✅ PASS  City-Life Batch 3 (L09–L12: zero spoilers, idempotent revisit, guide on/off, cross-verify, deposit held/refunded/settled, 1st sword preserved, cityLife=286B, idleWrites=0, totalBytes=5204->10372)
+
+# vite
+6:36:30 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.4.6  ready in 436 ms
+
+  ➜  Local:   http://127.0.0.1:5212/

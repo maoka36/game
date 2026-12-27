@@ -1,4 +1,8 @@
-# 下次从这里继续 · P00 → Codex C01
+# 无名铁匠 · 集成进度
+
+> **最新入口**　[集成分支](https://github.com/maoka36/game/tree/codex/v01-integration) 524d9a7，执行 npm ci 和 npm run build:capital，服务 dist 下的 capital/。C02–C03 与 Grok 首轮看[验收记录](v01/REVIEW.md)。C04、C05 已推送。C06 走铺门、金狮、诺拉、后屋和柜台已通，继续验证实锻交件回访、出城、移动端和发行包。下面是历史任务单，勿重复发。
+
+## P00 历史交接
 
 > **本轮 C01 已完成**　[固定版本和入口](v01/C01.md)。C02 正在复核 24d58a8，C03 在隔离副本验第六、七轮。第一次独立检查有邻怪卷入，后续核实按刷新点计时。集成分支计划用 codex/v01-integration。下方保留出单时点。
 
