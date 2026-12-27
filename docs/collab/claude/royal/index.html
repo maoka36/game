@@ -4,7 +4,7 @@
 <meta name="claude:search" content="像素游戏的王都街区美术稿。横向拖动可以从铁匠铺门口一路看到皇家公会、河岸和面包房后巷，拖滑杆可以看穿过拱门时建筑怎样退开，还有三种俯角对照、路线图、比例说明和可复用素材。暮色像素画风，也可以叫场景概念稿、镜头方案。">
 <style>
 :root{color-scheme:dark;--dusk:#2b2f55;--deep:#211f3a;--stone:#ece2d3;--soft:#bdb6cf;--teal:#7fd8c6;--gold:#f0bf55}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px;overflow-x:clip}
 body{margin:0;background:var(--dusk);color:var(--stone);font:17px/1.7 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
 a{color:var(--gold)}
 h1,h2{font-family:"ZCOOL QingKe HuangYou","Noto Sans SC","PingFang SC",sans-serif;font-weight:400;line-height:1.15;margin:0 0 14px;text-wrap:balance}
@@ -14,11 +14,11 @@ img,video{display:block;max-width:100%}.px{image-rendering:pixelated}
 .city{overflow-x:auto;background:#8fc2ee;scrollbar-color:var(--gold) var(--deep)}.city img{height:min(78vh,900px);max-width:none}
 .city:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
-.phone{position:relative;max-width:390px;margin:auto;border:6px solid #14122a}.phone img{width:100%}.phone img+img{position:absolute;inset:0}
+.phone{position:relative;max-width:min(390px,100%);margin:auto;border:6px solid #14122a}.phone img{width:100%}.phone img+img{position:absolute;inset:0}
 label{display:block;margin:18px 0 6px}input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
 .wide{overflow-x:auto}.wide img{min-width:900px;width:100%}
 .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.strip figure{flex:0 0 min(270px,72vw);margin:0;scroll-snap-align:start}.strip figcaption{font-size:15px;line-height:1.5;padding-top:8px;color:var(--soft)}.strip b{color:var(--teal);font-weight:400}
-.note{color:var(--soft);font-size:15px}.kit{background:#8c86a6;padding:16px;display:flex;flex-wrap:wrap;gap:22px;align-items:end}.kit img{zoom:1.5}
+.note{color:var(--soft);font-size:15px}.kit{background:#8c86a6;padding:16px;display:flex;flex-wrap:wrap;gap:22px;align-items:end}.kit img{zoom:1.5;max-width:100%}
 </style></head><body>
 <header class="band deep"><div class="in"><h1>从铁匠铺走到公会，镜头一次都不换</h1><p>左右拖动下面这张图。最左是现有的铁匠街七号，往右依次是金狮皇家公会、侧拱、石桥和面包房后巷。它们用同一个角度、同一个比例画成，直接连在一起。</p><p><a href="play/index.html">进游戏里自己走一遍</a></p></div></header>
 <div class="city" id="city" tabindex="0" role="region" aria-label="街区全景，可左右拖动"><img class="px" src="scenes/city.png" alt="从铁匠铺到公会广场、河岸和面包房后巷的像素街区全景"></div>
@@ -31,7 +31,7 @@ label{display:block;margin:18px 0 6px}input[type=range]{width:100%;height:44px;a
 <section class="band"><div class="in"><h2>以后的街区可以直接用</h2><p>都是透明底，同一镜头，摆到任何一条街上比例都对。</p><div class="kit" id="kit"></div></div></section>
 <script>{
 const $=i=>document.getElementById(i);$('fade').addEventListener('input',e=>{$('b').style.opacity=e.target.value/100});
-const F=/*F*/[]/*F*/,K=/*K*/[]/*K*/;
+const F=/*F*/[["01-铺内出门", "从自家铺子出门", true], ["02-门外街角", "第五轮的铁匠街，原图没动", true], ["03-街口", "往右走，石板一路铺过去", true], ["04-进广场", "镜头慢慢抬头，大钟楼先露出来", true], ["05-石阶下", "抬头是金狮盾徽", true], ["06-公会门前", "卫兵、柱廊、高处的吊灯", true], ["07-沟边诺拉", "下台阶，诺拉在水沟边", true], ["08-拱门前", "顺着水沟走到侧拱", true], ["09-穿拱", "过了中线，公会退成矮墙", true], ["10-河岸", "石桥和钟塔就在对岸", true], ["11-桥头", "路牌挂着青绿帽小灯", true], ["12-后屋", "循灯找到街灯公会", true], ["13-回头路", "石牌画金狮，指回广场", true], ["14-回河岸", "同一座桥，同一盏灯", true], ["15-回穿拱", "公会立起来，落点不变", true], ["16-回广场", "路灯、告示板和卫兵都在原处", true], ["17-回街角", "巷子尽头还是那片水", true], ["18-回铺", "铁匠街七号", true]]/*F*/,K=/*K*/[["lamp-royal", "公会路灯"], ["lamp-town", "街坊路灯"], ["board", "告示板"], ["lion", "石狮"], ["trail", "青绿帽路桩灯"], ["guide", "路牌"], ["bench", "长椅"], ["arch", "拱门"], ["window", "公会窗"], ["columns", "柱廊"], ["banner", "金狮旗"], ["parapet", "河岸矮墙"], ["stairs", "石阶"], ["barrel", "木桶"], ["crate", "木箱"], ["fountain", "喷泉"], ["folk/guard", "公会卫兵"], ["folk/nora", "诺拉"], ["folk/clerk", "公会文书"]]/*K*/;
 const add=(p,t,a={})=>{const n=Object.assign(document.createElement(t),a);p.append(n);return n};
 for(const [f,t,live] of F){const g=add($('strip'),'figure');add(g,'img',{src:`phone/${f}.png`,alt:t,loading:'lazy',width:780,height:1688}).style.height='auto';const c=add(g,'figcaption');add(c,'b',{textContent:live?'实机截图　':'静态分镜　'});c.append(t)}
 for(const [f,t] of K)add($('kit'),'img',{src:`kit/${f}.png`,alt:t,title:t,className:'px'});
