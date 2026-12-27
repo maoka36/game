@@ -52,7 +52,8 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
   ensureBagDemoInitialized();
 
   // Tabs: 'bag' (G17+G18) | 'map' (G19) | 'ledger' (G20)
-  let tab = initialTab || 'bag';
+  const savedSub = initialTab || (getState().scene === 'bag-map-ledger' ? getState().subTab : null);
+  let tab = ['bag', 'map', 'ledger'].includes(savedSub) ? savedSub : 'bag';
   let selectedSlot = null; // null | 'safe' | number (0..capacity-1)
   let dragFrom = null;
   let dragGhost = null;
@@ -309,6 +310,7 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
         sfx.tap();
         tab = b.getAttribute('data-bmt');
         selectedSlot = null;
+        updateState((st) => { st.subTab = tab; });
         render();
       });
     });

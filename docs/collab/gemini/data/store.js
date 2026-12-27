@@ -6,6 +6,8 @@ export const DEFAULT_MAKER_MARK = '燕羽炉印';
 export function createInitialState() {
   return {
     scene: 'feather-order',
+    subTab: null, // Restores exact sub-view on reload (e.g., 'repair', 'bridge', 'license', 'ledger')
+    receiptOpen: false, // Restores open receipt modal on reload without re-paying (G21)
     smith: {
       gender: 0, // 0 male (莱恩), 1 female (艾拉)
       name: '莱恩',

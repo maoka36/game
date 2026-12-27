@@ -24,7 +24,10 @@ export function mountOpeningStoryScene(container, hooks = {}) {
 
   const s0 = getState();
   // Tabs: 'license' (G13) | 'oldshop' (G14) | 'village' (G15) | 'guild' (G16)
-  let tab = initialTab || (s0.smith.licensed ? 'oldshop' : 'license');
+  const savedSub = initialTab || (s0.scene === 'opening-story' ? s0.subTab : null);
+  let tab = ['license', 'oldshop', 'village', 'guild'].includes(savedSub)
+    ? savedSub
+    : (s0.smith.licensed ? 'oldshop' : 'license');
   let noraGreeting = s0.smith.licensed;
 
   // G14 Old Shop quick repair state (act first, hint only on hesitation/cooling)
@@ -79,6 +82,7 @@ export function mountOpeningStoryScene(container, hooks = {}) {
       b.addEventListener('click', () => {
         sfx.tap();
         tab = b.getAttribute('data-ot');
+        updateState((st) => { st.subTab = tab; });
         render();
       });
     });

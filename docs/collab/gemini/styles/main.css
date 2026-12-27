@@ -1009,7 +1009,7 @@ button:focus-visible {
 .toast {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: 60px;
   transform: translateX(-50%);
   z-index: 60;
   max-width: calc(100% - 24px);
@@ -2015,6 +2015,67 @@ button:focus-visible {
   border-radius: 7px;
   background: #173631;
   border: 1px solid rgba(227, 172, 75, 0.45);
+}
+
+/* Batch 6 (G21-G22): Bottom Single-Hand Default Playtest Route Bar & 4-Viewport Polish */
+.journey-bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px 6px calc(6px + var(--safe-b));
+  background: var(--grain), linear-gradient(180deg, var(--wood-d), #26160e);
+  border-top: 2px solid var(--wood-x);
+  z-index: 15;
+}
+
+.j-btn {
+  min-height: 36px;
+  padding: 3px 2px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #623c24, #442817);
+  border: 1.5px solid #24140c;
+  color: #f4dfba;
+  font: 700 11.5px/1.15 var(--sans);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.j-btn small {
+  font-size: 9px;
+  opacity: 0.78;
+}
+
+.j-btn.on {
+  background: linear-gradient(180deg, #ffe08a, #d89532);
+  border-color: #3a1d0a;
+  color: #3a1b08;
+}
+
+.j-btn.done::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #48bfa8;
+}
+
+@media (max-width: 350px) {
+  .j-btn { font-size: 10.5px; min-height: 34px; }
+  .j-btn small { display: none; }
+  .brand-meta strong { font-size: 13.5px; }
+  .tool-btn { padding: 0 7px; font-size: 11px; }
+}
+
+@media (max-height: 460px) {
+  .journey-bar { padding: 3px 8px; }
+  .j-btn { min-height: 30px; flex-direction: row; gap: 4px; font-size: 11px; }
+  .j-btn small { display: none; }
+  .bridge-stage canvas, .anvil-stage canvas { max-height: 172px; width: auto; margin: 0 auto; }
+  .map-canvas-wrap svg { max-height: 205px; width: auto; margin: 0 auto; }
 }
 
 /* Responsive tightening for 320x568 and low-height landscape 844x390 */

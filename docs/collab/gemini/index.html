@@ -47,8 +47,9 @@
         <button type="button" class="dt-chip" id="dt-sim-normal">样例：正常八例</button>
         <button type="button" class="dt-chip" id="dt-sim-empty">模拟：空货架</button>
         <button type="button" class="dt-chip" id="dt-sim-error">模拟：加载失败</button>
+        <button type="button" class="dt-chip" id="dt-skip">跳过动画：关</button>
         <button type="button" class="dt-chip" id="dt-flash">减弱闪光：关</button>
-        <button type="button" class="dt-chip danger" id="dt-reset-all">重置全部试玩</button>
+        <button type="button" class="dt-chip danger" id="dt-reset-all">重开全部试玩</button>
       </div>
       <p class="devtools-note" id="dt-status">
         共用接口：已读取 ../feather.json 并挂载 window.FeatherUI.renderPreview(order, item, result)。金额与记录仅原型模拟。
@@ -56,11 +57,21 @@
     </aside>
 
     <main id="stage" aria-live="polite"></main>
+
+    <!-- G21: Single-hand default playtest route bar -->
+    <nav class="journey-bar" id="journey-bar" aria-label="试玩路线导航">
+      <button type="button" class="j-btn" data-nav="opening-story"><span>开店</span><small>执照/村</small></button>
+      <button type="button" class="j-btn on" data-nav="feather-order"><span>白羽单</span><small>小票选剑</small></button>
+      <button type="button" class="j-btn" data-nav="forge-bench"><span>锻打</span><small>铁砧试坯</small></button>
+      <button type="button" class="j-btn" data-nav="west-bridge"><span>西桥</span><small>割绳修剑</small></button>
+      <button type="button" class="j-btn" data-nav="bag-map-ledger"><span>商路</span><small>包/图/账</small></button>
+    </nav>
+
     <div id="toast" class="toast" hidden role="status"></div>
   </div>
 
   <script type="module">
-    import { loadState, getState, updateState, resetAllState, subscribe } from './data/store.js';
+    import { loadState, getState, updateState, resetAllState, subscribe, isStorageAvailable, getStorageKey } from './data/store.js';
     import { renderPreview } from './data/preview.js';
     import { mountFeatherOrderScene, setFeatherSimMode } from './scenes/feather-order.js';
     import { mountWestBridgeScene, stopWestBridgeLoop } from './scenes/west-bridge.js';
@@ -98,9 +109,25 @@
       hdrSub.textContent = `${s.smith.name} · ${rankLabel} · 试玩数据`;
       document.body.classList.toggle('reduce-flash', !!s.reduceFlash);
       const rec = s.deliveryRecord;
+      const storeTxt = isStorageAvailable() ? `存储键：${getStorageKey()}` : '存储已禁用（纯内存降级试玩中）';
       dtStatus.textContent = rec
-        ? `共享交付记录：${rec.buyer} 收下「${rec.label}」（${rec.caseId} / 品级${rec.grade} / ${rec.handle} / ${rec.makerMark} / ${rec.paidGold}金）`
-        : '共享交付记录：空（尚未成交）。接口 window.FeatherUI.renderPreview(order, item, result) 已就绪。';
+        ? `共享交付记录：${rec.buyer} 收下「${rec.label}」（${rec.caseId} / 品级${rec.grade} / ${rec.handle} / ${rec.makerMark} / ${rec.paidGold}金）｜${storeTxt}`
+        : `共享交付记录：空（尚未成交）。接口 window.FeatherUI.renderPreview 已就绪｜${storeTxt}`;
+      const skipBtn = document.getElementById('dt-skip');
+      if (skipBtn) skipBtn.textContent = s.skipAnim ? '跳过动画：开' : '跳过动画：关';
+      const flashBtn = document.getElementById('dt-flash');
+      if (flashBtn) flashBtn.textContent = s.reduceFlash ? '减弱闪光：开' : '减弱闪光：关';
+      document.querySelectorAll('#journey-bar .j-btn').forEach((b) => {
+        const id = b.getAttribute('data-nav');
+        b.classList.toggle('on', id === s.scene);
+        b.classList.toggle('done',
+          (id === 'opening-story' && s.village.miraSigned) ||
+          (id === 'feather-order' && !!s.deliveryRecord) ||
+          (id === 'forge-bench' && (s.forgedItems?.length || 0) > 0) ||
+          (id === 'west-bridge' && s.bridge.cleared) ||
+          (id === 'bag-map-ledger' && s.mapDemo.bridgeOpen)
+        );
+      });
     }
 
     const SCENE_TITLES = {
@@ -120,7 +147,11 @@
       stopForgeLoop();
       stopOpeningStoryLoop();
       if (activeController?.destroy) activeController.destroy();
-      updateState((s) => { s.scene = sceneId; });
+      updateState((s) => {
+        if (s.scene !== sceneId) s.subTab = opts.tab || null;
+        else if (opts.tab) s.subTab = opts.tab;
+        s.scene = sceneId;
+      });
       hdrTitle.textContent = SCENE_TITLES[sceneId];
       document.querySelectorAll('#dt-scenes .dt-chip').forEach((b) => {
         b.classList.toggle('active', b.getAttribute('data-scene') === sceneId);
@@ -130,7 +161,7 @@
       } else if (sceneId === 'feather-order') {
         activeController = await mountFeatherOrderScene(stage, { showToast, navigate });
       } else if (sceneId === 'west-bridge') {
-        activeController = mountWestBridgeScene(stage, { showToast, navigate });
+        activeController = mountWestBridgeScene(stage, { showToast, navigate, initialTab: opts.tab });
       } else if (sceneId === 'forge-bench') {
         activeController = await mountForgeBenchScene(stage, { showToast, navigate });
       } else if (sceneId === 'bag-map-ledger') {
@@ -150,6 +181,16 @@
       });
     });
 
+    document.querySelectorAll('#journey-bar .j-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sc = btn.getAttribute('data-nav');
+        if (sc) {
+          sfx.tap();
+          navigate(sc);
+        }
+      });
+    });
+
     btnDevtools.addEventListener('click', () => {
       sfx.tap();
       const willOpen = drawer.hidden;
@@ -163,10 +204,15 @@
       e.currentTarget.textContent = m ? '音效：关' : '音效：开';
     });
 
-    document.getElementById('dt-flash').addEventListener('click', (e) => {
+    document.getElementById('dt-skip').addEventListener('click', () => {
+      sfx.tap();
+      updateState((s) => { s.skipAnim = !s.skipAnim; });
+      syncHeader();
+    });
+
+    document.getElementById('dt-flash').addEventListener('click', () => {
       sfx.tap();
       updateState((s) => { s.reduceFlash = !s.reduceFlash; });
-      e.currentTarget.textContent = getState().reduceFlash ? '减弱闪光：开' : '减弱闪光：关';
       syncHeader();
     });
 
@@ -206,9 +252,14 @@
       renderPreview,
       getState,
       navigate,
+      isStorageAvailable,
+      getStorageKey,
     };
 
-    navigate('feather-order');
+    // G21: Resume saved checkpoint on reload (Receipt / West Bridge / Return-to-shop Repair / etc.)
+    const resumed = getState();
+    const initialScene = SCENE_TITLES[resumed.scene] ? resumed.scene : 'feather-order';
+    navigate(initialScene, { tab: resumed.subTab || undefined });
   </script>
 </body>
 </html>

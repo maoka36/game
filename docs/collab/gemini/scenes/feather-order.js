@@ -85,6 +85,8 @@ function getEffectiveCases(fixture) {
 export async function mountFeatherOrderScene(container, hooks = {}) {
   const { showToast, navigate } = hooks;
   await ensureFeatherFixture(false);
+  // Restore receipt modal across page reloads if player refreshed on the receipt screen (G21)
+  receiptOpen = !!(getState().receiptOpen && getState().deliveryRecord);
 
   function render() {
     const s = getState();
@@ -309,6 +311,7 @@ export async function mountFeatherOrderScene(container, hooks = {}) {
     container.querySelector('#btn-view-receipt')?.addEventListener('click', () => {
       sfx.tap();
       receiptOpen = true;
+      updateState((st) => { st.receiptOpen = true; });
       render();
     });
 
@@ -318,6 +321,7 @@ export async function mountFeatherOrderScene(container, hooks = {}) {
       confirmOpen = false;
       receiptOpen = false;
       deliveryLock = false;
+      updateState((st) => { st.receiptOpen = false; });
       resetFeatherOrderOnly();
       render();
       showToast?.('已重置白羽试单，可重新挑剑交付');
@@ -381,6 +385,7 @@ export async function mountFeatherOrderScene(container, hooks = {}) {
       updateState((st) => {
         if (st.deliveryRecord) return; // Double guard inside store
         st.deliveryRecord = record;
+        st.receiptOpen = true;
         st.demoGold += record.paidGold;
         if (!st.feather.soldCaseIds.includes(current.id)) {
           st.feather.soldCaseIds.push(current.id);
@@ -401,6 +406,7 @@ export async function mountFeatherOrderScene(container, hooks = {}) {
     container.querySelector('#btn-close-receipt')?.addEventListener('click', () => {
       sfx.tap();
       receiptOpen = false;
+      updateState((st) => { st.receiptOpen = false; });
       render();
     });
     container.querySelector('#btn-receipt-retry')?.addEventListener('click', () => {
@@ -408,6 +414,7 @@ export async function mountFeatherOrderScene(container, hooks = {}) {
       receiptOpen = false;
       confirmOpen = false;
       deliveryLock = false;
+      updateState((st) => { st.receiptOpen = false; });
       resetFeatherOrderOnly();
       render();
       showToast?.('已回到初始试单状态');
@@ -415,6 +422,7 @@ export async function mountFeatherOrderScene(container, hooks = {}) {
     container.querySelector('#btn-receipt-bridge')?.addEventListener('click', () => {
       sfx.tap();
       receiptOpen = false;
+      updateState((st) => { st.receiptOpen = false; });
       navigate?.('west-bridge');
     });
   }

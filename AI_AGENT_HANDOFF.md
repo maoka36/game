@@ -1153,3 +1153,27 @@ Show both full length from head to soles, including complete tools, large in fra
    - 将仓库内全部 5 份含本地路径的文档（`AI_AGENT_HANDOFF.md`、`docs/IDEA.md`、`docs/antigravity/GPT_Claude_全量对接文档.md`、`docs/antigravity/新地图与双模式视觉概念图集.md`、`docs/antigravity/新地图系统详细方案.md`）中的所有本机文件协议链接与本机绝对路径批量替换为 `https://github.com/maoka36/game/blob/main/...`（及 Markdown 内嵌图相对路径 `./assets/...`），经全仓 `grep` 核验 **0 处本地路径残留**；
    - 运行 `npm test && npm run build` 验证全部测试与生产构建通过，并执行 `git add` / `git commit` / `git push origin main` 与 `gh api` 远端提交核验。
 3. `update_steps` & `update_focus`：全程同步四步执行清单状态。
+
+
+---
+
+## 15. Gemini 独立试玩 · 白羽订单六批 24 项原型交付（2026-12-27，分支 `gemini/feather-ui`）
+
+> **角色与边界声明（Gemini 独立试玩）**：本节记录 Gemini 在协作分支 `gemini/feather-ui` 上按 `docs/collab/GEMINI_TASKS.md` 连续完成的 G01–G24 独立可玩原型，仅位于 `docs/collab/gemini/` 目录内。**未修改主游戏 `src/`、`tests/`、`package.json`、`docs/collab/feather.json` 或正式存档**；原型内金额、材料、掉率、收据、公会进度与剧情均为**试玩数据**，不代表已上线功能。
+
+### 15.1 交付入口、共用接口与六批完成项
+- **入口**：仓库根目录执行 `npm run dev`，访问 `/docs/collab/gemini/index.html`（进度与验收总览见 `docs/collab/gemini/PROGRESS.md`）。
+- **共用接口**：`docs/collab/gemini/data/preview.js` 导出 `renderPreview(order, item, result, mountEl)` 并挂载 `window.FeatherUI.renderPreview`，直接读取 `docs/collab/feather.json` 的 `order` 与 `expected` 驱动界面，未复制计价公式，后续可直接对接 Claude 的 `evaluate(order, item)`。
+- **六批核心交付（G01–G24）**：
+  1. **第一批（G01–G04）**：四行白羽小票（320px 可读、背面备注可翻开）、8 例可点选现货架与试握近景、`renderPreview` 四项状态反馈与空/错恢复、确认/取消（取消保选）、防连点单收据与主动重试。
+  2. **第二批（G05–G08）**：羽锋五品（旧炉/初羽/归燕/长风/朝钟）SVG+Canvas 双端可复用绘制及 9 份可编辑 `.svg` 源文件（关发光仍可三尺寸分辨）、莉雅与布兰骨骼握点动画（空手零残留）、西桥靠近→拔剑→割绳→车轮转动放行、留给布兰/交给莉雅双路线、南岸重试保留原剑与回店同炉印修护手。
+  3. **第三批（G09–G12）**：工作台钉小票与两钢八铁(重12)/六钢四铁(重16)双试坯、轻/重目标轮廓、剑根/剑腹/剑尖短点轻修与长按蓄力重锤（仅改邻近轮廓、触铁帧出火星）、冷却/帮助与切后台停表/回炉/纠偏、压炉印与跳过动画同结果、明确标注的五品试看片及达标回流 G04。
+  4. **第四批（G13–G16）**：二维赛璐珞营业执照（无自由输入、沿用 24+24 候选名、翻页保名、性别独立记忆、随机与盖章后诺拉按名招呼）、旧铺布兰断剑首单与第一块招牌（与莉雅定制记录分离）、北门→麦田（首件贵重物弹安全格提示）→风车溪村（米拉签收、风车复转带回精钢）、公会 D→C→B 格雷文铅笔/墨水/订金反应。
+  5. **第五批（G17–G20）**：8/12/16/20 格单手分页背包与常驻安全格（第 12 格单手移入安全格、拖动取消零丢物）、满包 `精钢 4/5` 拾 3 装 1 余 2 与 `#SW-01` 旧剑换装售出零复活演示、北境羊皮地图（淡线/蜡印/通车车辙/西桥乘车回店/东矿营线索）、掌柜账本（收据追到顾客与原剑、严格区分实付现金与补料估值及通车进货降价对比）。
+  6. **第六批（G21–G24）**：串联默认连续试玩路线、原型专用存储键 `gemini_feather_proto_v1` 刷新恢复（收据/西桥/回店不重复付款）与禁用存储纯内存降级、四视口（`320×568`、`375×667`、`390×844`、`844×390`）响应式与无障碍开关复查、零依赖 Chrome Headless CDP 可重复端到端测试 `docs/collab/gemini/tests/run-all.mjs` 及 21 张浏览器实机截图。
+
+### 15.2 本轮调用的工具与验证记录
+- `read_file`：通读 `docs/collab/GEMINI_TASKS.md`、`docs/collab/README.md`、`docs/collab/feather.json`、`AGENTS.md`、`CLAUDE.md`、`docs/IDEA.md`、`AI_AGENT_HANDOFF.md`、`docs/玩法设计.md`、参考图（`羽锋五品.png`、`西桥交剑.png`、`双主角三种画风.png`、`北境古地图.png`）及各批自动化截图巡检。
+- `write_file` / `edit_file`：在 `docs/collab/gemini/` 创建完整原型模块、9 份可编辑 SVG 源文件、CDP 自动化校验脚本与 `PROGRESS.md`。
+- `run_command`：启动本地 Vite 开发服，运行 `node docs/collab/gemini/tests/run-all.mjs`（6/6 全通过，零控制台/页面报错），运行主工程 `npm test`（4 文件 37/37 全通过）与 `npm run build`（零错）；经 Git 分批提交并通过官方 `gh api` 推送至远端分支 `gemini/feather-ui`。
+- **未验证边界**：全部浏览器校验基于 macOS Chrome Headless 模拟移动端视口，真机触控手感、实体刘海安全区与 B 站 Toy 容器尚未测试。

@@ -21,11 +21,11 @@ export function stopWestBridgeLoop() {
 
 export function mountWestBridgeScene(container, hooks = {}) {
   stopWestBridgeLoop();
-  const { showToast, navigate } = hooks;
+  const { showToast, navigate, initialTab } = hooks;
 
-  // Local view tab inside West Bridge module:
-  // 'bridge' (main playable scene G07-G08) | 'repair' (return-to-shop guard repair G08) | 'gallery' (G05+G06 inspector)
-  let subView = 'bridge';
+  // Local view tab inside West Bridge module (persisted via state.subTab for G21 reload recovery!)
+  const savedSub = initialTab || (getState().scene === 'west-bridge' ? getState().subTab : null);
+  let subView = ['bridge', 'repair', 'gallery'].includes(savedSub) ? savedSub : 'bridge';
   let galleryGlow = true;
   let galleryHandle = 'leather';
   let rigChar = 'lea'; // 'lea' | 'bran'
@@ -133,6 +133,7 @@ export function mountWestBridgeScene(container, hooks = {}) {
       btn.addEventListener('click', () => {
         sfx.tap();
         subView = btn.getAttribute('data-sv');
+        updateState((st) => { st.subTab = subView; });
         render();
       });
     });
@@ -342,6 +343,7 @@ export function mountWestBridgeScene(container, hooks = {}) {
     container.querySelector('#btn-go-repair')?.addEventListener('click', () => {
       sfx.tap();
       subView = 'repair';
+      updateState((st) => { st.subTab = 'repair'; });
       render();
     });
 

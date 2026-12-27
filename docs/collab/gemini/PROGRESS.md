@@ -107,3 +107,58 @@
   - 自动化脚本：`node docs/collab/gemini/tests/batch5.test.mjs` 全量通过，零报错。
   - 截图证据：`screenshots/batch5-bag-390.png`、`screenshots/batch5-map-390.png`、`screenshots/batch5-ledger-390.png`。
 - **下一项**：第六批 G21–G24（串联默认完整试玩路线与无存储降级、四视口响应式与触屏/对比度/减弱闪光复查、交付可重复自动测试套件、最终巡视与交接汇总）。
+
+---
+
+## 第六批（G21–G24）· 把结果交给其他人复现与最终交付清单
+
+- **状态**：✅ 已完成并全量巡视通过（2026-12-27）
+- **完成项**：
+  - **G21**：串联默认连续试玩路线（底部单手路线栏：`开店 → 白羽单 → 锻打 → 西桥 → 商路`，同时保留右上角可折叠「试玩工具」随时切场景、切样例与重开）。支持原型专用本地进度键 `gemini_feather_proto_v1`，在收据弹层、西桥桥头或回店修护手界面刷新后可精准恢复原界面，且严格幂等（重复进入绝不重复付款）；禁用 `localStorage`（抛出 `SecurityError`）时自动降级纯内存模式，仍可完整试玩无报错。
+  - **G22**：复查并适配 `320×568`、`375×667`、`390×844`、`844×390` 四种视口，确认安全边距 `env(safe-area-inset-*)`、高对比度文字、零横向溢出、顶/底栏不遮挡交互按钮；实测并将提示 toast 抬升至底栏上方（`bottom: 60px`）消除遮挡；覆盖 `pointercancel`/`pointerleave` 触控中断恢复、以及「减弱闪光」与「跳过动画」双无障碍开关。
+  - **G23**：交付零外部依赖的可重复自动化验证脚本 `docs/collab/gemini/tests/run-all.mjs` 与分批脚本 `check-batch1.mjs`–`check-batch5.mjs` 及运行说明 `tests/README.md`，完整覆盖八例、取消、双击、双护车路线、锻打局部形变/触铁火星/帮助停表、满包 4/5+3、旧剑单一归属、重进幂等、禁用存储与四视口布局。同时将脚本改名为 `check-batch*.mjs` 避免干扰仓库根 `npm test`（Vitest 保持 4 文件 37 项全绿）。
+  - **G24**：完成最终视觉巡视、主工程 `npm test && npm run build` 完整性校验、资源体积统计、可复用组件清单整理，并在 `AI_AGENT_HANDOFF.md` 与 `docs/IDEA.md` 文末追加「Gemini 独立试玩」记录。
+
+---
+
+## G24 最终交付总览（供 Codex 与项目所有者复核）
+
+- **试玩入口**：仓库根目录运行 `npm run dev`，打开 `/docs/collab/gemini/index.html`（若 5173 被占用可运行 `npm run dev -- --port 5179 --bypass-lock` 访问 `http://127.0.0.1:5179/docs/collab/gemini/index.html`）。
+- **交付分支**：`gemini/feather-ui`（基线起点 `da0147c`，含共用起点 `9e19e73`；未合并 `main`，未改主游戏 `src/`、`tests/`、`package.json`、`docs/collab/feather.json` 及正式存档）。
+- **共用接口**：`docs/collab/gemini/data/preview.js` 导出 `renderPreview(order, item, result, mountEl)` 并挂载 `window.FeatherUI.renderPreview`；直接读取 `../feather.json` 的 `order` 与 `cases[].expected` 驱动试单展示，未复制重复计价公式，后续可直接替换为 Claude 的 `evaluate(order, item)` 返回值。
+- **推荐试玩路径**：
+  1. **白羽小票（G01–G04）**：默认进入柜台，对比 `两钢八铁·凡品木柄剑`（126 金）→ `两钢八铁·精品皮缠柄剑`（138 金）→ `六钢四铁重剑`（超重 0 金）及已穿戴/已预留/已售样例；测「交剑收款 → 取消返回」保留选剑；测快速连点仅出 1 份收据。
+  2. **西桥交剑（G05–G08）**：先测未交剑走「留给布兰护车」路线（莉雅锁定且不持玩家武器）；再交 `plain` / `preferred` 分别走「靠近粮车 → 拔剑出鞘 → 挥剑割绳 → 车轮转动放行」，测试「南岸重试（保留原剑）」与「通车回店·修护手（同炉印）」；切至「五品与持握验看」关闭发光检查五品三尺寸与空手无残留。
+  3. **铁砧锻打（G09–G12）**：从现货架旁点「亲手打一把」，对比两钢八铁（重 12）与六钢四铁（重 16），体验三段短点轻修/长按蓄力重锤、触铁出火星、冷却/帮助停表/回炉/纠偏、压炉印、跳过动画与五品试看片，达标轻剑可直接带回 G04 交付。
+  4. **开店序章（G13–G16）**：底栏点「开店」体验 24+24 预设名营业执照（无自由输入）→ 诺拉按名招呼 → 旧铺修布兰断剑挂招牌 → 单指走北门/麦田（首件贵重物弹安全格提示）/风车溪村（米拉签收风车复转）→ 公会 D→C→B 格雷文铅笔/墨水/订金反应。
+  5. **背包·地图·账本（G17–G20）**：底栏点「商路」测试 8/12/16/20 格分页背包把第 12 格移入安全格、满包 `精钢 4/5` 拾 3 余 2、旧剑 `#SW-01` 换装售出后入库零复活；在北境羊皮图点西桥看恢复原因并乘车回店；在掌柜账本核对收据追踪与实付/估值分列。
+
+### 资源体积统计
+- **可运行原型总计（HTML + CSS + JS + 9 份可编辑 SVG 源文件）**：约 **322 KB**（零外部图片依赖、零外部音频二进制、零新增 npm 依赖）。
+  - `index.html`：11.9 KB ｜ `styles/main.css`：39.9 KB ｜ `audio/sfx.js`：2.2 KB
+  - `data/`（`store.js`、`preview.js`、`lore.js`）：16.5 KB
+  - `art/`（`weapons.js`、`characters.js` + 9 份 `art/svg/*.svg`）：74.4 KB
+  - `scenes/`（5 个独立场景模块）：177.8 KB
+- **文档与测试脚本**（`PROGRESS.md` + `tests/*.mjs` + `tests/README.md`）：~67 KB
+- **验证截图目录**（`screenshots/*.png`，共 21 张 2× Retina 浏览器验收截图）：~12 MB
+
+### 可复用组件与源文件清单
+- `docs/collab/gemini/art/weapons.js`：`renderFeatherSwordSVG({ grade, handle, weight, orientation, glow, scaleMode, makerMark, damagedGuard })`、`renderHelmetSVG`、`renderLeaBustSVG`。
+- `docs/collab/gemini/art/characters.js`：`drawFeatherSwordCanvas`、`getPoseRig`、`drawLeaCanvas`、`drawBranCanvas`、`renderSmithPortraitSVG`（人物与兵器解耦、手部握点驱动、空手零残留）。
+- `docs/collab/gemini/art/svg/*.svg`：9 份独立可编辑 SVG 矢量源文件（`feather-sword-g0-旧炉.svg` 至 `g4-朝钟.svg`、`steel-helmet.svg`、`lea-bust.svg`、`smith-ryan.svg`、`smith-ella.svg`）。
+- `docs/collab/gemini/data/preview.js`：`loadFeatherFixture`、`buildPreviewModel`、`renderPreview(order, item, result, mountEl)`（与 Claude 验收函数无缝对接）。
+- `docs/collab/gemini/audio/sfx.js`：纯 WebAudio 合成音效集（点按、选剑、拒收、金币、盖章、拔剑、割绳、打铁、淬火/回炉、钟声）。
+
+### 最终验收截图清单（环境：macOS Google Chrome Headless CDP 2× DPR）
+- 小票（390×844）：`screenshots/final-slip-390.png`
+- 窄屏小票（320×568）：`screenshots/final-slip-320.png`
+- 铁砧落锤火星（390×844）：`screenshots/final-forge-390.png`
+- 西桥拔剑持同一把剑（390×844）：`screenshots/final-bridge-390.png`
+- 回店修护手验同一炉印（390×844）：`screenshots/final-repair-390.png`
+- 低高度横屏复查（844×390）：`screenshots/final-landscape-844x390.png`
+- 其余各批专项截图：`batch1-*`、`batch2-*`、`batch3-*`、`batch4-*`、`batch5-*`（含五品关发光三尺寸、营业执照、风车溪村、公会 D→B、满包与单一归属、北境羊皮图、掌柜账本）。
+
+### 已知限制与模拟边界
+- 所有金额、精钢/轻铁数量、公会晋级、收据与进货价格变化均为**原型试玩数据**，未写入主程序真实数值或存档，不可视为已上线功能。
+- 全部自动化校验（`run-all.mjs` 6/6 通过 + 主工程 `npm test` 4 文件 37/37 通过 + `npm run build` 成功）均在 **macOS 桌面端 Chrome Headless 模拟移动端视口**完成，尚未在 iOS/Android 实体手机及 B 站 Toy 真实容器中测试真机触控热区、系统安全区实值与长时间运行内存。
+- 因本地终端 `git push` 未配置 macOS Keychain 凭据，已按 GitHub 官方插件规范通过 `gh api` Git Data REST API 将各批提交同步推送至远端 `maoka36/game` 的 `gemini/feather-ui` 分支（并保留本地完整 Git 提交历史）。
