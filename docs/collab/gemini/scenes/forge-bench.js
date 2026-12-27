@@ -299,7 +299,8 @@ export async function mountForgeBenchScene(container, hooks = {}) {
     } else if (b.steel < order.minSteel) {
       expected = { eligible: false, reason: 'needSteel', base: 0, tip: 0, total: 0 };
     } else if (!shapeOk) {
-      expected = { eligible: false, reason: 'tooHeavy', base: 0, tip: 0, total: 0 };
+      // Fix #07: Unformed light sword reports `unformed`, NEVER `tooHeavy`!
+      expected = { eligible: false, reason: 'unformed', base: 0, tip: 0, total: 0 };
     } else {
       const tip = handleChoice === order.preferredHandle ? order.tipGold : 0;
       expected = { eligible: true, reason: 'ok', base: order.baseGold, tip, total: order.baseGold + tip };
@@ -327,6 +328,8 @@ export async function mountForgeBenchScene(container, hooks = {}) {
         steel: b.steel,
         handle: handleChoice,
         grade,
+        formed: shapeOk,
+        makerMark: `${s.smith.name}·${s.smith.makerMark}`,
       },
       expected,
     };
@@ -537,20 +540,21 @@ export async function mountForgeBenchScene(container, hooks = {}) {
 
   function renderRevealHTML() {
     const res = sim.finalResult;
-    const gm = GRADE_META[res.grade] || GRADE_META[0];
+    const shownGrade = demoGradeOverride !== null ? demoGradeOverride : res.grade;
+    const gm = GRADE_META[shownGrade] || GRADE_META[0];
     const done = sim.revealDone;
     const canSellLea = res.expected.eligible;
 
     return `
-      <section class="reveal-card grade-bg-${res.grade} ${done ? 'done' : 'animating'}" aria-label="出炉近景">
+      <section class="reveal-card grade-bg-${shownGrade} ${done ? 'done' : 'animating'}" aria-label="出炉近景">
         <div class="rv-top">
-          <span class="grade-badge ${gm.badge}" data-reveal-grade="${res.grade}">${gm.tier} · ${gm.name}</span>
-          <span class="rv-tag">${res.isShowcaseSample ? '五品试看片样例' : '本次手打成品（试玩数据）'}</span>
+          <span class="grade-badge ${gm.badge}" data-reveal-grade="${shownGrade}">${gm.tier} · ${gm.name}</span>
+          <span class="rv-tag">${demoGradeOverride !== null ? '五品试看片副本（不改真实成品）' : '本次手打成品（试玩数据）'}</span>
           ${!done ? `<button type="button" class="dt-chip" id="btn-skip-reveal" style="background:#3a2216;color:#ffe7a8">跳过动画 ⏭</button>` : ''}
         </div>
         <div class="rv-stage-sword ${done ? 'lit' : ''}">
           ${renderFeatherSwordSVG({
-            grade: res.grade,
+            grade: shownGrade,
             handle: handleChoice,
             weight: res.item.weight,
             orientation: 'horizontal',
@@ -564,12 +568,12 @@ export async function mountForgeBenchScene(container, hooks = {}) {
           <small>炉印：${res.makerMark} ｜ 重量 ${res.item.weight} ｜ 精钢 ${res.item.steel} ｜ 贴合 ${res.fit}%</small>
         </div>
 
-        <!-- G12: Explicit Five-Grade Showcase Reel (sample selector, never faking RNG) -->
+        <!-- G12: Explicit Five-Grade Showcase Reel (sample selector, never mutates real forged item!) -->
         <div class="showcase-strip" aria-label="五品试看片样例切换">
-          <span class="sc-label">五品试看片（明确样例演示，非随机伪造）：</span>
+          <span class="sc-label">五品试看片（仅切副本预览，不改成品品级）：</span>
           <div class="sc-btns">
             ${SWORD_GRADES.map((g) => `
-              <button type="button" class="sc-btn ${res.grade === g.grade ? 'on' : ''}" data-demo-grade="${g.grade}">
+              <button type="button" class="sc-btn ${shownGrade === g.grade ? 'on' : ''}" data-demo-grade="${g.grade}">
                 ${g.tier}·${g.name}
               </button>
             `).join('')}
@@ -802,19 +806,18 @@ export async function mountForgeBenchScene(container, hooks = {}) {
     container.querySelector('#btn-skip-reveal')?.addEventListener('click', skipRevealAnim);
 
     // Explicit 5-grade demo reel selector (G12)
+    // Five-grade showcase reel: pure visual preview ONLY — NEVER mutates real deliverable grade!
     container.querySelectorAll('[data-demo-grade]').forEach((btn) => {
       btn.addEventListener('click', () => {
         sfx.select();
-        const g = Number(btn.getAttribute('data-demo-grade'));
-        demoGradeOverride = g;
-        sim.finalResult = buildFinalResult(g);
+        demoGradeOverride = Number(btn.getAttribute('data-demo-grade'));
         sim.revealDone = true;
         sim.revealProgress = 1;
         render();
       });
     });
 
-    // Take forged sword back to G04 counter
+    // Take forged sword back to G04 counter (Fix #05: preserve immutable makerMark from forge time!)
     container.querySelector('#btn-take-to-g04')?.addEventListener('click', () => {
       const res = sim.finalResult;
       if (!res) return;
@@ -825,7 +828,8 @@ export async function mountForgeBenchScene(container, hooks = {}) {
         st.forgedItems.unshift({
           id: res.id,
           label: res.label,
-          item: res.item,
+          makerMark: res.makerMark,
+          item: { ...res.item, makerMark: res.makerMark },
           expected: res.expected,
         });
         st.feather.selectedCaseId = res.id;
@@ -836,15 +840,28 @@ export async function mountForgeBenchScene(container, hooks = {}) {
         : `已将「${res.label}」放上货架，可核对拒收原因（不会生成假收据）`);
     });
 
+    // Fix #06: Store the ACTUAL forged heavy sword (grade, handle, weight, makerMark) onto `st.bridge.branWeapon`!
     container.querySelector('#btn-keep-for-bran')?.addEventListener('click', () => {
+      const res = sim.finalResult;
       sfx.select();
       updateState((st) => {
         st.bridge.route = 'bran';
         st.bridge.cleared = false;
         st.bridge.ropeCut = false;
+        if (res) {
+          st.bridge.branWeapon = {
+            id: res.id,
+            label: res.label,
+            grade: res.grade,
+            handle: res.item.handle,
+            weight: res.item.weight,
+            steel: res.item.steel,
+            makerMark: res.makerMark,
+          };
+        }
       });
       navigate?.('west-bridge');
-      showToast?.('重剑已留给布兰，前往西桥护车！');
+      showToast?.(`重剑「${res?.label || '重剑'}」已亲手留给布兰，前往西桥护车！`);
     });
 
     container.querySelector('#btn-forge-again')?.addEventListener('click', () => {

@@ -363,6 +363,8 @@ export async function mountFeatherOrderScene(container, hooks = {}) {
 
       const stNow = getState();
       const receiptNo = `WY-${String(Date.now()).slice(-4)}`;
+      // Fix #05: Preserve original frozen makerMark from forge time even if smith was changed!
+      const frozenMakerMark = current.makerMark || current.item?.makerMark || `${stNow.smith.name}·${stNow.smith.makerMark}`;
       const record = {
         receiptNo,
         caseId: current.id,
@@ -371,7 +373,7 @@ export async function mountFeatherOrderScene(container, hooks = {}) {
         handle: current.item.handle,
         weight: current.item.weight,
         steel: current.item.steel,
-        makerMark: `${stNow.smith.name}·${stNow.smith.makerMark}`,
+        makerMark: frozenMakerMark,
         buyer: order.customer,
         squad: order.squad,
         purpose: order.purpose,
@@ -511,7 +513,7 @@ function renderConfirmModalHTML(order, current, model, state) {
         <dl class="kv-list">
           <dt>交付装备</dt><dd>${current.label}</dd>
           <dt>品级 / 手柄</dt><dd>${gm.tier}·${gm.name} / ${HANDLE_LABELS[current.item.handle] || '木柄'}</dd>
-          <dt>炉印归属</dt><dd>${state.smith.name}·${state.smith.makerMark}</dd>
+          <dt>炉印归属</dt><dd>${current.makerMark || current.item?.makerMark || `${state.smith.name}·${state.smith.makerMark}`}</dd>
           <dt>合格基础款</dt><dd>${model.quoteBase} 金</dd>
           <dt>偏好小费</dt><dd>${model.quoteTip > 0 ? `+${model.quoteTip} 金（皮缠柄）` : '0 金（木柄）'}</dd>
           <dt>预计实收</dt><dd class="gold-num">${model.quoteTotal} 金</dd>

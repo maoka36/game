@@ -56,19 +56,109 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
   let tab = ['bag', 'map', 'ledger'].includes(savedSub) ? savedSub : 'bag';
   let selectedSlot = null; // null | 'safe' | number (0..capacity-1)
   let dragFrom = null;
+  let dragPointerId = null;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragMoved = false;
   let dragGhost = null;
+  let shrinkBlockedItems = null;
   let selectedMapNode = 'westBridge';
 
-  function resizeBag(nextCap) {
+  // Fix #02: Clean persistent drag cleanup (NEVER uses { once: true } so 2nd drag after cancel ALWAYS works!)
+  function cleanupDragListeners() {
+    if (dragGhost) {
+      dragGhost.remove();
+      dragGhost = null;
+    }
+    dragFrom = null;
+    dragPointerId = null;
+    dragMoved = false;
+    window.removeEventListener('pointermove', onWindowPointerMove);
+    window.removeEventListener('pointerup', onWindowPointerUp);
+    window.removeEventListener('pointercancel', onWindowPointerCancel);
+    window.removeEventListener('blur', onWindowPointerCancel);
+  }
+
+  function onWindowPointerMove(e) {
+    if (dragFrom === null || e.pointerId !== dragPointerId) return;
+    if (!dragMoved && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 10) {
+      dragMoved = true;
+      const bd = getState().bagDemo;
+      const it = dragFrom === 'safe' ? bd.safeSlot : bd.slots[dragFrom];
+      dragGhost = document.createElement('div');
+      dragGhost.className = 'drag-ghost';
+      dragGhost.textContent = it ? it.name : '';
+      document.body.appendChild(dragGhost);
+    }
+    if (dragGhost) {
+      dragGhost.style.left = `${e.clientX}px`;
+      dragGhost.style.top = `${e.clientY}px`;
+    }
+  }
+
+  function onWindowPointerUp(e) {
+    if (dragFrom === null || e.pointerId !== dragPointerId) return;
+    const from = dragFrom;
+    const wasMoved = dragMoved;
+    cleanupDragListeners();
+    if (!wasMoved) return;
+    const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
+    const v = target?.getAttribute('data-slot');
+    const to = v === 'safe' ? 'safe' : (v !== null && v !== undefined && v !== '' ? Number(v) : null);
+    if (to !== null && to !== from) {
+      transferSlot(from, to);
+    }
+  }
+
+  function onWindowPointerCancel() {
+    cleanupDragListeners();
+  }
+
+  // Fix #01: Check slots >= nextCap before shrinking — NEVER silently discard overflow items!
+  function resizeBag(nextCap, autoRelocate = false) {
+    const curBd = getState().bagDemo;
+    if (nextCap < curBd.slots.length) {
+      const occupiedOverflow = [];
+      for (let i = nextCap; i < curBd.slots.length; i++) {
+        if (curBd.slots[i]) occupiedOverflow.push({ idx: i, item: curBd.slots[i] });
+      }
+      if (occupiedOverflow.length > 0 && !autoRelocate) {
+        shrinkBlockedItems = occupiedOverflow.map((x) => x.item.name);
+        sfx.warn();
+        showToast?.(`第 ${nextCap + 1}–${curBd.capacity} 格仍有「${shrinkBlockedItems.join('、')}」，已阻止缩容防止丢物！可点击转存后缩容`);
+        render();
+        return;
+      }
+    }
+
+    shrinkBlockedItems = null;
     updateState((st) => {
       const old = st.bagDemo;
+      if (!Array.isArray(old.overflowVault)) old.overflowVault = [];
       const nextSlots = new Array(nextCap).fill(null);
       for (let i = 0; i < Math.min(old.slots.length, nextCap); i++) {
         nextSlots[i] = old.slots[i];
       }
+      // Explicitly move any overflow items into free front slots or persistent overflowVault (ZERO loss!)
+      if (nextCap < old.slots.length) {
+        for (let i = nextCap; i < old.slots.length; i++) {
+          const ov = old.slots[i];
+          if (!ov) continue;
+          const freeFront = nextSlots.findIndex((x) => !x);
+          if (freeFront >= 0) nextSlots[freeFront] = ov;
+          else old.overflowVault.push(ov);
+        }
+      }
+      // Automatically restore vaulted items when expanding back!
+      while (old.overflowVault.length > 0) {
+        const emptyIdx = nextSlots.findIndex((x) => !x);
+        if (emptyIdx < 0) break;
+        nextSlots[emptyIdx] = old.overflowVault.shift();
+      }
       if (nextCap >= 12 && !nextSlots[11]) {
-        // Ensure slot #12 has a recognizable rare ore for G17 verification if empty!
-        const has12 = nextSlots.some((x) => x?.uid === 'rel-mithril-12') || old.safeSlot?.uid === 'rel-mithril-12';
+        const has12 = nextSlots.some((x) => x?.uid === 'rel-mithril-12')
+          || old.safeSlot?.uid === 'rel-mithril-12'
+          || old.overflowVault.some((x) => x?.uid === 'rel-mithril-12');
         if (!has12) {
           nextSlots[11] = { uid: 'rel-mithril-12', kind: 'mat', name: '秘银原矿(第12格)', count: 1, maxStack: 5, icon: 'mithril', rarity: 2 };
         }
@@ -82,15 +172,19 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
     render();
   }
 
+  // Fix #08: Resetting the 8-slot demo preset reverses any bag-sold gold cleanly so ledger & balance stay 100% consistent!
   function setupFullBagBoundaryPreset() {
+    shrinkBlockedItems = null;
     updateState((st) => {
+      const prevSoldGold = (st.bagDemo?.soldHistory || []).reduce((acc, h) => acc + (h.gold || 0), 0);
+      st.demoGold = Math.max(0, st.demoGold - prevSoldGold);
       const fresh = makeInitialBagDemo(8);
-      fresh.lastPickupLog = '已布置满包边界：8 格全满且第 1 格为精钢 4/5，地上掉落精钢 ×3！点「拾取」验证装入 1、地上余 2。';
+      fresh.lastPickupLog = '已布置满包边界：8 格全满且第 1 格为精钢 4/5，地上掉落精钢 ×3！（如之前售出旧剑，重置已同步冲回余额）';
       st.bagDemo = fresh;
     });
     selectedSlot = null;
     render();
-    showToast?.('已布置 8 格满包边界（精钢 4/5 + 地上 3）');
+    showToast?.('已布置 8 格满包边界（并同步重置试玩旧剑售出账款）');
   }
 
   /**
@@ -226,16 +320,17 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
       bd.slots[slotIdx] = null;
       bd.warehouse = (bd.warehouse || []).filter((w) => w.uid !== item.uid);
       if (!bd.soldHistory.some((h) => h.uid === item.uid)) {
+        const price = item.grade >= 1 ? 72 : 36;
         bd.soldHistory.unshift({
           uid: item.uid,
           uidTag: item.uidTag || item.uid,
           name: item.name,
-          gold: item.grade >= 1 ? 72 : 36,
-          note: '已售出 · 只读归档（回城入库绝不再现）',
+          gold: price,
+          note: '已售出 · 只读归档（同步记入账本，回城入库绝不再现）',
         });
+        st.demoGold += price;
+        msg = `已售出「${item.name} (${item.uidTag})」获 ${price} 金，已同步记入账本！`;
       }
-      st.demoGold += item.grade >= 1 ? 72 : 36;
-      msg = `已售出「${item.name} (${item.uidTag})」获 ${item.grade >= 1 ? 72 : 36} 金，旧剑已移出库存！`;
     });
     if (msg) {
       sfx.coin();
@@ -362,6 +457,18 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
           </div>
         </div>
 
+        ${shrinkBlockedItems ? `
+          <div id="bag-shrink-blocked" style="margin-top:7px;padding:7px 9px;border-radius:7px;background:#fde9e4;border:1.5px solid #b53224;font-size:11.5px;color:#6e1a12">
+            ⚠️ <b>已阻止缩容（防丢物）</b>：后排格仍有「<b>${shrinkBlockedItems.join('、')}</b>」，直接切 8 格会导致丢物！
+            <button type="button" class="btn btn-gold btn-sm" style="width:100%;margin-top:5px" id="btn-shrink-relocate">明确转存至暂存箱后再缩至 8 格</button>
+          </div>
+        ` : ''}
+        ${(bd.overflowVault || []).length > 0 ? `
+          <div style="margin-top:6px;padding:5px 8px;border-radius:6px;background:#fff4d4;border:1px solid #c2882f;font-size:11px;color:#5a371e">
+            📦 暂存箱妥善保存了 ${bd.overflowVault.length} 件转存物（扩回 12 格自动归位）：${bd.overflowVault.map((x) => x.name).join('、')}
+          </div>
+        ` : ''}
+
         <!-- 8-slot thumb grid -->
         <div class="bag-grid" id="bag-grid" data-cap="${bd.capacity}" data-page="${page}">
           ${Array.from({ length: endIdx - startIdx }, (_, offset) => {
@@ -461,8 +568,15 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
       });
     });
 
+    container.querySelector('#btn-shrink-relocate')?.addEventListener('click', () => {
+      sfx.select();
+      resizeBag(8, true);
+      showToast?.('已安全转存后排物品并缩至 8 格（零丢物）');
+    });
+
     container.querySelectorAll('[data-bag-page]').forEach((b) => {
       b.addEventListener('click', () => {
+        cleanupDragListeners();
         sfx.tap();
         updateState((st) => { st.bagDemo.page = Number(b.getAttribute('data-bag-page')); });
         selectedSlot = null;
@@ -470,7 +584,7 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
       });
     });
 
-    // Tap selection + Safe pointer drag-and-drop (canceling outside drops NOTHING!)
+    // Tap selection + Safe persistent pointer drag-and-drop (Fix #02: clean teardown every drag!)
     function parseSlotKey(el) {
       const v = el?.getAttribute('data-slot');
       if (v === 'safe') return 'safe';
@@ -480,42 +594,26 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
 
     container.querySelectorAll('[data-slot]').forEach((cell) => {
       const key = parseSlotKey(cell);
-      let startX = 0;
-      let startY = 0;
-      let moved = false;
 
       cell.addEventListener('pointerdown', (e) => {
-        startX = e.clientX;
-        startY = e.clientY;
-        moved = false;
         const bd = getState().bagDemo;
         const hasItem = key === 'safe' ? !!bd.safeSlot : !!bd.slots[key];
-        if (hasItem) {
-          dragFrom = key;
-        }
-      });
-
-      cell.addEventListener('pointermove', (e) => {
-        if (dragFrom !== key) return;
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) {
-          moved = true;
-          if (!dragGhost) {
-            dragGhost = document.createElement('div');
-            dragGhost.className = 'drag-ghost';
-            const bd = getState().bagDemo;
-            const it = key === 'safe' ? bd.safeSlot : bd.slots[key];
-            dragGhost.textContent = it ? it.name : '';
-            document.body.appendChild(dragGhost);
-          }
-          dragGhost.style.left = `${e.clientX}px`;
-          dragGhost.style.top = `${e.clientY}px`;
-        }
+        if (!hasItem) return;
+        cleanupDragListeners();
+        dragFrom = key;
+        dragPointerId = e.pointerId;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragMoved = false;
+        window.addEventListener('pointermove', onWindowPointerMove);
+        window.addEventListener('pointerup', onWindowPointerUp);
+        window.addEventListener('pointercancel', onWindowPointerCancel);
+        window.addEventListener('blur', onWindowPointerCancel);
       });
 
       cell.addEventListener('click', () => {
-        if (moved) return;
+        if (dragMoved) return;
         if (selectedSlot !== null && selectedSlot !== key) {
-          // If user already selected a filled slot and taps safe slot or another slot -> transfer directly!
           const bd = getState().bagDemo;
           const srcItem = selectedSlot === 'safe' ? bd.safeSlot : bd.slots[selectedSlot];
           if (srcItem && key === 'safe') {
@@ -528,27 +626,6 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
         render();
       });
     });
-
-    function endDrag(e) {
-      if (dragGhost) {
-        dragGhost.remove();
-        dragGhost = null;
-      }
-      if (dragFrom === null) return;
-      const from = dragFrom;
-      dragFrom = null;
-      if (e && e.type === 'pointerup') {
-        const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
-        const to = parseSlotKey(target);
-        if (to !== null && to !== from) {
-          transferSlot(from, to);
-        }
-        // Dropping outside ANY slot cancels safely — item stays intact in `from`!
-      }
-    }
-
-    window.addEventListener('pointerup', endDrag, { once: true });
-    window.addEventListener('pointercancel', endDrag, { once: true });
 
     container.querySelector('#btn-move-to-safe')?.addEventListener('click', () => {
       if (typeof selectedSlot === 'number') transferSlot(selectedSlot, 'safe');
@@ -601,8 +678,13 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
     let detailHTML = '';
     if (activeNode.id === 'westBridge') {
       const rec = s.deliveryRecord;
+      // Fix #03: Credit the ACTUAL escort (`s.bridge.clearedBy`) even if Lea previously bought a sword!
+      const clearedByBran = s.bridge.clearedBy === 'bran' || (!s.bridge.clearedBy && !rec);
+      const cw = s.bridge.clearedWeapon;
       detailHTML = bridgeOpen
-        ? `<p><b>通车恢复原因：</b>${rec ? `莉雅手持你交付的「${rec.label}（${rec.makerMark}）」斩断缠轴粗绳，第一车麦顺利过桥！` : '布兰挥重剑护送麦车割断绳索，西桥恢复通车！'}</p>
+        ? `<p data-map-escort="${clearedByBran ? 'bran' : 'lea'}"><b>通车恢复原因：</b>${clearedByBran
+            ? `布兰手持「${cw ? `${cw.label}（${cw.makerMark}）` : '重剑'}」护送麦车割断绳索，西桥恢复通车！`
+            : `莉雅手持你交付的「${rec.label}（${rec.makerMark}）」斩断缠轴粗绳，第一车麦顺利过桥！`}</p>
            <p>地图已添实线车辙，现在可坐商队马车顺路返回铁匠铺。</p>
            <div class="action-row" style="margin-top:7px">
              <button type="button" class="btn btn-gold btn-sm" style="flex:1" id="btn-map-ride-home">🐎 乘坐西桥马车回店（看账本）→</button>
@@ -698,7 +780,9 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
     const restockEst2s8i = 2 * activeSteelPrice + 8 * ironPrice; // 92 -> 84 after bridge opens!
     const restockEst6s4i = 6 * activeSteelPrice + 4 * ironPrice; // 156 -> 132
 
-    const actualIncome = (rec ? rec.paidGold : 0) + (branRec ? branRec.fee : 0) + (s.village.miraSigned ? 65 : 0);
+    // Fix #08: Include bag surplus weapon sales in unified actualIncome so balance & ledger ALWAYS match!
+    const bagSoldIncome = (s.bagDemo?.soldHistory || []).reduce((acc, h) => acc + (h.gold || 0), 0);
+    const actualIncome = (rec ? rec.paidGold : 0) + (branRec ? branRec.fee : 0) + (s.village.miraSigned ? 65 : 0) + bagSoldIncome;
 
     return `
       <section class="parchment preview-card" aria-label="掌柜账本与收据追踪">
@@ -735,6 +819,7 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
             <dt>本轮累计实收现金</dt><dd class="gold-num">${actualIncome} 金（实付）</dd>
             <dt>其中：白羽单货款+小费</dt><dd>${rec ? `${rec.baseGold} + ${rec.tipGold} = ${rec.paidGold} 金` : '0 金'}</dd>
             <dt>其中：布兰修剑 / 米拉签收</dt><dd>${branRec ? branRec.fee : 0} 金 / ${s.village.miraSigned ? 65 : 0} 金</dd>
+            <dt>其中：行囊旧剑售出</dt><dd data-ledger-bag-sold="${bagSoldIncome}">${bagSoldIncome} 金（实付）</dd>
             <dt>2钢8铁补料估值（参考）</dt><dd>${restockEst2s8i} 金（非实付·${bridgeOpen ? '通车价 18×2+6×8' : '断路价 22×2+6×8'}）</dd>
             <dt>6钢4铁补料估值（参考）</dt><dd>${restockEst6s4i} 金（非实付·超重不宜交白羽）</dd>
             <dt>参考毛利估算</dt><dd>${rec ? `${rec.paidGold - restockEst2s8i} 金（实收减补料估值）` : '成交后自动对照'}</dd>
@@ -749,12 +834,14 @@ export function mountBagMapLedgerScene(container, hooks = {}) {
               ? '✅ 西桥马车通车！精钢批购参考价由 <s>22 金</s> 降至 <b>18 金/份</b>（2钢8铁补料估值降 8 金），商队可直接把铁锭捎回城。'
               : '⏳ 西桥尚未通车，精钢维持紧缺参考价 <b>22 金/份</b>。通车后此处将更新进货降价对比。'}
           </p>
-          <p style="font-size:12px;color:#4f2e19;line-height:1.5;margin-top:5px">
-            <b>莉雅回访记录：</b>${rec
-              ? (s.bridge.guardRepaired
-                ? `✅ 莉雅已携原剑（${rec.makerMark}）回店修好被绳套磨松的护手，并约定下趟护商再来订货。`
-                : (bridgeOpen ? '📍 莉雅已用这把剑守住西桥，正准备带剑回店修护手。' : '🐎 莉雅已领剑出发前往西桥，等待西桥验剑。'))
-              : '尚未建立莉雅回访档案（未交剑时由布兰护车）。'}
+          <p style="font-size:12px;color:#4f2e19;line-height:1.5;margin-top:5px" data-ledger-escort="${s.bridge.clearedBy || (rec ? 'lea' : 'bran')}">
+            <b>护桥与回访记录：</b>${s.bridge.clearedBy === 'bran'
+              ? `🚚 本次西桥由 <b>布兰</b> 手持「${s.bridge.clearedWeapon?.label || '重剑'}」护车通桥${rec ? '（尽管莉雅另买了一把剑，但本次并非莉雅护送，不触发莉雅回店维修）' : ''}。`
+              : rec
+                ? (s.bridge.guardRepaired
+                  ? `✅ 莉雅已携原剑（${rec.makerMark}）回店修好被绳套磨松的护手，并约定下趟护商再来订货。`
+                  : (bridgeOpen && s.bridge.clearedBy === 'lea' ? '📍 莉雅已用这把剑守住西桥，正准备带剑回店修护手。' : '🐎 莉雅已领剑出发前往西桥，等待西桥验剑。'))
+                : '尚未建立莉雅回访档案（未交剑时由布兰护车）。'}
           </p>
         </div>
       </section>

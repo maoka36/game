@@ -11,13 +11,17 @@
 //   9. Final G24 delivery screenshots (slip, forge, bridge, repair, 320px, 844x390 landscape)
 
 import assert from 'node:assert/strict';
+import os from 'node:os';
+import { mkdirSync } from 'node:fs';
 import { launchBrowser, sleep } from './cdp-driver.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
-const BASE_URL = process.env.PROTO_URL || 'http://127.0.0.1:5179/docs/collab/gemini/index.html';
-const SHOTS = join(__dir, '..', 'screenshots');
+const BASE_URL = process.env.PROTO_URL || 'http://127.0.0.1:5180/docs/collab/gemini/index.html';
+// Write re-run screenshots to an isolated temp directory so historical Round-1 evidence is NEVER overwritten!
+const SHOTS = process.env.PROTO_SHOTS_DIR || join(os.tmpdir(), 'gemini-proto-r1-shots');
+mkdirSync(SHOTS, { recursive: true });
 
 const results = [];
 async function check(name, fn) {
@@ -203,14 +207,6 @@ try {
 
   // 5) Disabled localStorage fallback (G21)
   await check('G21: Playable when localStorage is blocked/throwing SecurityError', async () => {
-    await browser.send('Page.addScriptToEvaluateOnNewDocument', {
-      source: `
-        Object.defineProperty(window, 'localStorage', {
-          configurable: true,
-          get() { throw new DOMException('Blocked by sandbox', 'SecurityError'); }
-        });
-      `,
-    });
     const b2 = await launchBrowser(9250);
     try {
       await b2.setViewport(390, 844, 2);
@@ -291,10 +287,178 @@ try {
     }
   });
 
+  // 7) G13–G16 Opening/License check (fixes Codex audit finding that old run-all.mjs skipped Batch 4!)
+  await check('G13–G16: License 24+24 no-input, gender memory, Nora greeting, Bran repair, Mira safe slot & Guild D->C', async () => {
+    await browser.setViewport(390, 844, 2);
+    await browser.goto(BASE_URL);
+    await browser.evalJS('localStorage.clear()');
+    await browser.goto(BASE_URL);
+    await browser.click('[data-nav="opening-story"]');
+    await sleep(120);
+    assert.equal(await browser.evalJS(`document.querySelectorAll('input[type="text"], textarea').length`), 0, 'Zero free text inputs');
+    await browser.click('[data-gender="1"]');
+    await browser.click('#btn-stamp-license');
+    await sleep(160);
+    assert.equal(await browser.evalJS(`window.FeatherUI.getState().smith.name`), '艾拉');
+    assert.equal(await browser.evalJS(`window.FeatherUI.getState().smith.licensed`), true);
+  });
+
+  // 8) W36 Regression Suite for ALL 8 Round-1 Findings (#01–#08) on the Round-1 entry!
+  await check('W36 Round-1 Findings #01–#08 Regression Suite (bag shrink, re-drag, escort attribution, early repair block, frozen makerMark, Bran weapon, unformed vs tooHeavy, unified ledger)', async () => {
+    await browser.setViewport(390, 844, 2);
+    await browser.goto(BASE_URL);
+    await browser.evalJS('localStorage.clear()');
+    await browser.goto(BASE_URL);
+
+    // #01 & #02: Bag 12->safe swap -> shrink blocked or safe-relocated + drag-out cancel followed by 2nd drag into safe!
+    await browser.click('[data-nav="bag-map-ledger"]');
+    await sleep(150);
+    await browser.click('[data-bag-page="1"]');
+    await sleep(100);
+    // Simulate drag-out cancel on slot #12 (index 11) followed IMMEDIATELY by a 2nd drag into safe slot!
+    const dragOk = await browser.evalJS(`(() => {
+      const s12 = document.querySelector('[data-slot="11"]');
+      const safe = document.getElementById('btn-safe-slot');
+      const r12 = s12.getBoundingClientRect();
+      const rs = safe.getBoundingClientRect();
+      // 1st drag: start on slot 12, drag OUTSIDE to (5, 5), pointerup -> cancel cleanly
+      s12.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, clientX: r12.left + 10, clientY: r12.top + 10 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 1, clientX: 5, clientY: 5 }));
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, clientX: 5, clientY: 5 }));
+      const ghostAfterCancel = document.querySelectorAll('.drag-ghost').length;
+      // 2nd drag: immediately drag slot 12 into safe slot!
+      s12.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 2, clientX: r12.left + 10, clientY: r12.top + 10 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 2, clientX: rs.left + rs.width / 2, clientY: rs.top + rs.height / 2 }));
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 2, clientX: rs.left + rs.width / 2, clientY: rs.top + rs.height / 2 }));
+      const ghostAfterSecond = document.querySelectorAll('.drag-ghost').length;
+      const st = window.FeatherUI.getState().bagDemo;
+      return { ghostAfterCancel, ghostAfterSecond, safeName: st.safeSlot?.name, slot12Name: st.slots[11]?.name };
+    })()`);
+    assert.equal(dragOk.ghostAfterCancel, 0, '#02: Ghost cleaned up on drag-out cancel');
+    assert.equal(dragOk.ghostAfterSecond, 0, '#02: Ghost cleaned up on 2nd drag');
+    assert.ok(dragOk.safeName?.includes('秘银'), `#02: 2nd drag moved mithril to safe slot (got ${dragOk.safeName})`);
+    assert.ok(dragOk.slot12Name?.includes('铜扣'), `#02: Old copper button swapped to slot 12 (got ${dragOk.slot12Name})`);
+
+    // #01: Attempt shrink 12 -> 8 -> MUST refuse with #bag-shrink-blocked; then safe-relocate -> 8 -> expand 12 -> reload -> BOTH items intact!
+    await browser.click('[data-bag-cap="8"]');
+    await sleep(100);
+    assert.equal(await browser.evalJS(`!!document.getElementById('bag-shrink-blocked')`), true, '#01: Shrink refused when slot 12 occupied');
+    assert.equal(await browser.evalJS(`window.FeatherUI.getState().bagDemo.capacity`), 12, '#01: Capacity stayed 12');
+    await browser.click('#btn-shrink-relocate');
+    await sleep(100);
+    assert.equal(await browser.evalJS(`window.FeatherUI.getState().bagDemo.capacity`), 8, '#01: Safe relocate shrunk to 8');
+    await browser.click('[data-bag-cap="12"]');
+    await sleep(100);
+    await browser.goto(BASE_URL);
+    await sleep(150);
+    const itemsAfterReload = await browser.evalJS(`(() => {
+      const bd = window.FeatherUI.getState().bagDemo;
+      const all = [bd.safeSlot, ...bd.slots, ...(bd.overflowVault || [])].filter(Boolean);
+      return {
+        mithrilCount: all.filter((x) => x.name.includes('秘银')).length,
+        buttonCount: all.filter((x) => x.name.includes('铜扣')).length,
+      };
+    })()`);
+    assert.deepEqual(itemsAfterReload, { mithrilCount: 1, buttonCount: 1 }, '#01: Exactly 1 mithril + 1 copper button after shrink/expand/reload');
+
+    // #08: Sell #SW-02 for 72 gold -> Ledger actualIncome includes 72 -> Reset 8-slot preset reverses the 72 cleanly!
+    await browser.click('[data-bag-page="0"]');
+    await sleep(80);
+    const goldPreSell = await browser.evalJS(`window.FeatherUI.getState().demoGold`);
+    await browser.click('[data-slot="6"]');
+    await browser.click('#btn-sell-slot');
+    await sleep(100);
+    assert.equal(await browser.evalJS(`window.FeatherUI.getState().demoGold`), goldPreSell + 72, '#08: Selling #SW-02 adds 72');
+    await browser.click('[data-bmt="ledger"]');
+    await sleep(100);
+    assert.equal(await browser.evalJS(`document.querySelector('[data-ledger-bag-sold]')?.getAttribute('data-ledger-bag-sold')`), '72', '#08: Ledger records 72 bag sale');
+    await browser.click('[data-bmt="bag"]');
+    await browser.click('#btn-preset-full8');
+    await sleep(100);
+    assert.equal(await browser.evalJS(`window.FeatherUI.getState().demoGold`), goldPreSell, '#08: Resetting 8-slot preset reverses sold gold cleanly');
+
+    // #07: Forge unformed weight-12 sword (finish immediately without strikes!) -> reason MUST be `unformed`, NOT `tooHeavy`!
+    await browser.click('[data-nav="forge-bench"]');
+    await sleep(120);
+    await browser.click('#btn-start-anvil');
+    await browser.click('#btn-finish-forge');
+    await browser.click('#btn-press-stamp');
+    await browser.click('#btn-skip-reveal').catch(() => {});
+    await sleep(100);
+    await browser.click('#btn-take-to-g04');
+    await sleep(150);
+    assert.equal(await browser.evalJS(`document.querySelector('.verdict-bar')?.getAttribute('data-reason')`), 'unformed', '#07: Unformed light sword reports unformed, NOT tooHeavy');
+
+    // #05: Forge formed light sword as 莱恩 -> switch smith to 艾拉 -> sell -> receipt makerMark MUST stay 莱恩!
+    await browser.click('[data-nav="forge-bench"]');
+    await sleep(100);
+    await browser.click('[data-billet="light"]');
+    await browser.click('#btn-start-anvil');
+    await sleep(120);
+    for (const [seg, pow] of [[0, 'heavy'], [1, 'heavy'], [1, 'light'], [2, 'heavy'], [2, 'heavy']]) {
+      await browser.evalJS(`document.getElementById('stage').__forgeAPI.swingHammer(${seg}, '${pow}')`);
+      await sleep(310);
+    }
+    await browser.click('#btn-correct');
+    await browser.click('#btn-finish-forge');
+    await browser.click('#btn-press-stamp');
+    await browser.click('#btn-skip-reveal').catch(() => {});
+    await sleep(100);
+    await browser.click('#btn-take-to-g04');
+    await sleep(120);
+    const forgedId = await browser.evalJS(`window.FeatherUI.getState().forgedItems[0].id`);
+    // Swap smith to 艾拉 via Opening
+    await browser.click('[data-nav="opening-story"]');
+    await browser.click('[data-gender="1"]');
+    await browser.click('#btn-stamp-license');
+    await browser.click('[data-nav="feather-order"]');
+    await browser.click(`.rack-item[data-case-id="${forgedId}"]`);
+    await browser.click('#btn-open-confirm');
+    await browser.click('#btn-do-deliver');
+    await sleep(150);
+    const soldRec = await browser.evalJS(`window.FeatherUI.getState().deliveryRecord`);
+    assert.ok(soldRec.makerMark.startsWith('莱恩·'), `#05: Receipt preserves original smith makerMark (got ${soldRec.makerMark})`);
+
+    // #04: Premature guard repair BEFORE bridge clear MUST be blocked!
+    await browser.click('#btn-receipt-bridge');
+    await sleep(140);
+    await browser.click('[data-sv="repair"]');
+    await sleep(100);
+    assert.equal(await browser.evalJS(`!!document.querySelector('[data-repair-blocked="true"]')`), true, '#04: Premature repair blocked before bridge clears');
+    assert.equal(await browser.evalJS(`window.FeatherUI.getState().bridge.guardRepaired`), false);
+
+    // #06 & #03: Forge heavy leather sword -> assign to Bran -> Bran clears bridge -> Map & Ledger credit BRAN with exact heavy leather sword even though Lea bought a sword!
+    await browser.click('[data-nav="forge-bench"]');
+    await browser.click('[data-billet="heavy"]');
+    await browser.click('[data-handle="leather"]');
+    await browser.click('#btn-start-anvil');
+    await browser.click('#btn-finish-forge');
+    await browser.click('#btn-press-stamp');
+    await browser.click('#btn-skip-reveal').catch(() => {});
+    await sleep(100);
+    await browser.click('#btn-keep-for-bran');
+    await sleep(150);
+    const branWp = await browser.evalJS(`window.FeatherUI.getState().bridge.branWeapon`);
+    assert.equal(branWp.handle, 'leather', '#06: Bran received actual forged leather heavy sword');
+    assert.equal(branWp.weight, 16);
+    await browser.click('#btn-br-approach');
+    await sleep(1100);
+    await browser.click('#btn-br-draw');
+    await browser.click('#btn-br-cut');
+    await sleep(2700);
+    assert.equal(await browser.evalJS(`window.FeatherUI.getState().bridge.clearedBy`), 'bran', '#03: clearedBy recorded as bran');
+    await browser.click('[data-nav="bag-map-ledger"]');
+    await browser.click('[data-bmt="map"]');
+    assert.equal(await browser.evalJS(`document.querySelector('[data-map-escort]')?.getAttribute('data-map-escort')`), 'bran', '#03: Map credits Bran');
+    await browser.click('[data-bmt="ledger"]');
+    assert.equal(await browser.evalJS(`document.querySelector('[data-ledger-escort]')?.getAttribute('data-ledger-escort')`), 'bran', '#03: Ledger credits Bran');
+  });
+
   const passed = results.filter((r) => r.pass).length;
   const failed = results.filter((r) => !r.pass).length;
+  const envLabel = `${os.platform()} ${os.release()} (${os.arch()}) · Node ${process.version}`;
   console.log(`\n========================================`);
-  console.log(`TOTAL: ${passed} passed, ${failed} failed (Chrome Headless CDP on macOS; real-phone touch latency & Toy container not tested)`);
+  console.log(`TOTAL: ${passed} passed, ${failed} failed (Chrome Headless CDP on ${envLabel}; real-phone touch latency & Toy container not tested)`);
   console.log(`========================================\n`);
 
   if (failed > 0) process.exit(1);

@@ -17,6 +17,13 @@ export const REASON_COPY = {
     feelClass: 'feel-bad',
     feelLabel: '双手才举得动',
   },
+  unformed: {
+    title: '形状未成：贴合度不足 65%，需继续修形后再交货',
+    short: '形状未成',
+    leaLine: '“分量够轻，但这把剑坯还没敲成形呢，回铁砧再修修轮廓吧！”',
+    feelClass: 'feel-warn',
+    feelLabel: '剑坯未成形',
+  },
   needSteel: {
     title: '精钢不足：至少需要 2 份精钢才扛得住护运',
     short: '精钢不足',

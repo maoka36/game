@@ -41,6 +41,7 @@ export const sfx = {
   tap() { tone(520, 0.06, 'triangle', 0.05, 420); },
   select() { tone(620, 0.07, 'triangle', 0.06, 760); },
   reject() { tone(240, 0.14, 'sawtooth', 0.05, 165); },
+  warn() { tone(240, 0.14, 'sawtooth', 0.05, 165); },
   coin() {
     tone(1180, 0.11, 'sine', 0.07, 1340, 0);
     tone(1560, 0.18, 'sine', 0.07, 1760, 0.07);

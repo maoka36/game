@@ -93,16 +93,34 @@ export function mountWestBridgeScene(container, hooks = {}) {
         rec,
       };
     }
+    // Fix #06: Use exact forged heavy sword if assigned to Bran; only fall back to default when none assigned!
+    const bw = s.bridge.branWeapon;
+    if (bw) {
+      return {
+        who: 'bran',
+        name: '布兰',
+        badge: `留给布兰路线 · ${bw.label}（${bw.makerMark}）`,
+        weapon: {
+          grade: bw.grade,
+          handle: bw.handle || 'wood',
+          weight: bw.weight || 16,
+          glow: !s.reduceFlash,
+        },
+        branWeapon: bw,
+        rec: null,
+      };
+    }
     return {
       who: 'bran',
       name: '布兰',
-      badge: rec ? '留给布兰路线（已暂切布兰护车）' : '留给布兰路线（未交剑 · 莉雅无玩家作品）',
+      badge: rec ? '留给布兰路线（已暂切布兰护车 · 默认重剑）' : '留给布兰路线（未交剑 · 莉雅无玩家作品）',
       weapon: {
         grade: 1,
         handle: 'wood',
         weight: 16,
         glow: false,
       },
+      branWeapon: null,
       rec: null,
     };
   }
@@ -391,6 +409,13 @@ export function mountWestBridgeScene(container, hooks = {}) {
           updateState((st) => {
             st.bridge.cleared = true;
             st.bridge.ropeCut = true;
+            // Fix #03: Record ACTUAL escort who cleared West Bridge & exact weapon used!
+            st.bridge.clearedBy = escort.who;
+            st.bridge.clearedWeapon = escort.who === 'lea' && escort.rec
+              ? { label: escort.rec.label, grade: escort.rec.grade, handle: escort.rec.handle, weight: escort.rec.weight, makerMark: escort.rec.makerMark }
+              : (escort.branWeapon
+                ? { ...escort.branWeapon }
+                : { label: '布兰默认重剑', grade: 1, handle: 'wood', weight: 16, makerMark: '旧铺修补' });
             st.mapDemo.bridgeOpen = true;
             if (!st.mapDemo.visited.includes('westBridge')) st.mapDemo.visited.push('westBridge');
             if (st.guildRank === 'C') st.guildRank = 'B';
@@ -422,6 +447,8 @@ export function mountWestBridgeScene(container, hooks = {}) {
 
   function renderRepairHTML(s) {
     const rec = s.deliveryRecord;
+    // Fix #04: Strictly require Lea to have ACTUALLY cleared West Bridge with this sword before allowing repair!
+    const leaActuallyCleared = Boolean(rec && s.bridge.cleared && s.bridge.clearedBy === 'lea');
     if (!rec) {
       return `
         <section class="parchment state-card">
@@ -430,6 +457,20 @@ export function mountWestBridgeScene(container, hooks = {}) {
           <div class="action-row" style="justify-content:center">
             <button type="button" class="btn btn-gold" id="btn-rep-go-slip">去白羽小票交剑</button>
             <button type="button" class="btn btn-wood" id="btn-rep-go-bridge">回西桥</button>
+          </div>
+        </section>
+      `;
+    }
+    if (!leaActuallyCleared) {
+      const reasonMsg = !s.bridge.cleared
+        ? '当前西桥绳套尚未割断、粮车尚未通车！提前预览不可写入已修状态，请先回到西桥由莉雅完成护车通桥。'
+        : '本次西桥是由布兰护车通桥，莉雅未持原剑完成本次护送，因此不会触发莉雅回店修护手。';
+      return `
+        <section class="parchment state-card" data-repair-blocked="true">
+          <h3>暂不可回访维修（未满足西桥通车条件）</h3>
+          <p style="font-size:12.5px;color:#5a2e1a;line-height:1.6">${reasonMsg}</p>
+          <div class="action-row" style="justify-content:center;margin-top:8px">
+            <button type="button" class="btn btn-gold" id="btn-rep-go-bridge">返回西桥完成莉雅护车</button>
           </div>
         </section>
       `;
@@ -507,7 +548,10 @@ export function mountWestBridgeScene(container, hooks = {}) {
       render();
     });
     container.querySelector('#btn-tap-repair')?.addEventListener('click', () => {
-      if (getState().bridge.guardRepaired) return;
+      const stCheck = getState();
+      // Fix #04: Guard against premature repair writes!
+      if (!stCheck.deliveryRecord || !stCheck.bridge.cleared || stCheck.bridge.clearedBy !== 'lea') return;
+      if (stCheck.bridge.guardRepaired) return;
       repairClicks += 1;
       sfx.hammer(0.55 + repairClicks * 0.14);
       if (repairClicks >= 3) {
