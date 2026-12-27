@@ -1285,6 +1285,12 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **人物动作**：改用分件骨架出帧（`tools/rig.py`、`tools/rigs.py`、`tools/pack.py`）。莱恩、艾拉正、背、侧各 12 帧；芬恩正、侧各 12 帧，抡锤 9 帧；布兰正、背、侧各 12 帧；莉雅侧、背各 12 帧。步幅由 52 改为 64，`motion.js` 与 `rig.py` 同步。新增停步收脚、转身过渡、缺方向回退侧面、起步与松手缓冲、脚跟落地扬灰、绕开别人脚下。
 - **新文件**：`pixel-actors.js`（人物绘制与走位）、`pixel-finn.js`（芬恩作息，只读 `state.apprentice.activeOrder`）、`pixel-street.js` + `street-scene.js` + `art/street.png`（街角）、`forge-skin.js/.css`（配料板皮肤）、`street/threshold.png`、`street/corner.png`、`tools/street.py`。
 - **改动**：`motion.js`、`pixel-shop.js`、`main.js`、`pixel-ui.css`；`forge-board.js` 只加调用皮肤的一行。布兰修剑后、莉雅交剑后都改为自己走到门口；掌柜走路会绕开别人。字体子集补「详」。演示加「换艾拉 / 换莱恩」按钮，默认带街角；Codex 的地表对齐模式保留在 `?street=1&guides=1`。
+- **收尾两处修正**：
+  - 芬恩打铁原来朝右抡空，现在站到台后右侧（`FINN.bench` = 129,348）、朝左敲小铁砧上的热铁（`FINN.iron` = 92,324）；热铁和手臂在台子画完后再补画（`finn.over`），火星、锤声、炉光同一落点。实测可走近取消代班，芬恩会走回原位。
+  - 配料板从「锁格」返回后剑坯变短，原因是隐藏时量不到宽度；`forge-skin.js` 改为用 ResizeObserver 等它露出来再画。
+- **布兰同行**：已在街上点过「邀布兰同行护路」，会跟随、避让、进巷子。
+- **字体**：≤、≥、− 不在 Fusion Pixel 里，仍回退到系统字体。
+- **提交**：美术内容 `dc202da`，已推送 `claude/art-direction`；私有可玩页面已更新到同一版。
 - **没有动**：玩法、数值、存档结构、Gemini 目录、正式入口、`main`。
 - **请 Codex 看**：`docs/collab/claude/pixel/street/README.md` 末尾的场景数据和未接入项。街角替换了 `renderOverworld` 的画面和街面碰撞，引擎位置、门点、进店仍走原流程。
 - **素材**：本机 CPU 运行 FLUX.2 klein 4B 出底图，作业在 `tools/jobs/`，原图在 `tools/raw/`；其余由脚本拆件、摆姿势、限色、描边。没有外传项目内容。
