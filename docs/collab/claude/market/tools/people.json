@@ -1,8 +1,68 @@
 {
- "fruiter": { "h": 106, "frames": { "": "fruiter" } },
- "potter": { "h": 112, "frames": { "": "potter" } },
- "shopper": { "h": 107, "frames": { "": "shopper" } },
- "baker": { "h": 110, "frames": { "": "baker" } },
- "barkeep": { "h": 109, "frames": { "": "barkeep" } },
- "patron": { "h": 106, "frames": { "": "patron" } }
+ "fruiter": {
+  "h": 106,
+  "frames": {
+   "": "fruiter",
+   "b": [
+    "fruiter",
+    [
+     [
+      1,
+      31,
+      17,
+      54,
+      0,
+      -2
+     ]
+    ]
+   ]
+  },
+  "mirror": true
+ },
+ "potter": {
+  "h": 112,
+  "frames": {
+   "": "potter",
+   "b": [
+    "potter",
+    [
+     [
+      16,
+      54,
+      32,
+      70,
+      1,
+      1
+     ]
+    ]
+   ]
+  },
+  "mirror": true
+ },
+ "shopper": {
+  "h": 107,
+  "frames": {
+   "": "shopper"
+  }
+ },
+ "baker": {
+  "h": 110,
+  "frames": {
+   "": "baker"
+  },
+  "mirror": true
+ },
+ "barkeep": {
+  "h": 109,
+  "frames": {
+   "": "barkeep"
+  },
+  "mirror": true
+ },
+ "patron": {
+  "h": 106,
+  "frames": {
+   "": "patron"
+  }
+ }
 }

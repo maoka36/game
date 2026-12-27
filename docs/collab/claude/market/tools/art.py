@@ -26,6 +26,8 @@ def tile(n,x,y):
     t=np.array(Image.open(p).convert('RGB').resize((Z,Z))).astype('float32')
     if os.path.exists(SRC+n+'_copper.png'):   # 塔顶：第一稿的铜皮画对了，按灰模位置取回来
         m=(FI[y:y+Z,x:x+Z]==ids['tavern-turret']); m[466:]=False; m=bl(cv2.dilate(m.astype('uint8'),np.ones((5,5))).astype('float32'),1)[...,None]; c=rd(SRC+n+'_copper.png'); t=t*(1-m)+(c*(1.0,.93,.86))*m
+    if n=='st_21':   # 斜着下去的矮墙被画成了木头：保留明暗纹理，颜色换回灰模的石头
+        m=(FI[y:y+Z,x:x+Z]==ids['mk-wall'])&(lab(g)[...,0]>62); m[:,300:]=False; m=cv2.morphologyEx(m.astype('uint8'),cv2.MORPH_CLOSE,np.ones((5,5))); m=bl(m.astype('float32'),.8)[...,None]; L,q=lab(t),lab(g); r=L.copy(); r[...,0]=(L[...,0]-bl(L,16)[...,0])*.8+q[...,0]; r[...,1:]=q[...,1:]; t=t*(1-m)+rgb(r)*m
     L,q=lab(t),lab(g); d=bl(q,70)-bl(L,70); L[...,0]+=d[...,0]*.35; L[...,1:]+=d[...,1:]*.3; return rgb(L)
 FI=idm('street',W,Hh); rows=[]
 for j,y in enumerate(YS): r=tile(f'st_{j}0',0,y); r=glue(r,tile(f'st_{j}1',Q,y),Z-Q); rows.append(glue(r,tile(f'st_{j}2',Q*2,y),Z-Q))

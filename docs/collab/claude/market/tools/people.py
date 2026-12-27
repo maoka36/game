@@ -34,6 +34,8 @@ for who,c in CFG.items():
             e=im.copy()
             for x0,y0,x1,y1 in eyes: skin=np.percentile(e[y1+1:y1+3,x0:x1,:3].reshape(-1,3),75,axis=0); e[y0:y1,x0:x1,:3]=skin; e[y1-1,x0:x1,:3]=(58,28,34)
             FR[name+'_blink']=(e,c.get('face',1))
+for n in FR:   # 约定：图里的人一律朝右，朝左时由程序翻
+    if CFG[n.split('_')[0]].get('mirror'): FR[n]=(FR[n][0][:,::-1].copy(),FR[n][1])
 J={}; x=y=rh=0; W=768; uniq={}
 for n in sorted(FR,key=lambda n:-FR[n][0].shape[0]):
     im,face=FR[n]; key=im.tobytes(); h,w=im.shape[:2]

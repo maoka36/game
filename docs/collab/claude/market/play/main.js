@@ -13,6 +13,7 @@ let tip; const pop = (text) => { tip?.remove(); tip = Object.assign(document.cre
 // ── 两间新屋子 ──
 for (const [id, set] of Object.entries(LOOKS)) for (const [k, say] of Object.entries(set)) { const p = M.rooms[id].points[k]; M.rooms[id].people.push({ key: k, at: p.object, r: 0.01, label: '', lift: -62, say, prop: true }); }
 const shops = installShops({ WorldRenderer, WorldEngine, INTERIORS, mutateWorld, getWorldState }, { rooms: M.rooms, base: { 'bakery-front': shopPng, 'kettle-tavern': tavPng }, cut: { 'bakery-front': shopOcc, 'kettle-tavern': tavOcc }, cutMeta, crew: townPng, crewMeta: town, overlays: EMPTY, overMeta: {}, cardMeta: {}, propMeta: {}, front: [front5], back: EMPTY, occ, scene: { ...scene, origin: [1760, -352], occ: scene.occ.filter((o) => o.x + o.w > 2000) }, people, meta, folk, folkMeta }, { district: D, pop });
+for (let i = FOLK.length; i--;) if (FOLK[i].id?.startsWith('mk-') && !folkMeta[FOLK[i].key]) FOLK.splice(i, 1);   // 少了哪个路人的图就不放他，别的照常
 // ── 艾琳 ──
 const patrol = usePatrol(M.patrol), her = { id: 'eileen', key: 'eileen', at: [patrol.x, patrol.y], face: 1, label: M.patrol.label, action: 'mk-talk', text: '与艾琳说话', say: [''] }; FOLK.push(her);
 const SAY = { plain: ['市场这一圈归我走。', '腰上空着？新剑还没到。'], sworn: ['新剑挂上了，走一圈不坠。', '签子上那个印，我认得。'] };
@@ -28,7 +29,7 @@ const step = WorldEngine.prototype.step; WorldEngine.prototype.step = function (
   if (spoke > 0 && !busy()) spoke -= dt; for (const f of life) f(this.time); paint(); return r;
 };
 // 街上两三个人各忙各的，拍子错开
-const seq = (q, frames) => { const total = frames.reduce((s, f) => s + f[1], 0); return (t) => { let u = (t + (q.at[0] % 5)) % total; for (const [k, d] of frames) { if ((u -= d) < 0) { q.key = town[k] ? k : q.base; return; } } }; }, someone = (id) => { const q = FOLK.find((f) => f.id === id) || Object.values(M.rooms).flatMap((r) => r.people).find((f) => f.key === id); q.base = q.key; return q; };
+const seq = (q, frames) => { const total = frames.reduce((s, f) => s + f[1], 0); return (t) => { let u = (t + (q.at[0] % 5)) % total; for (const [k, d] of frames) { if ((u -= d) < 0) { q.key = town[k] ? k : q.base; return; } } }; }, someone = (id) => { const q = FOLK.find((f) => f.id === id) || { at: [0, 0] }; q.base = q.key; return q; };
 const life = [seq(someone('mk-fruiter'), [['fruiter', 3.1], ['fruiter_b', 0.9], ['fruiter', 1.2], ['fruiter_b', 0.5]]), seq(someone('mk-potter'), [['potter', 2.3], ['potter_b', 0.7], ['potter', 0.5], ['potter_b', 0.7], ['potter', 3.4]])];
 // ── 互动 ──
 const find = WorldEngine.prototype.findNearestInteractable; WorldEngine.prototype.findNearestInteractable = function (s) { if (card || pending) return null; const r = find.call(this, s); if (r?.id === 'eileen' && sword.view.delivered && spoke > 0) return { ...r, label: '看她腰间的剑', action: 'mk-mark' }; return r; };
