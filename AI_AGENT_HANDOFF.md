@@ -1,5 +1,8 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+> **当前入口 · P00**　[接续档案](docs/management/NEXT_SESSION.md) · [任务和启动词](docs/management/TASK_BOARD.md)。此分支仅管理进度。下方旧任务属于出单快照。
+
+
 > **Gemini 当前入口**　分支 gemini/world-continuity · [先看复验](docs/collab/codex/continuity/REVIEW.md) · [新任务 C01–C16](docs/collab/GEMINI_WORLD_CONTINUITY.md)。旧分工只供追溯。
 
 > **本轮入口 · 2026-12-27**　Gemini 读取[世界任务](docs/collab/GEMINI_WORLD.md)，从 W01 起接续。下方历次记录的旧任务与停工点只用于追溯。
@@ -1268,3 +1271,10 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 ### Gemini 19f3178 独立验收与后续派工
 
 本轮只验 Gemini 的 19f3178。两个既有复现通过，另有空字符串、四组 v1 旧档空字段和怪物刷新冷却共六个样本未过。下轮先修进度，再用可替换的场景素材验证出门到广场、找小灯、绕路和折返。Claude 美术独立进行。使用 Git 和 GitHub 核对分支，独立归档后用 Node、Vite、Chromium CDP、Playwright、Python 验证原始复现、旧回归、场景走动和独立打包。已准备检验脚本、读档帧记录、路线锚点、报告、任务单和启动词。未代替 Gemini 修改代码，没有改 main、正式存档或 Claude 分支。
+
+
+## P00 · 两份独立任务与进度档案
+
+用户报 31% 并启动并行准备，补充 Gemini 上轮仍未结束，只发下轮。通过 GitHub 连接器查询分支和提交、比对变更并核对协作说明、创意档案、现有公会锚点、回访与订单字段、第六轮美术说明和场景数据。在独立分支新增两份任务和相同的共用点位表。按提交回读并比对两个任务分支，各仅新增两份 Markdown，内容与预期一致。
+
+Claude 第七轮出单 256d937，Gemini 下轮出单 964b20d。上轮最新工作仍在推进。管理分支 codex/p00-handoff 保存六份管理档案、共用表和本轮索引。云执行环境启动失败。未运行游戏或浏览器测试，未改游戏、main、原分支或存档。未自动启动外部模型。下一轮先看接续档案和实际远端进度。
