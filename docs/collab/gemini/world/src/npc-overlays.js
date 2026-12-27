@@ -170,6 +170,18 @@ export function mountNoraOverlay(layerEl, { onToast, onClose }) {
                 : '可在铁匠铺柜台切至「铁炉互助会」首批巡防单起步（角色评级与公会成长分开记录）'}
         </div>
 
+        <!-- C10: If player met Greven at Royal Steps and hasn't accepted Nora's lantern sketch yet, offer it right here too! -->
+        ${s.chapter1?.grevenAsked && !s.chapter1?.noraDrawnMap ? `
+          <div id="nora-ch1-lamp-box" style="padding:7px 9px;border-radius:7px;background:#fff4d8;border:1.5px solid #c67c22;font-size:11.5px;color:#5a3210;margin-bottom:8px">
+            <b>🕯️ 诺拉悄悄递回背面画着小灯的退单（可选线索）</b><br>
+            “大公会讲究整车担保，若想先凭手艺接活，公会东墙外街灯小巷的面包房后屋有盏小灯，梅芙认实货。”
+            <div class="row" style="gap:5px;margin-top:5px">
+              <button type="button" class="btn btn-teal btn-sm grow" id="nora-ch1-take-lamp">收下小灯路引（标出街灯小巷）</button>
+              <button type="button" class="btn btn-wood btn-sm" id="nora-ch1-skip-lamp">不必了，自己逛</button>
+            </div>
+          </div>
+        ` : ''}
+
         <!-- F28: Natural Armor Unlock via Short City Guard Bracer Repair Commission (deferrable; hidden before first craft!) -->
         ${canOfferBracer ? `
           <div id="nora-bracer-box" style="padding:7px 9px;border-radius:7px;background:#eaf4ee;border:1.5px solid #166a62;font-size:11.5px;color:#114e47;margin-bottom:8px">
@@ -205,6 +217,32 @@ export function mountNoraOverlay(layerEl, { onToast, onClose }) {
       sfx.tap();
       mutateWorld((st) => { st.social.guardBracer.deferred = true; });
       onToast?.('已暂缓防具学习，后续随时可找诺拉接修护臂短单');
+      render();
+    });
+
+    layerEl.querySelector('#nora-ch1-take-lamp')?.addEventListener('click', () => {
+      sfx.select();
+      mutateWorld((st) => {
+        st.chapter1.noraDrawnMap = true;
+        st.chapter1.noraDeclined = false;
+        if (!st.map.heard.includes('lanternAlley')) st.map.heard.push('lanternAlley');
+        st.map.targetLandmark = { id: 'lanternAlley', name: '街灯小巷·面包房后屋', x: 1560, y: 3475 };
+        if (!st.notebook.memories.some((m) => m.id === 'mem-ch1-nora-lamp')) {
+          st.notebook.memories.push({
+            id: 'mem-ch1-nora-lamp',
+            who: '诺拉',
+            text: '在退单背面画了一盏小灯与两条巷子，指路去东侧街灯小巷的面包房后屋。',
+          });
+        }
+      });
+      onToast?.('已记下诺拉画的小灯路引，可自由绕行前往街灯小巷');
+      render();
+    });
+
+    layerEl.querySelector('#nora-ch1-skip-lamp')?.addEventListener('click', () => {
+      sfx.tap();
+      mutateWorld((st) => { st.chapter1.noraDeclined = true; });
+      onToast?.('已婉拒指路，随时可自己沿着巷子走');
       render();
     });
 

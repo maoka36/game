@@ -18,6 +18,13 @@ export const MAP_LANDMARKS = [
   { id: 'ashFort', name: '灰烬前哨', x: 1100, y: 1130 },
 ];
 
+// C12: Encountered Dawn Capital street landmarks (NEVER shown before heard/visited — zero spoilers, compass-only!)
+export const CAPITAL_DISTRICT_LANDMARKS = [
+  { id: 'royalGuild', name: '金狮门阶', x: 1235, y: 3355 },
+  { id: 'canalArcade', name: '水岸拱廊', x: 960, y: 3560 },
+  { id: 'lanternAlley', name: '街灯小巷', x: 1560, y: 3475 },
+];
+
 export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) {
   function close() {
     sfx.tap();
@@ -105,6 +112,21 @@ export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) 
           <span>商路：<b>${escortTxt}</b></span>
         </div>
 
+        ${(() => {
+          const seenDistrict = CAPITAL_DISTRICT_LANDMARKS.filter((d) => s.map.visited.includes(d.id) || s.map.heard.includes(d.id));
+          if (seenDistrict.length === 0) return '';
+          return `
+            <div id="pm-capital-district" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:7px;font-size:11px">
+              <span style="color:#5a371e;font-weight:700">王都街区（设方向）：</span>
+              ${seenDistrict.map((d) => {
+                const isVis = s.map.visited.includes(d.id);
+                const isTgt = s.map.targetLandmark?.id === d.id;
+                return `<button type="button" class="btn btn-sm ${isTgt ? 'btn-teal' : 'btn-wood'}" data-lm-id="${d.id}" style="min-height:26px;font-size:10.5px;padding:2px 7px">${isVis ? '🔴' : '❓'} ${d.name}</button>`;
+              }).join('')}
+            </div>
+          `;
+        })()}
+
         <div class="row" style="margin-bottom:6px">
           <button type="button" class="btn btn-teal btn-sm grow" id="pm-ride-station" ${canRideFromMap ? '' : 'disabled'}>
             ${!s.westCart.cleared
@@ -129,7 +151,7 @@ export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) 
     layerEl.querySelectorAll('[data-lm-id]').forEach((el) => {
       el.addEventListener('click', () => {
         const id = el.getAttribute('data-lm-id');
-        const lm = MAP_LANDMARKS.find((x) => x.id === id);
+        const lm = MAP_LANDMARKS.find((x) => x.id === id) || CAPITAL_DISTRICT_LANDMARKS.find((x) => x.id === id);
         if (!lm) return;
         sfx.select();
         mutateWorld((st) => {

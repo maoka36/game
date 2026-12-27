@@ -73,6 +73,11 @@ function getSmithArmorDef(s) {
 export const OVERWORLD_ANCHORS = {
   shopDoor: { x: 895, y: 3430, radius: 64, label: '进入自家铁匠铺', action: 'enter-shop' },
   guildDoor: { x: 1310, y: 3430, radius: 64, label: '进入冒险者公会', action: 'enter-guild' },
+  // C09–C11 Dawn Capital street landmarks (strictly inside Dawn Capital y >= 3068, clear of guildDoor & legacy routes!)
+  royalGuildSteps: { x: 1235, y: 3355, radius: 52, label: '金狮皇家公会门前 · 询问承接资格', action: 'interact-royal-steps' },
+  canalArcade: { x: 960, y: 3560, radius: 58, label: '王都水岸拱廊 · 沿河眺望', action: 'interact-canal-arcade' },
+  lanternAlleyGate: { x: 1445, y: 3355, radius: 50, label: '街灯小巷口 · 往面包房后屋', action: 'interact-lantern-alley' },
+  bakeryBackroom: { x: 1560, y: 3475, radius: 64, label: '面包房后屋 · 小灯联络点（梅芙）', action: 'interact-maeve-bakery' },
   westCart: { x: 550, y: 2315, radius: 88, label: '查看西桥受困粮车', action: 'interact-cart' },
   windmillMira: { x: 1520, y: 2660, radius: 80, label: '与米拉交谈（风车溪村）', action: 'interact-mira' },
   riverpost: { x: 430, y: 1960, radius: 84, label: '河湾商驿（采购与马车）', action: 'interact-riverpost' },
@@ -682,9 +687,12 @@ export class WorldEngine {
     s.location.facing = L.facing;
     s.location.overworldPos = { x: s.location.x, y: s.location.y };
 
-    // Mark visited regions & landmarks automatically as player physically walks there (W05, W30)
+    // Mark visited regions & landmarks automatically as player physically walks there (W05, W30, C09, C12)
     const visited = s.map.visited;
     const mark = (id) => { if (!visited.includes(id)) visited.push(id); };
+    if (Math.hypot(L.x - 1235, L.y - 3355) < 80) mark('royalGuild');
+    if (Math.hypot(L.x - 960, L.y - 3560) < 105) mark('canalArcade');
+    if (Math.hypot(L.x - 1560, L.y - 3475) < 105) mark('lanternAlley');
     if (L.y < 3060) mark('northGate');
     if (Math.hypot(L.x - 1520, L.y - 2660) < 150) { mark('windmill'); s.village.visited = true; }
     if (Math.hypot(L.x - 550, L.y - 2315) < 160) { mark('westBridge'); s.westCart.discovered = true; }
@@ -1190,6 +1198,17 @@ export class WorldEngine {
         radius: 68,
         label: s.lea.followingPlayer ? '莉雅（同行中 · 交谈/离队）' : '与莉雅交谈（西桥护运）',
         action: 'talk-lea-world',
+      });
+    }
+    // C10: Wind-blown rejected return slip in gutter by Royal Guild steps (appears ONLY after asking Greven and before Nora draws map/declines!)
+    if (s.chapter1?.grevenAsked && s.chapter1?.slipDropped && !s.chapter1?.noraDrawnMap && !s.chapter1?.noraDeclined) {
+      candidates.push({
+        id: 'royalSlipGutter',
+        x: 1223,
+        y: 3392,
+        radius: 50,
+        label: '阶边沟里的退单（诺拉在旁）',
+        action: 'interact-royal-gutter-nora',
       });
     }
 

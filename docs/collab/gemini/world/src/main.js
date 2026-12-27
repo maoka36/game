@@ -35,6 +35,13 @@ import { mountBagOverlay } from './bag-overlay.js';
 import { mountLedgerOverlay } from './ledger-overlay.js';
 import { mountApprenticeOverlay } from './apprentice-overlay.js';
 import { mountNotebookOverlay } from './notebook-overlay.js';
+import {
+  mountRoyalStepsOverlay,
+  mountNoraGutterOverlay,
+  mountMaeveBakeryOverlay,
+  mountCanalArcadeOverlay,
+  mountLanternAlleyGateOverlay,
+} from './chapter1-overlays.js';
 import { evaluateFeatherOrder } from './pricing.js';
 import { registerClaudeArtHooks } from './art-theme.js';
 import { defaultSceneManager } from './scene-registry.js';
@@ -212,6 +219,26 @@ function handleInteract(target) {
   }
   if (target.action === 'interact-riverpost') {
     mountRiverpostOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-royal-steps') {
+    mountRoyalStepsOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-royal-gutter-nora') {
+    mountNoraGutterOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-maeve-bakery') {
+    mountMaeveBakeryOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-canal-arcade') {
+    mountCanalArcadeOverlay(overlayLayer, { onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-lantern-alley') {
+    mountLanternAlleyGateOverlay(overlayLayer, { onClose: closeOverlay });
     return;
   }
 

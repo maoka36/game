@@ -477,6 +477,20 @@ export class WorldRenderer {
       fn: () => this.drawVillagerNpc(ctx, 430, 1960, '驿长·罗兰', '#396070', '#c9a66b'),
     });
 
+    // C11: Maeve standing by the Bakery Backroom lantern in Dawn Capital Streetlamp Alley (1560, 3466)
+    drawables.push({
+      y: 3466,
+      fn: () => this.drawVillagerNpc(ctx, 1560, 3466, s.social?.smallGuild?.smallOrderDone ? '梅芙(铁徽)' : '梅芙·小灯', '#9e5c34', '#f2cf7e'),
+    });
+
+    // C10: Nora briefly visible by the Royal Guild steps gutter ONLY after slip drops and before map drawn/declined
+    if (s.chapter1?.grevenAsked && s.chapter1?.slipDropped && !s.chapter1?.noraDrawnMap && !s.chapter1?.noraDeclined) {
+      drawables.push({
+        y: 3392,
+        fn: () => this.drawVillagerNpc(ctx, 1202, 3392, '诺拉(阶旁)', '#21635a', '#e07a3c'),
+      });
+    }
+
     // Lea in Overworld when walking to bridge or stationed at bridge (W11, W12, R15 — unified Canvas weapon renderer!)
     if (s.lea.state === 'walkingToBridge' || s.lea.state === 'atBridge') {
       const leaSword = s.lea.deliveredItemId ? s.items[s.lea.deliveredItemId] : null;

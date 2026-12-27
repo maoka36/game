@@ -61,7 +61,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
     );
 
     const carriedSameSlip = orderStatus === 'carried';
-    const showExtraOrders = s.forge.firstIronDone || s.bran.repaired || s.lea.orderAccepted || s.forge.activeOrderSlip || Object.keys(s.forge.orderStates || {}).length > 0;
+    const showExtraOrders = s.forge.firstIronDone || s.bran.repaired || s.lea.orderAccepted || s.forge.activeOrderSlip || Object.keys(s.forge.orderStates || {}).length > 0 || s.chapter1?.maeveDecision === 'guided_small_guild' || s.social?.smallGuild?.smallOrderAccepted;
     const bgDeclinedNow = isBGCoop && sg.bigGuildCoopDeclined && !sg.bigGuildCoopAccepted && !alreadyDelivered;
 
     layerEl.hidden = false;

@@ -377,6 +377,10 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         st.social.smallGuild.smallOrderDone = true;
         st.social.smallGuild.depositUnlocked = true;
         st.social.smallGuild.growthTier = Math.max(st.social.smallGuild.growthTier || 0, 1);
+        if (st.chapter1) {
+          st.chapter1.smallGuildDoorSignChanged = true;
+          st.chapter1.smallGuildProofReceiptNo = receiptNo;
+        }
         if (!st.notebook.memories.some((m) => m.id === 'mem-hark-first')) {
           st.notebook.memories.push({
             id: 'mem-hark-first',

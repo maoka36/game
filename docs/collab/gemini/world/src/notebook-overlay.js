@@ -242,6 +242,32 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
               </div>
             </div>
 
+            <!-- C12: Encountered Chapter 1 & Capital Street Clues (strictly shown ONLY after personal encounter — zero opening spoilers!) -->
+            ${(() => {
+              const c1 = s.chapter1 || {};
+              const lines = [];
+              if (c1.grevenAsked) {
+                lines.push(`• 金狮门前：格雷文把七号铺写在候补簿边（回应：${c1.grevenResponse === 'firm_self' ? '以真剑自保' : '凭实绩再来'}）。`);
+              }
+              if (c1.noraDrawnMap) {
+                lines.push('• 诺拉路引：退单背面画了一盏小灯与两条东侧巷子，指向街灯小巷面包房后屋。');
+              }
+              if (c1.maeveMet) {
+                lines.push(`• 梅芙（面包房后屋）：出示磨坏的轴销作为故事线索（${c1.maeveDecision === 'guided_small_guild' ? '已对接铁炉互助会首单' : c1.maeveDecision === 'deferred' ? '已暂缓试单' : '已到访'}）。`);
+              }
+              if (c1.smallGuildDoorSignChanged || s.social.smallGuild.smallOrderDone) {
+                const rcNo = c1.smallGuildProofReceiptNo || s.receipts.find((r) => r.orderId === 'order-small-guild-01')?.receiptNo || '';
+                lines.push(`• 街灯铁徽已挂：铁炉互助会首单已履约${rcNo ? `（可追溯收据 ${rcNo}）` : ''}。`);
+              }
+              if (lines.length === 0) return '';
+              return `
+                <div id="nb-chapter1-notes" style="padding:6px 8px;border-radius:6px;background:#fff4d8;border:1px solid #c28836;margin-bottom:7px;font-size:11px;color:#4e2c12">
+                  <b>🕯️ 王都街区亲历见闻</b><br>
+                  ${lines.join('<br>')}
+                </div>
+              `;
+            })()}
+
             <!-- F25: Personal NPC Memories (ZERO numeric affection scores!) -->
             <div style="margin-bottom:7px" id="nb-memories">
               <b>🤝 人物个人经历（只记实事，不设好感数字）</b>
