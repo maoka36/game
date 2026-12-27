@@ -19,7 +19,7 @@
 
 - **A08.01**　新增 `docs/collab/claude/market/`，在独立入口复用 A07 的 `halls/play/doors.js`、`pixel-rooms.js`、`walk.js`、`acting.js`、A06 街区和旧铺子。以最新实物为准。用新目录内的组合或适配，不动前七轮成品。记下引用路径，避免复制整套引擎或重复打包相同大图。
 - **A08.02**　沿已存在的面包窗 `bread`、后屋门 `lamp-door` 向东侧未画完的巷口延伸。优先复用 `royal/play/scene.js` 里 x>2050 的旧东端边界，保留旧路口与其他边界。先确认实际地面和镜头范围再决定如何接。只在新样片放开已补画且可走的边界。室外连续卷动，无传送按钮、无切换视角。按街区局部坐标交付，别把新图裁进旧大地图的 2200 宽度。
-- **A08.03**　交一张俯看动线图和灰模版本。新段至少有一个沿街转角、一个能绕摊折返的选择，两处艾琳可停步的位置。由旧街实走至酒馆和前店，再从另一侧绕回。复测老路线和原有三扇门，不能被新碰撞或旧边界推回。
+- **A08.03**　交一张俯看动线图和灰模版本。新段至少有一个沿街转角、一个能绕摊折返的选择，两处供艾琳演示停步的位置。由旧街实走至酒馆和前店，再从另一侧绕回。复测老路线和原有三扇门，不能被新碰撞或旧边界推回。
 - **A08.04**　把 `market/PROGRESS.md` 的首批进度、基线 SHA、分段耗时、下一步与入口推上来。路线可达后直接继续制图。入口能正常步行，测试直达参数单列。
 
 ## 第二批 · 让前店、街面和酒馆彼此认得出来
@@ -42,6 +42,12 @@
 | 交付给巡防队 | `state=delivered`，`buyerId=hark`，`wielderId=eileen` | 演示剑的 `itemId` 一致。查看时可展示 `itemName`、`makerMark`，`receiptNo` 只作显示 |
 
 可直接沿用 Gemini 演示样本 `sw-sample-patrol-01`、`手打2钢8铁 · 精品木柄剑`、`艾拉·燕羽炉印`、`OD-4012`。文字由运行时叠加。样本与真实存档隔离，不造订单、数值或奖励。
+
+### 艾琳的实际绘制接口 · 已核对 Gemini L05–08
+
+- [现有巡逻](https://github.com/maoka36/game/blob/cb41ffb592e34590b2f517757f8b4a38e9f17615/docs/collab/gemini/world/src/city-patrol.js)已有三个正式停靠点 `square_south / canal_east / north_watch`。商业街的两处只供这版演示，不能改掉世界路线，也不要把演示点冒充正式停靠点。正式路线怎样经过新街留给 Codex 整合。
+- 请给一个薄的绘制示例，兼容 [renderer.js](https://github.com/maoka36/game/blob/cb41ffb592e34590b2f517757f8b4a38e9f17615/docs/collab/gemini/world/src/renderer.js) 的 `drawEileenPatrolCanvas(ctx, { x, y, facing, pose, t, weapon, hasDeliveredSword })`。对接时由外层统一换算脚底坐标，`facing` 为 -1 或 1，`pose` 为 `walk` 或 `idle`。缺少独立手势信号时只画基本动作，转身扶剑留作可选动画。动作和佩剑图层应能脱离商业街单独使用。
+- 普通值勤给 `weapon=null`，交付示例让 `weapon.itemId` 对应同一件作品。尊重 `weapon.glow=false` 和减动效。举证及订单显示来自上一节的只读数据，画面只消费，不改归属、路线或存档。无需把 Gemini 文件复制进样片。
 
 ## 第四批 · 交一条我能亲手走完的街
 
