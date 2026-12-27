@@ -265,14 +265,26 @@ export function createDefaultWorldState() {
 
 let state = createDefaultWorldState();
 let storageOk = true;
+let loadNotice = null;
 const listeners = new Set();
 
+const VALID_AREAS = new Set(['shop', 'overworld', 'guild', 'mine']);
+const VALID_RANKS = new Set(['D', 'C', 'B', 'A', 'S']);
+
+function isPlainObj(v) {
+  return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+}
+
+function finiteOr(v, fallback) {
+  return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+}
+
 function deepMerge(base, patch) {
-  if (!patch || typeof patch !== 'object') return base;
+  if (!isPlainObj(patch)) return base;
   const out = Array.isArray(base) ? [...base] : { ...base };
   for (const k of Object.keys(patch)) {
     const v = patch[k];
-    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+    if (isPlainObj(v) && isPlainObj(base[k])) {
       out[k] = deepMerge(base[k], v);
     } else if (v !== undefined) {
       out[k] = v;
@@ -281,7 +293,156 @@ function deepMerge(base, patch) {
   return out;
 }
 
+/**
+ * R10: Strict schema sanitizer for loaded saves (`version === 1`).
+ * Protects against malformed nested fields (e.g. `{"version":1,"bag":{"slots":null}}`, wrong types, invalid area, NaN gold)
+ * while preserving every recoverable user item, balance, armor, discovered pattern, and claimed entitlement!
+ */
+export function sanitizeWorldState(parsed) {
+  const def = createDefaultWorldState();
+  const hadExplicitWarehouse = isPlainObj(parsed?.warehouseMaterials);
+  const merged = deepMerge(def, parsed);
+  let repairedFields = [];
+
+  // 1) Smith identity
+  if (!isPlainObj(merged.smith)) { merged.smith = def.smith; repairedFields.push('smith'); }
+  merged.smith.gender = merged.smith.gender === 1 ? 1 : 0;
+  if (typeof merged.smith.name !== 'string' || !merged.smith.name.trim()) merged.smith.name = def.smith.name;
+  if (typeof merged.smith.makerMark !== 'string' || !merged.smith.makerMark.trim()) merged.smith.makerMark = def.smith.makerMark;
+  if (merged.smith.hp !== null && (typeof merged.smith.hp !== 'number' || !Number.isFinite(merged.smith.hp) || merged.smith.hp <= 0)) {
+    merged.smith.hp = null;
+  }
+
+  // 2) Location & area bounds
+  if (!isPlainObj(merged.location)) { merged.location = def.location; repairedFields.push('location'); }
+  if (!VALID_AREAS.has(merged.location.area)) { merged.location.area = 'shop'; repairedFields.push('location.area'); }
+  merged.location.x = finiteOr(merged.location.x, def.location.x);
+  merged.location.y = finiteOr(merged.location.y, def.location.y);
+  merged.location.facing = merged.location.facing === -1 ? -1 : 1;
+  if (!isPlainObj(merged.location.overworldPos)) merged.location.overworldPos = { ...def.location.overworldPos };
+  merged.location.overworldPos.x = finiteOr(merged.location.overworldPos.x, 895);
+  merged.location.overworldPos.y = finiteOr(merged.location.overworldPos.y, 3430);
+
+  // 3) Bag structure (fixes `{"version":1,"bag":{"slots":null}}` crash!)
+  if (!isPlainObj(merged.bag)) { merged.bag = def.bag; repairedFields.push('bag'); }
+  const cap = Math.max(8, Math.min(16, Math.floor(finiteOr(merged.bag.capacity, 12))));
+  merged.bag.capacity = cap;
+  merged.bag.page = Math.max(0, Math.floor(finiteOr(merged.bag.page, 0)));
+  if (!Array.isArray(merged.bag.slots)) {
+    merged.bag.slots = Array(cap).fill(null);
+    repairedFields.push('bag.slots');
+  } else {
+    merged.bag.slots = merged.bag.slots.slice(0, cap).map((sl) => {
+      if (!sl || !isPlainObj(sl) || typeof sl.name !== 'string') return null;
+      return { ...sl, count: Math.max(1, Math.floor(finiteOr(sl.count, 1))), maxStack: Math.max(1, Math.floor(finiteOr(sl.maxStack, 1))) };
+    });
+    while (merged.bag.slots.length < cap) merged.bag.slots.push(null);
+  }
+  if (merged.bag.safeSlot && (!isPlainObj(merged.bag.safeSlot) || typeof merged.bag.safeSlot.name !== 'string')) {
+    merged.bag.safeSlot = null;
+    repairedFields.push('bag.safeSlot');
+  }
+  if (!Array.isArray(merged.bag.groundDrops)) {
+    merged.bag.groundDrops = [];
+    repairedFields.push('bag.groundDrops');
+  } else {
+    merged.bag.groundDrops = merged.bag.groundDrops.filter((d) => isPlainObj(d) && isPlainObj(d.item) && typeof d.item.name === 'string' && VALID_AREAS.has(d.area));
+  }
+  if (merged.bag.overflowVault !== undefined && !Array.isArray(merged.bag.overflowVault)) {
+    merged.bag.overflowVault = [];
+    repairedFields.push('bag.overflowVault');
+  }
+
+  // 4) Items registry (preserve every valid item & repair broken map)
+  if (!isPlainObj(merged.items)) {
+    merged.items = { ...def.items };
+    repairedFields.push('items');
+  } else {
+    for (const [id, it] of Object.entries(merged.items)) {
+      if (!isPlainObj(it) || typeof it.owner !== 'string') {
+        delete merged.items[id];
+        repairedFields.push(`items.${id}`);
+      } else if (!it.itemId) {
+        it.itemId = id;
+      }
+    }
+  }
+  if (merged.smith.equippedWeaponId && !merged.items[merged.smith.equippedWeaponId]) {
+    const owned = Object.values(merged.items).find((x) => x.owner === 'equipped:smith');
+    merged.smith.equippedWeaponId = owned ? owned.itemId : null;
+    repairedFields.push('smith.equippedWeaponId');
+  }
+
+  // 5) Ledger, cash & receipts conservation
+  merged.initialGold = finiteOr(merged.initialGold, def.initialGold);
+  if (!Array.isArray(merged.ledger)) {
+    merged.ledger = [...def.ledger];
+    repairedFields.push('ledger');
+  } else {
+    merged.ledger = merged.ledger.filter((e) => isPlainObj(e) && typeof e.delta === 'number' && Number.isFinite(e.delta));
+    if (merged.ledger.length === 0) merged.ledger = [...def.ledger];
+  }
+  const ledgerSum = merged.ledger.reduce((acc, e) => acc + e.delta, merged.initialGold);
+  merged.gold = finiteOr(merged.gold, ledgerSum);
+  if (!Array.isArray(merged.receipts)) { merged.receipts = []; repairedFields.push('receipts'); }
+  merged.nextSeq = Math.max(merged.ledger.length, Math.floor(finiteOr(merged.nextSeq, merged.ledger.length + 1)));
+
+  // 6) Guild, map, caravan, mine, forge, notebook, social arrays/enums
+  if (!isPlainObj(merged.guild) || !VALID_RANKS.has(merged.guild.rank)) {
+    merged.guild = { ...def.guild, ...(isPlainObj(merged.guild) ? merged.guild : {}), rank: 'D' };
+    repairedFields.push('guild');
+  }
+  if (!isPlainObj(merged.map)) merged.map = def.map;
+  if (!Array.isArray(merged.map.visited)) merged.map.visited = ['capital'];
+  if (!Array.isArray(merged.map.heard)) merged.map.heard = ['westBridge', 'windmill'];
+  if (!isPlainObj(merged.mine)) merged.mine = def.mine;
+  if (!Array.isArray(merged.mine.nodesMined)) merged.mine.nodesMined = [];
+  if (!isPlainObj(merged.caravan)) merged.caravan = def.caravan;
+  if (!Array.isArray(merged.caravan.orders)) merged.caravan.orders = [];
+
+  if (!isPlainObj(merged.forge)) { merged.forge = def.forge; repairedFields.push('forge'); }
+  if (!Array.isArray(merged.forge.lockedSlotIndices)) merged.forge.lockedSlotIndices = [];
+  merged.forge.lockedSlotIndices = [...new Set(merged.forge.lockedSlotIndices.filter((n) => Number.isInteger(n) && n >= 0 && n < 10))];
+  if (merged.forge.draftSlots !== null && (!Array.isArray(merged.forge.draftSlots) || merged.forge.draftSlots.length !== 10)) {
+    merged.forge.draftSlots = null;
+    repairedFields.push('forge.draftSlots');
+  }
+  if (!Array.isArray(merged.forge.savedPresets)) merged.forge.savedPresets = [];
+  if (!Array.isArray(merged.forge.alloyUnlocked)) merged.forge.alloyUnlocked = [];
+  if (!Array.isArray(merged.forge.discoveredPatterns)) merged.forge.discoveredPatterns = [];
+  if (!Array.isArray(merged.forge.clues)) merged.forge.clues = [];
+  if (!Array.isArray(merged.forge.committedOps)) merged.forge.committedOps = [];
+  if (!isPlainObj(merged.forge.orderStates)) merged.forge.orderStates = {};
+
+  if (!isPlainObj(merged.notebook)) { merged.notebook = def.notebook; repairedFields.push('notebook'); }
+  for (const k of ['known', 'recommended', 'experimenting', 'rumors', 'trials', 'memories', 'contributions']) {
+    if (!Array.isArray(merged.notebook[k])) {
+      merged.notebook[k] = [...def.notebook[k]];
+      repairedFields.push(`notebook.${k}`);
+    }
+  }
+
+  if (!isPlainObj(merged.social)) { merged.social = def.social; repairedFields.push('social'); }
+  if (!Array.isArray(merged.social.guildConsignments)) merged.social.guildConsignments = [];
+  if (!Array.isArray(merged.social.retroGrantsClaimed)) merged.social.retroGrantsClaimed = [];
+  if (!Array.isArray(merged.social.armorItems)) merged.social.armorItems = [];
+  if (!Array.isArray(merged.materialSources)) merged.materialSources = [];
+  if (!Array.isArray(merged.materialTransfers)) merged.materialTransfers = [];
+
+  // Reconcile disjoint warehouseMaterials + bag slots
+  reconcileLegacyWarehouse(merged, hadExplicitWarehouse);
+  return { state: merged, repairedFields };
+}
+
+export function getWorldLoadNotice() {
+  return loadNotice;
+}
+export function clearWorldLoadNotice() {
+  loadNotice = null;
+}
+
 export function loadWorldState() {
+  loadNotice = null;
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       storageOk = false;
@@ -295,15 +456,17 @@ export function loadWorldState() {
       return state;
     }
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || parsed.version !== SCHEMA_VERSION) {
-      // Corrupted or incompatible schema -> safe fallback without crashing (W43)
+    if (!isPlainObj(parsed) || parsed.version !== SCHEMA_VERSION) {
+      // Incompatible version or non-object -> safe fallback WITHOUT silently overwriting raw storage! (W43, R10)
+      loadNotice = '检测到存档版本不兼容或结构不可恢复，已安全开启临时新进度（未改动其他存档键）';
       state = createDefaultWorldState();
       return state;
     }
-    const hadExplicitWarehouse = Boolean(parsed.warehouseMaterials && typeof parsed.warehouseMaterials === 'object');
-    state = deepMerge(createDefaultWorldState(), parsed);
-    // R05: Reconcile disjoint warehouseMaterials + bag slots so `materials === warehouse + bag` ALWAYS holds!
-    reconcileLegacyWarehouse(state, hadExplicitWarehouse);
+    const { state: clean, repairedFields } = sanitizeWorldState(parsed);
+    state = clean;
+    if (repairedFields.length > 0) {
+      loadNotice = `存档部分受损字段（${repairedFields.slice(0, 3).join('、')}）已安全修复，其余进度与作品已尽量保留`;
+    }
     // F14 & F34: Migrate legacy Round-2 saves safely without data loss!
     if (state.forge.forgeCount === 0 && Object.keys(state.items || {}).some((id) => id.startsWith('sw-forged-'))) {
       state.forge.firstIronDone = true;
@@ -319,8 +482,10 @@ export function loadWorldState() {
     try {
       window.localStorage.getItem(WORLD_STORAGE_KEY);
       storageOk = true;
+      loadNotice = '检测到损坏的存档文本，已安全启用新进度（未清空其他存档键）';
     } catch {
       storageOk = false;
+      loadNotice = '浏览器禁用了本地存储，已切换为纯内存试玩模式';
     }
     state = createDefaultWorldState();
     return state;

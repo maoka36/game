@@ -76,6 +76,7 @@ try {
     await browser.tapSelector('[data-seg="1"]');
     await browser.tapSelector('[data-seg="2"]');
   }
+  await browser.tapSelector('#wf-correct'); // R02/R12: ensure 1st blade actually reaches formed >= 65% before stamping!
   await browser.tapSelector('#wf-finish');
   await browser.tapSelector('#wf-do-stamp');
   await browser.tapSelector('#wf-keep-rack');
@@ -107,7 +108,12 @@ try {
     b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
   })()`);
   await browser.tapSelector('#wf-reheat');
-  await browser.tapSelector('#wf-correct');
+  for (let k = 0; k < 2; k++) {
+    await browser.tapSelector('[data-seg="0"]');
+    await browser.tapSelector('[data-seg="1"]');
+    await browser.tapSelector('[data-seg="2"]');
+  }
+  await browser.tapSelector('#wf-correct'); // R02/R12: form sword #2 legitimately (>= 65%) before stamping!
   await browser.tapSelector('#wf-quench');
   await browser.tapSelector('#wf-hone');
   await sleep(100);

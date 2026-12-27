@@ -406,12 +406,12 @@ export function mountMineNodeOverlay(layerEl, engine, nodeId, { onToast, onClose
     `;
     layerEl.querySelector('#mn-close')?.addEventListener('click', close);
     layerEl.querySelector('#mn-ok')?.addEventListener('click', close);
-    // F19: Skippable Mine Camp / Tia ridge clue (also retroactively credits if player already discovered Swallow Return!)
+    // F19 & R12: Skippable Mine Camp / Tia ridge clue (ONLY ridge — NEVER spoils guard fold or hidden name!)
     layerEl.querySelector('#mn-tia-clue')?.addEventListener('click', () => {
       sfx.select();
       mutateWorld((st) => {
         if (!st.forge.clues.includes('mine_ridge_clue')) st.forge.clues.push('mine_ridge_clue');
-        if (!st.notebook.rumors.includes('swallow_return_clue')) st.notebook.rumors.push('swallow_return_clue');
+        if (!st.notebook.rumors.includes('tia_ridge_rumor')) st.notebook.rumors.push('tia_ridge_rumor');
         const alreadySwallow = st.forge.discoveredPatterns.some((p) => p.patternId === 'swallow_return');
         if (!st.notebook.memories.some((m) => m.id === 'mem-tia-ridge')) {
           st.notebook.memories.push({
@@ -419,11 +419,11 @@ export function mountMineNodeOverlay(layerEl, engine, nodeId, { onToast, onClose
             who: '蒂娅',
             text: alreadySwallow
               ? '惊叹你竟已自行悟出「燕返」的留脊原理，顺手帮你在手记补记了受力参数。'
-              : '指点轻剑想保住寿命，须在受力处留脊，并用秘银或羽钢减轻前段重量。',
+              : '指点轻剑想保住寿命，须在受力处留脊，并用更轻的高锋利材料减轻前段重量。',
           });
         }
       });
-      onToast?.('手记记下蒂娅线索：「受力处留脊」配合轻坯可兼顾锋利与寿命！');
+      onToast?.('手记记下蒂娅线索：「受力处留脊」可兼顾轻剑锋利与寿命！');
       render();
     });
     layerEl.querySelector('#mn-retro-mithril')?.addEventListener('click', () => {

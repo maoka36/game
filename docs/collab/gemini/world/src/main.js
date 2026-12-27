@@ -2,6 +2,8 @@
 import {
   getWorldState,
   loadWorldState,
+  getWorldLoadNotice,
+  clearWorldLoadNotice,
   mutateWorld,
   resetWorldOnly,
   saveWorldState,
@@ -358,6 +360,11 @@ function frame(now) {
 
 openLicenseIfNeeded();
 syncHudUI();
+const bootNotice = getWorldLoadNotice();
+if (bootNotice) {
+  showToast(bootNotice);
+  clearWorldLoadNotice();
+}
 rafId = requestAnimationFrame(frame);
 
 // Read-only inspection hook for automated touch E2E checks (NEVER teleports or mutates player position!)

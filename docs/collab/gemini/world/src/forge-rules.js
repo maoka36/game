@@ -255,6 +255,8 @@ export function evaluateTechniqueOutcome({
   len = 220,
   quenchScore = 0, // 0..100 (0 when quench not yet unlocked/performed)
   honeScore = 0,   // 0..100 (0 when hone not yet unlocked/performed)
+  quenchUnlocked = true, // R12: never prompt locked steps!
+  honeUnlocked = true,
   keepRidge = false,
   guardFold = 'standard', // 'standard' | 'inward'
   handle = 'wood',
@@ -318,8 +320,8 @@ export function evaluateTechniqueOutcome({
   const finalToughness = Math.max(5, Math.round((metrics.toughness - safeTrim * 2.5) * 100) / 100);
   const sharpnessMod = Number((metrics.sharpness + (bellyThick <= 10.5 ? 2 : 0) + (balanceRatio <= 0.16 ? 1.5 : 0)).toFixed(1));
 
-  // ONE actionable next-hammer tip (F10 & §09):
-  let nextHammerTip = '当前轮廓与火候达标，可直接收锤压印或继续精修刃角。';
+  // ONE actionable next-hammer tip (F10, R12 & §09 — NEVER prompts locked steps!)
+  let nextHammerTip = '当前轮廓与火候达标，可直接收锤压印。';
   if (w[2] < prof.targetW[2] - 1.8) {
     nextHammerTip = '剑尖已过薄，再敲会损失韧性——建议点「纠偏」补厚！';
   } else if (w[2] > prof.targetW[2] + 3) {
@@ -330,10 +332,10 @@ export function evaluateTechniqueOutcome({
       : '剑腹偏宽，蓄力轻展剑腹可让重心更顺手。';
   } else if (len < prof.targetLen - 18) {
     nextHammerTip = '剑身偏短，按住蓄力重锤延展剑根或剑腹可拉长成形。';
-  } else if (quenchScore === 0 && formed) {
+  } else if (quenchUnlocked && quenchScore === 0 && formed) {
     nextHammerTip = '轮廓已成！完成淬火控温可大幅延长实战耐久。';
-  } else if (honeScore === 0 && formed) {
-    nextHammerTip = '刃形已稳！开刃精度将直接决定暴击率与暴击倍率。';
+  } else if (honeUnlocked && honeScore === 0 && formed) {
+    nextHammerTip = '刃形已稳！精磨开刃将直接决定暴击率与暴击倍率。';
   }
 
   const grade = !formed ? 0 : (fit >= 94 && (honeScore >= 75 || quenchScore >= 75) ? 3 : fit >= 90 ? 2 : fit >= 76 ? 1 : 0);

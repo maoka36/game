@@ -9,9 +9,21 @@ import {
   ALLOY_RESEARCH_TABLE,
   CHARACTER_COMFORT,
 } from './forge-data.js';
+import { HANDLE_LABELS } from '../../data/preview.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { renderWeaponUnifiedSVG } from './art-theme.js';
 import { sfx } from '../../audio/sfx.js';
+
+function formatSwordOptionLabel(x) {
+  const base = x.customName || x.label;
+  const seq = x.forgeSeq ? `#${x.forgeSeq} ` : '';
+  const h = HANDLE_LABELS[x.handle] || x.handle || '木柄';
+  const t = x.technique;
+  const craftTag = t && ((t.quenchScore || 0) > 0 || (t.honeScore || 0) > 0)
+    ? `淬${t.quenchScore || 0}/刃${t.honeScore || 0}`
+    : `贴合${x.fit || 75}%`;
+  return `${seq}${base} (重${x.weight}·${h}·${craftTag})`;
+}
 
 export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast, onClose }) {
   let tab = initialTab; // 'recipes' | 'trials' | 'materials' | 'journal'
@@ -65,16 +77,24 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
                   <strong style="color:#ffe494">✨ 已发现独门剑型（${s.forge.discoveredPatterns.length}）</strong>
                   <button type="button" class="btn btn-wood btn-sm" id="nb-toggle-glow" style="min-height:24px;font-size:10px;padding:1px 6px">发光：${previewGlowOff ? '关(轮廓辨认)' : '开'}</button>
                 </div>
-                ${s.forge.discoveredPatterns.map((p) => `
+                ${s.forge.discoveredPatterns.map((p) => {
+                  // R15: Draw discovered pattern using the actual firstItemId's real grade & handle when available (no hardcoded grade=2/leather!)
+                  const refItem = (p.firstItemId && s.items[p.firstItemId]) || Object.values(s.items).find((it) => it.patternId === p.patternId);
+                  const drawObj = refItem
+                    ? { ...refItem }
+                    : { patternId: p.patternId, grade: 0, handle: 'wood' };
+                  const firstUserText = refItem?.firstWielder || p.firstWielder || '尚未实际使用';
+                  return `
                   <div style="margin-top:4px">
-                    <div style="height:56px;background:rgba(0,0,0,0.22);border-radius:5px;padding:2px">${renderWeaponUnifiedSVG({ patternId: p.patternId, grade: 2, handle: 'leather' }, { glow: !previewGlowOff && !s.settings.reduceFlash, makerMark: true })}</div>
+                    <div style="height:56px;background:rgba(0,0,0,0.22);border-radius:5px;padding:2px">${renderWeaponUnifiedSVG(drawObj, { glow: !previewGlowOff && !s.settings.reduceFlash, makerMark: true })}</div>
                     <div style="margin-top:3px">
-                      <b>${p.name}</b> ｜ 首任使用者：<b>${p.firstWielder}</b><br>
+                      <b>${p.name}</b> ｜ 发现者：<b>${p.discoveredBy || s.smith.name}</b> ｜ 首任使用者：<b>${firstUserText}</b><br>
                       <small>工艺范围：重 ≤ ${p.craftRange.weightMax} · 锋 ≥ ${p.craftRange.sharpnessMin} · 韧 ≥ ${p.craftRange.toughnessMin} · 留脊 + 护手内折</small><br>
                       <small>首次用料：${Object.entries(p.materials || {}).map(([k, v]) => `${MATERIALS_TABLE[k]?.name || k}×${v}`).join(' + ')}</small>
                     </div>
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
             ` : ''}
 
@@ -98,18 +118,26 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
             <div style="margin-bottom:6px">
               <b>③ 试验与线索（${(s.forge.clues || []).length + expSet.size}）</b>
               ${(s.forge.clues || []).length === 0
-                ? `<div style="color:#6d4a2b">暂无未解工艺线索（可在柜台听莉雅提护手、去青石矿营听蒂娅讲受力留脊，或自行试验发现）。</div>`
+                ? `<div style="color:#6d4a2b">暂无工艺线索（多与各地熟客和同行聊聊用剑经历，或在铁砧上自行试配新结构）。</div>`
                 : (s.forge.clues || []).map((c) => `
                   <div style="padding:4px 7px;border-radius:5px;background:#f5e6cb;border:1px dashed #8f5c2d;margin-top:3px">
-                    🔍 ${c === 'lea_guard_clue' ? '莉雅线索：单手拔剑时护手容易刮到缰绳，可将靠缰一侧护手「向内折」。' : '矿营蒂娅线索：轻剑若要在受力段不崩口，需「受力处留脊」并兼顾锋利与韧性。'}
+                    🔍 ${c === 'lea_guard_clue'
+                      ? '莉雅的用剑经验：单手拉缰拔剑时，普通护手容易刮到缰绳，可将靠缰一侧护手「向内折」。'
+                      : '蒂娅的矿营笔记：想让轻量长刃兼顾锋利与寿命，可在受力段「留脊」承力。'}
                   </div>
                 `).join('')}
             </div>
 
             ${(s.notebook.rumors || []).length > 0 ? `
               <div>
-                <b>④ 传闻（${s.notebook.rumors.length}）</b>
-                <div style="font-size:11px;color:#654427">听说将高锋利轻坯与留脊、内折护手结合，能锤出反向双翼的无名轻剑……</div>
+                <b>④ 听闻笔记（${s.notebook.rumors.length}）</b>
+                ${s.notebook.rumors.map((rm) => `
+                  <div style="font-size:11px;color:#654427">• ${rm === 'lea_guard_rumor'
+                    ? '柜台随记：游侠单手出鞘最怕护手刮住马缰。'
+                    : rm === 'tia_ridge_rumor'
+                      ? '矿洞随记：薄轻剑身想防崩口，全靠中段受力处留一条脊。'
+                      : '江湖传闻：各地工匠常借实际用剑的痛点摸索出图纸外的形制。'}</div>
+                `).join('')}
               </div>
             ` : ''}
           </div>
@@ -127,12 +155,12 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px">
                 <label style="font-size:10.5px">样剑 A：
                   <select id="nb-sel-a" style="width:100%;padding:3px;border-radius:5px;border:1px solid #8a5c32">
-                    ${allSwords.map((x) => `<option value="${x.itemId}" ${x.itemId === swordA ? 'selected' : ''}>${x.customName || x.label} (重${x.weight})</option>`).join('')}
+                    ${allSwords.map((x) => `<option value="${x.itemId}" ${x.itemId === swordA ? 'selected' : ''}>${formatSwordOptionLabel(x)}</option>`).join('')}
                   </select>
                 </label>
                 <label style="font-size:10.5px">样剑 B：
                   <select id="nb-sel-b" style="width:100%;padding:3px;border-radius:5px;border:1px solid #8a5c32">
-                    ${allSwords.map((x) => `<option value="${x.itemId}" ${x.itemId === swordB ? 'selected' : ''}>${x.customName || x.label} (重${x.weight})</option>`).join('')}
+                    ${allSwords.map((x) => `<option value="${x.itemId}" ${x.itemId === swordB ? 'selected' : ''}>${formatSwordOptionLabel(x)}</option>`).join('')}
                   </select>
                 </label>
               </div>
@@ -200,17 +228,17 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
 
         ${tab === 'journal' ? `
           <div style="max-height:290px;overflow-y:auto;font-size:11.5px;line-height:1.5;margin-bottom:8px">
-            <!-- F30: Pinned Next Goal (restored across reloads, ZERO real-world timer/penalty!) -->
+            <!-- F30 & R12/R19: Spoiler-Free Pinned Next Goal (uses player's real saved sketches, real friends met & known routes!) -->
             <div style="padding:7px 9px;border-radius:7px;background:#f5e4be;border:1.5px solid #966435;margin-bottom:8px" id="nb-pinned-goal">
               <b>📌 出门前钉一件下次想做的事（无倒计时 · 无离线惩罚）</b><br>
               ${s.social.pinnedGoal
                 ? `<div style="margin:4px 0;color:#2e180c">当前已钉：[${s.social.pinnedGoal.kind}] <b>${s.social.pinnedGoal.title}</b> — ${s.social.pinnedGoal.detail}</div>
                    <button type="button" class="btn btn-wood btn-sm" id="nb-clear-pin" style="min-height:26px;font-size:10.5px">取下书签（自由闲逛）</button>`
-                : `<div style="color:#694524;margin:3px 0">当前未钉目标，你可以随时享受无任务自由探索，或钉一张备忘：</div>`}
+                : `<div style="color:#694524;margin:3px 0" id="nb-pin-empty">当前未钉目标，可以随时自由闲逛；也可钉一张自存配料草图、熟人约定或已知路线：</div>`}
               <div class="row" style="gap:4px;margin-top:5px">
-                <button type="button" class="btn btn-teal btn-sm grow" data-pin-preset="sketch" style="min-height:26px;font-size:10.5px">钉草图：试锻燕返</button>
-                <button type="button" class="btn btn-wood btn-sm grow" data-pin-preset="friend" style="min-height:26px;font-size:10.5px">钉约定：找米拉/罗兰</button>
-                <button type="button" class="btn btn-wood btn-sm grow" data-pin-preset="route" style="min-height:26px;font-size:10.5px">钉路线：东桥矿洞</button>
+                <button type="button" class="btn btn-teal btn-sm grow" data-pin-preset="sketch" style="min-height:26px;font-size:10.5px">${(s.forge.savedPresets || []).length > 0 ? `钉草图：${s.forge.savedPresets[s.forge.savedPresets.length - 1].name}` : '钉草图（先在铁砧存方案）'}</button>
+                <button type="button" class="btn btn-wood btn-sm grow" data-pin-preset="friend" style="min-height:26px;font-size:10.5px">${s.village.visited || s.westCart.cleared ? '钉约定：访米拉/罗兰' : '钉约定：回店见莉雅/布兰'}</button>
+                <button type="button" class="btn btn-wood btn-sm grow" data-pin-preset="route" style="min-height:26px;font-size:10.5px">${(s.map.heard || []).includes('mineCamp') || (s.map.visited || []).includes('mineCamp') ? '钉路线：东桥矿营' : '钉路线：北门西桥/溪村'}</button>
               </div>
             </div>
 
@@ -263,10 +291,21 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
     layerEl.querySelectorAll('[data-pin-preset]').forEach((b) => {
       b.addEventListener('click', () => {
         const k = b.getAttribute('data-pin-preset');
+        const stNow = getWorldState();
+        const saved = stNow.forge.savedPresets || [];
+        const latestSketch = saved.length > 0 ? saved[saved.length - 1] : null;
+        const knowMine = (stNow.map.heard || []).includes('mineCamp') || (stNow.map.visited || []).includes('mineCamp');
+        const metOut = stNow.village.visited || stNow.westCart.cleared;
         const presets = {
-          sketch: { kind: '草图', title: '试验隐藏剑型「燕返」', detail: '用轻铁+精钢+秘银（或羽钢）配留脊与内折护手', targetLandmark: null },
-          friend: { kind: '朋友约定', title: '拜访风车溪村米拉与河湾罗兰', detail: '换取铜套、金银特货并聊聊近况', targetLandmark: { id: 'windmill', name: '风车溪村', x: 1520, y: 2660 } },
-          route: { kind: '探索路线', title: '过东木桥下青石矿洞采秘银', detail: '带回右巷深层秘银试炼羽钢', targetLandmark: { id: 'mineCamp', name: '萤火矿营', x: 1690, y: 1960 } },
+          sketch: latestSketch
+            ? { kind: '草图', title: `炉前草图：${latestSketch.name}`, detail: `继续试验已存十格配料与手法方案`, presetName: latestSketch.name, targetLandmark: null }
+            : { kind: '草图', title: '自拟下一炉配料草图', detail: '回铁砧十格试配并点「存方案」，手记会自动记下你的配方', targetLandmark: null },
+          friend: metOut
+            ? { kind: '朋友约定', title: '拜访风车溪村米拉与河湾罗兰', detail: '聊聊通车与磨坊近况，顺路看看有没有新原料', targetLandmark: { id: 'windmill', name: '风车溪村', x: 1520, y: 2660 } }
+            : { kind: '朋友约定', title: '去铺内见布兰与莉雅', detail: '替布兰接好断剑，或听听莉雅对西桥佩剑的要求', targetLandmark: null },
+          route: knowMine
+            ? { kind: '探索路线', title: '过东木桥前往萤火矿营', detail: '按已知路线采矿带回铁匠铺试炉', targetLandmark: { id: 'mineCamp', name: '萤火矿营', x: 1690, y: 1960 } }
+            : { kind: '探索路线', title: '出北门沿草甸岔路探路', detail: '向西看受困粮车，或向东探访风车溪村', targetLandmark: { id: 'westBridge', name: '西石桥', x: 550, y: 2315 } },
         };
         sfx.stamp();
         mutateWorld((st) => {

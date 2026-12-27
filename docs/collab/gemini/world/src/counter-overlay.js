@@ -256,17 +256,24 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
       render();
     });
 
-    // F19: Skippable craft clue from Lea (guard scraping reins -> inward guard fold!)
+    // F19 & R12: Skippable craft clue from Lea (ONLY guard/reins — NEVER spoils ridge or hidden pattern name!)
     layerEl.querySelector('#cnt-ask-lea-clue')?.addEventListener('click', () => {
       sfx.select();
       mutateWorld((st) => {
         if (!st.forge.clues.includes('lea_guard_clue')) st.forge.clues.push('lea_guard_clue');
-        if (!st.notebook.rumors.includes('swallow_return_clue')) st.notebook.rumors.push('swallow_return_clue');
+        if (!st.notebook.rumors.includes('lea_guard_rumor')) st.notebook.rumors.push('lea_guard_rumor');
+        const alreadySwallow = st.forge.discoveredPatterns.some((p) => p.patternId === 'swallow_return');
         if (!st.notebook.memories.some((m) => m.id === 'mem-lea-reins')) {
-          st.notebook.memories.push({ id: 'mem-lea-reins', who: '莉雅', text: '提到西桥单手拔剑时普通护手容易刮到缰绳，若把靠缰一侧护手向内折也许更顺手。' });
+          st.notebook.memories.push({
+            id: 'mem-lea-reins',
+            who: '莉雅',
+            text: alreadySwallow
+              ? '听闻你已造出内折避缰的轻剑，笑道自己原本还想提普通护手刮缰绳的小毛病。'
+              : '提到西桥单手拔剑时普通护手容易刮到缰绳，若把靠缰一侧护手向内折也许更顺手。',
+          });
         }
       });
-      onToast?.('手记记下线索：「靠缰一侧护手向内折」可避免刮缰！');
+      onToast?.('手记记下莉雅线索：「靠缰一侧护手向内折」可避免刮缰！');
       render();
     });
 

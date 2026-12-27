@@ -45,74 +45,124 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     : null;
   const isBeginnerInit = !initState.forge.firstIronDone && !initActiveSlip && !initState.bran.repaired;
 
-  // Initialize 10-slot draft cleanly (restores mid-forge draft on reload, else active non-settled slip's recipe!)
-  let draftSlots = Array.isArray(initState.forge.draftSlots) && initState.forge.draftSlots.length === 10
-    ? [...initState.forge.draftSlots]
-    : isBeginnerInit
-      ? expandRecipeToSlots({ iron: 10 })
-      : initActiveSlip?.orderId === 'order-heavy-breaker-01'
-        ? expandRecipeToSlots({ iron: 4, steel: 6 })
-        : initActiveSlip?.orderId === 'order-gold-collector-01'
-          ? expandRecipeToSlots({ gold: 10 })
-          : expandRecipeToSlots({ iron: 8, steel: 2 });
+  // R09: Restore full mid-forge draftState (phase, slots, locks, profile, handle, ridge, guard, shape, temp, scores, names!)
+  const savedDraft = initState.forge.draftState && Array.isArray(initState.forge.draftState.slots) && initState.forge.draftState.slots.length === 10
+    ? initState.forge.draftState
+    : null;
 
-  let undoStack = [];
-  let lockedSlots = new Set(initState.forge.lockedSlotIndices || []);
-  let phase = 'setup'; // 'setup' | 'anvil' | 'stamp' | 'reveal'
-  let profileId = draftSlots.filter((x) => x === 'steel').length >= 5 ? 'armorPiercer' : 'light';
-  let handleChoice = 'leather';
-  let keepRidge = false;
-  let guardFold = 'standard'; // 'standard' | 'inward'
+  let draftSlots = savedDraft
+    ? [...savedDraft.slots]
+    : Array.isArray(initState.forge.draftSlots) && initState.forge.draftSlots.length === 10
+      ? [...initState.forge.draftSlots]
+      : isBeginnerInit
+        ? expandRecipeToSlots({ iron: 10 })
+        : initActiveSlip?.orderId === 'order-heavy-breaker-01'
+          ? expandRecipeToSlots({ iron: 4, steel: 6 })
+          : initActiveSlip?.orderId === 'order-gold-collector-01'
+            ? expandRecipeToSlots({ gold: 10 })
+            : expandRecipeToSlots({ iron: 8, steel: 2 });
+
+  let undoStack = []; // entries: { slots: [...], locks: [...] }
+  let lockedSlots = new Set(savedDraft?.lockedSlotIndices ?? initState.forge.lockedSlotIndices ?? []);
+  let phase = savedDraft && ['setup', 'anvil', 'stamp'].includes(savedDraft.phase) ? savedDraft.phase : 'setup';
+  let profileId = savedDraft?.profileId || (draftSlots.filter((x) => x === 'steel').length >= 5 ? 'armorPiercer' : 'light');
+  let handleChoice = savedDraft?.handleChoice || 'leather';
+  let keepRidge = Boolean(savedDraft?.keepRidge);
+  let guardFold = savedDraft?.guardFold === 'inward' ? 'inward' : 'standard';
   let alloyLabOpen = false;
   let helpOpen = false;
   let rafId = 0;
   let previewReelGrade = null;
   let forgedItemId = null;
   let newlyDiscoveredPattern = null;
-  let namePrefix = '';
-  let nameSuffix = '';
+  let namePrefix = savedDraft?.namePrefix || '';
+  let nameSuffix = savedDraft?.nameSuffix || '';
   let lastTrialReport = null;
-  let stampOpId = null;
+  let stampOpId = savedDraft?.stampOpId || null;
   let confirmDest = null; // null | 'consign:guild'
   let destLock = false;
+  let pendingLockConflict = null; // R11: { label, targetSlots, targetMeta }
 
+  const initProf = FORGE_PROFILES[profileId] || FORGE_PROFILES.light;
   const sim = {
     t: 0,
-    w: [...FORGE_PROFILES.light.initW],
-    len: FORGE_PROFILES.light.initLen,
-    temp: 98,
-    strikes: 0,
-    lightStrikes: 0,
-    heavyStrikes: 0,
-    reheats: 0,
-    corrections: 0,
-    quenchScore: 0,
-    honeScore: 0,
+    w: Array.isArray(savedDraft?.sim?.w) && savedDraft.sim.w.length === 3 ? [...savedDraft.sim.w] : [...initProf.initW],
+    len: typeof savedDraft?.sim?.len === 'number' ? savedDraft.sim.len : initProf.initLen,
+    temp: typeof savedDraft?.sim?.temp === 'number' ? savedDraft.sim.temp : 98, // R09: NO offline cooling penalty!
+    strikes: Number(savedDraft?.sim?.strikes) || 0,
+    lightStrikes: Number(savedDraft?.sim?.lightStrikes) || 0,
+    heavyStrikes: Number(savedDraft?.sim?.heavyStrikes) || 0,
+    reheats: Number(savedDraft?.sim?.reheats) || 0,
+    corrections: Number(savedDraft?.sim?.corrections) || 0,
+    quenchScore: Number(savedDraft?.sim?.quenchScore) || 0,
+    honeScore: Number(savedDraft?.sim?.honeScore) || 0,
     quenchCursor: 0.2,
     honeCursor: 0.15,
     chargingSeg: -1,
     chargeStart: 0,
     sparks: [],
-    lastInfo: '点按轻修轮廓 · 长按蓄力重锤延展（落锤接触才变形出火星）',
+    lastInfo: savedDraft?.sim?.lastInfo || '点按轻修轮廓 · 长按蓄力重锤延展（落锤接触才变形出火星）',
   };
 
   function persistDraft() {
     mutateWorld((st) => {
       st.forge.draftSlots = [...draftSlots];
       st.forge.lockedSlotIndices = [...lockedSlots];
+      if (phase === 'reveal') {
+        st.forge.draftState = null;
+        return;
+      }
+      st.forge.draftState = {
+        phase,
+        slots: [...draftSlots],
+        lockedSlotIndices: [...lockedSlots],
+        profileId,
+        handleChoice,
+        keepRidge,
+        guardFold,
+        namePrefix,
+        nameSuffix,
+        stampOpId,
+        sim: {
+          w: sim.w.map((v) => Number(v.toFixed(2))),
+          len: Number(sim.len.toFixed(2)),
+          temp: Number(sim.temp.toFixed(1)),
+          strikes: sim.strikes,
+          lightStrikes: sim.lightStrikes,
+          heavyStrikes: sim.heavyStrikes,
+          reheats: sim.reheats,
+          corrections: sim.corrections,
+          quenchScore: sim.quenchScore,
+          honeScore: sim.honeScore,
+          lastInfo: sim.lastInfo,
+        },
+      };
     });
   }
 
   function pushUndo() {
-    undoStack.push([...draftSlots]);
+    undoStack.push({ slots: [...draftSlots], locks: [...lockedSlots] });
     if (undoStack.length > 20) undoStack.shift();
   }
+
+  // R09: Background / blur cancels active charge WITHOUT settling a strike & persists mid-forge state!
+  function onForgeInterrupt() {
+    sim.chargingSeg = -1;
+    if (phase === 'anvil' || phase === 'stamp') {
+      persistDraft();
+    }
+  }
+  window.addEventListener('blur', onForgeInterrupt);
+  document.addEventListener('visibilitychange', onForgeInterrupt);
 
   function stopAnim() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
   }
 
   function closeAll() {
+    if (phase === 'anvil' || phase === 'stamp') persistDraft();
+    window.removeEventListener('blur', onForgeInterrupt);
+    document.removeEventListener('visibilitychange', onForgeInterrupt);
     stopAnim();
     layerEl.hidden = true;
     layerEl.innerHTML = '';
@@ -128,6 +178,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   }
 
   function getLiveTechnique() {
+    const curS = getWorldState();
     return evaluateTechniqueOutcome({
       metrics: getMetrics(),
       profileId,
@@ -135,6 +186,8 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       len: sim.len,
       quenchScore: sim.quenchScore,
       honeScore: sim.honeScore,
+      quenchUnlocked: Boolean(curS.forge.quenchUnlocked),
+      honeUnlocked: Boolean(curS.forge.honeUnlocked),
       keepRidge,
       guardFold,
       handle: handleChoice,
@@ -160,6 +213,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     confirmDest = null;
     destLock = false;
     phase = 'anvil';
+    persistDraft();
     render();
   }
 
@@ -190,6 +244,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       const sp = 55 + Math.random() * 90;
       sim.sparks.push({ x: 90 + seg * 72, y: 84, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, life: 0.4 });
     }
+    persistDraft();
     syncAnvilReadouts();
   }
 
@@ -204,6 +259,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     sfx.hammer(0.45);
     const tech = getLiveTechnique();
     sim.lastInfo = `已纠偏补形（贴合 ${tech.fit}%）`;
+    persistDraft();
     syncAnvilReadouts();
     onToast?.('厚处补形纠偏完成');
   }
@@ -303,7 +359,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             </div>
             <div class="row">
               <button type="button" class="btn btn-gold grow" id="wf-start">🔥 点火上砧 · 打第一把铁剑</button>
-              <button type="button" class="btn btn-wood btn-sm" id="wf-beginner-repair">🔧 简易修理</button>
+              <button type="button" class="btn btn-wood btn-sm" id="wf-beginner-repair">${s.items['sw-starter-01']?.tuned ? '✅ 旧剑已校刃' : '🔧 简易修理旧剑'}</button>
             </div>
           </section>
         `;
@@ -316,8 +372,26 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           startAnvil();
         });
         layerEl.querySelector('#wf-beginner-repair')?.addEventListener('click', () => {
-          sfx.hammer(0.5);
-          onToast?.('旧刃已除锈磨平！铺内柜台旁布兰正等着修断剑，也可以先打第一把铁剑');
+          const stNow = getWorldState();
+          const starter = stNow.items['sw-starter-01'];
+          if (starter && !starter.tuned) {
+            sfx.hammer(0.6);
+            mutateWorld((st) => {
+              const sw = st.items['sw-starter-01'];
+              if (sw) {
+                sw.tuned = true;
+                sw.fit = Math.min(92, (sw.fit || 78) + 6);
+                sw.sharpness = (sw.sharpness || 24) + 2;
+                sw.label = '两钢八铁 · 校刃木柄旧剑';
+              }
+              st.forge.beginnerRepairDone = true;
+            });
+            onToast?.('已为随身旧剑除锈校刃（贴合 78% → 84%，锋利 +2）！铺内柜台旁布兰正等着修断剑');
+            render();
+          } else {
+            sfx.tap();
+            onToast?.('随身旧剑已校刃完毕！可找柜台旁布兰接断剑首单，或点火打第一把铁剑');
+          }
         });
         return;
       }
@@ -424,6 +498,17 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             </div>
           ` : ''}
 
+          ${pendingLockConflict ? `
+            <div id="wf-lock-conflict-box" style="padding:7px 9px;border-radius:7px;background:#fff1d6;border:2px solid #b55422;font-size:11.5px;color:#5c260a;margin-bottom:6px">
+              🔒 <b>锁格冲突提示</b>：已锁定第 ${pendingLockConflict.conflictIndices.map((i) => i + 1).join('、')} 格，切至「<b>${pendingLockConflict.label}</b>」会改动锁格材料，请选择：
+              <div class="row" style="gap:4px;margin-top:5px">
+                <button type="button" class="btn btn-teal btn-sm grow" id="wf-lock-keep" style="min-height:28px;font-size:11px">保留锁格，仅换未锁格</button>
+                <button type="button" class="btn btn-crimson btn-sm grow" id="wf-lock-override" style="min-height:28px;font-size:11px">解锁并全套切换</button>
+                <button type="button" class="btn btn-wood btn-sm" id="wf-lock-cancel" style="min-height:28px;font-size:11px">取消</button>
+              </div>
+            </div>
+          ` : ''}
+
           <!-- Real-Time Preview Metrics & F04 Three-Line Separation -->
           <div style="padding:7px 8px;border-radius:7px;background:#fff7e2;border:1.5px solid #9e6b36;font-size:11.5px;line-height:1.45;margin-bottom:6px">
             <div style="display:flex;justify-content:space-between;font-weight:800;color:#2f190c">
@@ -432,7 +517,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
               <span>韧性 <b data-prev-tough="${metrics.toughness}">${metrics.toughness}</b></span>
               <span>估值 <b data-prev-cost="${metrics.materialCost}">${metrics.materialCost}金</b></span>
             </div>
-            ${lastSnap ? `<div style="font-size:10.5px;color:#5e3d21">对比上一炉(${lastSnap.label})：重 ${metrics.weight - lastSnap.weight >= 0 ? '+' : ''}${Number((metrics.weight - lastSnap.weight).toFixed(1))} ｜ 锋利 ${metrics.sharpness - lastSnap.sharpness >= 0 ? '+' : ''}${Number((metrics.sharpness - lastSnap.sharpness).toFixed(1))}</div>` : ''}
+            ${lastSnap ? `<div style="font-size:10.5px;color:#5e3d21">对比上一炉(${lastSnap.forgeSeq ? `#${lastSnap.forgeSeq} ` : ''}${lastSnap.label}${lastSnap.quenchScore || lastSnap.honeScore ? `·淬${lastSnap.quenchScore}/刃${lastSnap.honeScore}` : ''})：重 ${metrics.weight - lastSnap.weight >= 0 ? '+' : ''}${Number((metrics.weight - lastSnap.weight).toFixed(1))} ｜ 锋利 ${metrics.sharpness - lastSnap.sharpness >= 0 ? '+' : ''}${Number((metrics.sharpness - lastSnap.sharpness).toFixed(1))}</div>` : ''}
             <div style="margin-top:3px" data-hard-verdict="${slipPreviewEval.reason}">
               <b>① 硬条件</b>：${slipPreviewEval.eligible ? `<span style="color:#186634">✅ 达标（预计 ${slipPreviewEval.total} 金）</span>` : `<span style="color:#a32519">❌ ${WORLD_REASON_TEXT[slipPreviewEval.reason] || slipPreviewEval.reason}</span>`}
               ${adjustHints.length ? `<div id="wf-adjust-hint" style="color:#8f2b16;font-weight:700">💡 ${adjustHints[0]}</div>` : ''}
@@ -514,17 +599,76 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         });
       });
 
+      function applyPresetWithLockCheck(label, targetSlots, meta = {}) {
+        const conflictIndices = [...lockedSlots].filter((idx) => targetSlots[idx] !== draftSlots[idx]);
+        if (conflictIndices.length > 0) {
+          pendingLockConflict = { label, targetSlots: [...targetSlots], targetMeta: meta, conflictIndices };
+          sfx.warn();
+          render();
+          return;
+        }
+        pushUndo();
+        draftSlots = [...targetSlots];
+        if (meta.profileId) profileId = meta.profileId;
+        if (meta.handleChoice) handleChoice = meta.handleChoice;
+        if (meta.keepRidge !== undefined) keepRidge = Boolean(meta.keepRidge);
+        if (meta.guardFold) guardFold = meta.guardFold;
+        if (Array.isArray(meta.lockedSlotIndices)) lockedSlots = new Set(meta.lockedSlotIndices);
+        pendingLockConflict = null;
+        persistDraft();
+        render();
+      }
+
+      layerEl.querySelector('#wf-lock-keep')?.addEventListener('click', () => {
+        if (!pendingLockConflict) return;
+        const { targetSlots, targetMeta } = pendingLockConflict;
+        sfx.select();
+        pushUndo();
+        for (let i = 0; i < 10; i++) {
+          if (!lockedSlots.has(i)) draftSlots[i] = targetSlots[i];
+        }
+        if (targetMeta.profileId) profileId = targetMeta.profileId;
+        if (targetMeta.handleChoice) handleChoice = targetMeta.handleChoice;
+        if (targetMeta.keepRidge !== undefined) keepRidge = Boolean(targetMeta.keepRidge);
+        if (targetMeta.guardFold) guardFold = targetMeta.guardFold;
+        pendingLockConflict = null;
+        persistDraft();
+        onToast?.('已保留全部锁格，仅替换未锁格材料');
+        render();
+      });
+
+      layerEl.querySelector('#wf-lock-override')?.addEventListener('click', () => {
+        if (!pendingLockConflict) return;
+        const { targetSlots, targetMeta, conflictIndices } = pendingLockConflict;
+        sfx.select();
+        pushUndo();
+        for (const idx of conflictIndices) lockedSlots.delete(idx);
+        draftSlots = [...targetSlots];
+        if (targetMeta.profileId) profileId = targetMeta.profileId;
+        if (targetMeta.handleChoice) handleChoice = targetMeta.handleChoice;
+        if (targetMeta.keepRidge !== undefined) keepRidge = Boolean(targetMeta.keepRidge);
+        if (targetMeta.guardFold) guardFold = targetMeta.guardFold;
+        if (Array.isArray(targetMeta.lockedSlotIndices)) lockedSlots = new Set(targetMeta.lockedSlotIndices);
+        pendingLockConflict = null;
+        persistDraft();
+        onToast?.('已解锁冲突格并应用完整方案');
+        render();
+      });
+
+      layerEl.querySelector('#wf-lock-cancel')?.addEventListener('click', () => {
+        sfx.tap();
+        pendingLockConflict = null;
+        render();
+      });
+
       layerEl.querySelectorAll('[data-wb]').forEach((el) => {
         el.addEventListener('click', () => {
           sfx.select();
-          pushUndo();
           const k = el.getAttribute('data-wb');
-          if (k === 'light') { draftSlots = expandRecipeToSlots({ iron: 8, steel: 2 }); profileId = 'light'; }
-          else if (k === 'steel4') { draftSlots = expandRecipeToSlots({ iron: 6, steel: 4 }); profileId = 'light'; }
-          else if (k === 'heavy') { draftSlots = expandRecipeToSlots({ iron: 4, steel: 6 }); profileId = 'armorPiercer'; }
-          else if (k === 'iron') { draftSlots = expandRecipeToSlots({ iron: 10 }); profileId = 'light'; }
-          persistDraft();
-          render();
+          if (k === 'light') applyPresetWithLockCheck('2钢8铁', expandRecipeToSlots({ iron: 8, steel: 2 }), { profileId: 'light' });
+          else if (k === 'steel4') applyPresetWithLockCheck('4钢6铁', expandRecipeToSlots({ iron: 6, steel: 4 }), { profileId: 'light' });
+          else if (k === 'heavy') applyPresetWithLockCheck('6钢4铁', expandRecipeToSlots({ iron: 4, steel: 6 }), { profileId: 'armorPiercer' });
+          else if (k === 'iron') applyPresetWithLockCheck('10铁', expandRecipeToSlots({ iron: 10 }), { profileId: 'light' });
         });
       });
 
@@ -601,7 +745,10 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       layerEl.querySelector('#wf-undo-slot')?.addEventListener('click', () => {
         if (undoStack.length === 0) return;
         sfx.tap();
-        draftSlots = undoStack.pop();
+        const prev = undoStack.pop();
+        draftSlots = Array.isArray(prev) ? prev : [...prev.slots];
+        if (prev && Array.isArray(prev.locks)) lockedSlots = new Set(prev.locks);
+        pendingLockConflict = null;
         persistDraft();
         render();
       });
@@ -609,11 +756,20 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       layerEl.querySelector('#wf-save-preset')?.addEventListener('click', () => {
         sfx.stamp();
         const m = getMetrics();
-        const presetName = `方案#${s.forge.savedPresets.length + 1}(重${m.weight}锋${m.sharpness})`;
+        const hShort = handleChoice === 'leather' ? '皮' : '木';
+        const presetName = `方案#${s.forge.savedPresets.length + 1}(重${m.weight}锋${m.sharpness}·${hShort})`;
         mutateWorld((st) => {
-          st.forge.savedPresets.push({ name: presetName, slots: [...draftSlots], profileId, keepRidge, guardFold });
+          st.forge.savedPresets.push({
+            name: presetName,
+            slots: [...draftSlots],
+            lockedSlotIndices: [...lockedSlots],
+            profileId,
+            handleChoice,
+            keepRidge,
+            guardFold,
+          });
         });
-        onToast?.(`已保存个人配料方案「${presetName}」`);
+        onToast?.(`已保存个人配料方案「${presetName}」（含柄、轮廓与结构）`);
         render();
       });
 
@@ -622,20 +778,20 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           const pr = getWorldState().forge.savedPresets[Number(b.getAttribute('data-load-preset'))];
           if (!pr) return;
           sfx.select();
-          pushUndo();
-          draftSlots = [...pr.slots];
-          profileId = pr.profileId || 'light';
-          keepRidge = !!pr.keepRidge;
-          guardFold = pr.guardFold || 'standard';
-          persistDraft();
-          render();
+          applyPresetWithLockCheck(pr.name, pr.slots, {
+            profileId: pr.profileId || 'light',
+            handleChoice: pr.handleChoice || 'leather',
+            keepRidge: !!pr.keepRidge,
+            guardFold: pr.guardFold || 'standard',
+            lockedSlotIndices: Array.isArray(pr.lockedSlotIndices) ? pr.lockedSlotIndices : undefined,
+          });
         });
       });
 
-      layerEl.querySelectorAll('[data-prof]').forEach((el) => el.addEventListener('click', () => { sfx.select(); profileId = el.getAttribute('data-prof'); render(); }));
-      layerEl.querySelectorAll('[data-wh]').forEach((el) => el.addEventListener('click', () => { sfx.select(); handleChoice = el.getAttribute('data-wh'); render(); }));
-      layerEl.querySelector('#wf-keep-ridge')?.addEventListener('click', () => { sfx.select(); keepRidge = !keepRidge; render(); });
-      layerEl.querySelector('#wf-inward-guard')?.addEventListener('click', () => { sfx.select(); guardFold = guardFold === 'inward' ? 'standard' : 'inward'; render(); });
+      layerEl.querySelectorAll('[data-prof]').forEach((el) => el.addEventListener('click', () => { sfx.select(); profileId = el.getAttribute('data-prof'); persistDraft(); render(); }));
+      layerEl.querySelectorAll('[data-wh]').forEach((el) => el.addEventListener('click', () => { sfx.select(); handleChoice = el.getAttribute('data-wh'); persistDraft(); render(); }));
+      layerEl.querySelector('#wf-keep-ridge')?.addEventListener('click', () => { sfx.select(); keepRidge = !keepRidge; persistDraft(); render(); });
+      layerEl.querySelector('#wf-inward-guard')?.addEventListener('click', () => { sfx.select(); guardFold = guardFold === 'inward' ? 'standard' : 'inward'; persistDraft(); render(); });
       layerEl.querySelector('#wf-start')?.addEventListener('click', () => { persistDraft(); sfx.hiss(); startAnvil(); });
       return;
     }
@@ -681,9 +837,10 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             </div>
           ` : ''}
 
-          <div class="row">
+          <div class="row" style="gap:5px">
             <button type="button" class="btn btn-wood btn-sm" id="wf-reheat">🔥 回炉</button>
             <button type="button" class="btn btn-wood btn-sm" id="wf-correct">🔧 纠偏</button>
+            <button type="button" class="btn btn-wood btn-sm" id="wf-anvil-abandon">放弃本炉</button>
             <button type="button" class="btn btn-gold grow" id="wf-finish">收锤 → 起名压印</button>
           </div>
           ${helpOpen ? `
@@ -698,24 +855,39 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       layerEl.querySelector('#wf-close')?.addEventListener('click', closeAll);
       layerEl.querySelector('#wf-help')?.addEventListener('click', () => { helpOpen = !helpOpen; render(); });
       layerEl.querySelector('#wf-help-ok')?.addEventListener('click', () => { helpOpen = false; render(); });
-      layerEl.querySelector('#wf-reheat')?.addEventListener('click', () => { sfx.hiss(); sim.temp = 100; sim.reheats += 1; onToast?.('已回炉暖透 100°'); });
+      layerEl.querySelector('#wf-reheat')?.addEventListener('click', () => { sfx.hiss(); sim.temp = 100; sim.reheats += 1; persistDraft(); onToast?.('已回炉暖透 100°'); });
       layerEl.querySelector('#wf-correct')?.addEventListener('click', () => { applyCorrect(); });
+      layerEl.querySelector('#wf-anvil-abandon')?.addEventListener('click', () => {
+        sfx.tap();
+        mutateWorld((st) => { st.forge.draftSlots = null; st.forge.draftState = null; });
+        phase = 'setup';
+        onToast?.('已主动放弃本炉（未扣材料，可重新配料）');
+        closeAll();
+      });
       layerEl.querySelector('#wf-quench')?.addEventListener('click', () => {
         sfx.hiss();
-        // Best quench near bright-red 68–88 deg; gives reproducible score 70..98!
         const distFromIdeal = Math.abs(sim.temp - 78);
         sim.quenchScore = Math.max(55, Math.min(98, Math.round(98 - distFromIdeal * 0.85)));
-        onToast?.(`淬火控温完成（${sim.quenchScore} 分 · 实战耐久提升）`);
+        const wasHoneLocked = !getWorldState().forge.honeUnlocked;
+        if (wasHoneLocked) {
+          // R12 Stage 2 teaching: completing Quench unlocks Honing cleanly with clear reason!
+          mutateWorld((st) => { st.forge.honeUnlocked = true; });
+        }
+        persistDraft();
+        onToast?.(wasHoneLocked
+          ? `淬火控温 ${sim.quenchScore} 分！刃体已定硬，现开放【✨ 精磨开刃】以调校暴击与刃角`
+          : `淬火控温完成（${sim.quenchScore} 分 · 实战耐久提升）`);
         render();
       });
       layerEl.querySelector('#wf-hone')?.addEventListener('click', () => {
         sfx.drawSword();
         const techNow = getLiveTechnique();
         sim.honeScore = Math.max(60, Math.min(98, Math.round(58 + techNow.fit * 0.4)));
+        persistDraft();
         onToast?.(`开刃精磨完成（${sim.honeScore} 分 · 暴击率与暴伤提升）`);
         render();
       });
-      layerEl.querySelector('#wf-finish')?.addEventListener('click', () => { phase = 'stamp'; render(); });
+      layerEl.querySelector('#wf-finish')?.addEventListener('click', () => { phase = 'stamp'; persistDraft(); render(); });
 
       layerEl.querySelectorAll('.wf-seg').forEach((btn) => {
         const seg = Number(btn.getAttribute('data-seg'));
@@ -857,16 +1029,16 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         </section>
       `;
       layerEl.querySelector('#wf-close')?.addEventListener('click', closeAll);
-      layerEl.querySelector('#wf-back-anvil')?.addEventListener('click', () => { phase = 'anvil'; render(); });
-      layerEl.querySelector('#wf-back-setup')?.addEventListener('click', () => { phase = 'setup'; render(); });
+      layerEl.querySelector('#wf-back-anvil')?.addEventListener('click', () => { phase = 'anvil'; persistDraft(); render(); });
+      layerEl.querySelector('#wf-back-setup')?.addEventListener('click', () => { phase = 'setup'; persistDraft(); render(); });
       layerEl.querySelector('#wf-abandon-blank')?.addEventListener('click', () => {
         sfx.tap();
         mutateWorld((st) => { st.forge.draftSlots = null; st.forge.draftState = null; });
         onToast?.('已放弃本炉试坯（未扣材料、未生成实物）');
         closeAll();
       });
-      layerEl.querySelectorAll('[data-np]').forEach((b) => b.addEventListener('click', () => { sfx.select(); namePrefix = b.getAttribute('data-np'); if (!nameSuffix) nameSuffix = WEAPON_NAME_SUFFIXES[0]; render(); }));
-      layerEl.querySelectorAll('[data-ns]').forEach((b) => b.addEventListener('click', () => { sfx.select(); nameSuffix = b.getAttribute('data-ns'); if (!namePrefix) namePrefix = WEAPON_NAME_PREFIXES[0]; render(); }));
+      layerEl.querySelectorAll('[data-np]').forEach((b) => b.addEventListener('click', () => { sfx.select(); namePrefix = b.getAttribute('data-np'); if (!nameSuffix) nameSuffix = WEAPON_NAME_SUFFIXES[0]; persistDraft(); render(); }));
+      layerEl.querySelectorAll('[data-ns]').forEach((b) => b.addEventListener('click', () => { sfx.select(); nameSuffix = b.getAttribute('data-ns'); if (!namePrefix) namePrefix = WEAPON_NAME_PREFIXES[0]; persistDraft(); render(); }));
       layerEl.querySelector('#wf-do-stamp')?.addEventListener('click', () => {
         if (!canStampReal) return;
         finalizeRealItem();
