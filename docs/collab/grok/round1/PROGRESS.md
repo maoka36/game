@@ -67,3 +67,4 @@
 - `node docs/collab/grok/round1/run.mjs --quick` 退出码 0
 - `node docs/collab/grok/round1/run.mjs --full` 退出码 0
 - 报告：`results/SUMMARY.md` `results/REPORT.md` `results/CODEX.md` `results/TEST_LOG.md`
+- 阶段 SHA：X01 `6c7caac` · X02 `688d1e7` · X03 `ef33e32` · X04 `27619ab` · X05 `14d8d76` · X06 `0ed3b40`
