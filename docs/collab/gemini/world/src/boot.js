@@ -290,20 +290,23 @@ function syncProximityUI() {
   });
 }
 
+function setText(el, text) {
+  if (el.textContent !== text) el.textContent = text;
+}
 function syncHudUI() {
   const s = getWorldState();
   const pos = engine.playerPos;
   const L = engine.sim.leader;
-  hudZone.textContent = engine.getZoneTitle();
-  hudSub.textContent = `${s.smith.name} · ${s.guild.rank}级 · (${Math.round(pos.x)},${Math.round(pos.y)})`;
+  setText(hudZone, engine.getZoneTitle());
+  setText(hudSub, scenery.hud?.(s) ?? `${s.smith.name} · ${s.guild.rank}级 · (${Math.round(pos.x)},${Math.round(pos.y)})`);
   const hpPct = L ? Math.max(0, Math.min(100, Math.round((L.hp / Math.max(1, L.maxHp)) * 100))) : 100;
   hudHpBar.style.width = `${hpPct}%`;
-  hudHpTxt.textContent = `${Math.round(L?.hp ?? 100)}`;
-  hudGold.textContent = String(s.gold);
+  setText(hudHpTxt, `${Math.round(L?.hp ?? 100)}`);
+  setText(hudGold, String(s.gold));
 
   const used = s.bag.slots.filter(Boolean).length;
-  dockBagTxt.textContent = `行囊 ${used}/${s.bag.capacity}`;
-  dockSafeTxt.textContent = s.bag.safeSlot ? `安全格:${s.bag.safeSlot.name}` : '安全格:空';
+  setText(dockBagTxt, `行囊 ${used}/${s.bag.capacity}`);
+  setText(dockSafeTxt, s.bag.safeSlot ? `安全格:${s.bag.safeSlot.name}` : '安全格:空');
   document.body.classList.toggle('reduce-flash', !!s.settings.reduceFlash);
 }
 
@@ -401,6 +404,7 @@ function openLicenseIfNeeded() {
   if (!s.smith.licensed) {
     setModalOpen(true);
     mountLicenseOverlay(overlayLayer, {
+      portrait: scenery.portrait,
       onComplete: () => {
         engine.syncEquippedStats();
         setModalOpen(false);

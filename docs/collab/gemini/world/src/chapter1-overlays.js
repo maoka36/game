@@ -55,7 +55,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
       layerEl.innerHTML = `
         <section class="parchment" role="dialog" aria-modal="true" aria-label="金狮皇家公会门前">
           <div class="sheet-head">
-            <h2>金狮皇家公会门前 · 格雷文致意</h2>
+            <h2>金狮公会 · 格雷文致意</h2>
             <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
           </div>
           <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="ch1-veteran-speech">
@@ -67,7 +67,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
             </p>
           ` : ''}
           <div id="ch1-register-status" data-register-state="${regAfter.state}" style="font-size:11px;color:#654427;margin-bottom:9px">
-            候补簿状态（<code>royal-hall/register</code>）：<b>${regAfter.state}</b> — ${regAfter.summary}
+            ${regAfter.summary}
           </div>
           <div class="row">
             <button type="button" class="btn btn-gold grow" id="ov-dismiss">颔首致意 · 自由行动</button>
@@ -80,8 +80,8 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
     }
 
     const branRecordTxt = s.bran.repaired
-      ? `你递上刚为护卫布兰三锤接好断重剑的首笔 <b>15 金</b> 实绩回执。`
-      : `铺子刚挂牌，手头还没带上第一笔实打实的修剑回执（也可先回铺替布兰修剑后再来，或照旧直接打听）。`;
+      ? `你把布兰那张 <b>15 金</b>的修剑回执摊在桌上。`
+      : `你把刚盖过章的营业执照往前推了一点。`;
 
     const responseLabel = c1.grevenResponse === 'polite_wait'
       ? '留下名帖，改日再来'
@@ -92,7 +92,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
     layerEl.innerHTML = `
       <section class="parchment" role="dialog" aria-modal="true" aria-label="第一章 · 金狮皇家公会门前">
         <div class="sheet-head">
-          <h2>金狮皇家公会门前 · 格雷文</h2>
+          <h2>金狮公会 · 格雷文</h2>
           <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
         </div>
 
@@ -110,7 +110,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
             </p>
           ` : ''}
           <div id="ch1-register-status" data-register-state="${reg.state}" style="font-size:11px;color:#654427;margin-bottom:8px">
-            候补簿状态（<code>royal-hall/register</code>）：<b>${reg.state}</b> — ${reg.summary}
+            ${reg.summary}
           </div>
           <div class="row">
             <button type="button" class="btn btn-wood grow" id="ov-dismiss">离开门阶（自由行动）</button>
@@ -123,17 +123,17 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
             </p>
           ` : ''}
           <p style="font-size:13px;color:#381e10;line-height:1.55;margin:0 0 8px;padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08)" id="ch1-greven-speech">
-            格雷文翻了半页名册，抬眼问得极平静：<br>
-            <b>“修一把断剑不算难。可若是一车刀的返修，出了岔子谁来担保？”</b><br>
-            说罢，他只用铅笔把「${shopName}」轻轻写在候补簿边缘，将一张未签字的退单递回你手里。
+            格雷文没接。他用铅笔点了点名册上空着的那一栏。<br>
+            <b>“${s.bran.repaired ? '一把剑，你修得来。' : '这张纸准你开门。'}可要是一车刀都得返修，谁替你担保？”</b><br>
+            身后有人清了清嗓子。格雷文的笔尖还悬在纸上。
           </p>
           <div id="ch1-register-status" data-register-state="${reg.state}" style="font-size:11px;color:#654427;margin-bottom:7px">
-            候补簿状态（<code>royal-hall/register</code>）：<b>${reg.state}</b>
+            名册的页边还留着一点空白。
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px">
-            <button type="button" class="btn btn-teal btn-sm" id="ch1-greven-polite">“先记在候补簿边吧，我用后续实绩来签字。”</button>
-            <button type="button" class="btn btn-gold btn-sm" id="ch1-greven-firm">“不必谁来担保，我的炉印和真剑自己担。”</button>
-            <button type="button" class="btn btn-wood btn-sm" id="ch1-greven-leave">跳过 / 直接离开（不影响打铁与出城）</button>
+            <button type="button" class="btn btn-teal btn-sm" id="ch1-greven-polite">“先记在页边吧。下次我带回执来。”</button>
+            <button type="button" class="btn btn-gold btn-sm" id="ch1-greven-firm">“写我的名字。我打的刀，我担。”</button>
+            <button type="button" class="btn btn-wood btn-sm" id="ch1-greven-leave">收好执照，先离开</button>
           </div>
         `}
       </section>
@@ -160,10 +160,10 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
       });
       const stNow = getWorldState();
       playPresentationBanner('chapterSignoff', {
-        title: '第一章片段 · 没有人签字',
-        subtitle: '下阶时一阵风把退单吹进了阶边暗沟（可拾起或直接离开）',
+        title: '第一章　没有人签字',
+        subtitle: '铅笔在页边留下了你的店名。下一位。',
       }, { reduceFlash: stNow.settings.reduceFlash, skipAnim: stNow.settings.skipAnim });
-      onToast?.('下阶时退单被风吹进阶边暗沟，诺拉正巧走过阶旁（可随时忽略或自由探索）');
+      if (stNow.settings.skipAnim) onToast?.('格雷文用铅笔记下了你的店名。');
       close();
     };
 
@@ -197,11 +197,11 @@ export function mountNoraGutterOverlay(layerEl, { onToast, onClose }) {
         <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
       </div>
       <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 9px" id="ch1-nora-gutter-speech">
-        诺拉从沟边替你捡起沾了灰的退单，翻过背面，用炭笔飞快画了<b>一盏小灯和两条拐进东侧的巷子</b>：<br>
-        “大公会看的是整车担保。你要是想先接几笔实在活，顺着公会东墙绕过去，面包房后屋有盏小灯，那里的街灯联络点（铁炉互助会）只认手艺。”
+        “等等！你那张纸，还能用。”<br>诺拉从沟边捡起退单，掸掉灰，在背面画了两条巷子和一盏小灯。<br>
+        “穿过右边的拱门，顺着河往东走。闻到面包香，就找那盏绿灯。跟梅芙说，诺拉让你来的。”
       </p>
       <div class="row" style="gap:6px">
-        <button type="button" class="btn btn-teal btn-sm grow" id="ch1-nora-accept">收下小灯路引（记入手记与地图）</button>
+        <button type="button" class="btn btn-teal btn-sm grow" id="ch1-nora-accept">收下路引，记在地图上</button>
         <button type="button" class="btn btn-wood btn-sm" id="ch1-nora-decline">谢过，我自己逛</button>
       </div>
     </section>
@@ -237,6 +237,18 @@ export function mountNoraGutterOverlay(layerEl, { onToast, onClose }) {
 }
 
 /** C11, C12, L03, L07, L10, L11: Bakery Backroom in Streetlamp Alley — Maeve & Read-Only Patrol Rack Tag! */
+export function inspectPatrolRack() {
+  const s = getWorldState();
+  const rack = queryGuildRoomDisplays(s).byKey['lamp-backroom/rack'];
+  if (rack.state !== 'delivered' || !rack.receiptNo || !rack.itemId) return;
+  if (s.cityLife?.rackCheckedItemId === rack.itemId && s.cityLife?.rackCheckedReceiptNo === rack.receiptNo) return;
+  mutateWorld(st => {
+    st.cityLife ??= {};
+    st.cityLife.rackCheckedItemId = rack.itemId;
+    st.cityLife.rackCheckedReceiptNo = rack.receiptNo;
+  });
+}
+
 export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
   let rackExpanded = false;
 
@@ -314,31 +326,31 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
             ${selfFound ? '你没找人问路，顺着巷子里的暖光自己摸到了面包房后屋。' : '顺着诺拉在退单背面画的小灯与两条巷子，你找到了面包房后屋。'}
           </p>
           <p style="font-size:13px;color:#381e10;line-height:1.55;margin:0 0 8px;padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08)" id="ch1-maeve-speech">
-            梅芙擦了擦手上的面粉，从围裙兜里摸出一根<b>磨得发亮的旧轴销</b>放上木桌：<br>
-            “大公会嫌小铺没担保，可街坊手里的活从不等人。先不急着碰这种精细轴销，愿不愿意从我们联络点对接的<b>「${sg.name}」首批巡防剑试单</b>做起？回你铺里柜台就能接票、实打实算账。”
+            梅芙用围裙擦了擦手，把一根<b>磨得发亮的旧轴销</b>按在翘起的订单角上。<br>
+            “一车刀，街灯公会也赔不起。可一把剑，我还担得起。”<br>“<b>${sg.name}</b>替巡防队收剑。你肯试试，我就托人把单子送到七号铺。”
           </p>
           <div style="font-size:11.5px;color:#6c4524;margin-bottom:7px">
-            当前状态：<b>${c1.maeveDecision === 'guided_small_guild' ? '✅ 已对接铺内柜台「铁炉互助会」首单' : c1.maeveDecision === 'deferred' ? '已暂缓（随时可来确认）' : '尚未决定'}</b>
+            ${c1.maeveDecision === 'guided_small_guild' ? '单子已经送去七号铺了。' : c1.maeveDecision === 'deferred' ? '梅芙还替你留着这张单子。' : ''}
           </div>
         `}
 
         <!-- L03 / L10 / L11: Read-Only Patrol Sword Rack & Tag Display (lamp-backroom/rack) — NEVER auto-accepts orders or grants gold! -->
         <div id="ch1-rack-box" data-rack-state="${rack.state}" style="padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.07);border:1px solid rgba(90,54,28,0.28);margin-bottom:8px;font-size:11.5px;color:#4a2b17">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <span>🪵 <b>桌边巡防剑架挂签</b>（<code>${rack.state}</code>）</span>
+            <span><b>巡防剑架</b>　${rackVerified ? "已签收" : "空着"}</span>
             <button type="button" class="btn btn-wood btn-sm" id="ch1-rack-inspect" style="min-height:26px;font-size:10.5px;padding:2px 8px">
               ${rackExpanded ? '收起挂签' : '查看挂签详情'}
             </button>
           </div>
           ${rackExpanded ? (rackVerified ? `
             <div id="ch1-rack-detail" style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(90,54,28,0.3);line-height:1.5">
-              <div><b>首单原件挂签</b>（续单不覆盖首单记录）：</div>
+              <div><b>第一张巡防单</b></div>
               • 作品：<b>${rack.itemName}</b> ｜ 炉印：<b>${rack.makerMark}</b><br>
-              • 签收人：<b>${rack.buyerName}</b>（<code>${rack.buyerId}</code>） ｜ 执用人：<b>${rack.wielderName}</b>（<code>${rack.wielderId}</code>）<br>
-              • 凭据：收据 <code>${rack.receiptNo}</code> ｜ 订单 <code>${rack.orderId}</code> ｜ 物品 <code>${rack.itemId}</code> ｜ 流水 <code>${rack.ledgerId}</code>
+              签收人　<b>${rack.buyerName}</b>　执用人　<b>${rack.wielderName}</b><br>
+              收据　<code>${rack.receiptNo}</code>
               <div id="ch1-rack-cross-status" style="margin-top:4px;color:#145850;font-weight:700">
                 ${summary.eileenSeenMatches
-                  ? '✅ 已与城内巡哨艾琳佩剑核对一致（同一把剑、同一张收据）'
+                  ? '与艾琳佩剑上的炉印相符。'
                   : '🔍 尚未在街上同巡哨艾琳核对（她正带着这把剑在晨曦广场一带巡哨）'}
               </div>
               ${depStatusText ? `<div id="ch1-rack-followup" style="margin-top:4px;color:#5a371e">${depStatusText}</div>` : ''}
@@ -351,7 +363,7 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
             </div>
           ` : `
             <div id="ch1-rack-detail" style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(90,54,28,0.3);color:#6e4b2c">
-              木架与挂签牌目前空着（<code>empty</code>）。看过委托或暂缓试单都不算交付；等你在柜台真正交出互助会首批巡防剑并结清入账后，这里才会挂出对应挂签。
+              木钩上还没挂签。哈克队长签收巡防剑后，会把留底的那一联送来。
             </div>
           `) : ''}
         </div>
@@ -362,9 +374,9 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
           </div>
         ` : `
           <div style="display:flex;flex-direction:column;gap:6px">
-            <button type="button" class="btn btn-teal btn-sm" id="ch1-maeve-accept">愿意试试 · 对接铺内「${sg.name}」首单</button>
-            <button type="button" class="btn btn-gold btn-sm" id="ch1-maeve-defer">先看轴销，以后再来（暂缓无惩罚）</button>
-            <button type="button" class="btn btn-wood btn-sm" id="ch1-maeve-decline">只是路过，离开后屋</button>
+            <button type="button" class="btn btn-teal btn-sm" id="ch1-maeve-accept">“就一把。我接了。”</button>
+            <button type="button" class="btn btn-gold btn-sm" id="ch1-maeve-defer">“这根轴销，能让我再看看吗？”</button>
+            <button type="button" class="btn btn-wood btn-sm" id="ch1-maeve-decline">“今天只是路过。”</button>
           </div>
         `}
       </section>
@@ -377,14 +389,7 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
       sfx.tap();
       rackExpanded = !rackExpanded;
       if (rackExpanded && rackVerified) {
-        const stNow = getWorldState();
-        if (stNow.cityLife?.rackCheckedItemId !== rack.itemId) {
-          mutateWorld((st) => {
-            if (!st.cityLife) st.cityLife = {};
-            st.cityLife.rackCheckedItemId = rack.itemId;
-            st.cityLife.rackCheckedReceiptNo = rack.receiptNo;
-          });
-        }
+        inspectPatrolRack();
       }
       render();
     });
@@ -429,7 +434,7 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
           });
         }
       });
-      onToast?.('已开启铺内柜台「铁炉互助会」真实委托，走回铁匠铺即可接票锻打！');
+      onToast?.('巡防单已送到七号铺，回柜台拿票。');
       close();
     });
   }
@@ -584,8 +589,8 @@ export function mountEileenPatrolOverlay(layerEl, { onToast, onClose }) {
           ${ei.depositSettled ? `<br><span id="eileen-followup-note" style="color:#145850">“互助会续单那批「${ei.depositItemName || '精钢护卫剑'}」也入库补装了，巡防队里都在夸你手稳。”</span>` : ''}
         </p>
         <div id="eileen-trace-line" style="font-size:11px;color:#5a371e;margin-bottom:8px">
-          已记入铁匠手记回访：收据 <code>${first.receiptNo}</code> ｜ 物品 <code>${first.itemId}</code> ｜ 流水 <code>${first.ledgerId}</code>
-          ${rackAlreadyChecked ? '<br><b style="color:#145850">✅ 与面包房后屋巡防挂签核对一致（同一把剑、同一张收据）</b>' : ''}
+          回访已记入手记　收据 <code>${first.receiptNo}</code>
+          ${rackAlreadyChecked ? '<br><b style="color:#145850">与后屋剑架上的挂签相符。</b>' : ''}
         </div>
         <div class="row" style="gap:6px">
           ${!rackAlreadyChecked ? `<button type="button" class="btn btn-teal btn-sm grow" id="eileen-pin-backroom">🧭 设方向去后屋核对挂签</button>` : ''}

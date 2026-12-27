@@ -1,0 +1,68 @@
+/* Keep world controls reachable without permanent debug readouts. */
+#world-app .hud-loc { max-width: none; flex: 1 1 0; min-width: 0; width: fit-content; }
+#world-app .hud-loc small { max-width: 100%; }
+#world-app .hud-loc, #world-app .hud-right, #world-app .hp-mini { pointer-events: none; }
+#world-app .hud-ico-btn { pointer-events: auto; }
+#world-app:not([data-area="overworld"]):not([data-area="mine"]) .hp-mini > :nth-child(-n+3),
+#world-app:not([data-area="overworld"]):not([data-area="mine"]) #btn-stance,
+#world-app[data-licensed="false"] :is(.hud-top, .bottom-dock, .ctx-action-wrap) { display: none; }
+#world-app .hud-loc { flex: 0 1 auto; }
+#world-app .hud-loc strong { max-width: 100%; }
+#world-app[data-area="overworld"] #hud-sub { display:none; }
+#world-app[data-area="overworld"] .hud-loc { padding: 10px; }
+#world-app .toast { width:max-content; max-width:calc(100% - 40px); line-height:1.5; pointer-events:none; }
+#world-app .overlay-layer { backdrop-filter: none; }
+#world-app .parchment { overscroll-behavior: contain; scrollbar-color:#91502e #f5d498; scrollbar-width:thin; }
+#world-app .smith-portrait { display:flex; justify-content:center; overflow:hidden; height:94px; width:100%; border-bottom:2px solid #ba8b57;
+  background:radial-gradient(ellipse at center,#ffe8ae 8%,transparent 70%),repeating-linear-gradient(135deg,#c89862 0 2px,#d5ae78 2px 6px); }
+#world-app .smith-portrait i { display:block; height:74px; background-image:var(--cast); image-rendering:pixelated; transform-origin:center top;transform:translateY(6px) scale(1.5); }
+#world-app .license .gcard { gap:6px; padding:4px 4px 8px; border-radius:0; border:2px solid #a07143; box-shadow:inset 0 0 0 2px #ffe9b0; }
+#world-app .license .gcard:not(.on) .smith-portrait {filter:sepia(.34) saturate(.7);}
+#world-app .license .gcard.on {border-color:#14322f; background:#195552; box-shadow:inset 0 0 0 2px #4b8e78;}
+#world-app .license .gcard.on strong {color:#ffe7b0;}
+#world-app .license .npill { min-height:36px; }
+#world-app .license .sheet-head {padding-bottom:8px;}
+#world-app .license .sheet-head h2 { font-size:16px!important; }
+#world-app .license .signed-row { margin:10px 0; }
+#world-app .license .signed-row strong {font-size:16px!important;}
+#world-app .license .signed-row::after {content:""; flex:1; border-bottom:1px dashed #bb854b;}
+#world-app .license .signed-row span:last-child { display:none; }
+#world-app .license { max-height:100%; }
+#world-app .chapter-banner {
+  position:absolute; inset:64px 14px auto; margin:auto; padding:12px 14px; z-index:49; pointer-events:none;
+  max-width:370px; text-align:center; color:#ffe5aa; background:#27141df5;
+  border-block:2px solid #dca457; box-shadow: inset 0 0 0 3px #24161c,inset 0 0 0 4px #845230;
+  animation:unfold 3.6s both; clip-path:var(--cut2);
+}
+#world-app .chapter-banner strong { display:block; font-size:16px!important; color:#ffcf6e; margin:2px 0 6px; }
+#world-app .chapter-banner span { line-height:1.6; }
+#world-app .chapter-banner.still { animation:none; }
+@keyframes unfold {
+  0% { transform:translateY(-6px); opacity:0; clip-path:inset(0 47%); }
+  12%,83% {transform:translateY(0);opacity:1;clip-path:inset(0 0);}
+  100% {transform:translateY(-4px);opacity:0;}
+}
+@media(max-width:365px) {
+  #world-app .hp-bar {width:24px}
+  #world-app .hud-right {gap:3px}
+  #world-app .hud-ico-btn {padding-inline:9px}
+  #world-app .license .smith-portrait {height:74px;}
+  #world-app .license .sheet-head h2 { font-size:14px!important; }
+}
+@media(max-height:480px) and (orientation:landscape) {
+  #world-app .overlay-layer { padding:6px; }
+  #world-app .license { display:grid; gap:6px 16px; grid-template-columns: 42% 1fr; grid-template-areas: "heading names" "people options" "people signature" "people seal"; align-items:center; padding:12px 18px; }
+  #world-app .license .sheet-head {grid-area:heading; margin:0;}
+  #world-app .license .sheet-head span, #world-app .license > p { display:none; }
+  #world-app .license .gender-grid {grid-area:people; margin:0;}
+  #world-app .license .name-bar {grid-area:names; margin:0;}
+  #world-app .license .name-grid {grid-area:options; margin:0;}
+  #world-app .license .signed-row {grid-area:signature; margin:0;}
+  #world-app .license > .row {grid-area:seal;}
+  #world-app .license #wlic-temp-notice {grid-column:span 2;}
+  #world-app .parchment {max-height: 100%;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #world-app .chapter-banner {animation:none;}
+}
+#world-app .license .signed-row { display:flex; gap:12px; align-items:center; }

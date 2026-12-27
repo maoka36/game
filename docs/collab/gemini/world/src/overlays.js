@@ -8,7 +8,7 @@ import { getWorldState, mutateWorld, getWorldPersistenceStatus } from './state.j
 import { sfx } from '../../audio/sfx.js';
 
 export function mountLicenseOverlay(layerEl, hooks = {}) {
-  const { onComplete, onToast } = hooks;
+  const { onComplete, onToast, portrait = renderSmithPortraitSVG } = hooks;
 
   function render() {
     const s = getWorldState();
@@ -21,13 +21,13 @@ export function mountLicenseOverlay(layerEl, hooks = {}) {
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer center';
     layerEl.innerHTML = `
-      <section class="parchment" role="dialog" aria-modal="true" aria-label="掌柜短选角与营业执照">
+      <section class="parchment license" role="dialog" aria-modal="true" aria-label="掌柜短选角与营业执照">
         <div class="sheet-head">
           <h2>铁匠街七号 · 营业执照</h2>
-          <span style="font-size:11px;color:#7a4e2a;font-weight:700">24+24 预设名 · 无自由输入</span>
+          <span style="font-size:11px;color:#7a4e2a;font-weight:700">晨曦王都</span>
         </div>
         <p style="font-size:12px;color:#5a371e;margin:0 0 6px">
-          挑选你的掌柜外观与署名，盖章后即可在铁匠铺内自由走动、推摇杆出门探索整个北境世界。
+          炉子还热着。今天起，铺里的剑都要刻上你的名字。
         </p>
         ${(() => {
           const ps = getWorldPersistenceStatus();
@@ -43,12 +43,12 @@ export function mountLicenseOverlay(layerEl, hooks = {}) {
         })()}
         <div class="gender-grid" role="group" aria-label="选择掌柜外观">
           <button type="button" class="gcard ${g === 0 ? 'on' : ''}" data-g="0" aria-pressed="${g === 0 ? 'true' : 'false'}">
-            ${renderSmithPortraitSVG(0)}
-            <strong>男掌柜 · 深蓝短发</strong>
+            ${portrait(0)}
+            <strong>男掌柜</strong>
           </button>
           <button type="button" class="gcard ${g === 1 ? 'on' : ''}" data-g="1" aria-pressed="${g === 1 ? 'true' : 'false'}">
-            ${renderSmithPortraitSVG(1)}
-            <strong>女掌柜 · 铜红马尾</strong>
+            ${portrait(1)}
+            <strong>女掌柜</strong>
           </button>
         </div>
 
@@ -78,7 +78,7 @@ export function mountLicenseOverlay(layerEl, hooks = {}) {
 
         <div class="row">
           <button type="button" class="btn btn-crimson grow" id="wlic-stamp">
-            盖章开业 · 走进铁匠铺
+            盖章开业
           </button>
         </div>
       </section>
@@ -167,7 +167,7 @@ export function mountLicenseOverlay(layerEl, hooks = {}) {
       });
       layerEl.hidden = true;
       layerEl.innerHTML = '';
-      onToast?.(`「${getWorldState().smith.name}」掌柜已盖章！推摇杆在铺内走动，向南推门即可出城`);
+      onToast?.(`「${getWorldState().smith.name}」掌柜，按住地面拖动，向下走就能出铺`);
       onComplete?.();
     });
   }

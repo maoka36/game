@@ -17,6 +17,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
   for (const [k, r] of Object.entries(ROOMS)) { base[k] = load(art.base[k]); cut[k] = load(art.cut[k]); INTERIORS[k] = { id: k, name: r.name, width: r.size[0], height: r.size[1], entrySpawn: { x: r.points.entry.at[0], y: r.points.entry.at[1] }, exitPoint: { x: -999, y: -999, radius: 0, targetArea: 'capital', targetX: r.exit.landing.street[0], targetY: r.exit.landing.street[1] }, obstacles: [], interactables: [] }; }
   const buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, art.meta), town = createCast(g, folkI, art.folkMeta), team = createCast(g, crew, art.crewMeta), hero = createHero(SPEED), PM = art.meta, CM = art.crewMeta;
   // state：陈设和表演只活在内存里，刷新就没了，从不写存档
+  let rackTicket;
   const look = { register: 'plain', rack: 'empty' }; let actor = {}, met = {}, cross = null, open = 0, cam = null, last = 0, speech = null, card = null, crowd = [], clutter = 0, colFade = 1, lost = false, quiet = 0, pencil = 0, renderer = null, visits = 0;
   const loaded = (k) => [base[k], cut[k], sheet, ...front].every(ready), here = (s) => ROOMS[s.location.area];
   const seat = (id) => { actor = id === 'royal-hall' ? { greven: createActor(ACTS.greven, 'write') } : { maeve: createActor(ACTS.maeve, 'busy') }; met = {}; clutter = 0; speech = null; card = null; quiet = 0; };
@@ -149,7 +150,24 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
   function overlay(r, ox, oy, a) { if (!ready(over)) return; if (a == null) props2(r, ox, oy); for (const [k, o] of Object.entries(r.overlays)) { const n = o.states[look[k]], m = n && art.overMeta[n]; if (!m) continue; const part = k === 'register' && pencil > 0 && pencil < 1 ? Math.ceil(m.h * pencil) : m.h; g.drawImage(over, m.sx, m.sy, m.w, part, m.x + ox, m.y + oy, m.w, part); } }
   function props2(r, ox, oy) { if (r.roomId !== 'royal-hall') props(r, ox, oy, g.globalAlpha); }
   function motes(cx, cy, vw, vh, t, r, ox, oy) { for (let i = 0; i < 16; i++) { const u = (i * 0.618) % 1, v = (i * 0.377 + t * 0.012 * (1 + (i % 3))) % 1, x = Math.round(ox + (0.2 + 0.7 * u) * r.size[0] + Math.sin(t * 0.6 + i) * 6), y = Math.round(oy + (0.85 - 0.6 * v) * r.size[1]); if (x < cx || x > cx + vw || Math.sin(t + i * 2) < 0) continue; g.fillStyle = 'rgba(255,232,180,.42)'; g.fillRect(x, y, 1, 1); } }
-  function closeup(cx, cy, vw, vh) { const m = art.cardMeta[card.key], st = look[card.key], q = m?.[st]; if (!q) { card = null; return; } const u = Math.min(1, (last - card.born) / 0.16); g.fillStyle = `rgba(16,12,30,${(0.66 * u).toFixed(2)})`; g.fillRect(cx, cy, vw, vh); const x = Math.round(cx + (vw - q.w) / 2), y = Math.round(cy + (vh - q.h) * 0.46 + (1 - u) * 8); g.globalAlpha = u; g.drawImage(over, q.sx, q.sy, q.w, q.h, x, y, q.w, q.h); g.globalAlpha = 1; inkText(g, '点一下合上', Math.round(cx + vw / 2), y + q.h + 18, '#ffe7ae'); }
+  function closeup(cx, cy, vw, vh) {
+    const st = look[card.key], image = art.cardMeta[card.key]?.[st];
+    if (!image) { card = null; return; }
+    const u = getWorldState().settings.reduceFlash ? 1 : Math.min(1, (last - card.born) / 0.16);
+    const scale = Math.min(1, (vw - 12) / image.w, (vh - 72) / image.h);
+    const w = Math.round(scale * image.w), h = Math.round(scale * image.h);
+    const mid = Math.round(cx + vw / 2), y = Math.round(cy + (vh - h) / 2 + (1 - u) * 6);
+    g.fillStyle = `rgba(16,12,30,${0.74*u})`;
+    g.fillRect(cx, cy, vw, vh);
+    g.globalAlpha = u;
+    g.drawImage(over, image.sx, image.sy, image.w, image.h, Math.round(mid - w/2), y, w, h);
+    const note = card.key === 'register'
+      ? st === 'pencilled' ? '页边的铅笔字 · ' + getWorldState().smith.name : '这一页还没有你的店名'
+      : st === 'delivered' ? '艾琳已领剑 · ' + rackTicket.receiptNo : '等第一把巡防剑';
+    inkText(g, note, mid, y - 5, '#ffe7ae');
+    inkText(g, '点一下合上', mid, y + h + 18, '#ffe7ae');
+    g.globalAlpha = 1;
+  }
 
   const api = {
     use, tap, enter, get cross() { return cross; }, ROOMS, look, buffer: canvasOf,
@@ -166,6 +184,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
       }
       look.register = register.state;
       look.rack = rack.state;
+      rackTicket = rack;
     },
     foot: (s) => { const r = here(s); return r && cam ? [s.location.x + r.origin[0] - Math.round(cam.x), s.location.y + r.origin[1] - Math.round(cam.y)] : null; },
     state: () => ({ open, cross: cross && { kind: cross.kind, d: cross.d, len: cross.path.len, dir: cross.dir }, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null, card: card?.key || null, acts: Object.fromEntries(Object.entries(actor).map(([k, a]) => [k, a.state + '/' + a.frame])), pose: { ...hero.gait.pose }, met: { ...met }, clutter, visits, hid: lost })

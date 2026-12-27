@@ -1,4 +1,5 @@
-import { preferredOrder } from "./orders.js";
+import { installInterface } from "./interface.js";
+import polish from "./interface.css?inline";
 import { installForgeBoard } from './pixel/forge-board.js';
 import boardCss from './pixel/forge-board.css?inline';
 import skinCss from './pixel/forge-skin.css?inline';
@@ -23,6 +24,7 @@ import hall from './halls/play/art/royal-hall.png?inline'; import hallOcc from '
 import crew from './halls/play/art/people.png?inline'; import crewMeta from './halls/play/art/people.json'; import overlays from './halls/play/art/overlays.png?inline'; import over from './halls/play/art/overlays.json';
 import data from './halls/rooms.json'; import hallsCss from './halls/play/halls.css?inline'; import fontCss from './halls/play/font.css?inline';
 import { installPixelRooms } from './halls/play/pixel-rooms.js'; import { installDoors } from './halls/play/doors.js';
+import { inspectPatrolRack } from '../docs/collab/gemini/world/src/chapter1-overlays.js';
 import { bootWorld } from '../docs/collab/gemini/world/src/boot.js';
 import { configureWorldProfile, subscribeWorld } from '../docs/collab/gemini/world/src/state.js';
 import { queryGuildRoomDisplays } from '../docs/collab/gemini/world/src/city-life-facts.js';
@@ -60,7 +62,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
 
   return {
     forgeContext,
-    preferredOrder,
+    ...installInterface({ people, meta, hooks: window.__CLAUDE_ART_HOOKS__ }),
     tap(engine) {
       if (engine.area === 'capital') return district.tap();
       return data.rooms[engine.area] && rooms.tap();
@@ -69,6 +71,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
       if (q.action === 'exit-shop') { engine.enterArea('capital', ...streetStops.shop); return true; }
       if (q.action === 'go-north') { engine.enterArea('overworld', ...northGate.outside); showToast('北门外 · 沿路向北，左转去西桥'); return true; }
       if (q.action === 'say') { district.say(q); return true; }
+      if (q.action === 'hall-look' && q.key === 'rack' && engine.area === 'lamp-backroom') inspectPatrolRack();
       if (q.action.startsWith('hall-')) { rooms.use(engine, q); return true; }
       if (data.rooms[engine.area]) rooms.greet(q.id);
       return false;
@@ -87,7 +90,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
 
 async function start() {
   document.head.append(Object.assign(document.createElement('style'), {
-    textContent: [css, boardCss, skinCss, hallsCss, fontCss].join('\n'),
+    textContent: [css, boardCss, skinCss, hallsCss, fontCss, polish].join('\n'),
   }));
   const assets = [shop, people, folk, ...front, back, occ, hall, hallOcc, lamp, lampOcc, crew, overlays];
   await Promise.all(assets.map(async url => {

@@ -191,13 +191,86 @@ def story():
     sid,gold=trade()
     point(216,474)
     exit_shop()
-    walk([1838,191],"revisit")
+    visit_both(sid,gold,first="rack")
+
+def visit_both(sid,gold,first):
+    def inspect_rack():
+        walk([1838,191],"revisit")
+        act("hall-enter")
+        walk("rack","full")
+        act("hall-look")
+        final=record("delivered")
+        assert final["closeup"]=="rack" and final["gold"]==gold
+        assert final["roomDisplays"]["byKey"]["lamp-backroom/rack"]["itemId"]==sid
+        assert final["cityLife"]["rackCheckedItemId"]==sid
+        page.keyboard.press("e")
+        walk("out","revisit-out")
+
+    def see_eileen():
+        walk([828,556],"south")
+        page.wait_for_function("()=>__WORLD_TEST__.getSnapshot().nearby?.action==='talk-eileen'", timeout=45000)
+        page.keyboard.press("e")
+        page.wait_for_selector("#eileen-sword-name")
+        s=record("eileen")
+        assert s["cityLife"]["eileenSwordSeenItemId"]==sid
+        assert any(v["actor"]=="eileen" and v["itemId"]==sid for v in s["renderedWeapons"])
+        assert s["gold"]==gold
+        tap("#ov-close")
+
+    if first=="rack":
+        inspect_rack()
+        see_eileen()
+    else:
+        see_eileen()
+        inspect_rack()
+    reload()
+    s=record("verified")
+    assert s["cityLifeSummary"]["crossVerified"]
+    assert s["cityLife"]["rackCheckedReceiptNo"]==s["cityLife"]["eileenSwordSeenReceiptNo"]
+    assert len([m for m in s["notebook"]["memories"] if m["id"]=="mem-eileen-patrol-visit"])==1
+    assert s["gold"]==gold
+
+def wander():
+    exit_shop()
+    walk([1838,191],"discovered")
     act("hall-enter")
-    walk("rack","full")
-    act("hall-look")
-    final=record("delivered")
-    assert final["closeup"]=="rack" and final["gold"]==gold
-    assert final["roomDisplays"]["byKey"]["lamp-backroom/rack"]["itemId"]==sid
+    s=walk("maeve","maeve")
+    assert not s["chapter1"]["grevenAsked"] and not s["chapter1"]["noraDrawnMap"]
+    act("interact-maeve-bakery")
+    tap("#ch1-maeve-defer")
+    reload()
+    s=record("deferred")
+    assert s["chapter1"]["maeveDecision"]=="deferred" and not s["social"]["smallGuild"]["smallOrderDone"]
+    assert s["decor"]=={"register":"plain","rack":"empty"}
+    act("interact-maeve-bakery")
+    tap("#ch1-maeve-accept")
+    walk("out","back-lane")
+    walk([160,370],"home")
+    act("enter-shop")
+    sid,gold=trade()
+    point(216,474)
+    exit_shop()
+    visit_both(sid,gold,first="guard")
+
+def savedata():
+    # Only in an ephemeral, isolated browser context. Never import another user's data.
+    keys=["gemini_world_v1","forge-squad-v1","forge_world_v01"]
+    old=["keep world", "keep squad"]
+    for i,raw in enumerate(["{broken",json.dumps({"version":999,"schemaVersion":999})]):
+        page.evaluate("values=>values.forEach(([k,v])=>localStorage.setItem(k,v))",list(zip(keys,old+[raw])))
+        page.reload()
+        ready()
+        assert not snap()["canSave"]
+        tap("#wlic-stamp")
+        assert page.evaluate("keys=>keys.map(k=>localStorage.getItem(k))",keys)==old+[raw]
+        record("temp-"+str(i))
+    page.evaluate("()=>localStorage.removeItem('forge_world_v01')")
+    page.reload()
+    ready()
+    tap("#wlic-stamp")
+    reload()
+    assert page.evaluate("keys=>keys.map(k=>localStorage.getItem(k))",keys[:2])==old
+    assert snap()["canSave"] and snap()["licensed"]
 
 def field():
     exit_shop()
@@ -220,6 +293,8 @@ try:
     page.goto(opt.url)
     ready()
     record("sign")
+    rect=page.locator("#wlic-stamp").bounding_box()
+    assert rect["y"]+rect["height"]<=height
     tap('[data-g="1"]')
     tap("#wlic-stamp")
     wait(490)
@@ -239,6 +314,8 @@ try:
         trade()
     elif opt.route=="story": story()
     elif opt.route=="field": field()
+    elif opt.route=="wander": wander()
+    elif opt.route=="saves": savedata()
     else: raise ValueError(opt.route)
     assert not errors,errors
     print("PASS",opt.route,opt.size)
