@@ -3,7 +3,7 @@
 
 import { getWorldState, mutateWorld, recordCash, verifyCashInvariant } from './state.js';
 import { HANDLE_LABELS, GRADE_META } from '../../data/preview.js';
-import { renderFeatherSwordSVG } from '../../art/weapons.js';
+import { renderWeaponUnifiedSVG } from './art-theme.js';
 import { sfx } from '../../audio/sfx.js';
 
 export const PAGE_SIZE = 8;
@@ -304,18 +304,15 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
               return `
                 <div style="padding:7px 8px;border-radius:8px;background:#fff8e6;border:1.5px solid ${isEq ? '#166a62' : '#9c6e41'};font-size:11.5px">
                   <div style="display:flex;align-items:center;gap:8px">
-                    <div style="width:94px;height:44px;flex:none;background:#193b34;border-radius:5px;padding:2px">${renderFeatherSwordSVG({
-                      grade: it.grade,
-                      handle: it.handle || 'wood',
-                      weight: it.weight,
+                    <div style="width:94px;height:44px;flex:none;background:#193b34;border-radius:5px;padding:2px">${renderWeaponUnifiedSVG(it, {
                       orientation: 'horizontal',
                       glow: !s.settings.reduceFlash,
                       scaleMode: 'hand',
                       makerMark: true,
                     })}</div>
                     <div style="flex:1;min-width:0;line-height:1.35">
-                      <strong>${it.label}</strong> <small style="color:#6c4322">(${gm.tier}·${HANDLE_LABELS[it.handle] || it.handle})</small><br>
-                      <small>炉印：<b>${it.makerMark}</b> ｜ 归属：<b>${isEq ? '掌柜穿戴' : isBran ? '布兰持有' : '货架闲置'}</b></small>
+                      <strong>${it.customName ? `${it.customName} · ` : ''}${it.label}</strong> <small style="color:#6c4322">(${gm.tier}·${HANDLE_LABELS[it.handle] || it.handle})</small><br>
+                      <small>炉印：<b>${it.makerMark}</b> ｜ 归属：<b>${isEq ? '掌柜穿戴' : isBran ? '布兰持有' : it.owner === 'consigned:guild' ? '公会寄售' : '货架闲置'}</b></small>
                     </div>
                   </div>
                   <div class="row" style="margin-top:5px">
@@ -325,6 +322,14 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
                 </div>
               `;
             }).join('')}
+
+            <!-- F28: Armor section STRICTLY hidden until City Guard bracer commission unlocked (or legacy save already owns armor)! -->
+            ${(s.forge.armorUnlocked || (s.social.armorItems || []).length > 0) ? `
+              <div id="bag-armor-section" style="padding:6px 8px;border-radius:7px;background:#eaf4ee;border:1.5px solid #166a62;font-size:11px;color:#114e47">
+                <b>🛡️ 防具栏（已完成城卫护臂入门解锁）</b>：
+                ${(s.social.armorItems || []).map((a) => `<div>• ${a.name}（防 +${a.def} · ${a.makerMark}）</div>`).join('') || '<div>暂无成品护臂</div>'}
+              </div>
+            ` : ''}
 
             ${soldWeapons.length > 0 ? `
               <div style="padding:6px 8px;border-radius:6px;background:rgba(56,33,21,0.08);font-size:11px;color:#5a371e">

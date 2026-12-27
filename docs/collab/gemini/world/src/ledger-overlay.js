@@ -19,6 +19,12 @@ export function mountLedgerOverlay(layerEl, { onClose }) {
   const totalOut = s.ledger.filter((e) => e.delta < 0).reduce((a, e) => a + Math.abs(e.delta), 0);
   const bridgeOpen = s.westCart.cleared;
 
+  // F29: Separate financial breakdown (purchase, valuation, wages/base, tips, guild consignment!)
+  const purchaseSpend = s.ledger.filter((e) => e.kind === 'caravan_purchase' || e.kind === 'inn_material_buy').reduce((a, e) => a + Math.abs(e.delta), 0);
+  const tipIncome = (s.receipts || []).reduce((a, r) => a + (r.tipGold || 0), 0);
+  const consignmentIncome = s.ledger.filter((e) => e.kind === 'guild_consignment').reduce((a, e) => a + e.delta, 0);
+  const wageAndBaseIncome = totalIn - tipIncome - consignmentIncome;
+
   layerEl.hidden = false;
   layerEl.className = 'overlay-layer';
   layerEl.innerHTML = `
@@ -28,11 +34,19 @@ export function mountLedgerOverlay(layerEl, { onClose }) {
         <button type="button" class="sheet-close" id="led-close">✕</button>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;text-align:center">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px;text-align:center">
         <div style="padding:5px;border-radius:6px;background:rgba(56,33,21,0.08);font-size:11px">初始<br><b>${s.initialGold}</b></div>
         <div style="padding:5px;border-radius:6px;background:#dff0dc;font-size:11px;color:#1b5a2e">实收<br><b>+${totalIn}</b></div>
         <div style="padding:5px;border-radius:6px;background:#fde9e4;font-size:11px;color:#8e241b">实支<br><b>-${totalOut}</b></div>
         <div style="padding:5px;border-radius:6px;background:#fff4cc;border:1.5px solid #c98f32;font-size:11px">结余<br><b id="led-balance">${s.gold}</b></div>
+      </div>
+
+      <!-- F29: 5-Way Financial Separation (Purchase / Valuation / Wages / Tips / Consignment) -->
+      <div id="led-f29-split" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:7px;text-align:center;font-size:10.5px">
+        <div style="padding:4px;border-radius:5px;background:#fde9e4;color:#7a1e16">采购实支<br><b>-${purchaseSpend}</b></div>
+        <div style="padding:4px;border-radius:5px;background:#e4f2de;color:#1d542d">工钱/基础<br><b>+${wageAndBaseIncome}</b></div>
+        <div style="padding:4px;border-radius:5px;background:#fff4d4;color:#6e4710">合意小费<br><b>+${tipIncome}</b></div>
+        <div style="padding:4px;border-radius:5px;background:#dff0ee;color:#124c45">寄售到账<br><b>+${consignmentIncome}</b></div>
       </div>
 
       <div style="padding:6px 8px;border-radius:6px;font-size:11.5px;margin-bottom:8px;background:${inv.ok ? '#dff0dc' : '#fde9e4'};color:${inv.ok ? '#1a542b' : '#8c1d15'}" id="led-check">

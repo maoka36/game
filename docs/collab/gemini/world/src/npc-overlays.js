@@ -1,6 +1,8 @@
 // Batch 2 NPC & Guild Overlays (W09, W10, W11, W12, W37).
 import { getWorldState, mutateWorld, recordCash } from './state.js';
 import { GUILD_RANKS } from '../../data/lore.js';
+import { simulateSparringTrial } from './forge-combat.js';
+import { playPresentationBanner } from './art-theme.js';
 import { sfx } from '../../audio/sfx.js';
 
 export function mountBranOverlay(layerEl, { onToast, onClose }) {
@@ -120,52 +122,110 @@ export function mountBranOverlay(layerEl, { onToast, onClose }) {
 }
 
 export function mountNoraOverlay(layerEl, { onToast, onClose }) {
-  const s = getWorldState();
-  mutateWorld((st) => { st.guild.noraMet = true; });
-  const rank = GUILD_RANKS[s.guild.rank] || GUILD_RANKS.D;
-  const shopName = `${s.smith.name}铁匠铺`;
+  let bracerHits = 0;
 
-  layerEl.hidden = false;
-  layerEl.className = 'overlay-layer';
-  layerEl.innerHTML = `
-    <section class="parchment" role="dialog" aria-modal="true" aria-label="公会书记诺拉">
-      <div class="sheet-head">
-        <h2>公会书记 · 诺拉</h2>
-        <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
-      </div>
-      <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="nora-world-speech">
-        “欢迎来到冒险者公会，<b>${s.smith.name}</b>掌柜！你的营业执照「<b>${shopName}</b>」已经登记在案（当前原型评级：<b>${rank.title}</b>）。”
-      </p>
-      <div style="padding:8px 9px;border-radius:7px;background:rgba(56,33,21,0.08);border:1px solid rgba(90,54,28,0.24);font-size:12px;color:#4b2b16;margin-bottom:10px">
-        <b>下一处推荐去向（可随时自由改道）：</b><br>
-        • 目标：${rank.nextQuest.name}<br>
-        • 找谁：${rank.nextQuest.who}<br>
-        • 去哪：${rank.nextQuest.where}
-      </div>
-      <div class="row">
-        <button type="button" class="btn btn-gold grow" id="ov-dismiss">知道了 · 自由行动</button>
-      </div>
-    </section>
-  `;
+  function render() {
+    const s = getWorldState();
+    mutateWorld((st) => { st.guild.noraMet = true; });
+    const rank = GUILD_RANKS[s.guild.rank] || GUILD_RANKS.D;
+    const shopName = `${s.smith.name}铁匠铺`;
+    const gb = s.social.guardBracer;
+    const sg = s.social.smallGuild;
+    const canOfferBracer = !gb.done && (s.forge.firstIronDone || s.bran.repaired || s.guild.rank !== 'D');
 
-  const close = () => {
-    sfx.tap();
-    layerEl.hidden = true;
-    layerEl.innerHTML = '';
-    onClose?.();
-  };
-  layerEl.querySelector('#ov-close')?.addEventListener('click', close);
-  layerEl.querySelector('#ov-dismiss')?.addEventListener('click', close);
+    layerEl.hidden = false;
+    layerEl.className = 'overlay-layer';
+    layerEl.innerHTML = `
+      <section class="parchment" role="dialog" aria-modal="true" aria-label="公会书记诺拉">
+        <div class="sheet-head">
+          <h2>公会书记 · 诺拉</h2>
+          <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
+        </div>
+        <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="nora-world-speech">
+          “欢迎来到冒险者公会，<b>${s.smith.name}</b>掌柜！你的营业执照「<b>${shopName}</b>」已经登记在案（当前原型评级：<b>${rank.title}</b>）。”
+        </p>
+        <div style="padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08);border:1px solid rgba(90,54,28,0.24);font-size:11.5px;color:#4b2b16;margin-bottom:8px">
+          <b>下一处推荐去向（可随时自由改道）：</b><br>
+          • 目标：${rank.nextQuest.name}（找${rank.nextQuest.who} · ${rank.nextQuest.where}）<br>
+          • <b>${sg.name}（小公会成长）</b>：${sg.smallOrderDone ? `✅ 已完成首批巡防单（已解锁新工位、订金与大公会引荐，Tier ${sg.growthTier}）` : '可在铁匠铺柜台切至「小公会巡防单」履约起步（角色评级与公会成长分开记录）'}
+        </div>
+
+        <!-- F28: Natural Armor Unlock via Short City Guard Bracer Repair Commission (deferrable; hidden before first craft!) -->
+        ${canOfferBracer ? `
+          <div id="nora-bracer-box" style="padding:7px 9px;border-radius:7px;background:#eaf4ee;border:1.5px solid #166a62;font-size:11.5px;color:#114e47;margin-bottom:8px">
+            <b>🛡️ 城卫短委托 · 铆修护臂（自然解锁防具基础，可随时延后）</b><br>
+            北门城卫的铜扣护臂松了，顺手敲三锤修好即可领 <b>+25 金</b> 并入门防具修造${gb.deferred ? '（之前已延后，随时可学）' : ''}。
+            <div class="row" style="gap:5px;margin-top:5px">
+              <button type="button" class="btn btn-teal btn-sm grow" id="nora-bracer-hit">🔨 铆紧城卫护臂 (${bracerHits}/3)</button>
+              <button type="button" class="btn btn-wood btn-sm" id="nora-bracer-defer">以后再学</button>
+            </div>
+          </div>
+        ` : (gb.done ? `
+          <div style="padding:6px 8px;border-radius:6px;background:#dff0dc;font-size:11.5px;color:#1b5a2e;margin-bottom:8px">
+            ✅ 已完成城卫修护臂短委托，防具基础已解锁（可在行囊兵器架查看城卫铜扣护臂）。
+          </div>
+        ` : '')}
+
+        <div class="row">
+          <button type="button" class="btn btn-gold grow" id="ov-dismiss">知道了 · 自由行动</button>
+        </div>
+      </section>
+    `;
+
+    const close = () => {
+      sfx.tap();
+      layerEl.hidden = true;
+      layerEl.innerHTML = '';
+      onClose?.();
+    };
+    layerEl.querySelector('#ov-close')?.addEventListener('click', close);
+    layerEl.querySelector('#ov-dismiss')?.addEventListener('click', close);
+
+    layerEl.querySelector('#nora-bracer-defer')?.addEventListener('click', () => {
+      sfx.tap();
+      mutateWorld((st) => { st.social.guardBracer.deferred = true; });
+      onToast?.('已暂缓防具学习，后续随时可找诺拉接修护臂短单');
+      render();
+    });
+
+    layerEl.querySelector('#nora-bracer-hit')?.addEventListener('click', () => {
+      bracerHits += 1;
+      sfx.hammer(0.6 + bracerHits * 0.1);
+      if (bracerHits >= 3) {
+        const cash = recordCash(25, 'guard_bracer_repair', '城卫铜扣护臂铆修工钱（防具入门）', 'guard-bracer-01');
+        mutateWorld((st) => {
+          st.forge.armorUnlocked = true;
+          st.social.guardBracer.done = true;
+          st.social.guardBracer.deferred = false;
+          if (!st.social.armorItems.some((a) => a.id === 'arm-guard-bracer')) {
+            st.social.armorItems.push({ id: 'arm-guard-bracer', name: '城卫铜扣护臂（习作）', def: 12, makerMark: `${st.smith.name}·${st.smith.makerMark}` });
+          }
+          if (!st.notebook.contributions.some((c) => c.id === 'contrib-guard-01')) {
+            st.notebook.contributions.push({ id: 'contrib-guard-01', org: '晨曦城卫队', text: '铆修城卫铜扣护臂，开启基础防具修造资格' });
+          }
+        });
+        if (cash) sfx.coin();
+        onToast?.('护臂修好！获得 +25 金并自然解锁基础防具');
+      }
+      render();
+    });
+  }
+
+  render();
 }
 
 export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
+  let lastTrial = null;
+
   function render() {
     const s = getWorldState();
     const shopName = `${s.smith.name}铁匠铺`;
     const rank = GUILD_RANKS[s.guild.rank] || GUILD_RANKS.D;
-    // W37: Events can be completed in ANY order; earlier completed milestones retroactively unlock without deadlock!
     const canC = s.guild.rank === 'D' && (s.village.miraSigned || s.westCart.cleared);
     const canB = s.guild.rank === 'C' && s.westCart.cleared;
+    const trial = s.social.sparringTrial;
+    const canTrial = s.social.whiteFeatherReferred || s.westCart.cleared || s.forge.forgeCount >= 1;
+    const eqSword = s.items[s.smith.equippedWeaponId];
 
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
@@ -175,17 +235,32 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
           <h2>冒险者公会会长 · 格雷文（${rank.title}）</h2>
           <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
         </div>
-        <p style="font-family:var(--serif);font-size:14px;font-weight:700;color:#381e10;margin:0 0 5px">
+        <p style="font-family:var(--serif);font-size:13.5px;font-weight:700;color:#381e10;margin:0 0 4px">
           ${rank.grevenQuote(shopName)}
         </p>
-        <p style="font-size:12px;color:#6c482b;margin:0 0 10px">
+        <p style="font-size:11.5px;color:#6c482b;margin:0 0 8px">
           动作反应（${rank.inkStyle}）：${rank.grevenAction}
         </p>
-        <div style="font-size:12px;color:#4a2b17;margin-bottom:10px;padding:7px 8px;border-radius:6px;background:rgba(56,33,21,0.08)">
-          实绩核对（乱序完成均自动补记）：<br>
-          • 风车溪村米拉签收：<b>${s.village.miraSigned ? '✅ 已完成' : '未完成'}</b><br>
-          • 西桥麦车通车凭据：<b>${s.westCart.cleared ? `✅ 已通车（护送：${s.westCart.escortActual === 'lea' ? '莉雅' : '布兰'}）` : '未完成'}</b>
+        <div style="font-size:11.5px;color:#4a2b17;margin-bottom:8px;padding:7px 8px;border-radius:6px;background:rgba(56,33,21,0.08)">
+          实绩核对（角色评级与制造品级、小公会成长分开记录）：<br>
+          • 风车溪村米拉签收：<b>${s.village.miraSigned ? '✅ 已完成' : '未完成'}</b> ｜ 西桥通车：<b>${s.westCart.cleared ? `✅ 已通车（${s.westCart.escortActual === 'lea' ? '莉雅' : s.westCart.escortActual === 'bran' ? '布兰' : s.smith.name}）` : '未完成'}</b><br>
+          • ${s.social.smallGuild.name}合作资格：<b>${s.social.smallGuild.bigGuildInvited ? '✅ 已获大公会合作邀请' : '履约小公会单后解锁'}</b>
         </div>
+
+        <!-- F26: White Feather Referral & Guild Sparring Trial (Refusable, Loss Clue, Idempotent First-Win Reward!) -->
+        ${canTrial ? `
+          <div id="greven-trial-box" style="padding:7px 9px;border-radius:7px;background:#fff4d8;border:1.5px solid #b57c32;font-size:11.5px;margin-bottom:8px">
+            <b>⚔️ 公会试刀会（${s.social.whiteFeatherReferred ? '白羽游侠队引荐' : '自由报名'} · 达标线 680 伤）</b><br>
+            当前出战佩剑：<b>${eqSword ? (eqSword.customName || eqSword.label) : '无剑'}</b> ｜ 战绩：${trial.won ? '✅ 已首胜（式样与 60 金仅奖一次）' : `已试 ${trial.attempts} 场`}
+            ${trial.lastClue ? `<div id="greven-trial-clue" style="color:#8f2518;margin-top:3px">💡 改进线索：${trial.lastClue}</div>` : ''}
+            ${lastTrial ? `<div style="color:#185445;margin-top:3px">本场实测：出手 ${lastTrial.hits} 次 / 暴击 ${lastTrial.crits} / 总伤 <b>${lastTrial.totalDamage}</b> / 余耐久 ${lastTrial.remainingDurability}</div>` : ''}
+            <div class="row" style="gap:5px;margin-top:5px">
+              <button type="button" class="btn btn-gold btn-sm grow" id="greven-trial-run">⚔️ 携佩剑参加试刀会</button>
+              ${!trial.won ? `<button type="button" class="btn btn-wood btn-sm" id="greven-trial-decline">婉拒参赛</button>` : ''}
+            </div>
+          </div>
+        ` : ''}
+
         <div class="row">
           ${canC ? `<button type="button" class="btn btn-gold grow" id="btn-guild-up-c">晋升 C 级授印（换墨水描黑）</button>` : ''}
           ${canB ? `<button type="button" class="btn btn-gold grow" id="btn-guild-up-b">晋升 B 级护路（搬凳付订金）</button>` : ''}
@@ -202,6 +277,59 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
     };
     layerEl.querySelector('#ov-close')?.addEventListener('click', close);
     layerEl.querySelector('#ov-dismiss')?.addEventListener('click', close);
+
+    layerEl.querySelector('#greven-trial-decline')?.addEventListener('click', () => {
+      sfx.tap();
+      mutateWorld((st) => { st.social.sparringTrial.declined = true; });
+      onToast?.('已婉拒本次试刀会（零惩罚，随时可再来报名）');
+      render();
+    });
+
+    layerEl.querySelector('#greven-trial-run')?.addEventListener('click', () => {
+      const st0 = getWorldState();
+      const weapon = st0.items[st0.smith.equippedWeaponId];
+      if (!weapon) return;
+      sfx.drawSword();
+      const res = simulateSparringTrial('smith', weapon, { durationSec: 12, seed: 202612, targetArmor: 8 });
+      lastTrial = res;
+      const winThreshold = 680;
+      const wonNow = res.totalDamage >= winThreshold;
+      const firstWin = wonNow && !st0.social.sparringTrial.rewardClaimed;
+
+      if (firstWin) {
+        recordCash(60, 'sparring_first_win', `公会试刀会首胜赏金（出战：${weapon.customName || weapon.label}）`, 'sparring-trial-win-01');
+      }
+      mutateWorld((st) => {
+        st.social.sparringTrial.attempts += 1;
+        st.social.sparringTrial.declined = false;
+        st.notebook.trials.unshift({ ...res, at: Date.now() });
+        if (wonNow) {
+          st.social.sparringTrial.won = true;
+          st.social.sparringTrial.lastClue = null;
+          if (firstWin) {
+            st.social.sparringTrial.rewardClaimed = true;
+            if (!st.notebook.known.includes('mithril_light_sword')) st.notebook.known.push('mithril_light_sword');
+            if (!st.notebook.contributions.some((c) => c.id === 'contrib-trial-01')) {
+              st.notebook.contributions.push({ id: 'contrib-trial-01', org: '晨曦冒险者公会', text: `携「${weapon.customName || weapon.label}」赢得试刀会（总伤 ${res.totalDamage}）` });
+            }
+          }
+        } else {
+          st.social.sparringTrial.lastClue = `本场总伤 ${res.totalDamage}（需 ≥ ${winThreshold}）：建议换入更多精钢/秘银并在铁砧完成「精磨开刃」提升锋利与暴击后再战！`;
+        }
+      });
+
+      if (firstWin) {
+        sfx.bell();
+        onToast?.('试刀会首胜！获颁「秘银轻剑」式样与 +60 金赏金（复赛不再重复发奖）');
+      } else if (wonNow) {
+        onToast?.(`试刀会再胜（总伤 ${res.totalDamage}）！首胜奖励已领过，不重复发放`);
+      } else {
+        sfx.warn();
+        onToast?.(`试刀暂负（总伤 ${res.totalDamage} < ${winThreshold}），格雷文已给出改进线索`);
+      }
+      render();
+    });
+
     layerEl.querySelector('#btn-guild-up-c')?.addEventListener('click', () => {
       sfx.stamp();
       mutateWorld((st) => { st.guild.rank = 'C'; st.guild.promotedC = true; });
@@ -211,6 +339,10 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
     layerEl.querySelector('#btn-guild-up-b')?.addEventListener('click', () => {
       sfx.bell();
       mutateWorld((st) => { st.guild.rank = 'B'; st.guild.promotedB = true; });
+      playPresentationBanner('chapterSignoff', {
+        title: `${shopName} · 晋升 B 级护路名店`,
+        subtitle: '格雷文搬凳致谢并开放订金，铁匠街七号正式在北境立下口碑',
+      }, { reduceFlash: getWorldState().settings.reduceFlash, skipAnim: getWorldState().settings.skipAnim });
       onToast?.('格雷文搬凳致谢并开放订金，晋升 B 级护路！');
       render();
     });

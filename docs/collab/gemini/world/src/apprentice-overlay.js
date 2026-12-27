@@ -47,7 +47,8 @@ export function mountApprenticeOverlay(layerEl, { onToast, onClose }) {
         </p>
 
         <div style="padding:8px 9px;border-radius:7px;background:rgba(56,33,21,0.08);border:1px solid rgba(90,54,28,0.28);font-size:12px;margin-bottom:8px">
-          <b>授权单</b>：${SHIFT_RECIPE.recipeName}<br>
+          <b>授权熟方单（F29 · 仅限已熟练常规方，未知/独门剑型不可直接量产）</b>：${SHIFT_RECIPE.recipeName}<br>
+          已熟练常规方数：<b>${(s.notebook?.known || []).filter((id) => id !== 'swallow_return_blank').length}</b> 张 ｜ 独门隐藏剑型（如燕返）：<span data-ap-hidden-blocked="true"><b>不可委派量产（须掌柜亲手首打）</b></span><br>
           所需材料：精钢 <b>${SHIFT_RECIPE.needSteel}</b> 份 · 轻铁 <b>${SHIFT_RECIPE.needIron}</b> 份 ｜ 验收实收：<b>+${SHIFT_RECIPE.payoutGold} 金</b><br>
           当前炉房库存：精钢 <b>${s.materials.steel}</b> · 轻铁 <b>${s.materials.iron}</b> ｜ 已完成代班：<b>${ap.completedCount}</b> 次
           ${!act && (missSteel > 0 || missIron > 0) ? `
