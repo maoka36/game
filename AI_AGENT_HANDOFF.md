@@ -1268,3 +1268,18 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 ### Gemini 19f3178 独立验收与后续派工
 
 本轮只验 Gemini 的 19f3178。两个既有复现通过，另有空字符串、四组 v1 旧档空字段和怪物刷新冷却共六个样本未过。下轮先修进度，再用可替换的场景素材验证出门到广场、找小灯、绕路和折返。Claude 美术独立进行。使用 Git 和 GitHub 核对分支，独立归档后用 Node、Vite、Chromium CDP、Playwright、Python 验证原始复现、旧回归、场景走动和独立打包。已准备检验脚本、读档帧记录、路线锚点、报告、任务单和启动词。未代替 Gemini 修改代码，没有改 main、正式存档或 Claude 分支。
+
+---
+
+## 20. Gemini 王都连续性与第一章试做交付（C01–C16，分支 `gemini/world-continuity`）
+
+> **边界与数据声明**：本节记录 Gemini 在分支 `gemini/world-continuity`（派工基线 `437feb4`）上连续完成的四批 16 项任务（`C01–C16`）。改动仅限 `docs/collab/gemini/world/` 与本文件；主工程 `src/`、`tests/`、`package.json`、`package-lock.json`、`index.html`、首轮入口、`docs/collab/feather.json`、`docs/collab/world-routes.json`、`docs/collab/codex/`、Claude 目录与正式存档 `forge-squad-v1` 均**零改动**，历史 ZIP 未覆盖；街区素材与截图均为占位稿（非 Claude 终稿像素美术），不代 Codex 签最终验收。
+
+- **受测代码 SHA**：远端 `0cdfac780cbc599abe05a4faaac598e41772fa29`（本地一致树 `d5b7540782e4bf24ce7cef58edb3228eb56a861d`）；完整进度、字段表、最小消费示例、最短试玩路径与逐条退出码见 `docs/collab/gemini/world/CONTINUITY_PROGRESS.md`。
+- **独立试玩包**：`docs/collab/gemini/world/world-continuity-preview.zip`（144 KB，根目录仅含 `index.html` 与 `assets/`，已按 HTTP 子路径三视口实测盖章、画布、行囊穿戴、出门走到广场与刷新保留，0 报错）。
+- **四批核心落地（C01–C16）**：
+  1. **存档保护、凭据对账与野外冷却连续（C01–C04）**：严格区分无键 `null` 与空键 `""`/空白/截断/未知版本（保留原文进纯内存临时试玩、弹出 `QuotaExceededError` 写入失败提示，并在 `pagehide` 与自动写盘前校验外部存储变更防竞态）；逐字段修复 `settings`/`westCart`/`bran`/`lea`/`bag.slots`/`village`/`apprentice` 并以 `ledger`/`receipts`/`items` 对账（布兰 +15 金、西桥 +45 金、莉雅已交剑不重付不复制，不可无损恢复冲突保原档提示）；持久化 `worldRuntime.spawns[spawnId].respawnAtMs` 与唯一 `dropId`（连续重载与室内往返冷却连续、未拾取掉落可单次拾取、冷却结束两次自然复活、空闲 0 写盘）；保留 S1/S2 耐久连续并补充首步前 `bootWeaponSnapshot` 与 `gestureSeq` 门点手势区分。
+  2. **统一空间模型与可替换场景接口（C05–C08）**：新增 `src/spatial.js`（与 `anchors.json` 576×576 `(160,356)<->(895,3430)` 精确往返）、`src/scene-registry.js`（5 段王都邻接街区配置、Y 排序遮挡、石墙/砖墙隔墙防误点、有界 LRU `SceneAssetCache` 驱逐/过期请求丢弃/坏图与尺寸不符降级）及 `window.__CLAUDE_ART_HOOKS__` `sceneApiVersion: '1.0'`（保留全部 v1.1 契约，新增可注销只读场景渲染器注册入口）。
+  3. **王都可折返街区与第一章《没有人签字》（C09–C12）**：新增金狮门前、晨曦内河水岸拱廊（绝不误标西桥）、街灯小巷与面包房后屋（梅芙）；落地可选/可拒/可跳过第一章片段（格雷文候补簿软钉子、水沟退单、诺拉背面画灯与巷子、高阶老档自动跳冷遇、不问路直探小巷见梅芙轴销线索并直连现有 `social.smallGuild` 与 `order-small-guild-01`，交付后后屋门头出现关联同一收据号的街灯铁徽变化）。
+  4. **独立占位消费者、双自由路线与全量干净工作树回归（C13–C16）**：新增零依赖双邻段占位消费者 `src/scene-consumer-example.js`（热注册/卸载/重装零重置）、8 张前进/折返占位截图与逐帧输入轨迹、统一非零入口 `tests/run-continuity-all.mjs` 及 `check-batch5/8.mjs` 非默认端口去硬编码修复。在干净独立工作树单 Vite 服务串行全通：**受保护文件 0 改动**、**语法全过**、**`npm test` 37/37**、**`npm run build` 0 错**、**`order-check.mjs` 43/43**、**`verify.mjs` 2/2**、**`run-continuity-all.mjs` 4/4（含 Codex 11/11 与双人无参真敌自由路线）**、**`run-rework-all.mjs` 8/8**、**`run-forge-all.mjs` 6/6**、**`run-all.mjs` 9/9（含首轮 8/8）**，另经非默认端口 `5197` 复测 `check-batch5/8.mjs` 通过。
+- **未测硬件边界**：全部浏览器校验基于 macOS 桌面无头 Chromium CDP 触控模拟，**未在实体 iOS/Android 手机或 B 站 Toy 容器内测试**；`continuity-check.mjs` 活敌路线受主工程 `sp_m2` 距北门路点 `202.5px < 210px` 影响偶发相邻史莱姆卷入首杀（已如实记录于 `CONTINUITY_PROGRESS.md`）。

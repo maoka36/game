@@ -8,7 +8,16 @@
 npx vite --host --port 5181 --strictPort
 ```
 
-### 1.0 第四轮返工与 S1/S2 补修总入口（R01–R24 + S1–S2，8 组一键复测，含普通开敌无参数入口）
+### 1.0 王都连续性与第一章试做总入口（C01–C15，4 组一键复测，无参数开真敌）
+
+```bash
+WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
+node docs/collab/gemini/world/tests/run-continuity-all.mjs
+```
+
+（内部串行执行 Codex 11 项 `docs/collab/codex/continuity/continuity-check.mjs` + `check-continuity-b1..b3.mjs`，覆盖空键/坏档护档、字段修复与凭据对账、野外刷新冷却与两次自然重生、统一空间坐标与占位双段消费者热替换、三视口触控与 8 张连续截图/逐帧输入轨迹、双人无参真敌自由路线及高阶老档跳冷遇；任一失败返回非零退出码。）
+
+### 1.1 第四轮返工与 S1/S2 补修总入口（R01–R24 + S1–S2，8 组一键复测，含普通开敌无参数入口）
 
 ```bash
 WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
@@ -24,7 +33,7 @@ WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
 node docs/collab/codex/save-durability/verify.mjs
 ```
 
-### 1.1 第三轮锻造研究与配方发现套件（F01–F36，6 组一键复测）
+### 1.2 第三轮锻造研究与配方发现套件（F01–F36，6 组一键复测）
 
 另开终端执行（失败返回非零退出码，结果写入 `evidence/forge-summary-report.json`）：
 
@@ -33,7 +42,9 @@ WORLD_URL="http://127.0.0.1:5181/docs/collab/gemini/world/index.html?noEnemies=1
 node docs/collab/gemini/world/tests/run-forge-all.mjs
 ```
 
-### 1.2 第二轮大世界 + 首轮差异 01–08 回归套件（W01–W48，9 组一键复测）
+### 1.3 第二轮大世界 + 首轮差异 01–08 回归套件（W01–W48，9 组一键复测）
+
+（`check-batch5.mjs` 与 `check-batch8.mjs` 已取消 `5180` 端口写死，自动从 `WORLD_URL` 保留 `origin + pathname` 并仅剥离 `noEnemies` 参数，支持任意空闲端口单服务复测；`cdp-touch.mjs` 已区分 `[URL_UNREACHABLE]`、`[APP_ERROR]`、`[ELEMENT_MISSING]` 诊断错误。）
 
 ```bash
 WORLD_URL="http://127.0.0.1:5181/docs/collab/gemini/world/index.html?noEnemies=1" \
@@ -59,6 +70,10 @@ node docs/collab/gemini/art/export-svgs.mjs
 
 | 脚本 | 覆盖编号 | 实测内容 |
 |---|---|---|
+| `run-continuity-all.mjs` | C01–C15 | 王都连续性总入口：串行运行 Codex 11 项 `continuity-check.mjs` + `check-continuity-b1..b3.mjs`（全部使用默认无参数开真敌入口，失败返回非零退出码） |
+| `check-continuity-b1.mjs` | C01–C04 | 空键/空白/截断/未知版本护档、写入失败显式提示、4 组空字段修复与布兰/西桥/莉雅凭据对账、冲突档保护、野外双刷新/室内往返冷却连续、双刷新点独立、杀前未拾取/拾后重载防增殖与两次自然重生、空闲 0 写档 |
+| `check-continuity-b2.mjs` | C05–C08, C14 | `anchors.json` 576×576 精确往返变换、占位双邻段消费者热注册/卸载/重装零重置、门柱前后遮挡与石墙隔墙防误点、有界 LRU 缓存驱逐/过期请求丢弃/坏图与尺寸不符降级、三视口（`320×568`/`390×844`/`844×390`）触控、8 张前进/折返占位截图与逐帧输入轨迹 |
+| `check-continuity-b3.mjs` | C09–C13 | 两条全新无参真敌自由路线（Route A 艾拉修剑→格雷文→诺拉→暂缓梅芙→重载→真实锻造交小公会收据并验证门头铁徽变化；Route B 莱恩先探小巷→出北门击杀重载冷却→回城选另一种答复→自由去北境岔口）+ 独立隔离的 B 级老档跳过冷遇检验 |
 | `run-rework-all.mjs` | R01–R24, S1–S2 | 返工与补修总入口：串行运行 `order-check.mjs`（43/43）、`check-rework-b1..b6.mjs` 与 `check-save-durability.mjs`（含普通开敌实测） |
 | `check-save-durability.mjs` | S1–S2 | 异常版本/损坏 JSON 临时试玩逐字护档、`SecurityError`/`QuotaExceededError` 降级、普通新档/可修复 `bag.slots:null` 正常写档；普通开真敌实走磨损跨重载保留与王都安全区修复、两剑切换不串写、0 耐久钝剑不自动回满、空手 `Infinity`、火山双倍损耗、布兰护车 0 莉雅磨损及 6.2 秒空闲 0 写档保护 |
 | `check-rework-b1.mjs` | R01–R04 | 零黄金与零锤压印拦截、原子压印与两步寄售确认、精确有理数羽钢 138 金柜台实收、商驿买够 10 金交付塞文 `sold:savin`（580 金）与结清票撤离炉前 |
