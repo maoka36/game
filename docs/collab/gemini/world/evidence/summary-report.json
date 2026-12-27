@@ -1,0 +1,71 @@
+{
+  "executedAt": "2026-12-27T06:10:28.547Z",
+  "envLabel": "darwin 24.5.0 (arm64) · Node v24.22.3",
+  "passed": 9,
+  "failed": 0,
+  "summary": [
+    {
+      "id": "Batch1-W01-W06",
+      "label": "Movement, License, Walkable Shop, B1-B3 Collisions & Real-Touch J1",
+      "pass": true,
+      "ms": 46204,
+      "exitCode": 0
+    },
+    {
+      "id": "Batch2-W07-W12",
+      "label": "80% Viewport, Facing/Wall Reachability, Guild Nora, Bran & Lea Pathing",
+      "pass": true,
+      "ms": 15667,
+      "exitCode": 0
+    },
+    {
+      "id": "Batch3-W13-W18",
+      "label": "Single Pricing (8 Cases + Unformed), Anvil Forge, Immutable MakerMark & Bran Sword",
+      "pass": true,
+      "ms": 15087,
+      "exitCode": 0
+    },
+    {
+      "id": "Batch4-W19-W24",
+      "label": "West Bridge Live Wolves, Lea & Bran Escorts, 3 Reload Checkpoints & Guard Repair",
+      "pass": true,
+      "ms": 86667,
+      "exitCode": 0
+    },
+    {
+      "id": "Batch5-W25-W30",
+      "label": "Windmill Mira, East Bridge, Mine Cave Reload, Parchment Map & Real-Touch J2/J3/J4 + Live Enemies",
+      "pass": true,
+      "ms": 140578,
+      "exitCode": 0
+    },
+    {
+      "id": "Batch6-W31-W36",
+      "label": "Paged 8-Slot Bag Safe Shrink, Multi-Cancel Re-Drag, Full-Bag Ground Drop & Unified Ledger",
+      "pass": true,
+      "ms": 15227,
+      "exitCode": 0
+    },
+    {
+      "id": "Batch7-W37-W42",
+      "label": "Guild D->C->B, Caravan Purchase, Mira Reorder, Apprentice Shift & Full World-Change Loop",
+      "pass": true,
+      "ms": 62431,
+      "exitCode": 0
+    },
+    {
+      "id": "Batch8-W43-W47",
+      "label": "Storage Resilience, 4 Mobile Viewports Touch Audit & Live-Enemy Stress/Perf/Leak Check",
+      "pass": true,
+      "ms": 39200,
+      "exitCode": 0
+    },
+    {
+      "id": "Round1-G01-G24-W36",
+      "label": "Round-1 Standalone Entry Full Suite + Batch 4 Opening + All 8 Findings (#01-#08) Regression",
+      "pass": true,
+      "ms": 46873,
+      "exitCode": 0
+    }
+  ]
+}

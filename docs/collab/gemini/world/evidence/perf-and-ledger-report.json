@@ -1,0 +1,110 @@
+{
+  "executedAt": "2026-12-27T06:09:02.727Z",
+  "platform": {
+    "os": "darwin 24.5.0 (arm64)",
+    "node": "v24.22.3",
+    "browser": "Chrome Headless via CDP (Input.dispatchTouchEvent)",
+    "realDeviceTested": false,
+    "bilibiliToyTested": false,
+    "note": "Simulated desktop Chromium headless touch viewport; NOT tested on physical iOS/Android phones or Bilibili Toy container."
+  },
+  "w43StorageResilience": {
+    "normalResume": true,
+    "corruptedJsonFallback": true,
+    "otherKeysUntouched": true,
+    "disabledStorageMemoryPlay": true
+  },
+  "w44Viewports": [
+    {
+      "viewport": "320x568",
+      "overflowX": false,
+      "cvWidth": 320,
+      "cvHeight": 519,
+      "mapRatio": 0.914,
+      "dockInside": true,
+      "bagTouchable": true,
+      "mapTouchable": true,
+      "hasNaNOrUndef": false,
+      "touchCancelRecovered": true
+    },
+    {
+      "viewport": "375x667",
+      "overflowX": false,
+      "cvWidth": 375,
+      "cvHeight": 615,
+      "mapRatio": 0.922,
+      "dockInside": true,
+      "bagTouchable": true,
+      "mapTouchable": true,
+      "hasNaNOrUndef": false,
+      "touchCancelRecovered": true
+    },
+    {
+      "viewport": "390x844",
+      "overflowX": false,
+      "cvWidth": 390,
+      "cvHeight": 792,
+      "mapRatio": 0.938,
+      "dockInside": true,
+      "bagTouchable": true,
+      "mapTouchable": true,
+      "hasNaNOrUndef": false,
+      "touchCancelRecovered": true
+    },
+    {
+      "viewport": "844x390",
+      "overflowX": false,
+      "cvWidth": 840,
+      "cvHeight": 348,
+      "mapRatio": 0.892,
+      "dockInside": true,
+      "bagTouchable": true,
+      "mapTouchable": true,
+      "hasNaNOrUndef": false,
+      "touchCancelRecovered": true
+    }
+  ],
+  "w46StressAndPerf": {
+    "durationMs": 10301,
+    "sceneTransitions": 12,
+    "backgroundCycles": 4,
+    "samples": 90,
+    "p50Ms": 16.7,
+    "p95Ms": 16.7,
+    "maxMs": 16.8,
+    "canvasCount": 1,
+    "enemiesAlive": 31,
+    "joyActiveAfterStress": false,
+    "consoleErrors": 0,
+    "pageErrors": 0
+  },
+  "w47CashAndItemComparison": {
+    "before": {
+      "gold": 80,
+      "ledgerLen": 1,
+      "swShelfPrefOwner": "warehouse",
+      "materials": {
+        "iron": 18,
+        "steel": 4,
+        "mithril": 0,
+        "scrap": 0
+      }
+    },
+    "after": {
+      "gold": 218,
+      "ledgerLen": 2,
+      "swShelfPrefOwner": "sold:lea",
+      "materials": {
+        "iron": 14,
+        "steel": 3,
+        "mithril": 0,
+        "scrap": 0
+      },
+      "cashInvariantOk": true
+    }
+  },
+  "assetBytes": {
+    "worldCodeAndTestsBytes": 367349,
+    "svgDirBytes": 28328
+  }
+}
