@@ -18,11 +18,12 @@ export const MAP_LANDMARKS = [
   { id: 'ashFort', name: '灰烬前哨', x: 1100, y: 1130 },
 ];
 
-// C12: Encountered Dawn Capital street landmarks (NEVER shown before heard/visited — zero spoilers, compass-only!)
+// C12 & L10: Encountered Dawn Capital street landmarks (NEVER shown before heard/visited — zero spoilers, compass-only!)
 export const CAPITAL_DISTRICT_LANDMARKS = [
   { id: 'royalGuild', name: '金狮门阶', x: 1235, y: 3355 },
   { id: 'canalArcade', name: '水岸拱廊', x: 960, y: 3560 },
   { id: 'lanternAlley', name: '街灯小巷', x: 1560, y: 3475 },
+  { id: 'eileenPatrol', name: '广场巡哨·艾琳', x: 1065, y: 3485 },
 ];
 
 export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) {
@@ -113,7 +114,12 @@ export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) 
         </div>
 
         ${(() => {
-          const seenDistrict = CAPITAL_DISTRICT_LANDMARKS.filter((d) => s.map.visited.includes(d.id) || s.map.heard.includes(d.id));
+          const seenDistrict = CAPITAL_DISTRICT_LANDMARKS.filter((d) => {
+            if (d.id === 'eileenPatrol') {
+              return Boolean(s.cityLife?.eileenMet || s.cityLife?.rackCheckedItemId);
+            }
+            return s.map.visited.includes(d.id) || s.map.heard.includes(d.id);
+          });
           if (seenDistrict.length === 0) return '';
           return `
             <div id="pm-capital-district" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:7px;font-size:11px">

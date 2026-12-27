@@ -12,6 +12,7 @@ import {
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { renderWeaponUnifiedSVG } from './art-theme.js';
+import { queryCityLifeSummary } from './city-life-facts.js';
 import { sfx } from '../../audio/sfx.js';
 
 function formatSwordOptionLabel(x) {
@@ -242,9 +243,13 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
               </div>
             </div>
 
-            <!-- C12: Encountered Chapter 1 & Capital Street Clues (strictly shown ONLY after personal encounter — zero opening spoilers!) -->
+            <!-- C12 & L09–L11: Encountered Chapter 1, Capital Street Clues & Verified Patrol Sword Revisit (strictly zero opening spoilers!) -->
             ${(() => {
               const c1 = s.chapter1 || {};
+              const clSummary = queryCityLifeSummary(s);
+              const rack = clSummary.rooms.byKey['lamp-backroom/rack'];
+              const first = clSummary.patrolSword;
+              const fu = clSummary.followUp;
               const lines = [];
               if (c1.grevenAsked) {
                 lines.push(`• 金狮门前：格雷文把七号铺写在候补簿边（回应：${c1.grevenResponse === 'firm_self' ? '以真剑自保' : '凭实绩再来'}）。`);
@@ -255,17 +260,60 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
               if (c1.maeveMet) {
                 lines.push(`• 梅芙（面包房后屋）：出示磨坏的轴销作为故事线索（${c1.maeveDecision === 'guided_small_guild' ? '已对接铁炉互助会首单' : c1.maeveDecision === 'deferred' ? '已暂缓试单' : '已到访'}）。`);
               }
-              if (c1.smallGuildDoorSignChanged || s.social.smallGuild.smallOrderDone) {
-                const rcNo = c1.smallGuildProofReceiptNo || s.receipts.find((r) => r.orderId === 'order-small-guild-01')?.receiptNo || '';
-                lines.push(`• 街灯铁徽已挂：铁炉互助会首单已履约${rcNo ? `（可追溯收据 ${rcNo}）` : ''}。`);
+              if (rack.state === 'delivered') {
+                lines.push(`• 街灯铁徽已挂：铁炉互助会首单已履约（可追溯收据 ${rack.receiptNo}）。`);
               }
-              if (lines.length === 0) return '';
-              return `
-                <div id="nb-chapter1-notes" style="padding:6px 8px;border-radius:6px;background:#fff4d8;border:1px solid #c28836;margin-bottom:7px;font-size:11px;color:#4e2c12">
-                  <b>🕯️ 王都街区亲历见闻</b><br>
-                  ${lines.join('<br>')}
-                </div>
-              `;
+
+              const showPatrolCard = Boolean(first.verified && (clSummary.eileenSeenMatches || clSummary.rackCheckedMatches));
+              const depLine = fu.depositOrder.status === 'settled'
+                ? `后续订金续单已结清：${fu.depositOrder.delivery.itemName}（收据 ${fu.depositOrder.delivery.receiptNo} · 物品 ${fu.depositOrder.delivery.itemId}）`
+                : fu.depositOrder.status === 'held'
+                  ? `后续订金续单进行中（在手订金流水 ${fu.depositOrder.depositLedgerId}，未交剑）`
+                  : fu.depositOrder.status === 'refunded'
+                    ? `后续订金续单已退还取消（退款流水 ${fu.depositOrder.refundLedgerId}）`
+                    : '';
+              const coopLine = fu.bigGuildCoop.status === 'settled'
+                ? `大公会合作试单已结清（收据 ${fu.bigGuildCoop.delivery.receiptNo}）`
+                : fu.bigGuildCoop.status === 'accepted'
+                  ? '大公会合作试单已接受（待交剑）'
+                  : fu.bigGuildCoop.status === 'declined'
+                    ? '大公会合作试单已暂辞（可随时重谈）'
+                    : fu.bigGuildCoop.status === 'invited'
+                      ? '已获大公会合作引荐（可接可推辞）'
+                      : '';
+
+              let html = '';
+              if (lines.length > 0) {
+                html += `
+                  <div id="nb-chapter1-notes" style="padding:6px 8px;border-radius:6px;background:#fff4d8;border:1px solid #c28836;margin-bottom:7px;font-size:11px;color:#4e2c12">
+                    <b>🕯️ 王都街区亲历见闻</b><br>
+                    ${lines.join('<br>')}
+                  </div>
+                `;
+              }
+              if (showPatrolCard) {
+                html += `
+                  <div id="nb-patrol-revisit" style="padding:7px 9px;border-radius:7px;background:#eaf4ee;border:1.5px solid #166a62;margin-bottom:7px;font-size:11px;color:#114a44;line-height:1.5">
+                    <b>🗡️ 巡防剑回访与核对（仅亲眼见到后记录）</b><br>
+                    • 作品：<b>${first.itemName}</b>（炉印：${first.makerMark || '—'}）<br>
+                    • 签收：<b>${first.buyerName}</b>（<code>${first.buyerId}</code>） ｜ 执用：<b>${first.wielderName}</b>（<code>${first.wielderId}</code>）<br>
+                    • 凭据：收据 <code>${first.receiptNo}</code> ｜ 物品 <code>${first.itemId}</code> ｜ 流水 <code>${first.ledgerId}</code><br>
+                    • 印证：<b>${clSummary.crossVerified
+                      ? '✅ 巡哨艾琳佩剑与面包房后屋挂签已双向印证'
+                      : clSummary.eileenSeenMatches
+                        ? '已面见佩剑巡哨艾琳，可步行回面包房后屋核对桌边挂签'
+                        : '已核对面包房后屋挂签，可步行去晨曦广场偶遇佩剑巡哨艾琳'}</b>
+                    ${depLine ? `<br>• 续单：${depLine}` : ''}
+                    ${coopLine ? `<br>• 合作：${coopLine}` : ''}
+                    <div class="row" style="gap:4px;margin-top:5px">
+                      ${!clSummary.rackCheckedMatches ? `<button type="button" class="btn btn-teal btn-sm grow" id="nb-guide-backroom" style="min-height:26px;font-size:10.5px">🧭 设方向去后屋核对挂签</button>` : ''}
+                      ${!clSummary.eileenSeenMatches ? `<button type="button" class="btn btn-teal btn-sm grow" id="nb-guide-eileen" style="min-height:26px;font-size:10.5px">🧭 设方向去广场找艾琳</button>` : ''}
+                      ${s.map.targetLandmark ? `<button type="button" class="btn btn-wood btn-sm" id="nb-clear-guide" style="min-height:26px;font-size:10.5px">关闭指引</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }
+              return html;
             })()}
 
             <!-- F25: Personal NPC Memories (ZERO numeric affection scores!) -->
@@ -346,6 +394,32 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
     layerEl.querySelector('#nb-clear-pin')?.addEventListener('click', () => {
       sfx.tap();
       mutateWorld((st) => { st.social.pinnedGoal = null; });
+      render();
+    });
+
+    layerEl.querySelector('#nb-guide-backroom')?.addEventListener('click', () => {
+      sfx.select();
+      mutateWorld((st) => {
+        if (!st.map.heard.includes('lanternAlley')) st.map.heard.push('lanternAlley');
+        st.map.targetLandmark = { id: 'lanternAlley', name: '面包房后屋 · 核对挂签', x: 1560, y: 3475 };
+      });
+      onToast?.('已设指南方向去面包房后屋（不传送，推摇杆自由走过去）');
+      render();
+    });
+
+    layerEl.querySelector('#nb-guide-eileen')?.addEventListener('click', () => {
+      sfx.select();
+      mutateWorld((st) => {
+        st.map.targetLandmark = { id: 'eileenPatrol', name: '晨曦广场 · 巡哨艾琳', x: 1065, y: 3485 };
+      });
+      onToast?.('已设指南方向去晨曦广场找巡哨艾琳（不传送，推摇杆自由走过去）');
+      render();
+    });
+
+    layerEl.querySelector('#nb-clear-guide')?.addEventListener('click', () => {
+      sfx.tap();
+      mutateWorld((st) => { st.map.targetLandmark = null; });
+      onToast?.('已关闭方向指引，可自由闲逛');
       render();
     });
   }
