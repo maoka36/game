@@ -32,7 +32,7 @@ def room(rid,look,frames):
     return b
 BG=(28,24,46,255)
 def board(w,h): i=Image.new('RGBA',(w,h),BG); return i,ImageDraw.Draw(i)
-big=lambda i,k:i.resize((i.width*k,i.height*k),Image.NEAREST); save=lambda i,n:(i.convert('RGB').save(OUT+n+'.png',optimize=True),print(n,i.size))
+big=lambda i,k:i.resize((i.width*k,i.height*k),Image.NEAREST); save=lambda i,n:(i.convert('RGB').save(OUT+n+('.jpg' if i.width*i.height>3e6 else '.png'),**({'quality':90,'subsampling':0} if i.width*i.height>3e6 else {'optimize':True})),print(n,i.size))
 for rid,n,look,fr in (('royal-hall','1-金狮大厅',dict(register='plain'),dict(greven='look')),('lamp-backroom','2-街灯后屋',dict(rack='empty',clutter=1),dict(maeve='invite'))):
     a=room(rid,look,fr); b,d=board(a.width*2+40,a.height*2+40); b.alpha_composite(big(a,2),(20,20)); save(b,n)
 A=[room('royal-hall',dict(register=v),dict(greven=f)).crop((200,300,440,520)) for v,f in (('plain','look'),('pencilled','stow'))]; B=[room('lamp-backroom',dict(rack=v,clutter=1),dict(maeve='greet')).crop((96,60,336,280)) for v in ('empty','delivered')]
