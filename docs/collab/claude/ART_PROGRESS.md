@@ -1,6 +1,6 @@
 # 美术进度 · Claude
 
-分支 `claude/art-direction`，起点 `6284884`。**第二轮：主创认可单把剑为中心的方向，要求换成更动漫的画风。新画风待看图后定。**
+分支 `claude/art-direction`，起点 `6284884`。**第二轮的代码手绘画风已被主创否决。第三轮改为日漫立绘，并已接进真实游戏做了一小段演示，待主创看效果。**
 
 ## 主创已定
 
@@ -13,7 +13,21 @@
 
 其余偏好沿用旧档：日系冒险动漫 + 古城；喜欢带手写签名、有主人的订单；同一把剑在大图、小图和角色手中要认得出。
 
-## 第二轮概念图：异世界冒险动漫风（待主创评议）
+## 第三轮：日漫立绘接入真实游戏（待主创看效果）
+
+主创 2026-12-27 否决了第二轮的代码手绘图：太粗糙，不像日漫。人物改用开源插画模型出图，再局部修正。主创看过莉雅初稿后要求改手，并用真实游戏代码做一小段演示。
+
+![莉雅在西桥](demo/art/lea-west-bridge.png)
+
+- **演示**：打开 [demo/index.html](demo/index.html)。站在柜台前 → 点「柜台接单」→ 领莉雅的白羽单 → 眼神特写、立绘、委托单盖章 → 回到柜台，纸票已进游戏状态。
+- **接口**：`lea-order.js` 用 `window.__CLAUDE_ART_HOOKS__.registerPresentationHook('orderAccept', …)` 注册，没有改 Gemini 的文件。同一份代码在 `gemini/forge-rework`（当时远端最新）上也跑通。
+- **接入方式**：引入 `demo/lea-order.js`，传入 `{ scene, cutout, order: ORDER_SLIPS.whiteFeather }`。`sandbox.js` 只供演示：跳过执照、站到柜台前、存档只放内存。重新打包用 `node docs/collab/claude/demo/build.mjs [world 目录] [输出]`。
+- **行为**：点任意处跳过，约 7 秒自动收起；遵守 `skipAnim` 和 `reduceFlash`；其他委托仍是一条小提示。
+- **请玩法侧考虑**：`orderAccept` 目前只传标题和副标题，希望补 `orderId`；注册后默认提示无法回落，希望钩子返回 `undefined` 时走默认。
+- **验证**：无头 Chromium，390×844、320×568、844×390、1280×800，均无脚本错误，领单状态正确。未做真机测试。
+- **与设定的出入**：白羽偏小；眼睛是琥珀色，设定未写；外貌比原概念图成熟。来源与授权见 [imagegen/README.md](imagegen/README.md)。
+
+## 第二轮概念图：异世界冒险动漫风（主创已否决）
 
 ![铁匠街七号交剑](keyart/铁匠街七号-交剑-概念图.png)
 

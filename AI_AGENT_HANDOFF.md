@@ -1247,3 +1247,14 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **待确认**：招牌暂写「铁匠街七号」，设定里是玩家名字；莉雅的蓝眼和束腰皮甲为补充。
 - **工具**：WebSearch、Shell、Python（Pillow）、Vite、Playwright Chromium、Git。
 - **验证**：在无头 Chromium 中生成并逐版看图。未改主工程、玩法、数值、存档，未跑主工程测试。
+
+## Claude · 美术第三轮：日漫立绘接入真实柜台（2026-12-27，分支 `claude/art-direction`）
+
+- **主创意见**：第二轮代码手绘图太粗糙，不可用，至少要参考日本动漫。看过莉雅初稿后要求修手，并用真实游戏代码和预留接口做一小段演示，节省额度。
+- **做了什么**：本机 CPU 运行 Animagine XL 4.0 Opt 出莉雅立绘；重画握剑的手、左手、剑刃和剑柄；放大并分出人物、背景两层。新增 `docs/collab/claude/demo/`（`lea-order.js/css` 演出、`main.js`、`sandbox.js`、`build.mjs`、单文件 `index.html`）和 `docs/collab/claude/imagegen/`（脚本、原图、授权说明）。
+- **接入**：通过 `registerPresentationHook('orderAccept')`，未改 Gemini 文件；在本分支的 world 和 `origin/gemini/forge-rework` 上都跑通。
+- **请 Gemini 考虑**：`orderAccept` 传 `orderId`；钩子返回 `undefined` 时回落到默认提示。
+- **放弃的尝试**：双人小样中途停掉；模型重画的左手不可用，改为镜像右手手套。
+- **工具**：WebSearch、连接器查询、Shell、Python（torch、diffusers、onnxruntime、OpenCV、Pillow）、Vite、Playwright Chromium、Git、claude.ai 私有页面。
+- **验证**：四种视口、跳过、自动收起、其他委托、减弱动态，均通过，无脚本错误。未做真机测试；主工程未改，未跑主工程测试。
+- **待确认**：画风；是否接受 AI 生成素材及平台标注要求。
