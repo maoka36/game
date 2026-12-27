@@ -54,9 +54,9 @@ try {
   await sleep(150);
   const startEnemies = (await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`)).enemiesAlive;
   assert.ok(startEnemies >= 10, `R05: Real enemies active in live world (${startEnemies})`);
-  // Walk north into Meadow enemy zone where slimes/boars spawn and pick up real combat drops!
-  for (const [tx, ty] of [[1100, 3350], [1100, 3090], [1100, 2960], [1050, 2860], [1150, 2820], [1100, 2760]]) {
-    await browser.walkByTouchTo(tx, ty, { tol: 28, maxMs: 9000, label: 'r05WildHunt' });
+  // Walk north into Meadow enemy zone (`sp_m1` meadow_slime at 960,2860) and collect real combat gold/ore drops within pickupRange (54px)!
+  for (const [tx, ty] of [[1100, 3350], [1100, 3090], [1100, 2960], [960, 2860], [985, 2860], [945, 2860], [960, 2885], [1050, 2860], [1150, 2820], [1100, 2760]]) {
+    await browser.walkByTouchTo(tx, ty, { tol: 24, maxMs: 9000, label: 'r05WildHunt' });
     await sleep(650);
     snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
     if (snap.enemiesAlive < startEnemies && snap.gold <= 80) {
