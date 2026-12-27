@@ -12,12 +12,21 @@ for n in ('square','quay','bakery'):
     if os.path.exists(RAW+n+'.png'): s=(SCENES[n]['w'],SCENES[n]['h']); A[n]=down(Image.open(RAW+n+'.png'),s); I[n]=idmap(n,s)
 FAR={0}|{ids[k] for k in ids if k in ('river','bridge','far-bank','clock-tower','quay-ground','quay-wall','lamp-quay','lamp-trail','boat','quay-gutter')}
 def soft(m,e=2): m=cv2.erode(m.astype('uint8'),np.ones((e*2+1,e*2+1)),borderValue=1).astype('float32'); return cv2.GaussianBlur(m,(0,0),1.2)[...,None]
-if 'square' in A and 'quay' in A:   # 两张图重叠处：远景取河岸图，近处取广场图，切换时一个像素都不动
+def grade(n,a):   # 石头收一点紫，旗和盾底回到藏蓝
+    L=cv2.cvtColor(a.astype('float32')/255,cv2.COLOR_RGB2LAB); g=I[n]; stone=np.isin(g,[v for k,v in ids.items() if k in STONE]); m=cv2.GaussianBlur(stone.astype('float32'),(0,0),1); L[...,1]-=m*np.clip(L[...,1],0,20)*.45; L[...,2]+=m*4.5; L[...,0]*=1-m*.06
+    b=cv2.GaussianBlur(np.isin(g,[ids['guild-banner'],ids['guild-crest']]).astype('float32'),(0,0),.7)*(L[...,2]<12); t=np.stack([np.clip((L[...,0]-14)*.52+8,7,52),4+0*L[...,0],-31+0*L[...,0]],-1); L=L*(1-b[...,None]*.8)+t.astype('float32')*b[...,None]*.8
+    return cv2.cvtColor(L.astype('float32'),cv2.COLOR_LAB2RGB).clip(0,1)*255
+STONE=('ground','gutter','stairs','guild-center','guild-wing','guild-tower','arch','arch-room','quay-ground','quay-wall','bridge','lane-ground','fountain','cut','guild-back')
+for n in A: A[n]=grade(n,A[n])
+def align(dst,src,b,a,m,far=.7):   # 把 dst 的大块明暗色调对到 src；离重叠区越远，越只用平均差
+    ref=np.zeros_like(dst); ref[b]=src[a]; k=np.zeros(dst.shape[:2],'float32'); k[b]=m; den=cv2.GaussianBlur(k,(0,0),30)+1e-3; d=(ref-dst)*k[...,None]; mean=d.sum((0,1))/max(k.sum(),1); low=cv2.GaussianBlur(d,(0,0),30)/den[...,None]; w=np.clip(den*2,0,1)[...,None]; return (dst+low*w+mean*far*(1-w)).clip(0,255)
+if 'square' in A and 'quay' in A:   # 两张图重叠处：远景取河岸图，近处取广场图；两边写同一个结果，切换时一个像素都不动
     q,s=SCENES['quay'],SCENES['square']; x0,x1=q['x'],s['x']+s['w']; y0,y1=max(q['y'],s['y']),min(q['y']+q['h'],s['y']+s['h'])
     a=(slice(y0-s['y'],y1-s['y']),slice(x0-s['x'],x1-s['x'])); b=(slice(y0-q['y'],y1-q['y']),slice(0,x1-x0)); same=I['square'][a]==I['quay'][b]; far=np.isin(I['square'][a],list(FAR))
-    m=soft(same&far); A['square'][a]=A['square'][a]*(1-m)+A['quay'][b]*m; m=soft(same&~far); w=np.ones(x1-x0,'float32'); w[-24:]=np.linspace(1,0,24); m=m*w[None,:,None]; A['quay'][b]=A['quay'][b]*(1-m)+A['square'][a]*m
+    A['quay']=align(A['quay'],A['square'],b,a,same.astype('float32')); w=np.ones(x1-x0,'float32'); w[:48]=np.linspace(0,1,48); f=soft(same&far)*w[None,:,None]; mf=A['square'][a]*(1-f)+A['quay'][b]*f
+    w=np.ones(x1-x0,'float32'); w[-32:]=np.linspace(1,0,32); g=soft(same&~far)*w[None,:,None]; mg=A['quay'][b]*(1-g)+A['square'][a]*g; A['square'][a]=np.where((same&far)[...,None],mf,A['square'][a]); A['quay'][b]=np.where((same&far)[...,None],mf,np.where(same[...,None],mg,A['quay'][b]))
 if 'quay' in A and 'bakery' in A:   # 64 像素重叠带渐变
-    q,k=SCENES['quay'],SCENES['bakery']; w=q['x']+q['w']-k['x']; oy=k['y']-q['y']; t=np.linspace(0,1,w)[None,:,None]; t=np.clip((t-.25)*2,0,1); a=(slice(oy,oy+k['h']),slice(q['w']-w,q['w'])); b=(slice(0,k['h']),slice(0,w)); mix=A['quay'][a]*(1-t)+A['bakery'][b]*t; A['quay'][a]=mix; A['bakery'][b]=mix
+    q,k=SCENES['quay'],SCENES['bakery']; w=q['x']+q['w']-k['x']; oy=k['y']-q['y']; hh=min(k['h'],q['h']-oy); a=(slice(oy,oy+hh),slice(q['w']-w,q['w'])); b=(slice(0,hh),slice(0,w)); A['bakery']=align(A['bakery'],A['quay'],b,a,np.ones((hh,w),'float32'),.4); t=np.clip((np.linspace(0,1,w)[None,:,None]-.25)*2,0,1); mix=A['quay'][a]*(1-t)+A['bakery'][b]*t; A['quay'][a]=mix; A['bakery'][b]=mix
 GROUP=lambda t:'far' if t in ('sky','river','far-bank','clock-tower','bridge','boat') else 'ground' if t.endswith('ground') or 'gutter' in t or t=='stairs' else 'sign' if t in('guild-crest','guild-banner','lamp-sign','awning') else 'front' if t in ('house-west','notice-board','lamp-square','lion','fountain','bench','arch','lamp-quay','lamp-trail','guide-post','lamp-guild','yard','lantern-row') else 'building'
 os.makedirs(O+'scenes',exist_ok=True); os.makedirs(O+'layers',exist_ok=True); info={}
 for n,a in A.items():
