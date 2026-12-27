@@ -37,7 +37,8 @@ def river(n,a):   # 河水的大块颜色拉匀，只留波纹和倒影
     if g.sum()<500: return a
     w=cv2.GaussianBlur(g.astype('float32'),(0,0),14)[...,None]+1e-3; low=cv2.GaussianBlur(a*g[...,None],(0,0),14)/w; t=np.array([48,96,178.]); r=a+(t-low)*.65; m=cv2.GaussianBlur(g.astype('float32'),(0,0),.6)[...,None]; return (a*(1-m)+r*m).clip(0,255)
 for n in A: A[n]=river(n,A[n].astype('float32')).astype('float32')
-if 'quay' in A: A['quay']=haze('quay',A['quay'].astype('float32')).astype('float32')
+for n in ('quay','bakery'):
+    if n in A: A[n]=haze(n,A[n].astype('float32')).astype('float32')
 def lane(n,a):   # 小卵石地面：去掉脏斑，蓝压成冷灰，门窗的暖光留着
     import pave; q=SCENES[n]; g=np.isin(I[n],[ids[k] for k in ('lane-ground','quay-ground','lane-river','quay-wall')]); L=cv2.cvtColor(a.astype('float32')/255,cv2.COLOR_RGB2LAB); w=cv2.GaussianBlur(g.astype('float32'),(0,0),22)+1e-3; low=cv2.GaussianBlur(L*g[...,None],(0,0),22)/w[...,None]; hi=L-low
     hi[...,1:]*=.4; hi[...,0]*=.92; low[...,0]=low[...,0]*.68+15; low[...,1]=low[...,1]*.36+1; low[...,2]=np.where(low[...,2]<-16,low[...,2]*.36-2,low[...,2]*.6+1.8); r=cv2.cvtColor((low+hi).astype('float32'),cv2.COLOR_LAB2RGB).clip(0,1)*255; m=cv2.GaussianBlur(g.astype('float32'),(0,0),.7)[...,None]; return a*(1-m)+r*m
@@ -68,6 +69,10 @@ def sky(sc):
 for n in A:   # 天空统一重铺，深色描边留着
     m=SKYL[n].astype('float32'); L=cv2.cvtColor(A[n].astype('float32')/255,cv2.COLOR_RGB2LAB)[...,0]; m*=np.clip((L-45)/15,0,1); A[n]=A[n]*(1-m[...,None])+sky(n)*m[...,None]; A[n][VOID[n]]=sky(n)[VOID[n]]
 SKYM={n:cv2.GaussianBlur((SKYL[n]).astype('float32'),(0,0),.5)[...,None] for n in A}
+p=H+'masks/bakery-roofs.png'
+if os.path.exists(p):   # 对岸新画的烟囱别被当成天空
+    r=np.array(Image.open(p)).astype('float32')/255; k=SCENES['bakery']; big=np.zeros((2200,2700),'float32'); big[k['y']+800:k['y']+800+r.shape[0],k['x']:k['x']+r.shape[1]]=r
+    for n in A: q=SCENES[n]; SKYM[n]=SKYM[n]*(1-big[q['y']+800:q['y']+800+q['h'],q['x']:q['x']+q['w'],None])
 def resky():
     for n in A: d=np.clip((np.abs(A[n]-SK[n]).max(-1)-70)/40,0,1)[...,None]; k=SKYM[n]*(1-d); A[n]=A[n]*(1-k)+SK[n]*k
 SK={n:sky(n) for n in A}

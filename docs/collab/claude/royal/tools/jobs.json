@@ -31,16 +31,6 @@
   "p": "A different character: Nora, a young adventurers guild clerk woman, fluffy orange-brown curly shoulder-length hair, round golden monocle on one eye, quick curious smile, cream high-collar blouse with rolled sleeves stained with black ink at the cuffs, dark teal waistcoat, long brown skirt with an apron pocket full of papers, brown ankle boots, a quill behind her ear, holding up one small sheet of paper in her hand and looking at it, standing, three-quarter front view. No hat, no cloak. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
  },
  {
-  "name": "clerk",
-  "w": 512,
-  "h": 640,
-  "seed": 2,
-  "ref": [
-   "../../pixel/tools/raw/ryan.png"
-  ],
-  "p": "A different character: a busy middle-aged office clerk man of a royal guild, neat short grey hair, thin moustache, navy long coat with gold buttons, white neckcloth, dark trousers and black shoes, carrying a tall stack of rolled documents and bound papers in both arms in front of his chest, hurried serious expression, walking, three-quarter front view. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
- },
- {
   "name": "g_A",
   "w": 528,
   "h": 1136,
@@ -325,5 +315,36 @@
    "风格图/style.png"
   ],
   "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines, colour mood and material detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not add buildings. The street corner of an old timber-framed house: its tall rough stone base wall of grey-violet coursed blocks goes from the dark timber beam at the top straight down to the paving, a plain solid stone wall without doors, windows or timber. At the left a big wooden crate and one round wooden tub. In front small worn grey cobbles, a simple wooden bench and one small round wooden stool. Clear early evening light, bright and readable, soft warm light on the stone, gentle blue-violet shade, no glare, no bloom, no black areas. Every surface is richly textured: wood grain, carved beams, hand-trowelled plaster, weathered clay tiles with varied colours, rough-hewn stone blocks. No moss, no ivy, no dirt blotches, no people, no text, no letters. No barrel."
+ },
+ {
+  "name": "t_bakery_g",
+  "w": 400,
+  "h": 704,
+  "seed": 2,
+  "ref": [
+   "灰模裁块/bakery_g.png",
+   "风格图/style_g.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines, colour mood and material detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not add buildings. An old river embankment of a royal capital seen across the water, every surface richly textured: a row of old narrow town houses with rows of small slate-blue roof tiles, chimneys, wooden shutters, timber beams, window boxes and small amber windows; a paved river promenade; a rough stone embankment wall with iron mooring rings; deep blue river water with fine ripples and warm window reflections; a dark stone quay wall with pale coping; a tall timber-framed bakery with a red-brown clay tile roof and a grey stone chimney at the right. The far bank is slightly bluer and softer than the near things. Clear light blue evening sky. Clear early evening light, bright and readable, soft warm light on the stone, gentle blue-violet shade, no glare, no bloom, no black areas. Every surface is richly textured: wood grain, carved beams, hand-trowelled plaster, weathered clay tiles with varied colours, rough-hewn stone blocks. No moss, no ivy, no dirt blotches, no people, no text, no letters."
+ },
+ {
+  "name": "seam",
+  "w": 1280,
+  "h": 400,
+  "seed": 1,
+  "ref": [
+   "接缝底图/seam_in.png"
+  ],
+  "p": "Repair this pixel art game picture of an old stone street seen from above. There is a visible hard straight line across it where two pictures of paving were glued together. Redraw only the paving stones along that line so the big old grey flagstones at the top run naturally into the smaller grey-violet flagstones at the bottom: staggered irregular stones interlock, joints meet, the colour changes gradually. Keep all paving stones slanted in the same direction, same perspective, same crisp dark joints, same pixel art style, same house wall at the right. No straight line, no kerb, no people, no text."
+ },
+ {
+  "name": "clerk2",
+  "w": 512,
+  "h": 640,
+  "seed": 4,
+  "ref": [
+   "../../pixel/tools/raw/ryan.png"
+  ],
+  "p": "A different character: a busy middle-aged medieval scribe man of a royal guild, neat short grey hair, thin grey moustache, a long floor-length navy blue wool robe with gold trim and wide sleeves, a white ruff collar, a brown leather belt with an ink bottle and a ring of keys, black shoes, hugging a tall stack of rolled parchment scrolls and sealed papers in front of his chest, hurried serious expression, standing still with both feet flat on the ground, three-quarter front view. Not a modern suit. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
  }
 ]

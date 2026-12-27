@@ -28,7 +28,7 @@ def cams(W):
         for key,fl_,e,n,y in Q:
             px,py=P(e,n,y,d); px,py=px-q['x']-2,py-q['y']-22; sh=Image.new('RGBA',v.size); ImageDraw.Draw(sh).ellipse((px-20,py-6,px+20,py+5),fill=(24,16,40,90)); v.alpha_composite(sh); c,ax,ay=W.sprite(key,fl_); t=Image.new('RGBA',v.size); t.paste(c,(round(px-ax),round(py-ay))); v.alpha_composite(t)
         im=W.phone(v); im.save(OUT+f'cam-{k}.png',optimize=True); ph.append(im)
-    st=Image.open(O+'phone/02-门外街角.png').convert('RGB'); L=[('现有街角（第五轮实机）','参照物。店面和石板的方向、人物大小都以它为准。',INK),('A 高位斜俯视 · 地面纵深 0.85','台阶、水沟、绕行路线看得最全。立面被压掉，徽记顶进界面框，屋里看不见纵深；和街角并排，地面像是翘起来。',INK),('推荐 折中 · 地面纵深 0.50','和街角同一坡度。徽记、柱廊、门内大厅、台阶、水沟同屏都在。',GOLD),('B 低位街景 · 地面纵深 0.30','立面最气派。台阶挤成一片，落脚点难分；广场南北走几步画面几乎不动，柱子后面的人容易丢。',INK)]
+    st=Image.open(O+'phone/02-门外街角.png').convert('RGB'); L=[('现有街角（第五轮实机）','参照物。店面和石板的方向、人物大小都以它为准。',INK),('A 高位斜俯视 · 地面纵深 0.85','台阶、水沟、绕行路线看得最全。立面被压掉，徽记顶进界面框，屋里看不见纵深；和街角并排，地面像是翘起来。',INK),('采用 折中 · 地面纵深 0.50','和街角同一坡度。徽记、柱廊、门内大厅、台阶、水沟同屏都在。',GOLD),('B 低位街景 · 地面纵深 0.30','立面最气派。台阶挤成一片，落脚点难分；广场南北走几步画面几乎不动，柱子后面的人容易丢。',INK)]
     w=560; g=44; im=Image.new('RGB',(g+4*(w+g),1690),BG); d=ImageDraw.Draw(im); text(d,(g,36),'同一座公会，同一个人，同一个站位，只改俯角',48); text(d,(g,112),'三张公会图用同一份灰模、同一束光、同一套绘制要求；人高 110 像素、门高、墙高都不变。',24,DIM)
     for i,(p,(a,b,c)) in enumerate(zip([st,ph[0],ph[1],ph[2]],L)):
         x=g+i*(w+g); q=fit(p,w); 

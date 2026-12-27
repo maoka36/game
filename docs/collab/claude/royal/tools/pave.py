@@ -14,8 +14,9 @@ def fill(img,ox,oy,ok,target,kind,tone=None,seed=7):
     for k in np.unique(key[ok]):
         m=key==k
         if m.sum()<w*h*D*.93: continue
-        if ok[m].mean()>.995: good.append((I[m][0],J[m][0],img[m].mean(0)))
+        if ok[m].mean()>.995: good.append((I[m][0],J[m][0],img[m].mean(0),float((lambda q:(q[:,0]-q[:,2]).std()+.35*q.mean(1).std())(img[m]))))
+    lim=np.quantile([g[3] for g in good],.7); good=[g for g in good if g[3]<=lim]   # 花的、脏的石板不拿来重复用
     rng=np.random.default_rng(seed); out=img.copy(); print(kind,'可取的石板',len(good)); mean=np.mean([g[2] for g in good],0)
     for k in np.unique(key[target]):
-        m=(key==k)&target; gi,gj,gm=good[rng.integers(len(good))]; x,y=back(gi,gj,U[m],V[m],kind); xi=np.clip(np.floor(x-ox).astype(int),0,W-1); yi=np.clip(np.floor(y-oy).astype(int),0,H-1); t=img[yi,xi]; g=(tone[m].mean(0) if tone is not None else mean); out[m]=np.clip(t+(g-gm)*.75,0,255)
+        m=(key==k)&target; gi,gj,gm,_=good[rng.integers(len(good))]; x,y=back(gi,gj,U[m],V[m],kind); xi=np.clip(np.floor(x-ox).astype(int),0,W-1); yi=np.clip(np.floor(y-oy).astype(int),0,H-1); t=img[yi,xi]; g=(tone[m].mean(0) if tone is not None else mean); out[m]=np.clip(t+(g-gm)*.75,0,255)
     return out
