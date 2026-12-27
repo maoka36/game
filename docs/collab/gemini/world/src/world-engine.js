@@ -5,7 +5,7 @@
 import { Forge, newSave } from '../../../../../src/sim/state.ts';
 import { WorldSim } from '../../../../../src/sim/world.ts';
 import { WORLD, OUTPOSTS } from '../../../../../src/sim/data.ts';
-import { getWorldState, mutateWorld, recordCash, saveWorldState } from './state.js';
+import { getWorldState, mutateWorld, recordCash, saveWorldState, hasExternalStorageMutation } from './state.js';
 import { addMaterialToBagMut, MATERIAL_NAMES } from './inventory.js';
 import { computeWielderCombatProfile, computeLiveStrikeDamage } from './forge-combat.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
@@ -298,9 +298,9 @@ export class WorldEngine {
     return dirty;
   }
 
-  /** C01/C04: Flush only genuine pending motion state on pagehide/unload (never writes during idle or temp sessions!). */
+  /** C01/C04: Flush only genuine pending motion state on pagehide/unload (never writes during idle, temp sessions, or over external storage writes!). */
   flushPendingSave() {
-    if (!this.motionDirty) return false;
+    if (!this.motionDirty || hasExternalStorageMutation()) return false;
     this.motionDirty = false;
     this.saveAccum = 0;
     return saveWorldState();
@@ -487,7 +487,7 @@ export class WorldEngine {
     this.nearby = this.findNearestInteractable(s);
 
     // Periodic lightweight autosave (~every 0.6s ONLY while moving or live world actor/event is active,
-    // plus one trailing-edge flush when player finishes a joystick move so short walks persist while idle stays 0 writes — R21/77b1393!)
+    // plus one trailing-edge flush immediately when player releases joystick so motionDirty never lingers while idle stays 0 writes — R21/77b1393!)
     const joyMoving = Math.hypot(joyVec.x, joyVec.y) > 0.04;
     if (joyMoving) this.motionDirty = true;
     const activeMotion = joyMoving
@@ -495,17 +495,17 @@ export class WorldEngine {
       || (s.westCart.ropeCut && !s.westCart.cleared)
       || s.bran.state === 'walking'
       || s.lea.state === 'walkingToBridge';
-    if (activeMotion) {
+    if (!joyMoving && this.motionDirty) {
+      this.saveAccum = 0;
+      this.motionDirty = false;
+      if (!hasExternalStorageMutation()) saveWorldState();
+    } else if (activeMotion) {
       this.saveAccum += dt;
       if (this.saveAccum >= 0.6) {
         this.saveAccum = 0;
         this.motionDirty = false;
-        saveWorldState();
+        if (!hasExternalStorageMutation()) saveWorldState();
       }
-    } else if (this.motionDirty) {
-      this.saveAccum = 0;
-      this.motionDirty = false;
-      saveWorldState();
     }
   }
 

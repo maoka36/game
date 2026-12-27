@@ -296,6 +296,7 @@ let persistBlockedReason = null; // null | 'incompatible_version' | 'corrupted_j
 let lastSaveFailed = false;
 let lastSaveError = null;
 let loadNotice = null;
+let lastPersistedRaw = null;
 const listeners = new Set();
 const saveErrorListeners = new Set();
 
@@ -757,6 +758,7 @@ export function loadWorldState() {
     }
     const raw = window.localStorage.getItem(WORLD_STORAGE_KEY);
     storageOk = true;
+    lastPersistedRaw = raw;
     // C01: STRICTLY distinguish missing key (`raw === null`) from empty string `""` or whitespace `" "`!
     if (raw === null) {
       persistBlockedReason = null;
@@ -830,7 +832,9 @@ export function saveWorldState() {
       lastSaveError = 'StorageUnavailable';
       return false;
     }
-    window.localStorage.setItem(WORLD_STORAGE_KEY, JSON.stringify(state));
+    const serialized = JSON.stringify(state);
+    window.localStorage.setItem(WORLD_STORAGE_KEY, serialized);
+    lastPersistedRaw = serialized;
     storageOk = true;
     lastSaveFailed = false;
     lastSaveError = null;
@@ -848,6 +852,15 @@ export function saveWorldState() {
 
 export function getWorldState() {
   return state;
+}
+
+export function hasExternalStorageMutation() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    return window.localStorage.getItem(WORLD_STORAGE_KEY) !== lastPersistedRaw;
+  } catch {
+    return false;
+  }
 }
 
 export function isWorldStorageOk() {
@@ -887,6 +900,7 @@ export function resetWorldOnly() {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.removeItem(WORLD_STORAGE_KEY);
+      lastPersistedRaw = null;
       storageOk = true;
     } else {
       storageOk = false;
