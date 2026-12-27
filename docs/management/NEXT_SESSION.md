@@ -1,5 +1,7 @@
 # 下次从这里继续 · P00 → Codex C01
 
+> **本轮 C01 已完成**　[固定版本和入口](v01/C01.md)。C02 正在复核 24d58a8，C03 在隔离副本验第六、七轮。第一次独立检查有邻怪卷入，后续核实按刷新点计时。集成分支计划用 codex/v01-integration。下方保留出单时点。
+
 **先看[任务与完整启动词](TASK_BOARD.md)。** 本分支 `codex/p00-handoff` 存放接续档案。用户报 19% 后已完成 Gemini 上轮交接和独立包启动检查。下次按用户额度做 C01 与 C02，优先固定验收 24d58a8，不把后续 L 系列开发掺进来。[上轮报告](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/CONTINUITY_PROGRESS.md) · [独立试玩包](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/world-continuity-preview.zip) · [新任务](https://github.com/maoka36/game/blob/1bb2a2db0cbc1278978dc884b80ed8d5d9b23859/docs/collab/p00/GEMINI.md)
 
 ## Grok 独立研究

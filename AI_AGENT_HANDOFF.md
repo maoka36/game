@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+> [C01 核对结果](docs/management/v01/C01.md) · [恢复入口](docs/management/NEXT_SESSION.md)。当前进行 C02/C03 分线测试。
+
 > **当前入口 · P00**　[接续档案](docs/management/NEXT_SESSION.md) · [任务和启动词](docs/management/TASK_BOARD.md)。此分支仅管理进度。下方旧任务属于出单快照。
 
 

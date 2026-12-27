@@ -1,0 +1,42 @@
+[
+  {
+    "id": "x",
+    "branch": "grok/forge-balance",
+    "sha": "bb5b752244cbd1d4407e28f408f0df6125016cb1"
+  },
+  {
+    "id": "a8",
+    "branch": "claude/a08-market-street",
+    "sha": "d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850"
+  },
+  {
+    "id": "m",
+    "branch": "codex/p00-handoff",
+    "sha": "4c7bb241f2000bd32ae4cce595eca7010d13c9ed"
+  },
+  {
+    "id": "a6",
+    "branch": "claude/art-direction",
+    "sha": "eee038a59496d6ee317d0e01722aa970c7702139"
+  },
+  {
+    "id": "a7",
+    "branch": "claude/p00-guild-halls",
+    "sha": "aca6bdedd8a01bb82e379f32be2c641695e9e319"
+  },
+  {
+    "id": "l",
+    "branch": "gemini/p00-city-life",
+    "sha": "e376475e72a51897cc03765e6cc2ee021fb2dbb1"
+  },
+  {
+    "id": "c16",
+    "branch": "gemini/world-continuity",
+    "sha": "24d58a8de96c93366249ab941bce0687c528e125"
+  },
+  {
+    "id": "root",
+    "branch": "main",
+    "sha": "aca926a6c29a5bf38088f3434a3fa1e1f11d1140"
+  }
+]
