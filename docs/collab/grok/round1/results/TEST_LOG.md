@@ -46,3 +46,5 @@ baseline_exit:0
 | X04 | `27619ab1ac5bec1136465a8e58b43a8060f09550` |
 | X05 | `14d8d763e2e776b96bd0a708291d5eb9e8174ee2` |
 | X06 与报告 | `0ed3b40daae51fd08cc10256af718187701944a6` |
+| SHA 登记 | `80ea93d34eef6335d676366ac4539e2bc57194c8` |
+| 最终远端 | 以 `git rev-parse origin/grok/forge-balance` 为准，本页随后补记 |
