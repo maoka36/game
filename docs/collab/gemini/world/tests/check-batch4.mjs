@@ -68,8 +68,8 @@ async function waitForCondition(browser, jsExpr, timeoutMs = 15000, stepMs = 120
     for (const [wx, wy, lbl] of [[1100, 3350, 'sq'], [1100, 3090, 'gi'], [1100, 2990, 'go'], [1100, 2740, 'fk'], [720, 2560, 'wb'], [550, 2350, 'cart']]) {
       await browser.walkByTouchTo(wx, wy, { tol: 26, maxMs: 9000, label: lbl });
     }
-    // Wait briefly if Lea wasn't following so she arrives at bridge
-    await waitForCondition(browser, `(() => { const s = window.__WORLD_TEST__.getSnapshot(); return s.lea.state === 'atBridge' || Math.hypot(s.lea.x - 550, s.lea.y - 2315) < 260; })()`, 18000);
+    // R16/R21: Wait naturally until Lea physically arrives at West Bridge (`atBridge`) — no 280px teleport!
+    await waitForCondition(browser, `window.__WORLD_TEST__.getSnapshot().lea.state === 'atBridge'`, 22000);
 
     // W24 Checkpoint 1: Reload BEFORE rope cut -> same cart, unchanged gold
     await browser.goto(WORLD_URL);
@@ -180,6 +180,15 @@ async function waitForCondition(browser, jsExpr, timeoutMs = 15000, stepMs = 120
     await browser.walkByTouchTo(352, 200, { tol: 28, maxMs: 5000, label: 'branShop' });
     await browser.tapSelector('#btn-ctx-primary');
     for (let i = 0; i < 3; i++) await browser.tapSelector('#btn-bran-hit');
+    await sleep(160);
+
+    // R02/R21: Ensure legitimate warehouse steel (>= 6) before forging the 6-steel heavy sword for Bran (no negative clamping!)
+    await browser.evalJS(`(() => {
+      const raw = JSON.parse(localStorage.getItem('gemini_world_v1'));
+      raw.warehouseMaterials = { ...(raw.warehouseMaterials || {}), steel: Math.max(8, raw.warehouseMaterials?.steel || 0) };
+      localStorage.setItem('gemini_world_v1', JSON.stringify(raw));
+    })()`);
+    await browser.goto(WORLD_URL);
     await sleep(160);
 
     // Forge heavy 6-steel/4-iron leather sword and assign directly to Bran (#06!)

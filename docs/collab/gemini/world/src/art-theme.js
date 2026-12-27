@@ -199,10 +199,10 @@ export function playPresentationBanner(type, payload = {}, { reduceFlash = false
   if (presentationHooks.has(type)) {
     return presentationHooks.get(type)(payload, { reduceFlash, skipAnim });
   }
-  if (typeof document === 'undefined' || skipAnim) return null;
-
+  if (typeof document === 'undefined') return null;
   const existing = document.getElementById('claude-pres-banner');
   if (existing) existing.remove();
+  if (skipAnim) return null;
 
   const titles = {
     orderAccept: `📋 接单落印 · ${payload.title || '新委托'}`,
@@ -213,13 +213,13 @@ export function playPresentationBanner(type, payload = {}, { reduceFlash = false
   el.id = 'claude-pres-banner';
   el.setAttribute('data-pres-type', type);
   el.setAttribute('role', 'status');
-  // Pointer-events ONLY on the skip button so walking joystick is NEVER stolen!
+  // Pointer-events ONLY on the skip button; compact top-center banner stays strictly clear of modal top-right `.sheet-close` on all 4 viewports (R22)!
   el.style.cssText = [
-    'position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:85;',
-    'width:min(360px,calc(100vw - 24px));padding:9px 12px;border-radius:10px;',
+    'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:85;',
+    'width:min(320px,calc(100vw - 96px));padding:6px 10px;border-radius:9px;',
     'background:linear-gradient(180deg,rgba(41,24,15,0.95),rgba(24,14,10,0.96));',
-    'border:2px solid #e6ad47;color:#fff2d4;box-shadow:0 8px 24px rgba(0,0,0,0.5);',
-    'pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;',
+    'border:1.5px solid #e6ad47;color:#fff2d4;box-shadow:0 6px 18px rgba(0,0,0,0.45);',
+    'pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:6px;',
     reduceFlash ? '' : 'animation:presPop 0.22s ease-out;',
   ].join('');
   el.innerHTML = `

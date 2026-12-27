@@ -78,9 +78,10 @@ const report = {
       return { gold: s.gold, ledgerLen: s.ledger.length, swShelfPrefOwner: s.items['sw-shelf-pref'].owner, materials: s.materials };
     })()`);
 
-    // Sell sw-shelf-pref (+138g) & authorize apprentice shift (-1 steel, -4 iron)
+    // Take White Feather slip (teaches standard_steel_sword for Finn's R08 mastery gate), sell sw-shelf-pref (+138g) & authorize apprentice shift (-1 steel, -4 iron)
     await browser.walkByTouchTo(310, 168, { tol: 26, maxMs: 5000, label: 'w43Counter' });
     await browser.tapSelector('#btn-ctx-primary');
+    await browser.tapSelector('#cnt-take-slip');
     await browser.tapSelector('[data-pick-item="sw-shelf-pref"]');
     await browser.tapSelector('#cnt-open-confirm');
     await browser.tapSelector('#cnt-do-deliver');

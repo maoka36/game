@@ -130,7 +130,7 @@ const report = {
       }
       return { version: H.version, cssVar, hasSwallow, results };
     })()`);
-    assert.equal(hooksCheck.version, '1.0');
+    assert.equal(hooksCheck.version, '1.1');
     assert.equal(hooksCheck.cssVar, '#f0d8a8', 'F31: Claude theme CSS variable updated cleanly');
     assert.equal(hooksCheck.hasSwallow, true, 'F31: swallow_return renderer registered');
     for (const r of hooksCheck.results) {

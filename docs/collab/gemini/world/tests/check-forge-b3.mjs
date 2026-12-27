@@ -91,6 +91,7 @@ try {
     raw.location = { area: 'overworld', x: 1520, y: 2660, facing: 1, overworldPos: { x: 1520, y: 2660 }, lastReturnDoor: 'shopDoor' };
     raw.village.windmillFixed = true;
     raw.village.miraSigned = true;
+    raw.warehouseMaterials = { ...(raw.warehouseMaterials || {}), copper: 0, steel: 10, mithril: 3, gold: 2 };
     raw.materials.copper = 0;
     raw.materials.steel = 10;
     raw.materials.mithril = 3;

@@ -49,25 +49,27 @@ try {
   await browser.tapSelector('#btn-ctx-primary');
   await sleep(120);
 
-  // W15: Test unformed light sword (finish immediately without hammering!) -> verify `unformed` at counter!
+  // W15 & R02/R21: 0-hit unformed blank MUST be blocked from stamping at anvil (no unformed counter item created!)
+  // (Pure `evaluateFeatherOrder` unit test above already verifies `formed:false` -> `reason:'unformed'` vs `tooHeavy`!)
   await browser.tapSelector('#wf-start');
   await sleep(80);
   await browser.screenshot(join(__dir, '..', 'evidence', 'b3-forge-anvil.png'));
   await browser.tapSelector('#wf-finish');
-  await browser.tapSelector('#wf-do-stamp');
-  // Test 5-grade showcase reel click (grade 4) -> MUST NOT mutate real item's grade (0)!
-  await browser.tapSelector('[data-reel-g="4"]');
-  await browser.tapSelector('#wf-keep-rack');
-  await sleep(140);
+  assert.equal(await browser.evalJS(`document.getElementById('wf-do-stamp')?.disabled === true`), true, 'R02: Unformed 0-hit blank cannot be stamped into a sellable sword');
+  await browser.tapSelector('#wf-back-anvil');
+  await browser.tapSelector('#wf-anvil-abandon');
+  await sleep(100);
 
-  let snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
-  assert.ok(Math.hypot(snap.x - preAnvil.x, snap.y - preAnvil.y) < 3, 'Exiting forge keeps player beside anvil');
-  const unformedSword = Object.values(snap.items).find((x) => x.itemId.startsWith('sw-forged-'));
-  assert.equal(unformedSword.formed, false);
-  assert.equal(unformedSword.grade, 0, 'Showcase reel MUST NOT mutate real item grade');
-  assert.equal(unformedSword.makerMark, '莱恩·燕羽炉印', 'Original makerMark frozen at forge time');
-
-  // W14/W16: Forge a formed wood-handle light sword as 莱恩 (hammering all 3 segments + reheat + correct), then simulate smith swap to 艾拉 via storage fixture (no player swap menu) and deliver!
+  // W14/W16: Forge a formed wood-handle 2-steel 8-iron light sword as 莱恩, verify 5-grade showcase reel does NOT mutate real grade,
+  // then swap smith to 艾拉 via storage fixture (no player swap menu) and deliver!
+  await browser.evalJS(`(() => {
+    const raw = JSON.parse(localStorage.getItem('gemini_world_v1'));
+    raw.forge.firstIronDone = true;
+    localStorage.setItem('gemini_world_v1', JSON.stringify(raw));
+  })()`);
+  await browser.goto(WORLD_URL);
+  await sleep(160);
+  await browser.walkByTouchTo(198, 146, { tol: 24, maxMs: 5000, label: 'shopAnvilFormed' });
   await browser.tapSelector('#btn-ctx-primary');
   await browser.tapSelector('[data-wb="light"]');
   await browser.tapSelector('[data-wh="wood"]');
@@ -82,30 +84,32 @@ try {
   await browser.tapSelector('#wf-correct');
   await browser.tapSelector('#wf-finish');
   await browser.tapSelector('#wf-do-stamp');
+  // Test 5-grade showcase reel click (grade 4) -> MUST NOT mutate real item's grade!
+  const realGradeBeforeReel = await browser.evalJS(`Object.values(window.__WORLD_TEST__.getSnapshot().items).find(x => x.itemId.startsWith('sw-forged-'))?.grade`);
+  await browser.tapSelector('[data-reel-g="4"]');
   await browser.tapSelector('#wf-keep-rack');
-  await sleep(120);
-  snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
+  await sleep(140);
+
+  let snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
+  assert.ok(Math.hypot(snap.x - preAnvil.x, snap.y - preAnvil.y) < 3, 'Exiting forge keeps player beside anvil');
   const ryanForgedLight = Object.values(snap.items).find((x) => x.itemId.startsWith('sw-forged-') && x.formed === true);
   assert.ok(ryanForgedLight && ryanForgedLight.weight === 12 && ryanForgedLight.steel === 2, 'Hand-forged formed light sword created');
-  assert.equal(ryanForgedLight.makerMark, '莱恩·燕羽炉印');
+  assert.equal(ryanForgedLight.grade, realGradeBeforeReel, 'Showcase reel MUST NOT mutate real item grade');
+  assert.equal(ryanForgedLight.makerMark, '莱恩·燕羽炉印', 'Original makerMark frozen at forge time');
 
-  // Fixture-only smith change (莱恩 -> 艾拉) and reload to verify W16 immutable makerMark
+  // Fixture-only smith change (莱恩 -> 艾拉) + legitimate warehouse steel prep (for W18 6-steel heavy sword per R02/R21!)
   await browser.evalJS(`(() => {
     const raw = JSON.parse(localStorage.getItem('gemini_world_v1'));
     raw.smith = { ...raw.smith, smithId: 'smith-1', gender: 1, name: '艾拉', makerMark: '燕羽炉印' };
+    raw.warehouseMaterials = { ...(raw.warehouseMaterials || {}), iron: Math.max(10, raw.warehouseMaterials?.iron || 0), steel: Math.max(8, raw.warehouseMaterials?.steel || 0) };
     localStorage.setItem('gemini_world_v1', JSON.stringify(raw));
   })()`);
   await browser.goto(WORLD_URL);
   await sleep(180);
 
-  // Walk to counter (314, 158) -> select unformed sword -> confirm reason is `unformed` (NOT tooHeavy) & 0 gold!
+  // Walk to counter (314, 158) -> test cancel preserves stock & gold, then deliver Ryan's hand-forged wood light sword (126 gold) as Ella with rapid double-tap -> pays ONCE and keeps 莱恩·燕羽炉印!
   await browser.walkByTouchTo(310, 168, { tol: 26, maxMs: 5000, label: 'shopCounter' });
   await browser.tapSelector('#btn-ctx-primary');
-  await browser.tapSelector(`[data-pick-item="${unformedSword.itemId}"]`);
-  assert.equal(await browser.evalJS(`document.querySelector('[data-cnt-reason]')?.getAttribute('data-cnt-reason')`), 'unformed', 'Counter shows unformed reason for unshaped light sword');
-  assert.equal(await browser.evalJS(`document.querySelector('[data-cnt-total]')?.getAttribute('data-cnt-total')`), '0');
-
-  // Test cancel preserves stock & gold, then deliver Ryan's hand-forged wood light sword (126 gold) as Ella with rapid double-tap -> pays ONCE and keeps 莱恩·燕羽炉印!
   await browser.tapSelector(`[data-pick-item="${ryanForgedLight.itemId}"]`);
   await browser.tapSelector('#cnt-open-confirm');
   await browser.tapSelector('#cnt-cancel-confirm');
@@ -130,12 +134,17 @@ try {
   snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
   assert.equal(snap.gold, 206, 'Reload keeps exact 206 gold without duplicate payment');
 
-  // W18: Forge heavy 6-steel/4-iron leather sword as Ella -> assign to Bran -> verify Bran carries THAT EXACT itemId/handle/makerMark!
+  // W18: Forge heavy 6-steel/4-iron leather sword as Ella (hammered to formed>=65%!) -> assign to Bran -> verify Bran carries THAT EXACT itemId/handle/makerMark!
   await browser.walkByTouchTo(198, 146, { tol: 24, maxMs: 5000, label: 'anvilHeavy' });
   await browser.tapSelector('#btn-ctx-primary');
   await browser.tapSelector('[data-wb="heavy"]');
   await browser.tapSelector('[data-wh="leather"]');
   await browser.tapSelector('#wf-start');
+  for (let k = 0; k < 3; k++) {
+    await browser.tapSelector('[data-seg="0"]');
+    await browser.tapSelector('[data-seg="1"]');
+    await browser.tapSelector('[data-seg="2"]');
+  }
   await browser.tapSelector('#wf-correct');
   await browser.tapSelector('#wf-correct');
   await browser.tapSelector('#wf-finish');
