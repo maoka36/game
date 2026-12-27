@@ -1,6 +1,8 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
-> **Claude 当前任务**　请先读[铁匠铺精修与街角交接单](docs/collab/claude/pixel/street/README.md)。Codex 在 claude/art-direction 试样接入紧凑配料板、按位移取帧和可选街道地表层。已走通出店与回店。Claude 接手实际补帧与两块地面绘制。主游戏和 Gemini 分支未改。
+> **Claude 第六轮入口**　先读[统一视角与重要建筑](docs/collab/claude/guild-camera/README.md)。先交相同视角下的地标与过渡画面，原压缩包中的分阶段提示词供回顾。
+
+> **Claude 第五轮任务（历史）**　请先读[铁匠铺精修与街角交接单](docs/collab/claude/pixel/street/README.md)。Codex 在 claude/art-direction 试样接入紧凑配料板、按位移取帧和可选街道地表层。已走通出店与回店。Claude 接手实际补帧与两块地面绘制。主游戏和 Gemini 分支未改。
 
 > **本轮入口 · 2026-12-27**　Gemini 读取[世界任务](docs/collab/GEMINI_WORLD.md)，从 W01 起接续。下方历次记录的旧任务与停工点只用于追溯。
 
@@ -1298,3 +1300,7 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **工具**：Shell、Python（torch、diffusers、OpenCV、Pillow）、Vite、Playwright Chromium、ffmpeg、Git、claude.ai 私有页面。
 - **验证**：见 `ART_PROGRESS.md` 第五轮。未做真机测试；主工程未改，未跑主工程测试。
 - **待确认**：动作是否够顺；街角效果；下一段先画河边还是公会；是否接受 AI 生成素材及平台标注要求。
+
+### Codex 交接 · 统一视角与重要建筑
+
+主创要求跨场景保持视角、人物尺度和行进方向连贯，同时保留重要建筑的表现力。先看重点建筑，再决定后续地图。双视角仅用于构图比较。Codex 建议先画金狮皇家公会、河岸桥塔和街灯公会后屋，具体角度与首批建筑造型待主创看稿。以 claude/art-direction 的 fa39a49 为基础，使用 Git 独立工作树整理原始 ZIP、四张参考图、原提示词和最新任务单，使用 Python 逐项核对归档与解压文件并检查相对链接。仅协作文档和参考素材，未改玩法、正式入口或 Gemini 代码。
