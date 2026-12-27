@@ -1,0 +1,700 @@
+{
+  "version": "grok-round1-x01-x06-v1",
+  "uniqueRecipes": 43758,
+  "expectedUnique": 43758,
+  "permWeighted": 3486784401,
+  "expectedPerm": 3486784401,
+  "floatMismatch": 0,
+  "orderInvariant": true,
+  "startInventoryFeasible": 5,
+  "stage1": 11,
+  "stage2": 3003,
+  "colMin": {
+    "iron": 0,
+    "steel": 0,
+    "copper": 0,
+    "silver": 0,
+    "gold": 0,
+    "mithril": 0,
+    "redCopperSteel": 0,
+    "featherSteel": 0,
+    "goldGleamSteel": 0
+  },
+  "colMax": {
+    "iron": 10,
+    "steel": 10,
+    "copper": 10,
+    "silver": 10,
+    "gold": 10,
+    "mithril": 10,
+    "redCopperSteel": 10,
+    "featherSteel": 10,
+    "goldGleamSteel": 10
+  },
+  "orders": [
+    {
+      "order": "whiteFeather",
+      "title": "白羽游侠单 · 西桥护运",
+      "buyer": "莉雅",
+      "wielder": "莉雅",
+      "collectionOnly": false,
+      "preferredHandle": "leather",
+      "depositGold": 0,
+      "unlimited": {
+        "qualified": 936,
+        "reasons": {
+          "tooHeavy": 41390,
+          "needSteel": 1432
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 41390
+      },
+      "startInventory": {
+        "qualified": 1,
+        "reasons": {
+          "tooHeavy": 2,
+          "needSteel": 2
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 2
+      },
+      "stage1": {
+        "qualified": 1,
+        "reasons": {
+          "tooHeavy": 8,
+          "needSteel": 2
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 8
+      },
+      "stage2": {
+        "qualified": 1,
+        "reasons": {
+          "tooHeavy": 2972,
+          "needSteel": 30
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 2972
+      },
+      "cheapest": {
+        "key": "8-2-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "steelEquiv": 2,
+        "repair": 12
+      },
+      "cheapestGross": 138,
+      "cheapestMaterialDelta": 54,
+      "note": "合同额是交货收入，净利润还要扣材料成本。"
+    },
+    {
+      "order": "heavyBreaker",
+      "title": "破壳重剑单 · 护车冲量",
+      "buyer": "布兰",
+      "wielder": "布兰",
+      "collectionOnly": false,
+      "preferredHandle": "leather",
+      "depositGold": 0,
+      "unlimited": {
+        "qualified": 1481,
+        "reasons": {
+          "tooHeavy": 13975,
+          "needSteel": 21420,
+          "tooLight": 6882
+        },
+        "mainReason": "needSteel",
+        "mainCount": 21420
+      },
+      "startInventory": {
+        "qualified": 1,
+        "reasons": {
+          "tooLight": 4
+        },
+        "mainReason": "tooLight",
+        "mainCount": 4
+      },
+      "stage1": {
+        "qualified": 5,
+        "reasons": {
+          "tooHeavy": 2,
+          "tooLight": 4
+        },
+        "mainReason": "tooLight",
+        "mainCount": 4
+      },
+      "stage2": {
+        "qualified": 177,
+        "reasons": {
+          "tooHeavy": 1378,
+          "needSteel": 1277,
+          "tooLight": 171
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 1378
+      },
+      "cheapest": {
+        "key": "6-4-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24,
+        "cost": 108,
+        "steelEquiv": 4,
+        "repair": 14
+      },
+      "cheapestGross": 184,
+      "cheapestMaterialDelta": 76,
+      "note": "合同额是交货收入，净利润还要扣材料成本。"
+    },
+    {
+      "order": "goldCollector",
+      "title": "神殿仪剑单 · 纯金收藏",
+      "buyer": "典仪官·塞文",
+      "wielder": "晨曦仪典司（仪典陈列）",
+      "collectionOnly": true,
+      "preferredHandle": "leather",
+      "depositGold": 0,
+      "unlimited": {
+        "qualified": 1,
+        "reasons": {
+          "needPureGold": 43757
+        },
+        "mainReason": "needPureGold",
+        "mainCount": 43757
+      },
+      "startInventory": {
+        "qualified": 0,
+        "reasons": {
+          "needPureGold": 5
+        },
+        "mainReason": "needPureGold",
+        "mainCount": 5
+      },
+      "stage1": {
+        "qualified": 0,
+        "reasons": {
+          "needPureGold": 11
+        },
+        "mainReason": "needPureGold",
+        "mainCount": 11
+      },
+      "stage2": {
+        "qualified": 1,
+        "reasons": {
+          "needPureGold": 3002
+        },
+        "mainReason": "needPureGold",
+        "mainCount": 3002
+      },
+      "cheapest": {
+        "key": "0-0-0-0-10-0-0-0-0",
+        "counts": {
+          "gold": 10
+        },
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10,
+        "cost": 450,
+        "steelEquiv": 0,
+        "repair": 45
+      },
+      "cheapestGross": 580,
+      "cheapestMaterialDelta": 130,
+      "note": "合同额是交货收入，净利润还要扣材料成本。"
+    },
+    {
+      "order": "smallGuildBatch",
+      "title": "小公会巡防单 · 耐用铁钢剑",
+      "buyer": "巡防队长·哈克",
+      "wielder": "艾琳（城防巡防）",
+      "collectionOnly": false,
+      "preferredHandle": "wood",
+      "depositGold": 0,
+      "unlimited": {
+        "qualified": 10365,
+        "reasons": {
+          "tooHeavy": 31625,
+          "tooLight": 166,
+          "needSteel": 1602
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 31625
+      },
+      "startInventory": {
+        "qualified": 4,
+        "reasons": {
+          "needSteel": 1
+        },
+        "mainReason": "needSteel",
+        "mainCount": 1
+      },
+      "stage1": {
+        "qualified": 5,
+        "reasons": {
+          "tooHeavy": 5,
+          "needSteel": 1
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 5
+      },
+      "stage2": {
+        "qualified": 271,
+        "reasons": {
+          "tooHeavy": 2571,
+          "needSteel": 161
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 2571
+      },
+      "cheapest": {
+        "key": "9-1-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 9,
+          "steel": 1
+        },
+        "weight": 11,
+        "sharpness": 22,
+        "toughness": 21,
+        "cost": 72,
+        "steelEquiv": 1,
+        "repair": 10
+      },
+      "cheapestGross": 108,
+      "cheapestMaterialDelta": 36,
+      "note": "合同额是交货收入，净利润还要扣材料成本。"
+    },
+    {
+      "order": "smallGuildDeposit",
+      "title": "互助会订金续单 · 精钢护卫剑",
+      "buyer": "巡防队长·哈克",
+      "wielder": "艾琳（城防巡防）",
+      "collectionOnly": false,
+      "preferredHandle": "leather",
+      "depositGold": 35,
+      "unlimited": {
+        "qualified": 7911,
+        "reasons": {
+          "tooHeavy": 31625,
+          "tooLight": 427,
+          "needSteel": 3795
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 31625
+      },
+      "startInventory": {
+        "qualified": 3,
+        "reasons": {
+          "needSteel": 2
+        },
+        "mainReason": "needSteel",
+        "mainCount": 2
+      },
+      "stage1": {
+        "qualified": 4,
+        "reasons": {
+          "tooHeavy": 5,
+          "needSteel": 2
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 5
+      },
+      "stage2": {
+        "qualified": 142,
+        "reasons": {
+          "tooHeavy": 2571,
+          "needSteel": 290
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 2571
+      },
+      "cheapest": {
+        "key": "8-2-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "steelEquiv": 2,
+        "repair": 12
+      },
+      "cheapestGross": 144,
+      "cheapestMaterialDelta": 60,
+      "note": "订金 35 只是预收现金流，交货时抵扣，不把合同总额再加一次订金。"
+    },
+    {
+      "order": "bigGuildCoop",
+      "title": "大公会合作试单 · 护路钢刃",
+      "buyer": "司事·奥德里克",
+      "wielder": "商路护卫队",
+      "collectionOnly": false,
+      "preferredHandle": "leather",
+      "depositGold": 0,
+      "unlimited": {
+        "qualified": 4410,
+        "reasons": {
+          "tooHeavy": 31625,
+          "tooLight": 979,
+          "needSteel": 6744
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 31625
+      },
+      "startInventory": {
+        "qualified": 2,
+        "reasons": {
+          "needSteel": 2,
+          "tooLight": 1
+        },
+        "mainReason": "needSteel",
+        "mainCount": 2
+      },
+      "stage1": {
+        "qualified": 3,
+        "reasons": {
+          "tooHeavy": 5,
+          "needSteel": 2,
+          "tooLight": 1
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 5
+      },
+      "stage2": {
+        "qualified": 60,
+        "reasons": {
+          "tooHeavy": 2571,
+          "needSteel": 368,
+          "tooLight": 4
+        },
+        "mainReason": "tooHeavy",
+        "mainCount": 2571
+      },
+      "cheapest": {
+        "key": "7-3-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 7,
+          "steel": 3
+        },
+        "weight": 13,
+        "sharpness": 26,
+        "toughness": 23,
+        "cost": 96,
+        "steelEquiv": 3,
+        "repair": 13
+      },
+      "cheapestGross": 208,
+      "cheapestMaterialDelta": 112,
+      "note": "合同额是交货收入，净利润还要扣材料成本。"
+    }
+  ],
+  "recommendations": {
+    "lea_feather": {
+      "solvable": true,
+      "pool": 936,
+      "economy": {
+        "key": "8-2-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "steelEquiv": 2,
+        "repair": 12
+      },
+      "safe": {
+        "key": "4-2-2-0-0-2-0-0-0",
+        "counts": {
+          "iron": 4,
+          "steel": 2,
+          "copper": 2,
+          "mithril": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 24,
+        "cost": 156,
+        "steelEquiv": 2,
+        "repair": 14
+      },
+      "performance": {
+        "key": "0-0-0-0-0-3-0-7-0",
+        "counts": {
+          "mithril": 3,
+          "featherSteel": 7
+        },
+        "weight": 12,
+        "sharpness": 34.69,
+        "toughness": 19.31,
+        "cost": 286.69,
+        "steelEquiv": 4.67,
+        "repair": 30
+      },
+      "distinct": 3,
+      "failExample": {
+        "key": "0-10-0-0-0-0-0-0-0",
+        "reason": "tooHeavy",
+        "weight": 20
+      },
+      "minReplace": "若要从经济方案改到性能方案，按计数差替换材料，而不是重开十格。"
+    },
+    "eileen_patrol": {
+      "solvable": true,
+      "pool": 9825,
+      "economy": {
+        "key": "9-1-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 9,
+          "steel": 1
+        },
+        "weight": 11,
+        "sharpness": 22,
+        "toughness": 21,
+        "cost": 72,
+        "steelEquiv": 1,
+        "repair": 10
+      },
+      "safe": {
+        "key": "4-2-3-0-0-0-1-0-0",
+        "counts": {
+          "iron": 4,
+          "steel": 2,
+          "copper": 3,
+          "redCopperSteel": 1
+        },
+        "weight": 14.38,
+        "sharpness": 22.25,
+        "toughness": 28,
+        "cost": 106,
+        "steelEquiv": 2.75,
+        "repair": 10
+      },
+      "performance": {
+        "key": "0-0-0-0-0-0-0-10-0",
+        "counts": {
+          "featherSteel": 10
+        },
+        "weight": 15,
+        "sharpness": 36.7,
+        "toughness": 23.3,
+        "cost": 246.7,
+        "steelEquiv": 6.67,
+        "repair": 26
+      },
+      "distinct": 3,
+      "failExample": {
+        "key": "0-10-0-0-0-0-0-0-0",
+        "reason": "tooHeavy",
+        "weight": 20
+      },
+      "minReplace": "若要从经济方案改到性能方案，按计数差替换材料，而不是重开十格。"
+    },
+    "bran_heavy": {
+      "solvable": true,
+      "pool": 1481,
+      "economy": {
+        "key": "6-4-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24,
+        "cost": 108,
+        "steelEquiv": 4,
+        "repair": 14
+      },
+      "safe": {
+        "key": "0-4-6-0-0-0-0-0-0",
+        "counts": {
+          "steel": 4,
+          "copper": 6
+        },
+        "weight": 17,
+        "sharpness": 22,
+        "toughness": 30,
+        "cost": 132,
+        "steelEquiv": 4,
+        "repair": 16
+      },
+      "performance": {
+        "key": "0-6-0-0-0-0-0-4-0",
+        "counts": {
+          "steel": 6,
+          "featherSteel": 4
+        },
+        "weight": 18,
+        "sharpness": 38.68,
+        "toughness": 27.32,
+        "cost": 206.68,
+        "steelEquiv": 8.67,
+        "repair": 23
+      },
+      "distinct": 3,
+      "failExample": {
+        "key": "0-10-0-0-0-0-0-0-0",
+        "reason": "tooHeavy",
+        "weight": 20
+      },
+      "minReplace": "若要从经济方案改到性能方案，按计数差替换材料，而不是重开十格。"
+    },
+    "gold_collect": {
+      "solvable": true,
+      "pool": 1,
+      "economy": {
+        "key": "0-0-0-0-10-0-0-0-0",
+        "counts": {
+          "gold": 10
+        },
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10,
+        "cost": 450,
+        "steelEquiv": 0,
+        "repair": 45
+      },
+      "safe": {
+        "key": "0-0-0-0-10-0-0-0-0",
+        "counts": {
+          "gold": 10
+        },
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10,
+        "cost": 450,
+        "steelEquiv": 0,
+        "repair": 45
+      },
+      "performance": {
+        "key": "0-0-0-0-10-0-0-0-0",
+        "counts": {
+          "gold": 10
+        },
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10,
+        "cost": 450,
+        "steelEquiv": 0,
+        "repair": 45
+      },
+      "distinct": 1,
+      "failExample": {
+        "key": "0-10-0-0-0-0-0-0-0",
+        "reason": "needPureGold",
+        "weight": 20
+      },
+      "minReplace": "三套若重合，说明该用途约束已经把选择压成一条窄带。"
+    },
+    "start_stock_lea": {
+      "solvable": true,
+      "pool": 1,
+      "economy": {
+        "key": "8-2-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "steelEquiv": 2,
+        "repair": 12
+      },
+      "safe": {
+        "key": "8-2-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "steelEquiv": 2,
+        "repair": 12
+      },
+      "performance": {
+        "key": "8-2-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "steelEquiv": 2,
+        "repair": 12
+      },
+      "distinct": 1,
+      "failExample": {
+        "key": "0-10-0-0-0-0-0-0-0",
+        "reason": "tooHeavy",
+        "weight": 20
+      },
+      "minReplace": "三套若重合，说明该用途约束已经把选择压成一条窄带。"
+    },
+    "lin_self": {
+      "solvable": true,
+      "pool": 5,
+      "economy": {
+        "key": "10-0-0-0-0-0-0-0-0",
+        "counts": {
+          "iron": 10
+        },
+        "weight": 10,
+        "sharpness": 20,
+        "toughness": 20,
+        "cost": 60,
+        "steelEquiv": 0,
+        "repair": 9
+      },
+      "safe": {
+        "key": "8-0-0-0-0-1-0-1-0",
+        "counts": {
+          "iron": 8,
+          "mithril": 1,
+          "featherSteel": 1
+        },
+        "weight": 10,
+        "sharpness": 22.67,
+        "toughness": 19.33,
+        "cost": 110.67,
+        "steelEquiv": 0.67,
+        "repair": 14
+      },
+      "performance": {
+        "key": "9-0-0-0-0-1-0-0-0",
+        "counts": {
+          "iron": 9,
+          "mithril": 1
+        },
+        "weight": 9.5,
+        "sharpness": 21,
+        "toughness": 19,
+        "cost": 92,
+        "steelEquiv": 0,
+        "repair": 12
+      },
+      "distinct": 3,
+      "failExample": null,
+      "minReplace": "若要从经济方案改到性能方案，按计数差替换材料，而不是重开十格。"
+    }
+  },
+  "elapsedMs": 1618
+}
