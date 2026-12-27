@@ -16,6 +16,7 @@ import { drawWeaponUnifiedCanvas } from './art-theme.js';
 import { getWorldState } from './state.js';
 import { INTERIORS } from './interiors.js';
 import { defaultSceneManager } from './scene-registry.js';
+import { queryGuildRoomDisplays } from './city-life-facts.js';
 
 /** R15: Draws any character's weapon via `drawWeaponUnifiedCanvas` locked strictly to `getPoseRig` hand pivot! */
 function drawUnifiedActorWeaponOverlay(ctx, { x, y, scale, facing, pose, t, weapon, scaleMul = 0.92 }) {
@@ -328,13 +329,15 @@ export class WorldRenderer {
     ctx.save();
     ctx.translate(-ox, -oy);
 
-    // 1.5) C06/C07/C08: On-demand visible Dawn Capital scene segments ground pass (custom plugin or built-in placeholder!)
+    // 1.5) C06/C07/C08 & L03: On-demand visible Dawn Capital scene segments ground pass (custom plugin or built-in placeholder!)
+    const roomDisplays = queryGuildRoomDisplays(s);
     const sceneStateSummary = {
       reduceFlash: Boolean(s.settings?.reduceFlash),
       signboardHung: Boolean(s.smith?.signboardHung),
       westCartCleared: Boolean(s.westCart?.cleared),
       smallGuildDone: Boolean(s.social?.smallGuild?.smallOrderDone),
       chapter1: s.chapter1 || {},
+      roomDisplays,
     };
     const visibleSceneSegs = defaultSceneManager.renderGroundPass(ctx, {
       camLeft: ox,

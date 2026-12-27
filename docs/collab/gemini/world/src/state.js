@@ -287,6 +287,17 @@ export function createDefaultWorldState() {
       smallGuildProofReceiptNo: null,
       skippedForVeteran: false,
     },
+    // L05–L12: Minimal one-time personal revisit facts inside existing `gemini_world_v1` (ZERO extra storage keys!)
+    cityLife: {
+      eileenMet: false,
+      eileenSwordSeenItemId: null,
+      eileenSwordSeenOrderId: null,
+      eileenSwordSeenLedgerId: null,
+      eileenSwordSeenReceiptNo: null,
+      rackCheckedItemId: null,
+      rackCheckedReceiptNo: null,
+      patrolPhaseSec: 0, // Saved piggyback on normal saves only (never triggers standalone idle writes!)
+    },
   };
 }
 
@@ -724,6 +735,20 @@ export function sanitizeWorldState(parsed) {
     merged.chapter1.pinHintSeen = Boolean(merged.chapter1.pinHintSeen);
     merged.chapter1.smallGuildDoorSignChanged = Boolean(merged.chapter1.smallGuildDoorSignChanged);
     merged.chapter1.skippedForVeteran = Boolean(merged.chapter1.skippedForVeteran);
+  }
+
+  // L05–L12: Sanitize cityLife minimal revisit facts (old v1 saves get safe defaults without losing any progress!)
+  if (!isPlainObj(merged.cityLife)) {
+    merged.cityLife = { ...def.cityLife };
+  } else {
+    merged.cityLife.eileenMet = Boolean(merged.cityLife.eileenMet);
+    merged.cityLife.eileenSwordSeenItemId = typeof merged.cityLife.eileenSwordSeenItemId === 'string' ? merged.cityLife.eileenSwordSeenItemId : null;
+    merged.cityLife.eileenSwordSeenOrderId = typeof merged.cityLife.eileenSwordSeenOrderId === 'string' ? merged.cityLife.eileenSwordSeenOrderId : null;
+    merged.cityLife.eileenSwordSeenLedgerId = typeof merged.cityLife.eileenSwordSeenLedgerId === 'string' ? merged.cityLife.eileenSwordSeenLedgerId : null;
+    merged.cityLife.eileenSwordSeenReceiptNo = typeof merged.cityLife.eileenSwordSeenReceiptNo === 'string' ? merged.cityLife.eileenSwordSeenReceiptNo : null;
+    merged.cityLife.rackCheckedItemId = typeof merged.cityLife.rackCheckedItemId === 'string' ? merged.cityLife.rackCheckedItemId : null;
+    merged.cityLife.rackCheckedReceiptNo = typeof merged.cityLife.rackCheckedReceiptNo === 'string' ? merged.cityLife.rackCheckedReceiptNo : null;
+    merged.cityLife.patrolPhaseSec = Math.max(0, finiteOr(merged.cityLife.patrolPhaseSec, 0));
   }
 
   // Reconcile disjoint warehouseMaterials + bag slots

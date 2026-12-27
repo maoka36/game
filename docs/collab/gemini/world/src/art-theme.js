@@ -6,6 +6,14 @@ import { renderFeatherSwordSVG } from '../../art/weapons.js';
 import { drawFeatherSwordCanvas } from '../../art/characters.js';
 import { worldToLocal, localToWorld } from './spatial.js';
 import { defaultSceneManager } from './scene-registry.js';
+import { getWorldState } from './state.js';
+import {
+  ROOMS_SCHEMA_VERSION,
+  ROOM_DISPLAY_FIELD_SPEC,
+  ROOM_DISPLAY_SAMPLES,
+  queryGuildRoomDisplays,
+  queryCityLifeSummary,
+} from './city-life-facts.js';
 
 export const DEFAULT_ART_THEME = {
   paperBg: '#f6ebd0',
@@ -247,6 +255,8 @@ export function registerClaudeArtHooks() {
   window.__CLAUDE_ART_HOOKS__ = {
     version: '1.1',
     sceneApiVersion: '1.0',
+    cityLifeApiVersion: '1.0',
+    roomsSchemaVersion: ROOMS_SCHEMA_VERSION,
     themeTokens: { ...DEFAULT_ART_THEME },
     applyArtTheme,
     registerPatternRenderer: (patternId, fn) => patternRenderers.set(patternId, fn),
@@ -271,5 +281,10 @@ export function registerClaudeArtHooks() {
       return seg ? localToWorld(seg.projection, lx, ly) : null;
     },
     getSceneStats: () => defaultSceneManager.getStats(),
+    // L03: Strictly read-only P00 two-room display states & field specs (`royal-hall/register`, `lamp-backroom/rack`)
+    getRoomDisplayStates: () => queryGuildRoomDisplays(getWorldState()),
+    getPatrolSwordFacts: () => queryCityLifeSummary(getWorldState()),
+    getRoomDisplayFieldSpec: () => ROOM_DISPLAY_FIELD_SPEC,
+    getRoomDisplaySamples: () => ROOM_DISPLAY_SAMPLES,
   };
 }

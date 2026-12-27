@@ -592,6 +592,24 @@ export class SceneManager {
       ctx.textAlign = 'center';
       ctx.fillText('金狮阶', 1239, 3359);
 
+      // L03: Read-only placeholder consumer for `royal-hall/register` ('plain' | 'pencilled') — no player name/orderId baked in!
+      const regState = stateSummary?.roomDisplays?.byKey?.['royal-hall/register']?.state || 'plain';
+      ctx.fillStyle = regState === 'pencilled' ? '#f5e7c4' : '#e5d9be';
+      ctx.strokeStyle = '#4e311a';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(1284, 3344, 22, 16, 2);
+      ctx.fill();
+      ctx.stroke();
+      if (regState === 'pencilled') {
+        ctx.strokeStyle = '#5c4d3e';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(1288, 3350); ctx.lineTo(1302, 3350);
+        ctx.moveTo(1288, 3355); ctx.lineTo(1299, 3355);
+        ctx.stroke();
+      }
+
       // C10: Wind-blown rejected slip in the gutter by steps if dropped & not yet picked up by Nora!
       if (stateSummary?.chapter1?.slipDropped && !stateSummary?.chapter1?.noraDrawnMap) {
         const flutter = Math.sin(time * 5) * 2;
@@ -664,19 +682,35 @@ export class SceneManager {
         ctx.arc(1548, 3474, 52, 0, Math.PI * 2);
         ctx.fill();
       }
-      // C12: Visible iron-lantern guild emblem once Small Guild first real order is delivered!
-      if (stateSummary?.chapter1?.smallGuildDoorSignChanged || stateSummary?.smallGuildDone) {
+      // C12 & L03/L11: Read-only consumer of `lamp-backroom/rack` ('empty' | 'delivered') + follow-up deposit settled notch!
+      const rackDisplay = stateSummary?.roomDisplays?.byKey?.['lamp-backroom/rack'];
+      const rackDelivered = rackDisplay ? rackDisplay.state === 'delivered' : Boolean(stateSummary?.chapter1?.smallGuildDoorSignChanged || stateSummary?.smallGuildDone);
+      const depositSettled = rackDisplay?.followUp?.depositStatus === 'settled';
+      if (rackDelivered) {
         ctx.fillStyle = '#18544b';
         ctx.strokeStyle = '#f2c864';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.roundRect(1524, 3392, 92, 18, 4);
+        ctx.roundRect(1522, 3392, 96, 18, 4);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#ffe99c';
         ctx.font = '800 9.5px "Songti SC", serif';
         ctx.textAlign = 'center';
-        ctx.fillText('✦ 街灯铁徽 · 互助会', 1570, 3404);
+        ctx.fillText(depositSettled ? '✦ 街灯铁徽 · 续单入册' : '✦ 街灯铁徽 · 互助会', 1570, 3404);
+        // Compact placeholder patrol-sword rack tag beside doorway (no baked player name/orderId!)
+        ctx.fillStyle = '#f6e8c8';
+        ctx.strokeStyle = '#18544b';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(1582, 3436, 22, 16, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#2d1c15';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(1587, 3448); ctx.lineTo(1599, 3440);
+        ctx.stroke();
       } else {
         ctx.fillStyle = 'rgba(28, 17, 12, 0.82)';
         ctx.beginPath(); ctx.roundRect(1528, 3394, 84, 16, 4); ctx.fill();

@@ -45,6 +45,7 @@ import {
 import { evaluateFeatherOrder } from './pricing.js';
 import { registerClaudeArtHooks } from './art-theme.js';
 import { defaultSceneManager } from './scene-registry.js';
+import { queryGuildRoomDisplays, queryCityLifeSummary } from './city-life-facts.js';
 import { sfx } from '../../audio/sfx.js';
 
 registerClaudeArtHooks();
@@ -502,6 +503,9 @@ window.__WORLD_TEST__ = {
         claimedDropCount: (s.worldRuntime?.claimedDropIds || []).length,
       },
       chapter1: JSON.parse(JSON.stringify(s.chapter1 || {})),
+      cityLife: JSON.parse(JSON.stringify(s.cityLife || {})),
+      roomDisplays: queryGuildRoomDisplays(s),
+      cityLifeSummary: queryCityLifeSummary(s),
       sceneStats: defaultSceneManager.getStats(),
       camera: {
         x: Number(renderer.camX.toFixed(1)),
