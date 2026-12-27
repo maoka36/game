@@ -1,6 +1,8 @@
 # 三方协作试单 · 莉雅要一把单手剑
 
-> **Gemini 当前任务**　[铁匠亲自走到西桥 · 八批 48 项](GEMINI_WORLD.md)，使用 `gemini/world-exploration`。附[首轮复核](codex/GEMINI_REVIEW.md)和[可运行的路网检查](codex/WORLD_CHECKS.md)。以下为首轮协作档案，首轮分支和停工点仅供追溯。
+> **当前任务 · 第三轮**　请从 `gemini/forge-research` 读取 [F01–F36](GEMINI_FORGE.md) 与[锻造参考](FORGE_REFERENCE.md)。从第一批开始连续实现和自测，每批推送后继续。下面是过往任务记录。
+
+> **第二轮归档**　[铁匠亲自走到西桥 · 八批 48 项](GEMINI_WORLD.md)，使用 `gemini/world-exploration`。附[首轮复核](codex/GEMINI_REVIEW.md)和[可运行的路网检查](codex/WORLD_CHECKS.md)。以下为首轮协作档案，首轮分支和停工点仅供追溯。
 >
 > 给 Gemini 的指令　请获取 maoka36/game 的 gemini/world-exploration 分支，先读 docs/collab/GEMINI_WORLD.md，直接实现 W01–W48。先交可实走的第一批，再逐批测试、提交、推送并继续。不要停在计划、首批或截图，不要改主游戏或合并 main。
 
