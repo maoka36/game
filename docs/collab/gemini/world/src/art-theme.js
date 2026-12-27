@@ -4,6 +4,8 @@
 
 import { renderFeatherSwordSVG } from '../../art/weapons.js';
 import { drawFeatherSwordCanvas } from '../../art/characters.js';
+import { worldToLocal, localToWorld } from './spatial.js';
+import { defaultSceneManager } from './scene-registry.js';
 
 export const DEFAULT_ART_THEME = {
   paperBg: '#f6ebd0',
@@ -238,12 +240,13 @@ export function playPresentationBanner(type, payload = {}, { reduceFlash = false
   return { dismiss: () => { clearTimeout(timer); el.remove(); } };
 }
 
-/** Expose single clean Claude Art Upgrade entry on window (F31, F32, R15). */
+/** Expose single clean Claude Art Upgrade entry on window (F31, F32, R15, C06). */
 export function registerClaudeArtHooks() {
   if (typeof window === 'undefined') return;
   applyArtTheme();
   window.__CLAUDE_ART_HOOKS__ = {
     version: '1.1',
+    sceneApiVersion: '1.0',
     themeTokens: { ...DEFAULT_ART_THEME },
     applyArtTheme,
     registerPatternRenderer: (patternId, fn) => patternRenderers.set(patternId, fn),
@@ -254,5 +257,19 @@ export function registerClaudeArtHooks() {
     registerPresentationHook: (type, fn) => presentationHooks.set(type, fn),
     playPresentationBanner,
     renderWeaponUnifiedSVG,
+    // C06: Removable read-only scene segment renderers & spatial transform helpers (zero game-state mutation)
+    registerSceneRenderer: (segmentId, rendererOrFn) => defaultSceneManager.registerSceneRenderer(segmentId, rendererOrFn),
+    unregisterSceneRenderer: (segmentId) => defaultSceneManager.unregisterSceneRenderer(segmentId),
+    listSceneRenderers: () => defaultSceneManager.listSceneRenderers(),
+    getSceneSegments: () => defaultSceneManager.listSegments(),
+    worldToSegmentLocal: (segmentId, wx, wy) => {
+      const seg = defaultSceneManager.getSegment(segmentId);
+      return seg ? worldToLocal(seg.projection, wx, wy) : null;
+    },
+    segmentLocalToWorld: (segmentId, lx, ly) => {
+      const seg = defaultSceneManager.getSegment(segmentId);
+      return seg ? localToWorld(seg.projection, lx, ly) : null;
+    },
+    getSceneStats: () => defaultSceneManager.getStats(),
   };
 }

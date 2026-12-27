@@ -11,6 +11,7 @@ import { computeWielderCombatProfile, computeLiveStrikeDamage } from './forge-co
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { sfx } from '../../audio/sfx.js';
 import { INTERIORS, clampInteriorPos, isInteriorSightBlocked } from './interiors.js';
+import { defaultSceneManager } from './scene-registry.js';
 
 /** R16: Same overworld solid-terrain clamping as `WorldSim` so followers (Bran/Lea) NEVER clip walls, rivers, or mountain ridges! */
 function clampOverworldActorPos(oldX, oldY, nx, ny) {
@@ -30,7 +31,8 @@ function clampOverworldActorPos(oldX, oldY, nx, ny) {
   if (y > 1330 && y < 2180 && x > 1055 && x < 1145) {
     x = oldX <= 1100 ? 1055 : 1145;
   }
-  return [x, y];
+  // 4) C07: Dawn Capital registered segment obstacles (pillars, canal railing, courtyard/alley walls)
+  return defaultSceneManager.clampAgainstSegmentObstacles(oldX, oldY, x, y, 11);
 }
 
 /** R16: Compute guided next waypoint toward target (tx, ty) through gates/bridges without clipping walls or rivers! */
@@ -658,7 +660,15 @@ export class WorldEngine {
         }
       }
     }
+    const prevLx = this.sim.leader.x;
+    const prevLy = this.sim.leader.y;
     this.sim.step(dt);
+    // C07: Enforce registered Dawn Capital street obstacles (pillars, canal railing, courtyard/alley walls)
+    if (this.sim.leader) {
+      const [clx, cly] = defaultSceneManager.clampAgainstSegmentObstacles(prevLx, prevLy, this.sim.leader.x, this.sim.leader.y, 11);
+      this.sim.leader.x = clx;
+      this.sim.leader.y = cly;
+    }
     this.syncWeaponDurabilityFromSim(s);
     const runtimeDirty = this.syncWorldRuntimeFromSim(s, { persist: false });
     const lootPersisted = this.syncWildSimOutputs(s);
@@ -1191,6 +1201,8 @@ export class WorldEngine {
       if (L.y > 1330 && L.y < 2180 && c.y > 1330 && c.y < 2180) {
         if ((L.x <= 1055 && c.x >= 1145) || (L.x >= 1145 && c.x <= 1055)) continue;
       }
+      // C07: Cannot interact through solid registered Dawn Capital walls (courtyard / alley brick walls)!
+      if (defaultSceneManager.isSightBlocked(L.x, L.y, c.x, c.y)) continue;
 
       const dx = c.x - L.x;
       const dy = c.y - L.y;

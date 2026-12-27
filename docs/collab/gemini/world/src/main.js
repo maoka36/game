@@ -37,6 +37,7 @@ import { mountApprenticeOverlay } from './apprentice-overlay.js';
 import { mountNotebookOverlay } from './notebook-overlay.js';
 import { evaluateFeatherOrder } from './pricing.js';
 import { registerClaudeArtHooks } from './art-theme.js';
+import { defaultSceneManager } from './scene-registry.js';
 import { sfx } from '../../audio/sfx.js';
 
 registerClaudeArtHooks();
@@ -474,6 +475,14 @@ window.__WORLD_TEST__ = {
         claimedDropCount: (s.worldRuntime?.claimedDropIds || []).length,
       },
       chapter1: JSON.parse(JSON.stringify(s.chapter1 || {})),
+      sceneStats: defaultSceneManager.getStats(),
+      camera: {
+        x: Number(renderer.camX.toFixed(1)),
+        y: Number(renderer.camY.toFixed(1)),
+        viewW: renderer.viewW,
+        viewH: renderer.viewH,
+        dpr: renderer.dpr,
+      },
       modalOpen,
     };
   },
