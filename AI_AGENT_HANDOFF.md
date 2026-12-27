@@ -1358,3 +1358,18 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **检查**：`talk`、三尺寸整圈、`abuse`、`ten`、`monkey`、`gait`、`misc`、`sizes` 在正式图下全部通过，结果表在 `halls/PROGRESS.md`。未做真机测试。
 - **工具**：Bash、Read、Monitor；本地 FLUX.2 klein 逐张重绘；Playwright 无头 Chromium；ffmpeg 录屏。
 - **下一步**：用户已排好第八轮，分支 `claude/a08-market-street`，任务单 `docs/collab/p00/CLAUDE_A08.md`。
+
+---
+
+## 第八轮 · 沿着面包香走进商业街（Claude，分支 `claude/a08-market-street`，2026-12-27）
+
+任务单 `docs/collab/p00/CLAUDE_A08.md`。第七轮最终 `aca6bde` 已合入（`9d8e72d`）。只新增 `docs/collab/claude/market/` 和本记录；玩法、数值、存档没动，所以 `docs/玩法设计.md` 不改。
+
+### 批一（A08.01–A08.04）
+- **做法**：面包房东边接一条市场街，和第六轮同一套坐标、镜头。`tools/street3d.js` 灰模 → `tools/plan.mjs` 写 `market.json`（地面、摊位、门、停靠点、遮挡、灯）→ `play/extend.js` 把它接到老街区数据后面。
+- **复用**：`play/build.mjs` 打包时把老代码对 7 个文件的引用换成本目录的加长版，第六、第七轮文件一行没改。新屋子用第二个 `installPixelRooms` 实例（`play/shops.js`）。
+- **艾琳**：`tools/eileen.py` 出 90 帧三层图；`play/eileen.js` 提供 `drawEileenPatrolCanvas`；`play/patrol.js` 是样片用的来回走，两处停靠点是占位，不是正式站点。
+- **佩剑**：`play/preview.js` 只读展示，样例数据只在内存里；凭据不全就退回普通执勤和空剑架。
+- **踩过的坑**：灰模编号图原来只用一个通道，件数超过 85 会撞号，改成两个通道；街面第一版重绘贴了错误的风格参考，颜色偏紫偏亮，换参考后重画。
+- **检查**：`check.mjs`、`test.cjs loop / loopL` 通过。
+- **工具**：Bash、Read；three.js 灰模、本地 FLUX.2 klein 重绘、Playwright 无头 Chromium。

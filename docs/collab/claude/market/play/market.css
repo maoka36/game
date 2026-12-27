@@ -1,0 +1,6 @@
+#world-app .mk-card { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(16, 12, 30, .66); }
+#world-app .mk-paper { width: min(88vw, 340px); padding: 12px 14px 10px; background: #fff0c8; box-shadow: 0 0 0 3px #2a1620, inset 0 0 0 2px #e2c48c; color: #3a1c1e; }
+#world-app .mk-paper canvas { width: 100%; display: block; image-rendering: pixelated; margin-bottom: 8px; box-shadow: 0 0 0 2px #2a1620; }
+#world-app .mk-paper p { margin: 3px 0; font: 16px/22px PX, sans-serif; overflow-wrap: anywhere; }
+#world-app .mk-paper .mk-name { font-size: 18px; } #world-app .mk-paper .mk-dim { color: #7a5a48; }
+@media (max-height: 460px) { #world-app .mk-paper { width: min(60vw, 420px); padding: 8px 12px; } #world-app .mk-paper canvas { width: 62%; margin: 0 auto 4px; } #world-app .mk-paper p { margin: 1px 0; line-height: 19px; } }
