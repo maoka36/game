@@ -1,0 +1,325 @@
+[
+ {
+  "name": "st_01",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_01.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines, colour mood and material detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not add buildings, do not move or remove anything. Timber-framed houses with cream plaster, dark carved beams, wood grain, glowing lead-glass windows, a rough stone base, weathered clay tile and blue slate roofs. Clear light blue evening sky with a few soft clouds. Clear early evening light, bright and readable, soft warm light, gentle blue-violet shade, no glare, no bloom, no black areas. Every surface is richly textured: wood grain, carved beams, hand-trowelled plaster, weathered tiles with varied colours, rough-hewn stone blocks. No moss, no ivy, no people, no text, no letters."
+ },
+ {
+  "name": "st_00",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_00.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines, colour mood and material detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not add buildings, do not move or remove anything. Timber-framed houses with cream plaster, dark carved beams, wood grain, glowing lead-glass windows, a rough stone base, weathered clay tile and blue slate roofs. Clear light blue evening sky with a few soft clouds. Clear early evening light, bright and readable, soft warm light, gentle blue-violet shade, no glare, no bloom, no black areas. Every surface is richly textured: wood grain, carved beams, hand-trowelled plaster, weathered tiles with varied colours, rough-hewn stone blocks. No moss, no ivy, no people, no text, no letters."
+ },
+ {
+  "name": "st_02",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_02.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines, colour mood and material detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not add buildings, do not move or remove anything. Timber-framed houses with cream plaster, dark carved beams, wood grain, glowing lead-glass windows, a rough stone base, weathered clay tile and blue slate roofs. A pale carved limestone tower and wall. Clear light blue evening sky with a few soft clouds. Clear early evening light, bright and readable, soft warm light, gentle blue-violet shade, no glare, no bloom, no black areas. Every surface is richly textured: wood grain, carved beams, hand-trowelled plaster, weathered tiles with varied colours, rough-hewn stone blocks. No moss, no ivy, no people, no text, no letters."
+ },
+ {
+  "name": "st_11",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_11.png",
+   "style_lane.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background in the pixel art style, crisp dark outlines, colours and evening light of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not remove anything. A tavern corner with a big round shiny copper kettle hanging as a shop sign on an iron bracket, arched windows glowing warm yellow, an open wooden door with warm yellow light inside, a cloth shop window with coloured fabric rolls under an ochre striped awning, a pale limestone parapet with ball finials, a grey stone retaining wall with arches below. All windows glow warm yellow from inside. The street is old blue-grey cobblestone, muted slate colours, slightly worn. Early evening, warm light near doors and windows, gentle blue-violet shade. Weathered textures, wood grain, hand-trowelled cream plaster, rough grey stone blocks. No people, no text."
+ },
+ {
+  "name": "st_10",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_10.png",
+   "style_lane.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background in the pixel art style, crisp dark outlines, colours and evening light of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not remove anything. A bakery front with a round pretzel iron sign, a teal and cream striped awning over golden bread loaves on a shelf, flower boxes, an open door with warm yellow light inside, a wide cobblestone street, a pale limestone parapet with a ball finial, a grey stone retaining wall. All windows glow warm yellow from inside. The street is old blue-grey cobblestone, muted slate colours, slightly worn. Early evening, warm light near doors and windows, gentle blue-violet shade. Weathered textures, wood grain, hand-trowelled cream plaster, rough grey stone blocks. No people, no text."
+ },
+ {
+  "name": "st_12",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_12.png",
+   "style_lane.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background in the pixel art style, crisp dark outlines, colours and evening light of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not remove anything. A tavern front with an arched window glowing warm yellow and flower boxes, a pale limestone city gate wall with a closed wooden gate and navy banners, a wide cobblestone street, a pale limestone parapet with ball finials, a grey stone retaining wall with arches. All windows glow warm yellow from inside. The street is old blue-grey cobblestone, muted slate colours, slightly worn. Early evening, warm light near doors and windows, gentle blue-violet shade. Weathered textures, wood grain, hand-trowelled cream plaster, rough grey stone blocks. No people, no text."
+ },
+ {
+  "name": "mk_kit",
+  "w": 704,
+  "h": 704,
+  "seed": 1,
+  "ref": [
+   "kit_in.png",
+   "style_lane.png"
+  ],
+  "p": "Repaint image 1 as finished, richly detailed pixel art game sprites with the pixel art style, crisp dark outlines and material detail of image 2. Keep the exact same position, size, angle and outline of every single object as in image 1: a fruit stall with red apples, green pears and oranges in wooden crates under a red and white striped awning, a pottery stall with teal and clay pots under an ochre striped awning, a round stone well with clear water and a lantern with a teal cap, a tall iron street lamp with a teal cap and glowing glass, an orange tree with orange fruit in a wooden planter, a wooden bench with stone legs, an oak barrel with iron hoops, a crate of green apples, a tall wooden signpost with three blank empty boards (one cream, one brown wood, one teal). Plain flat magenta background, no shadows, no text."
+ },
+ {
+  "name": "mk_shop",
+  "w": 704,
+  "h": 704,
+  "seed": 1,
+  "ref": [
+   "shop_in.png",
+   "style_room.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and material detail of image 2. Keep the exact same camera angle, the exact same slanted walls, the exact same position, size and outline of every single object as in image 1. Isometric cutaway game room seen from above. A small bakery shop: golden crusty bread loaves on the wooden counter and shelves, an old red brick oven with a glowing fire, a river view in the window, linen flour sacks, long baguettes in a basket, a woven red rug, worn wooden planks and beams, cream plaster. The area outside the walls stays plain dark navy. No people, no text."
+ },
+ {
+  "name": "mk_tavern",
+  "w": 832,
+  "h": 704,
+  "seed": 1,
+  "ref": [
+   "tavern_in.png",
+   "style_room.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and material detail of image 2. Keep the exact same camera angle, the exact same slanted walls, the exact same position, size and outline of every single object as in image 1. Isometric cutaway game room seen from above. A cosy tavern hall: a pale stone fireplace with a glowing fire and a copper pot, a long dark wooden bar, shelves with bottles, mugs and shiny copper kettles, round wooden table with a mug and bread, stools, barrels, a woven blue rug, worn wooden planks and beams, cream plaster. The area outside the walls stays plain dark navy. No people, no text."
+ },
+ {
+  "name": "st_20",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_20.png",
+   "st_10.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background in the pixel art style, crisp dark outlines, colours and evening light of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not add any object. A big empty cobblestone square on the left with nothing on it, a pale limestone parapet with a ball finial running diagonally down, a grey stone retaining wall with an arch, blue slate and red clay tile roofs of the lower town. Muted slate blue-grey cobblestone, slightly worn. Early evening, gentle blue-violet shade with a little warm light. No people, no text."
+ },
+ {
+  "name": "st_21",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_21.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines, colour mood and material detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not add buildings, do not move or remove anything. Weathered clay tile and blue slate roofs with old brick chimneys, cream plaster walls, a high wall of rough stone blocks with arches. Clear light blue evening sky with a few soft clouds. Clear early evening light, bright and readable, soft warm light, gentle blue-violet shade, no glare, no bloom, no black areas. Every surface is richly textured: wood grain, carved beams, hand-trowelled plaster, weathered tiles with varied colours, rough-hewn stone blocks. No moss, no ivy, no people, no text, no letters."
+ },
+ {
+  "name": "st_22",
+  "w": 768,
+  "h": 768,
+  "seed": 1,
+  "ref": [
+   "st_22.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines, colour mood and material detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same; do not add buildings, do not move or remove anything. Weathered clay tile and blue slate roofs with old brick chimneys, cream plaster walls, a high wall of rough stone blocks with arches. Clear light blue evening sky with a few soft clouds. Clear early evening light, bright and readable, soft warm light, gentle blue-violet shade, no glare, no bloom, no black areas. Every surface is richly textured: wood grain, carved beams, hand-trowelled plaster, weathered tiles with varied colours, rough-hewn stone blocks. No moss, no ivy, no people, no text, no letters."
+ },
+ {
+  "name": "fruiter",
+  "w": 512,
+  "h": 640,
+  "seed": 2,
+  "ref": [
+   "ella.png"
+  ],
+  "p": "A different character: a cheerful sturdy fruit seller woman of fifty, round tanned face, laugh lines, grey-streaked brown hair under a straw hat with a red ribbon, moss green long dress with rolled sleeves, a big cream apron with pockets, holding one shiny red apple up in her right hand in front of her chest and a folded cloth in the other hand, standing, three-quarter front view, facing left. No weapon, no goggles. Dressed in modest medieval working clothes. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, both feet flat on the ground, plain flat magenta background, no shadow, no text."
+ },
+ {
+  "name": "potter",
+  "w": 512,
+  "h": 640,
+  "seed": 2,
+  "ref": [
+   "ryan.png"
+  ],
+  "p": "A different character: a lanky potter man of thirty, long friendly face, messy dark curly hair, short beard, clay smudges on his cheek, a rust orange linen tunic, a long clay-stained grey leather apron, brown boots, holding a small teal glazed jug in front of his chest and wiping it with a rag, standing, three-quarter front view, facing left. No weapon. Dressed in modest medieval working clothes. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, both feet flat on the ground, plain flat magenta background, no shadow, no text."
+ },
+ {
+  "name": "shopper",
+  "w": 512,
+  "h": 640,
+  "seed": 2,
+  "ref": [
+   "ella.png"
+  ],
+  "p": "A different character: a young townswoman of twenty five out shopping, calm curious face, long black hair in a loose side braid, a plum purple wool shawl over a cream blouse and a long dark blue skirt, brown shoes, carrying a wicker basket with bread, leeks and a cloth on her forearm, standing, three-quarter front view, facing right. No weapon, no goggles. Dressed in modest medieval working clothes. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, both feet flat on the ground, plain flat magenta background, no shadow, no text."
+ },
+ {
+  "name": "baker",
+  "w": 512,
+  "h": 640,
+  "seed": 2,
+  "ref": [
+   "ella.png"
+  ],
+  "p": "A different character: a broad cheerful baker man of forty five, round rosy face, thick brown moustache, a white floppy baker cap, a cream shirt with rolled sleeves, a flour-dusted white apron over brown trousers, strong forearms, holding a wooden tray with three golden bread rolls in front of his belly, standing, three-quarter front view, facing left. No weapon, no goggles, no ponytail. Dressed in modest medieval working clothes. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, both feet flat on the ground, plain flat magenta background, no shadow, no text."
+ },
+ {
+  "name": "barkeep",
+  "w": 512,
+  "h": 640,
+  "seed": 2,
+  "ref": [
+   "ryan.png"
+  ],
+  "p": "A different character: a tavern keeper woman of fifty, sharp friendly eyes, copper red hair pinned in a high bun with a grey streak, a dark teal long-sleeved dress with a high collar, a brown leather apron, a cloth over her shoulder, polishing a pewter mug with a white cloth in front of her chest, standing, three-quarter front view, facing left. No weapon. Dressed in modest medieval working clothes. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, both feet flat on the ground, plain flat magenta background, no shadow, no text."
+ },
+ {
+  "name": "patron",
+  "w": 512,
+  "h": 640,
+  "seed": 2,
+  "ref": [
+   "ryan.png"
+  ],
+  "p": "A different character: an old retired river boatman of seventy, weathered kind face, white beard, a faded blue knitted cap, a thick navy wool coat, brown trousers and sea boots, holding a wooden mug in front of his chest with both hands, standing, three-quarter front view, facing right. No weapon. Dressed in modest medieval working clothes. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, both feet flat on the ground, plain flat magenta background, no shadow, no text."
+ },
+ {
+  "name": "mk_fruit",
+  "w": 896,
+  "h": 864,
+  "seed": 1,
+  "ref": [
+   "fruit_in.png",
+   "style_lane.png"
+  ],
+  "p": "Repaint image 1: a market fruit stall. Wooden crates piled with glossy red apples, green pears, oranges and dark green cabbages, a weathered cloth awning with red and cream stripes and soft folds, worn wooden planks with wood grain and iron nails. Keep the exact same position, size, angle and outline as in image 1. Rich pixel art game sprite with the pixel art style, crisp dark outlines and material detail of image 2, natural muted colours, soft warm light from the left. Plain flat magenta background, no shadow, no text, no people."
+ },
+ {
+  "name": "mk_pots",
+  "w": 896,
+  "h": 864,
+  "seed": 1,
+  "ref": [
+   "pots_in.png",
+   "style_lane.png"
+  ],
+  "p": "Repaint image 1: a market pottery stall. Rows of glazed teal pots, terracotta clay pots and tall grey jugs with highlights, a weathered cloth awning with ochre yellow and cream stripes and soft folds, worn wooden planks with wood grain and iron nails. Keep the exact same position, size, angle and outline as in image 1. Rich pixel art game sprite with the pixel art style, crisp dark outlines and material detail of image 2, natural muted colours, soft warm light from the left. Plain flat magenta background, no shadow, no text, no people."
+ },
+ {
+  "name": "mk_tree",
+  "w": 464,
+  "h": 1024,
+  "seed": 1,
+  "ref": [
+   "tree_in.png",
+   "style_lane.png"
+  ],
+  "p": "Repaint image 1: a small potted orange tree, a round crown of dense dark green leaves with a few small oranges, a thin brown trunk, in a square wooden planter box with earth. Keep the exact same position, size, angle and outline as in image 1. Rich pixel art game sprite with the pixel art style, crisp dark outlines and material detail of image 2, natural muted colours, soft warm light from the left. Plain flat magenta background, no shadow, no text, no people."
+ },
+ {
+  "name": "st_01_copper",
+  "note": "酒馆铜塔顶：早一稿 st_01，只取塔顶",
+  "use": "art.py tile()"
+ },
+ {
+  "name": "eileen_d",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "eileen_1.png",
+   "bran_d.png"
+  ],
+  "p": "The woman knight from image 1 in exactly the standing pose of image 2: strict front view, standing straight, both arms hanging down clearly apart from the body, legs slightly apart, both hands empty. The tall steel shield is slung on her back over the white cloak, only its two top corners show behind her shoulders. No sword. Keep her identity, face, warm brown skin, very short ash white hair, steel armour, dark blue tunic, white cloak, colours, proportions and pixel art style of image 1. Plain flat magenta background, no text."
+ },
+ {
+  "name": "eileen_s",
+  "seed": 1,
+  "ref": [
+   "bran_s.png",
+   "eileen_1.png"
+  ],
+  "p": "Redraw the person in image 1 as the woman knight of image 2: warm brown skin, very short ash white hair, steel armour, dark blue tunic, brown belt, white cloak with a hood. Keep exactly the same strict side view, body direction, pose, arm and leg positions and size of image 1. The near arm hangs with an empty hand. The tall steel shield is carried on the far arm, behind her body, its front edge showing in front of her. Same pixel art style, crisp dark outlines, proportions and colours as image 2. No sword. Plain flat magenta background, no text.",
+  "w": 512,
+  "h": 640
+ },
+ {
+  "name": "eileen_u",
+  "seed": 1,
+  "ref": [
+   "bran_u.png",
+   "eileen_1.png"
+  ],
+  "p": "Redraw the person in image 1 as the woman knight of image 2: warm brown skin, very short ash white hair, steel armour, dark blue tunic, brown belt, white cloak with a hood, seen strictly from behind. Keep exactly the same back view, pose, arm and leg positions and size of image 1. The long white cloak covers her back, only the back of her head with short white hair is visible, no face. Both hands empty, no shield. Same pixel art style, crisp dark outlines, proportions and colours as image 2. No sword. Plain flat magenta background, no text.",
+  "w": 512,
+  "h": 640
+ },
+ {
+  "name": "eileen_a",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "eileen_1.png"
+  ],
+  "p": "Keep this exact same character, same face, same clothes, same size, same three-quarter view facing left, same pixel art style, plain flat magenta background. Change only this: she no longer holds the shield in her hand. The tall steel shield is slung on her back over the white cloak, its edge shows behind her shoulder. Both arms hang relaxed, both hands empty. No sword."
+ },
+ {
+  "name": "eileen_look",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "eileen_a.png"
+  ],
+  "p": "Keep this exact same character, same face, same hair, same clothes, same size, same position in the picture, same pixel art style and line quality, plain flat magenta background. Change only the pose: her head is turned to the viewer, her steady eyes look at the viewer with a very small calm smile."
+ },
+ {
+  "name": "eileen_hilt",
+  "seed": 1,
+  "ref": [
+   "eileen_d.png"
+  ],
+  "p": "Keep image 1 exactly the same, change only her arm on the left side of the picture: the elbow is bent and that hand rests on the brown belt at her hip. Everything else, face, armour, cloak, shield, legs, stays exactly the same. Plain flat magenta background.",
+  "w": 512,
+  "h": 640
+ },
+ {
+  "name": "sword_patrol",
+  "w": 640,
+  "h": 320,
+  "seed": 1,
+  "ref": [
+   "style_room.png"
+  ],
+  "p": "One single object: a plain well made straight arming sword sheathed in a dark brown leather scabbard with steel fittings, lying horizontally with the hilt at the left, warm wooden grip, simple steel cross guard, a teal cord with a small orange tassel tied at the guard. Detailed pixel art with crisp dark outlines in the style of the reference image. Plain flat magenta background, no shadow, no text."
+ },
+ {
+  "name": "eileen_1",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "bran_d.png"
+  ],
+  "p": "A new character in exactly the pixel art style, line quality, head size and body proportions of image 1. Full body, three-quarter view facing left, standing calm and upright. Eileen, a tall strong woman knight of the city guard in her thirties: warm brown skin, very short ash white hair, steady grey eyes, a small scar on her chin, quiet serious face. Full modest steel plate armour with dark blue cloth under it, a long plain white cloak fastened at both shoulders and hanging behind her down to her calves. Her left arm carries a tall heavy steel tower shield with a white tower emblem and one big broken notch in its top edge. Her right hand hangs free. No helmet. Plain flat magenta background, no text."
+ },
+ {
+  "name": "eileen_2",
+  "w": 512,
+  "h": 640,
+  "seed": 4,
+  "ref": [
+   "guard.png"
+  ],
+  "p": "A new character in exactly the pixel art style, line quality, head size and body proportions of image 1. Full body, three-quarter view facing left, standing calm and upright. Eileen, a tall strong woman knight of the city guard in her thirties: warm brown skin, very short ash white hair, steady grey eyes, a small scar on her chin, quiet serious face. Full modest steel plate armour with dark blue cloth under it, a long plain white cloak fastened at both shoulders and hanging behind her down to her calves. Her left arm carries a tall heavy steel tower shield with a white tower emblem and one big broken notch in its top edge. Her right hand hangs free. No helmet. Plain flat magenta background, no text."
+ }
+]

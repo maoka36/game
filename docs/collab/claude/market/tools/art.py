@@ -26,6 +26,8 @@ def tile(n,x,y):
     t=np.array(Image.open(p).convert('RGB').resize((Z,Z))).astype('float32')
     if os.path.exists(SRC+n+'_copper.png'):   # 塔顶：第一稿的铜皮画对了，按灰模位置取回来
         m=(FI[y:y+Z,x:x+Z]==ids['tavern-turret']); m[466:]=False; m=bl(cv2.dilate(m.astype('uint8'),np.ones((5,5))).astype('float32'),1)[...,None]; c=rd(SRC+n+'_copper.png'); t=t*(1-m)+(c*(1.0,.93,.86))*m
+    if n=='st_20':   # 这张只有左上的地面和斜墙画对了，串进来的邻图不要，退回灰模石板
+        m=np.zeros((Z,Z),'float32'); m[:415,:690]=1; m[:125,585:]=0; m[165:275,665:]=0; m=bl(m,14)[...,None]*(m>0)[...,None]; L=lab(t); q=lab(g); L+=(bl(q,40)-bl(L,40))*np.array((.8,.8,.8)); t=rgb(L)*m+g*(1-m)
     if n=='st_21':   # 斜着下去的矮墙被画成了木头：保留明暗纹理，颜色换回灰模的石头
         m=(FI[y:y+Z,x:x+Z]==ids['mk-wall'])&(lab(g)[...,0]>62); m[:,300:]=False; m=cv2.morphologyEx(m.astype('uint8'),cv2.MORPH_CLOSE,np.ones((5,5))); m=bl(m.astype('float32'),.8)[...,None]; L,q=lab(t),lab(g); r=L.copy(); r[...,0]=(L[...,0]-bl(L,16)[...,0])*.8+q[...,0]; r[...,1:]=q[...,1:]; t=t*(1-m)+rgb(r)*m
     L,q=lab(t),lab(g); d=bl(q,70)-bl(L,70); L[...,0]+=d[...,0]*.35; L[...,1:]+=d[...,1:]*.3; return rgb(L)
@@ -40,6 +42,9 @@ old=np.array(Image.open(H+'../../royal/play/art/front5.png').convert('RGB')).ast
 k=old.shape[1]; sky=I==0
 def skies(a):   # 天空：老图的天是一条竖向渐变，照着接过去
     ref=np.array([np.median(old[y,-24:],0) if y<150 else 0*old[0,0] for y in range(h)]); y0=np.where(sky[:,-1])[0]; top=ref[:120]; f=np.array([np.interp(np.arange(h),np.arange(120),top[:,c]) for c in range(3)]).T; cl=lab(a)[...,0]; m=sky.astype('float32'); al=bl(cv2.erode(m,np.ones((3,3))),1)[...,None]; det=lab(a)-bl(lab(a)*m[...,None],30)/(bl(m,30)[...,None]+1e-3); base=lab(np.repeat(f[:,None],a.shape[1],1).astype('float32')); return a*(1-al)+rgb(base+det*.55)*al
+# 左下还是灰模的石板：逐块给一点深浅和冷暖，和老街的石板一个手感
+gy=half(G,w,h); GL=lab(gy)[...,0]; zone=((I==ids['lane-ground'])|(I==ids['mk-ground']))&(np.arange(h)[:,None]>560)&(np.arange(w)[None,:]<470); fl=bl(GL,3); st=((GL>fl-1.5)&zone).astype('uint8'); n_,lb=cv2.connectedComponents(cv2.erode(st,np.array([[0,1,0],[1,1,1],[0,1,0]],'uint8')),connectivity=4); rng=np.random.default_rng(8); lb=cv2.dilate(lb.astype('float32'),np.ones((3,3))).astype(int)
+dl=rng.normal(0,3.2,n_); db=rng.normal(0,2.2,n_); dl[0]=db[0]=0; L=lab(S); wz=bl(zone.astype('float32'),10)*zone*np.clip((np.arange(h)[:,None]-560)/90,0,1); L[...,0]+=(dl[lb]+rng.normal(0,1.1,(h,w))-(GL<fl-4)*3)*wz; L[...,2]+=db[lb]*wz; S=rgb(L.astype('float32'))
 if any(os.path.exists(SRC+f'st_0{i}.png') for i in range(3)): S=skies(S)
 if os.path.exists(SRC+'st_02.png'):   # 城墙垛口被画成了红瓦：明暗留着，颜色收回到石头
     m=bl(cv2.dilate((I==ids['gate']).astype('uint8'),np.ones((3,3))).astype('float32'),.8)[...,None]; L=lab(S); t=L.copy(); t[...,1:]=t[...,1:]*.18+np.median(L[I==ids['gate-tower']],0)[1:]*.82; t[...,0]+=np.clip((L[...,1]-6)*.7,0,12); m=m*(np.arange(h)[:,None]<205+(np.arange(w)[None,:]-864)*1.82)[...,None]; S=rgb(L*(1-m)+t*m)

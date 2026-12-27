@@ -4,3 +4,5 @@
 #world-app .mk-paper p { margin: 3px 0; font: 16px/22px PX, sans-serif; overflow-wrap: anywhere; }
 #world-app .mk-paper .mk-name { font-size: 18px; } #world-app .mk-paper .mk-dim { color: #7a5a48; }
 @media (max-height: 460px) { #world-app .mk-paper { width: min(60vw, 420px); padding: 8px 12px; } #world-app .mk-paper canvas { width: 62%; margin: 0 auto 4px; } #world-app .mk-paper p { margin: 1px 0; line-height: 19px; } }
+/* 横屏很矮：互动按钮挪到右下，不盖住掌柜的脚 */
+@media (max-height: 460px) and (orientation: landscape) { #world-app .ctx-action-wrap { left: auto; right: 14px; transform: none; justify-content: flex-end; } }

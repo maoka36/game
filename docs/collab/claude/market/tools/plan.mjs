@@ -29,7 +29,7 @@ const shop = {
   floor: [S.poly([1350, -10], [1390, -10], [1390, 30], [1410, 30], [1410, 112], [1256, 112], [1256, 34], [1350, 34])],
   block: [S.rect(1240, 1284, 70, 130), S.rect(1284, 1420, 104, 152), S.ring(1402, 96, 16)],
   occluders: [{ key: 'counter', ids: ['sh-counter'], base: S.base(1286, 1410, 112) }, { key: 'sacks', ids: ['sh-sacks'], base: S.base(1248, 1278, 72) }, { key: 'inner', ids: ['sh-inner'], base: S.base(1236, 1250, 140) }, { key: 'front', ids: ['sh-cut', 'sh-post'], base: [...S.base(1236, 1346, 4), ...S.base(1394, 1432, 4)] }],
-  people: [{ key: 'baker', at: S.p(1362, 176), r: 22, label: '面包房伙计', face: -1, say: ['刚出炉，篮子里那几根还烫手。', '要找里屋的人，走河边那扇小门。'] }],
+  people: [{ key: 'baker', at: S.p(1362, 176), r: 22, label: '面包师傅', face: -1, reach: 84, say: ['刚出炉，篮子里那几根还烫手。', '要找里屋的人，走河边那扇小门。'] }],
   door: { outside: S.p(1370, -8), through: S.p(1370, 12), inside: S.p(1370, 48) }, exit: { zone: S.poly([1344, -6], [1396, -6], [1396, 34], [1344, 34]), dir: [0, 1], face: 'down', path: [S.p(1370, 12), S.p(1370, -22)], stretch: S.p(1370, -110) },
   lights: [[...S.p(1273, 192, 22), 66, '255,140,50', 0.3], [...S.p(1307, 214, 80), 52, '255,206,120', 0.22], [...S.p(1348, 130, 50), 54, '255,200,120', 0.1]], flames: [], lamps: [S.p(1307, 210, 80)], fire: S.p(1273, 192, 14), overlays: {}
 };
@@ -39,7 +39,7 @@ const tavern = {
   floor: [V.poly([1836, 8], [1878, 8], [1878, 54], [1980, 54], [1980, 130], [1846, 130], [1846, 186], [1744, 186], [1744, 54], [1836, 54])],
   block: [V.rect(1846, 1992, 126, 222), V.rect(1902, 1968, 106, 130), V.ring(1776, 124, 36), V.ring(1744, 100, 14), V.ring(1808, 104, 15), V.rect(1728, 1782, 40, 78), V.rect(1918, 1992, 50, 114)],
   occluders: [{ key: 'bar', ids: ['tv-bar'], base: V.base(1857, 1984, 136) }, { key: 'stools', ids: ['tv-stools'], base: V.base(1876, 1966, 110) }, { key: 'table-a', ids: ['tv-table-a', 'tv-seats'], base: V.base(1738, 1816, 100) }, { key: 'barrels', ids: ['tv-barrels'], base: V.base(1732, 1780, 46) }, { key: 'table-b', ids: ['tv-table-b'], base: V.base(1926, 1980, 62) }, { key: 'front', ids: ['tv-cut', 'tv-post'], base: [...V.base(1722, 1828, 30), ...V.base(1884, 2002, 30)] }],
-  people: [{ key: 'barkeep', at: V.p(1906, 184), r: 22, label: '酒馆掌柜', face: -1, say: ['热的苹果汁，壶刚离火。', '站着喝也行，靠火那边暖和。'] }, { key: 'patron', at: V.p(1752, 170), r: 22, label: '歇脚的车夫', face: 1, say: ['东门关了，车就停在外头。', '这火比我那顶棚子强。'] }],
+  people: [{ key: 'barkeep', at: V.p(1906, 184), r: 22, label: '酒馆掌柜', face: -1, reach: 84, say: ['热的苹果汁，壶刚离火。', '站着喝也行，靠火那边暖和。'] }, { key: 'patron', at: V.p(1752, 170), r: 22, label: '歇脚的老船工', face: 1, say: ['涨水的日子都走完了。', '这火比船篷底下强。'] }],
   door: { outside: V.p(1856, -12), through: V.p(1856, 30), inside: V.p(1856, 76) }, exit: { zone: V.poly([1830, 10], [1884, 10], [1884, 60], [1830, 60]), dir: [0, 1], face: 'down', path: [V.p(1856, 30), V.p(1856, -26)], stretch: V.p(1856, -110) },
   lights: [[...V.p(1781, 206, 26), 74, '255,140,50', 0.32], [...V.p(1840, 118, 86), 70, '255,206,120', 0.2], [...V.p(1920, 206, 70), 60, '255,190,110', 0.1]], flames: [], lamps: [V.p(1840, 112, 86)], fire: V.p(1781, 204, 18), overlays: {}
 };
