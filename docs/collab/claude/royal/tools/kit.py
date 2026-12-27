@@ -11,7 +11,7 @@ if os.path.exists(H+'raw/kit.png'):
     al&=~mg; q=quant(a[al],160); c=np.zeros((640,640,4),'uint8'); c[al,:3]=q; c[al,3]=255
     for k,(fx,fy) in FOOT.items():
         m=(cv2.dilate((m0==ids['kit-'+k]).astype('uint8'),np.ones((5,5)))>0)&al; n,l,st,_=cv2.connectedComponentsWithStats(m.astype('uint8')); m=np.isin(l,[i for i in range(1,n) if st[i,4]>25]); t=c.copy(); t[~m]=0; box=Image.fromarray(t).getbbox(); Image.fromarray(t).crop(box).save(O+k+'.png',optimize=True); J[k]=dict(w=box[2]-box[0],h=box[3]-box[1],ax=fx-box[0],ay=fy-box[1])
-for n,hh in (('guard',150),('nora',108),('clerk',112)):
+for n,hh in (('guard',130),('nora',110),('clerk',112)):
     p=H+f'raw/{n}.png'
     if os.path.exists(p): i=shrink(Image.open(p),hh,48); i.save(O+f'folk/{n}.png',optimize=True); J['folk/'+n]=dict(w=i.width,h=i.height)
 json.dump(J,open(O+'kit.json','w'),indent=1); print(J)

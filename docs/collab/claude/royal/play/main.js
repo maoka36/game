@@ -21,13 +21,13 @@ import bg from '../../pixel/art/card-bg.png?inline';
 import fg from '../../pixel/art/card-lea.png?inline';
 import { installPixelDistrict } from './pixel-district.js';
 import { FOLK, P, onFloor, sideOf } from './scene.js';
-import f0 from './art/front0.png?inline'; import f1 from './art/front1.png?inline'; import f2 from './art/front2.png?inline'; import f3 from './art/front3.png?inline';
+import f0 from './art/front0.png?inline'; import f1 from './art/front1.png?inline'; import f2 from './art/front2.png?inline'; import f3 from './art/front3.png?inline'; import f4 from './art/front4.png?inline'; import f5 from './art/front5.png?inline';
 import back from './art/back.png?inline'; import occ from './art/occ.png?inline'; import scene from './art/scene.json'; import folk from './art/folk.png?inline'; import folkMeta from './art/folk.json';
 document.head.append(Object.assign(document.createElement('style'), { textContent: css + '\n' + boardCss + '\n' + skinCss })); document.fonts.load('12px PX', '铁匠A');
 const query = new URLSearchParams(location.search), PLACES = { shop: null, street: [200, 420], square: [893, 540], guild: [950, 350], arch: [1215, 440], quay: [1330, 268], lane: [1720, 330] };   // ?at=square 直接从广场开始，方便看图
 mutateWorld((s) => { s.location.x = 236; s.location.y = 462; const p = PLACES[query.get('at')]; if (p) { s.location.area = 'overworld'; s.location.x = p[0] + 735; s.location.y = p[1] + 3074; s.location.overworldPos = { x: s.location.x, y: s.location.y }; } });
 installPixelShop({ WorldRenderer, WorldEngine, INTERIORS, mutateWorld }, { shop, people, meta });
-const district = installPixelDistrict({ WorldRenderer, WorldEngine }, { front: [f0, f1, f2, f3], back, occ, scene, people, meta, folk, folkMeta }, { onEdge: (text) => pop(text) });
+const district = installPixelDistrict({ WorldRenderer, WorldEngine }, { front: [f0, f1, f2, f3, f4, f5], back, occ, scene, people, meta, folk, folkMeta }, { onEdge: (text) => pop(text) });
 installPixelForge();
 let engine; const step = WorldEngine.prototype.step; WorldEngine.prototype.step = function (...a) { engine = this; return step.apply(this, a); };
 // 搭话直接冒说话框，不开面板；其余互动交给游戏原来的处理

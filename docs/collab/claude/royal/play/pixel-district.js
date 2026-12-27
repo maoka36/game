@@ -53,6 +53,9 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
   };
   const enter = Engine.prototype.enterArea;
   Engine.prototype.enterArea = function (to, ...a) { hero.stopNow(); hero.gait.pose.dir = 'down'; trail.length = 0; cam = null; side = 'front'; fade = 0; speech = null; bran.off(); lea.off(); return enter.call(this, to, ...a); };
+  // 旧大地图上王都只有一小块：给地图和状态栏报缩小后的位置，黄点才会落在王都，不会跑到图边上
+  const pos = Object.getOwnPropertyDescriptor(Engine.prototype, 'playerPos');
+  Object.defineProperty(Engine.prototype, 'playerPos', { configurable: true, get() { const p = pos.get.call(this); return this.area === 'overworld' ? { ...p, x: HOME[0] + (p.x - HOME[0]) * 0.03, y: HOME[1] + (p.y - HOME[1]) * 0.03 } : p; } });
   const title = Engine.prototype.getZoneTitle;
   Engine.prototype.getZoneTitle = function () { if (this.area !== 'overworld') return title.call(this); return zone(side, ...toScene(this.sim.leader.x, this.sim.leader.y)); };
 

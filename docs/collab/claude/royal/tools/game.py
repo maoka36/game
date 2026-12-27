@@ -19,22 +19,30 @@ clean=lambda m,k:cv2.erode(m.astype('uint8'),np.ones((k,k)))>0
 def tone(m,sig=70): w=m.astype('float32'); a,b=cv2.GaussianBlur(F*w[...,None],(0,0),sig),cv2.GaussianBlur(w,(0,0),sig); r=a/(b[...,None]+1e-4); mean=F[m].mean(0); k=np.clip(b*30,0,1)[...,None]; return r*k+mean*(1-k)
 known=clean(g,7); lane_ok=clean(lane,5); slab=empty&(E<690); cob=empty&(E>=690)
 F=pave.fill(F,X0,Y0,known,slab,'slab',tone(known)).astype('float32'); F=pave.fill(F,X0,Y0,lane_ok,cob,'cobble',tone(lane_ok)).astype('float32')
-sx,sy,sn=320,300,512; ss=(slice(sy-Y0,sy-Y0+sn),slice(sx,sx+sn))
-if '--seam' in sys.argv: Image.fromarray(F[ss].clip(0,255).astype('uint8')).resize((sn*2,sn*2),0).save(sys.argv[-1]); sys.exit()   # 导出接缝一带，送去重画
-if os.path.exists(H+'raw/seam.png'):   # 重画块：只用在街角、广场、补铺三者的接缝附近
+def even(tags,side):   # 同一种铺地跨了几张图：大块色相拉到一个基调，明暗只留六成起伏
+    global F
+    g=(np.isin(M,[ids[k] for k in tags])|(M<0)&(Y+Y0>250))&side; L=cv2.cvtColor((F/255).clip(0,1).astype('float32'),cv2.COLOR_RGB2LAB); f=lambda z:cv2.GaussianBlur(L*g[...,None],(0,0),z)/(cv2.GaussianBlur(g.astype('float32'),(0,0),z)[...,None]+1e-3); a,b=f(14),f(70); m=L[g].mean(0); t=a.copy(); t[...,1:]=m[1:]+(a[...,1:]-b[...,1:])*.45+(b[...,1:]-m[1:])*.2; t[...,0]=a[...,0]+(m[0]-b[...,0])*.55; r=cv2.cvtColor((L+(t-a)).astype('float32'),cv2.COLOR_LAB2RGB).clip(0,1)*255; w=cv2.GaussianBlur(g.astype('float32'),(0,0),.6)[...,None]; F=(F*(1-w)+r*w).astype('float32')
+even(['ground'],E<690); even(['lane-ground','quay-ground'],(E>=690)|(M>=0))
+st=im['street']; edge=st[540:572,60:560].reshape(-1,3).mean(0); gm=(M==ids['ground'])|(M<0)&(Y+Y0>250); near=F[(gm)&(Y+Y0>580)&(Y+Y0<640)&(X<560)].mean(0); dist=np.hypot(np.maximum(X-576,0),np.maximum(Y+Y0-576,0)); dist=np.where((X<576)&(Y+Y0<576),0,dist)
+wk=cv2.GaussianBlur((gm&(E<690)).astype('float32'),(0,0),.7)*np.exp(-dist/95)*.75; F+=(edge-near)[None,None]*wk[...,None]   # 靠近铁匠街的石板，颜色慢慢往街上靠
+SX,SY,SW,SH=0,490,640,200; ss=(slice(SY-Y0,SY-Y0+SH),slice(SX,SX+SW))   # 第五轮街角的底边和右下角：老石板接新石板
+if '--seam' in sys.argv: Image.fromarray(F[ss].clip(0,255).astype('uint8')).resize((SW*2,SH*2),0).save(sys.argv[-1]); sys.exit()   # 导出接缝一带，送去重画
+if os.path.exists(H+'raw/seam.png'):
     from finish_lite import load
-    r=np.array(load(H+'raw/seam.png',(sn,sn),256)).astype('float32'); b=F[ss].copy(); d=b-r; low=cv2.GaussianBlur(d,(0,0),18); r=r+low; a=np.zeros((sn,sn),'float32'); y,x=np.mgrid[0:sn,0:sn]; ax,ay=x+sx,y+sy
-    band=np.minimum.reduce([np.where(ax<592,np.abs(ay-582),999),np.where(ay>520,np.abs(ax-578),999)]); a=np.clip((46-band)/22,0,1); a*=np.clip(np.minimum.reduce([x,sn-1-x,y,sn-1-y])/24,0,1); own=np.isin(M[ss],[-1,99,ids['ground']]); a*=cv2.GaussianBlur(own.astype('float32'),(0,0),1.5); F[ss]=b*(1-a[...,None])+r*a[...,None]
-def pal(a,n=256): im8=Image.fromarray(a.clip(0,255).astype('uint8')); return im8.quantize(n,method=Image.MEDIANCUT,dither=0)
-# 分块限色再合回整图，避免整张只剩 256 色
-def limit(a,n):
-    o=a.copy(); h,w=a.shape[:2]
-    return quant(o.clip(0,255).reshape(-1,3),n).reshape(h,w,3)
+    r=np.array(load(H+'raw/seam.png',(SW,SH),256)).astype('float32'); b=F[ss].copy(); low=cv2.GaussianBlur(b-r,(0,0),16); r=r+low; y,x=np.mgrid[SY:SY+SH,SX:SX+SW]
+    band=np.where(x<576,np.abs(y-580),np.hypot(x-576,np.maximum(np.abs(y-548)-32,0))); wob=9*np.sin(x*.071)+6*np.sin(x*.19+y*.05); a=np.clip((44+wob-band)/16,0,1); a*=np.clip(np.minimum.reduce([SX+SW-1-x,y-SY,SY+SH-1-y])/14,0,1); own=np.isin(M[ss],[-1,99,ids['ground']]); a*=cv2.GaussianBlur(own.astype('float32'),(0,0),1.2); F[ss]=b*(1-a[...,None])+r*a[...,None]
+def pal(a): h,w=a.shape[:2]; q=quant(a.clip(0,255).reshape(-1,3),254).reshape(h,w,3).astype('uint8'); return Image.fromarray(q).quantize(256,dither=0)   # 先按色差聚类，少量的暖色才不会被大片灰蓝吃掉
+# 铁匠街右侧那栋房子到图边就断了：用一根转角木柱收口，压住两张图的接缝
+px,py0,py1=570,30,424
+for y in range(py0,py1):
+    for k,c in enumerate(((22,16,24),(92,62,50),(112,78,60),(98,66,52),(84,56,46),(70,46,42),(54,36,38),(20,14,24))): v=1-.10*((y*7+k*3)%11==0)-.18*((y+90)%132<2); F[y-Y0,px+k]=np.array(c)*v*(.72 if y>300 else .86)
+for y in range(py1-26,py1): F[y-Y0,px-2:px+10]=np.array((88,88,104) if y>py1-24 else (20,16,28))*(.8+.2*((y*5)%7>2)); F[y-Y0,px-2]=F[y-Y0,px+9]=(20,16,28)
+F[py1-Y0,px-2:px+10]=(16,14,24)
 q=Q['quay']; back=im['quay']
 def save(a,p,parts):   # 每段各自 255 色，竖着切开存
     k=a.shape[1]//parts
     for i in range(parts): pal(a[:,i*k:(i+1)*k if i<parts-1 else a.shape[1]]).save(f'{ART}{p}{i}.png',optimize=True)
-save(F,'front',4); pal(back).save(ART+'back.png',optimize=True)
+save(F,'front',6); pal(back).save(ART+'back.png',optimize=True)
 # 遮挡件
 L=lambda *q:[P(*a) for a in q]; occ=[]; atlas=[]
 def cut(state,key,src,ox,oy,mask,base,split=None):
