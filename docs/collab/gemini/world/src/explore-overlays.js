@@ -2,66 +2,30 @@
 // Every material pickup flows through `addMaterialConservation()` so full-bag overflow drops persistently on the ground (W33)!
 
 import { getWorldState, mutateWorld, recordCash } from './state.js';
+import {
+  addMaterialToBagMut,
+  addMaterialToWarehouseMut,
+  consumeMaterialUnifiedMut,
+  checkBagSpaceForMaterial,
+  syncMaterialsView,
+} from './inventory.js';
 import { sfx } from '../../audio/sfx.js';
 
 /**
- * Conservation-safe material addition to the 8-per-page bag (W33):
+ * Conservation-safe material addition to the 8-per-page bag (W33, R05, R06):
  * - Stacks into existing partial mat stacks up to `maxStack` (5), then fills empty slots up to `bag.capacity`.
  * - Any remainder that doesn't fit is dropped persistently at `(dropX, dropY)` in `area` — NEVER lost, NEVER duplicated!
- * - Also syncs `s.materials[matId]` ONLY by the exact `added` quantity put into bag (overflow stays on ground until picked up!).
+ * - Uses `inventory.js` single source of truth (`materials === warehouseMaterials + bag`, NEVER mirrors or counts ground drops!).
  */
-export function addMaterialWithOverflow(matId, name, qty, { area = 'overworld', x = 0, y = 0, alsoAddToMaterials = true } = {}) {
-  let added = 0;
-  let overflow = 0;
+export function addMaterialWithOverflow(matId, name, qty, { area = 'overworld', x = 0, y = 0, source = '', detail = '' } = {}) {
+  let res = { added: 0, overflow: 0, dropUid: null };
   mutateWorld((s) => {
-    let rem = Math.max(0, Math.floor(qty));
-    const cap = s.bag.capacity;
-    while (s.bag.slots.length < cap) s.bag.slots.push(null);
-
-    // 1) Top up existing stacks of same matId
-    for (let i = 0; i < cap && rem > 0; i++) {
-      const sl = s.bag.slots[i];
-      if (sl && sl.type === 'mat' && sl.matId === matId && sl.count < (sl.maxStack || 5)) {
-        const take = Math.min(rem, (sl.maxStack || 5) - sl.count);
-        sl.count += take;
-        rem -= take;
-        added += take;
-      }
-    }
-    // 2) Fill empty slots up to capacity
-    for (let i = 0; i < cap && rem > 0; i++) {
-      if (!s.bag.slots[i]) {
-        const take = Math.min(rem, 5);
-        s.bag.slots[i] = {
-          uid: `stack-${matId}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-          type: 'mat',
-          matId,
-          name,
-          count: take,
-          maxStack: 5,
-        };
-        rem -= take;
-        added += take;
-      }
-    }
-    if (alsoAddToMaterials && added > 0) {
-      s.materials[matId] = (s.materials[matId] || 0) + added;
-    }
-    overflow = rem;
-    if (overflow > 0) {
-      s.bag.groundDrops.push({
-        uid: `drop-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-        area,
-        x: Math.round(x),
-        y: Math.round(y),
-        item: { type: 'mat', matId, name, count: overflow, maxStack: 5 },
-      });
-    }
+    res = addMaterialToBagMut(s, matId, name, qty, { area, x, y, source, detail });
   });
-  return { added, overflow };
+  return res;
 }
 
-/** Picks up a persistent ground drop with exact conservation: removes if fully collected, decrements remainder if partial! (W33) */
+/** Picks up a persistent ground drop with exact conservation: removes if fully collected, decrements remainder if partial! (W33, R06) */
 export function pickupGroundDropByUid(uid) {
   const s = getWorldState();
   const idx = (s.bag.groundDrops || []).findIndex((d) => d.uid === uid);
@@ -99,9 +63,6 @@ export function pickupGroundDropByUid(uid) {
         added += take;
       }
     }
-    if (added > 0) {
-      st.materials[matId] = (st.materials[matId] || 0) + added;
-    }
     remaining = rem;
     const di = st.bag.groundDrops.findIndex((d) => d.uid === uid);
     if (di >= 0) {
@@ -111,6 +72,7 @@ export function pickupGroundDropByUid(uid) {
         st.bag.groundDrops[di].item.count = remaining;
       }
     }
+    syncMaterialsView(st);
   });
   return { added, remaining, name };
 }
@@ -172,37 +134,53 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
     onClose?.();
   }
 
+  function tryGiveCopperButton(st) {
+    if (st.village.copperButtonFound) return { given: false, full: false };
+    while (st.bag.slots.length < st.bag.capacity) st.bag.slots.push(null);
+    const btnItem = { uid: 'relic-copper-button', type: 'relic', relicId: 'copperButton', name: '旧铜扣', count: 1, maxStack: 1 };
+    if (!st.bag.safeSlot) {
+      st.bag.safeSlot = btnItem;
+      st.village.copperButtonFound = true;
+      st.village.copperButtonPending = false;
+      st.village.safeTipShown = true;
+      return { given: true, where: 'safe', full: false };
+    }
+    const emptyIdx = st.bag.slots.findIndex((x, i) => i < st.bag.capacity && !x);
+    if (emptyIdx >= 0) {
+      st.bag.slots[emptyIdx] = btnItem;
+      st.village.copperButtonFound = true;
+      st.village.copperButtonPending = false;
+      st.village.safeTipShown = true;
+      return { given: true, where: 'bag', full: false };
+    }
+    // R06: BOTH safeSlot & all bag slots full -> NEVER mark claimed! Keep explicitly claimable at Mira!
+    st.village.copperButtonPending = true;
+    return { given: false, full: true };
+  }
+
   function render() {
     const s = getWorldState();
     const v = s.village;
-    // First visit: discover old copper buckle & trigger one-time safe-slot prompt (W26)!
+    // First visit (or revisit with pending button): only mark claimed if actually stored in safeSlot or bag! (W26, R06)
     let justFoundButton = false;
     if (!v.copperButtonFound) {
       mutateWorld((st) => {
         st.village.visited = true;
-        st.village.copperButtonFound = true;
-        st.village.safeTipShown = true;
         if (!st.map.visited.includes('windmill')) st.map.visited.push('windmill');
         if (!st.map.heard.includes('eastBridge')) st.map.heard.push('eastBridge');
         if (!st.map.heard.includes('mineCamp')) st.map.heard.push('mineCamp');
-        // Put Old Copper Button directly into safeSlot if empty, else bag slot
-        const btnItem = { uid: 'relic-copper-button', type: 'relic', relicId: 'copperButton', name: '旧铜扣', count: 1, maxStack: 1 };
-        if (!st.bag.safeSlot) {
-          st.bag.safeSlot = btnItem;
-        } else {
-          const emptyIdx = st.bag.slots.findIndex((x) => !x);
-          if (emptyIdx >= 0) st.bag.slots[emptyIdx] = btnItem;
-        }
+        const res = tryGiveCopperButton(st);
+        if (res.given) justFoundButton = true;
       });
-      justFoundButton = true;
     }
 
     const cur = getWorldState();
     const vv = cur.village;
-    // W39: Calculate caravan purchase cost & self-mined valuation for transparent reorder profit!
-    const caravanSteelBought = cur.caravan.orders.reduce((acc, o) => acc + (o.status === 'arrived' ? o.qtySteel : 0), 0);
+    // W39 & R07: Track remaining caravan steel batches separately from historical total!
+    const caravanRemainingSteel = cur.caravan.orders.reduce((acc, o) => acc + (o.remainingSteel ?? o.qtySteel ?? 0), 0);
     const caravanSpent = cur.caravan.orders.reduce((acc, o) => acc + (o.totalCost || 0), 0);
-    const canFinishReorder = vv.windmillFixed && !vv.reorderDone && cur.materials.steel >= 4;
+    const canFinishReorder = vv.windmillFixed && !vv.reorderDone && (cur.materials.steel || 0) >= 4;
+    const rec = vv.reorderCostRecord;
 
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
@@ -213,11 +191,16 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
           <button type="button" class="sheet-close" id="mira-close">✕</button>
         </div>
 
-        ${justFoundButton || (vv.safeTipShown && cur.bag.safeSlot?.relicId === 'copperButton') ? `
+        ${vv.copperButtonPending && !vv.copperButtonFound ? `
+          <div id="mira-copper-pending" style="padding:7px 9px;border-radius:7px;background:#fff1d6;border:1.5px solid #b86a1f;font-size:12px;color:#66390b;margin-bottom:8px">
+            🎁 <b>旧铜扣暂存于米拉处（未丢失）</b>：你的随身行囊与安全格均已满，米拉替你收着这枚「<b>旧铜扣</b>」。腾出空位或扩容后点下方按钮即可领取！
+            <button type="button" class="btn btn-teal btn-sm" style="width:100%;margin-top:5px" id="mira-claim-button">领取旧铜扣（需 1 空位）</button>
+          </div>
+        ` : (justFoundButton || (vv.safeTipShown && cur.bag.safeSlot?.relicId === 'copperButton') ? `
           <div id="mira-safe-tip" style="padding:7px 9px;border-radius:7px;background:#dff0ee;border:1.5px solid #166a62;font-size:12px;color:#0f4742;margin-bottom:8px">
             🔒 <b>安全格提示（首次拾得旧铜扣）</b>：米拉递给你一枚老磨坊的「<b>旧铜扣</b>」，已妥善放入底部<b>安全格</b>——即使在北境荒野败退，安全格物品也不会掉落！
           </div>
-        ` : ''}
+        ` : '')}
 
         <p style="font-size:12.5px;line-height:1.55;margin:0 0 8px">
           ${vv.windmillFixed
@@ -234,12 +217,15 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
             ✅ <b>风车已恢复转动</b> · 已领首批精钢 ×6 与工钱 +65 金（流水 <code>${vv.miraLedgerId || '已记账'}</code>，重进不重复发放）。
           </div>
 
-          <!-- W39: Village Reorder after Windmill Recovery -->
-          <div style="padding:8px 9px;border-radius:7px;background:rgba(56,33,21,0.08);border:1.5px solid rgba(112,68,30,0.35);font-size:12px;margin-bottom:8px">
+          <!-- W39 & R07: Village Reorder with exact FIFO single-order batch cost vs historical spend! -->
+          <div style="padding:8px 9px;border-radius:7px;background:rgba(56,33,21,0.08);border:1.5px solid rgba(112,68,30,0.35);font-size:12px;margin-bottom:8px" id="mira-reorder-box">
             <b>🌾 溪村复购单 · 精钢农具与磨轴钢件（需精钢 ×4）</b><br>
-            ${vv.reorderDone
-              ? `✅ 已交付复购单！实收 <b>+110 金</b>（流水 <code>${vv.reorderLedgerId}</code>）。<br>本趟成本核算：商队实际买钢支出 <b>${caravanSpent} 金</b> ｜ 若用自采钢按市价估值约 <b>48 金</b> ｜ 现金净盈余一目了然。`
-              : `交货实收：<b>+110 金</b> ｜ 当前库存精钢：<b>${cur.materials.steel}</b> 份（其中商队运回 ${caravanSteelBought} 份，累计实付买钢 ${caravanSpent} 金；自采钢参考估值 12 金/份）。`}
+            ${vv.reorderDone && rec
+              ? `✅ 已交付复购单！实收 <b>+${rec.revenue} 金</b>（流水 <code>${vv.reorderLedgerId}</code>）。<br>
+                 • <b>本单实耗批次</b>：${rec.batchesUsed.length ? rec.batchesUsed.map((b) => `${b.batchId}(用${b.qtyUsed}钢=${b.costUsed}金)`).join(' + ') : '未耗用购入批次'}（本单采购成本 <b>${rec.caravanCostUsed} 金</b>）<br>
+                 • <b>本单实付净盈余</b>：<b>+${rec.cashNet} 金</b> ｜ 另余未耗购入钢：<b>${caravanRemainingSteel} 份</b> ｜ 历史累计买钢实支：<b>${caravanSpent} 金</b><br>
+                 • <b>自采替代估值（非现金支出）</b>：本单用自采钢 ${rec.selfMinedQtyUsed} 份（参考估值 ${rec.selfMinedValuation} 金，不重复扣钱）`
+              : `交货实收：<b>+110 金</b> ｜ 当前可用总精钢：<b>${cur.materials.steel}</b> 份（其中商队剩余批次 ${caravanRemainingSteel} 份，历史累计买钢 ${caravanSpent} 金；自采参考估值 12 金/份）。`}
             ${!vv.reorderDone ? `
               <button type="button" class="btn btn-teal btn-sm" style="width:100%;margin-top:6px" id="mira-do-reorder" ${canFinishReorder ? '' : 'disabled'}>
                 ${canFinishReorder ? '交付精钢 ×4 完成溪村复购（+110 金）' : '精钢不足 4 份（可去东路矿营采矿或河湾商驿采购）'}
@@ -264,24 +250,32 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
     layerEl.querySelector('#mira-close')?.addEventListener('click', close);
     layerEl.querySelector('#mira-ok')?.addEventListener('click', close);
 
+    layerEl.querySelector('#mira-claim-button')?.addEventListener('click', () => {
+      let res = { given: false, full: true };
+      mutateWorld((st) => { res = tryGiveCopperButton(st); });
+      if (res.given) {
+        sfx.bell();
+        onToast?.(`已从米拉处领回「旧铜扣」（放入${res.where === 'safe' ? '安全格' : '行囊'}）！`);
+      } else {
+        sfx.warn();
+        onToast?.('行囊与安全格仍满，请先扩容或腾出 1 格再来领取');
+      }
+      render();
+    });
+
     layerEl.querySelector('#mira-fix-windmill')?.addEventListener('click', () => {
       if (getWorldState().village.windmillFixed) return;
       const cash = recordCash(65, 'windmill_repair', '风车溪村修好水槽工钱（米拉签收）', 'mira-windmill-01');
       if (cash) {
         const pos = engine.playerPos;
-        addMaterialWithOverflow('steel', '精钢', 6, { area: 'overworld', x: pos.x + 18, y: pos.y + 12 });
+        const rSteel = addMaterialWithOverflow('steel', '精钢', 6, { area: 'overworld', x: pos.x + 18, y: pos.y + 12, source: 'reward', detail: '风车溪村修好水槽首批精钢试料' });
+        const rCopper = addMaterialWithOverflow('copper', '铜', 4, { area: 'overworld', x: pos.x - 18, y: pos.y + 12, source: 'reward', detail: '风车溪村米拉授铜套与防磨试料' });
         mutateWorld((st) => {
           st.village.miraSigned = true;
           st.village.windmillFixed = true;
           st.village.steelClaimed = true;
           st.village.miraLedgerId = cash.id;
-          // F14 & F15 & F25: Village awards Copper ×4 (copper sleeve), directly teaches copper_etched_sword, hints copper_steel_sword, records Mira memory!
-          st.materials.copper = (st.materials.copper || 0) + 4;
-          st.social.retroGrantsClaimed.push('village_copper');
-          st.materialSources.push(
-            { matId: 'steel', qty: 6, source: 'reward', detail: '风车溪村修好水槽首批精钢试料' },
-            { matId: 'copper', qty: 4, source: 'reward', detail: '风车溪村米拉授铜套与防磨试料' }
-          );
+          if (!st.social.retroGrantsClaimed.includes('village_copper')) st.social.retroGrantsClaimed.push('village_copper');
           if (!st.notebook.known.includes('copper_etched_sword')) st.notebook.known.push('copper_etched_sword');
           if (!st.notebook.experimenting.includes('copper_steel_sword')) st.notebook.experimenting.push('copper_steel_sword');
           if (!st.notebook.memories.some((m) => m.id === 'mem-mira-windmill')) {
@@ -292,50 +286,69 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
           }
         });
         sfx.bell();
-        onToast?.('风车叶片重新转动！获得 +65 金、精钢 ×6 与铜套试料（铜 ×4），手记学会铜纹剑！');
+        const dropNote = (rSteel.overflow + rCopper.overflow) > 0 ? '（满包余料留置磨坊脚下可拾）' : '';
+        onToast?.(`风车叶片重新转动！+65 金、精钢 ×${rSteel.added}、铜 ×${rCopper.added}${dropNote}`);
       }
       render();
     });
 
-    // F14: Retroactive one-time copper grant for legacy saves!
+    // F14 & R07: Retroactive one-time copper grant directly to Shop Warehouse for legacy saves!
     layerEl.querySelector('#mira-retro-copper')?.addEventListener('click', () => {
       if (getWorldState().social.retroGrantsClaimed.includes('village_copper')) return;
       mutateWorld((st) => {
-        st.materials.copper = (st.materials.copper || 0) + 4;
+        addMaterialToWarehouseMut(st, 'copper', 4, { source: 'retro_reward', detail: '老档风车任务补领铜套试料（送入炉房仓，仅一次）' });
         st.social.retroGrantsClaimed.push('village_copper');
-        st.materialSources.push({ matId: 'copper', qty: 4, source: 'retro_reward', detail: '老档风车任务补领铜套试料（仅一次）' });
         if (!st.notebook.known.includes('copper_etched_sword')) st.notebook.known.push('copper_etched_sword');
         if (!st.notebook.experimenting.includes('copper_steel_sword')) st.notebook.experimenting.push('copper_steel_sword');
       });
       sfx.coin();
-      onToast?.('老档补领成功！获得铜 ×4，手记学会铜纹剑并记下铜钢复合研究提示');
+      onToast?.('老档补领成功！铜 ×4 已入炉房仓，手记学会铜纹剑');
       render();
     });
 
     layerEl.querySelector('#mira-do-reorder')?.addEventListener('click', () => {
       const st0 = getWorldState();
-      if (st0.village.reorderDone || st0.materials.steel < 4) return;
+      if (st0.village.reorderDone || (st0.materials.steel || 0) < 4) return;
       const cash = recordCash(110, 'village_reorder', '风车溪村复购交货（4份精钢农具）', 'mira-reorder-01');
       if (cash) {
         mutateWorld((st) => {
-          st.materials.steel = Math.max(0, st.materials.steel - 4);
-          // Also deduct up to 4 steel from bag stacks to keep bag & materials aligned
-          let need = 4;
-          for (let i = 0; i < st.bag.slots.length && need > 0; i++) {
-            const sl = st.bag.slots[i];
-            if (sl && sl.type === 'mat' && sl.matId === 'steel') {
-              const take = Math.min(need, sl.count);
-              sl.count -= take;
-              need -= take;
-              if (sl.count <= 0) st.bag.slots[i] = null;
-            }
+          const cRes = consumeMaterialUnifiedMut(st, 'steel', 4, { prefer: 'bag', reason: 'mira_reorder' });
+          if (!cRes.ok) return;
+          // R07: FIFO allocation against caravan purchased batches so buying 2 batches (84g) & consuming 1 (4 steel) attributes EXACTLY 42g to this order!
+          let needForBatch = 4;
+          const batchesUsed = [];
+          let caravanQtyUsed = 0;
+          let caravanCostUsed = 0;
+          for (const ord of st.caravan.orders || []) {
+            const rem = ord.remainingSteel ?? ord.qtySteel ?? 0;
+            if (rem <= 0 || needForBatch <= 0) continue;
+            const take = Math.min(rem, needForBatch);
+            ord.remainingSteel = rem - take;
+            const unitCost = ord.unitCost ?? (ord.totalCost / Math.max(1, ord.qtySteel || 1));
+            const costUsed = Math.round(unitCost * take);
+            batchesUsed.push({ batchId: ord.batchId, qtyUsed: take, costUsed });
+            caravanQtyUsed += take;
+            caravanCostUsed += costUsed;
+            needForBatch -= take;
           }
+          const selfMinedQtyUsed = Math.max(0, 4 - caravanQtyUsed);
           st.village.reorderAccepted = true;
           st.village.reorderDone = true;
           st.village.reorderLedgerId = cash.id;
+          st.village.reorderCostRecord = {
+            revenue: 110,
+            batchesUsed,
+            caravanQtyUsed,
+            caravanCostUsed,
+            selfMinedQtyUsed,
+            selfMinedValuation: selfMinedQtyUsed * 12,
+            cashNet: 110 - caravanCostUsed,
+            totalHistoricalCaravanSpent: (st.caravan.orders || []).reduce((a, o) => a + (o.totalCost || 0), 0),
+          };
         });
         sfx.coin();
-        onToast?.('完成溪村复购单！实收 +110 金，盈亏已同步记入账本');
+        const r = getWorldState().village.reorderCostRecord;
+        onToast?.(`完成溪村复购！实收 +110 金（本单实耗采购成本 ${r?.caravanCostUsed ?? 0} 金，净盈余 +${r?.cashNet ?? 110} 金）`);
       }
       render();
     });
@@ -416,12 +429,11 @@ export function mountMineNodeOverlay(layerEl, engine, nodeId, { onToast, onClose
     layerEl.querySelector('#mn-retro-mithril')?.addEventListener('click', () => {
       if (getWorldState().social.retroGrantsClaimed.includes('mine_mithril_retro')) return;
       mutateWorld((st) => {
-        st.materials.mithril = (st.materials.mithril || 0) + 3;
+        addMaterialToWarehouseMut(st, 'mithril', 3, { source: 'retro_mine', detail: '老档青石矿洞右巷补领秘银样（送入炉房仓，仅一次）' });
         st.social.retroGrantsClaimed.push('mine_mithril_retro');
-        st.materialSources.push({ matId: 'mithril', qty: 3, source: 'retro_mine', detail: '老档青石矿洞右巷补领秘银样（仅一次）' });
       });
       sfx.coin();
-      onToast?.('老档补领秘银 ×3 成功！');
+      onToast?.('老档补领秘银 ×3 已入炉房仓！');
       render();
     });
     layerEl.querySelector('#mn-mine')?.addEventListener('click', () => {
@@ -431,45 +443,33 @@ export function mountMineNodeOverlay(layerEl, engine, nodeId, { onToast, onClose
       const area = getWorldState().location.area;
 
       if (isRisk) {
-        // Apply rockfall hazard damage cleanly!
+        // Apply rockfall hazard damage cleanly & persist HP so reload does NOT erase cave damage! (W28, R10)
         const L = engine.sim.leader;
         const dmg = Math.round(L.maxHp * 0.22);
         L.hp = Math.max(1, L.hp - dmg);
-        const r1 = addMaterialWithOverflow('steel', '精钢', 4, { area, x: pos.x - 16, y: pos.y + 18 });
+        // R05 & R06: BOTH steel x4 AND mithril x4 flow strictly through bag + Mine Cave floor overflow (NEVER invisible!)
+        const r1 = addMaterialWithOverflow('steel', '精钢', 4, { area, x: pos.x - 18, y: pos.y + 18, source: 'mining', detail: '青石矿洞右巷深层开采' });
+        const r2 = addMaterialWithOverflow('mithril', '深层秘银', 4, { area, x: pos.x + 18, y: pos.y + 18, source: 'mining', detail: '青石矿洞右巷深层秘银脉' });
         mutateWorld((st) => {
+          st.smith.hp = Math.round(L.hp);
           st.mine.nodesMined.push('right');
           st.mine.riskOreClaimed = true;
-          st.materials.mithril = (st.materials.mithril || 0) + 4;
-          st.social.retroGrantsClaimed.push('mine_mithril_retro');
-          st.materialSources.push(
-            { matId: 'steel', qty: r1.added, source: 'mining', detail: '青石矿洞右巷深层开采' },
-            { matId: 'mithril', qty: 4, source: 'mining', detail: '青石矿洞右巷深层秘银脉' }
-          );
-          // Put mithril into bag slot if free (W31)
-          const emptyIdx = st.bag.slots.findIndex((x) => !x);
-          if (emptyIdx >= 0) {
-            st.bag.slots[emptyIdx] = { uid: 'mat-mithril-deep', type: 'mat', matId: 'mithril', name: '深层秘银', count: 4, maxStack: 5 };
-          }
+          if (!st.social.retroGrantsClaimed.includes('mine_mithril_retro')) st.social.retroGrantsClaimed.push('mine_mithril_retro');
         });
-        onToast?.(`顶板落石 -${dmg} HP！成功采得精钢 ×${r1.added}（留地${r1.overflow}）与深层秘银 ×4！`);
+        onToast?.(`顶板落石 -${dmg} HP！入袋精钢 ×${r1.added}（留地${r1.overflow}）、秘银 ×${r2.added}（留地${r2.overflow}）！`);
       } else if (isSurface) {
-        const r1 = addMaterialWithOverflow('steel', '精钢', 3, { area, x: pos.x + 14, y: pos.y + 12 });
-        const r2 = addMaterialWithOverflow('iron', '轻铁', 3, { area, x: pos.x - 14, y: pos.y + 12 });
+        const r1 = addMaterialWithOverflow('steel', '精钢', 3, { area, x: pos.x + 14, y: pos.y + 12, source: 'mining', detail: '萤火矿营露头钢矿' });
+        const r2 = addMaterialWithOverflow('iron', '轻铁', 3, { area, x: pos.x - 14, y: pos.y + 12, source: 'mining', detail: '萤火矿营露头轻铁' });
         mutateWorld((st) => {
           st.mine.nodesMined.push('surface');
-          st.materialSources.push(
-            { matId: 'steel', qty: r1.added, source: 'mining', detail: '萤火矿营露头钢矿' },
-            { matId: 'iron', qty: r2.added, source: 'mining', detail: '萤火矿营露头轻铁' }
-          );
         });
-        onToast?.(`露头采矿成功！精钢 +${r1.added}、轻铁 +${r2.added}${r1.overflow + r2.overflow > 0 ? '（余量留地）' : ''}`);
+        onToast?.(`露头采矿成功！精钢 +${r1.added}、轻铁 +${r2.added}${r1.overflow + r2.overflow > 0 ? '（余量留地可拾）' : ''}`);
       } else {
-        const r1 = addMaterialWithOverflow('steel', '精钢', 3, { area, x: pos.x + 16, y: pos.y + 14 });
+        const r1 = addMaterialWithOverflow('steel', '精钢', 3, { area, x: pos.x + 16, y: pos.y + 14, source: 'mining', detail: '青石矿洞左巷稳定精钢脉' });
         mutateWorld((st) => {
           st.mine.nodesMined.push('left');
-          st.materialSources.push({ matId: 'steel', qty: r1.added, source: 'mining', detail: '青石矿洞左巷稳定精钢脉' });
         });
-        onToast?.(`左巷采矿成功！入袋精钢 ×${r1.added}${r1.overflow ? `（满包留地 ${r1.overflow}）` : ''}`);
+        onToast?.(`左巷采矿成功！入袋精钢 ×${r1.added}${r1.overflow ? `（满包留地 ${r1.overflow}，洞内可拾）` : ''}`);
       }
       render();
     });
@@ -489,9 +489,10 @@ export function mountAshFortOverlay(layerEl, engine, { onToast, onClose }) {
 
   const s = getWorldState();
   const claimed = Boolean(s.map.ashFortSupplied);
-  // Restore full HP at northern campfire!
+  // Restore full HP intentionally at northern campfire & persist!
   if (engine.sim.leader) engine.sim.leader.hp = engine.sim.leader.maxHp;
   mutateWorld((st) => {
+    if (engine.sim.leader) st.smith.hp = Math.round(engine.sim.leader.hp);
     if (!st.map.visited.includes('ashFort')) st.map.visited.push('ashFort');
   });
 
@@ -557,25 +558,28 @@ export function mountRiverpostOverlay(layerEl, engine, { onToast, onClose }) {
 
         ${bridgeOpen ? `
           <div style="padding:8px 9px;border-radius:7px;background:rgba(22,106,98,0.1);border:1.5px solid rgba(22,106,98,0.38);font-size:12px;margin-bottom:8px">
-            <b>🚚 商队精钢采购（W38 · 实付记账）</b><br>
-            批次：<b>精钢 ×4</b> ｜ 实付货款：<b>${batchCost} 金</b> ｜ 目的地：铁匠街七号 ｜ 当前班次：第 <b>${s.caravan.tripCount}</b> 趟<br>
+            <b>🚚 商队精钢采购（W38/R07 · 按批号入炉房仓，不丢地上）</b><br>
+            批次：<b>精钢 ×4</b> ｜ 实付货款：<b>${batchCost} 金</b> ｜ 目的地：铁匠街七号（炉房仓） ｜ 当前班次：第 <b>${s.caravan.tripCount}</b> 趟<br>
             ${inTransit
               ? `<div style="margin-top:5px;color:#14564f">📦 批次 <code>${inTransit.batchId}</code> 已付款装车（实付 ${inTransit.totalCost} 金），可直接亲自带回或回铺验收！</div>`
-              : `<button type="button" class="btn btn-gold btn-sm" style="width:100%;margin-top:6px" id="rp-buy-steel" ${canBuy ? '' : 'disabled'}>
-                  ${canBuy ? `现款采购精钢 ×4（实付 -${batchCost} 金 · 班次 +1）` : `金币不足 ${batchCost} 金`}
-                </button>`}
+              : `<div class="row" style="gap:5px;margin-top:6px">
+                  <button type="button" class="btn btn-gold btn-sm grow" id="rp-buy-steel" ${canBuy ? '' : 'disabled'}>
+                    ${canBuy ? `商队直运炉房仓 · 精钢×4 (-${batchCost}金)` : `金币不足 ${batchCost} 金`}
+                  </button>
+                  <button type="button" class="btn btn-wood btn-sm" id="rp-buy-steel-carry" ${canBuy ? '' : 'disabled'}>随身带走</button>
+                </div>`}
           </div>
 
           <div style="padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08);font-size:12px;margin-bottom:8px">
-            <b>✨ 商驿金银特货（F14 · 实付记账并记录原料来源）</b><br>
-            库存：银 <b>${s.materials.silver || 0}</b> · 黄金 <b>${s.materials.gold || 0}</b>
+            <b>✨ 商驿金银特货（F14/R07 · 直发铺内炉房仓并实付记账）</b><br>
+            当前总库存：银 <b>${s.materials.silver || 0}</b> · 黄金 <b>${s.materials.gold || 0}</b>
             <div class="row" style="gap:5px;margin-top:5px">
               <button type="button" class="btn btn-wood btn-sm grow" id="rp-buy-silver" ${s.gold >= 26 ? '' : 'disabled'}>买银 ×2 (-26金)</button>
               <button type="button" class="btn btn-gold btn-sm grow" id="rp-buy-gold" ${s.gold >= 45 ? '' : 'disabled'}>买黄金 ×2 (-45金)</button>
             </div>
             ${!s.social.retroGrantsClaimed.includes('river_silver_gold_sample') ? `
               <button type="button" class="btn btn-teal btn-sm" style="width:100%;margin-top:5px" id="rp-claim-sample">
-                🎁 领取通车商驿金银试样（银×2 + 黄金×2 · 仅限一次）
+                🎁 领取通车商驿金银试样（银×2 + 黄金×2 → 入炉房仓 · 仅限一次）
               </button>
             ` : ''}
           </div>
@@ -597,6 +601,7 @@ export function mountRiverpostOverlay(layerEl, engine, { onToast, onClose }) {
     layerEl.querySelector('#rp-close')?.addEventListener('click', close);
     layerEl.querySelector('#rp-ok')?.addEventListener('click', close);
 
+    // R07: Direct caravan delivery to Shop Warehouse — NEVER drops on inn floor while claiming delivered!
     layerEl.querySelector('#rp-buy-steel')?.addEventListener('click', () => {
       const st0 = getWorldState();
       if (!st0.westCart.cleared || st0.gold < batchCost) return;
@@ -604,58 +609,100 @@ export function mountRiverpostOverlay(layerEl, engine, { onToast, onClose }) {
       const cash = recordCash(
         -batchCost,
         'caravan_purchase',
-        `河湾商驿商队采购精钢×4（批次${batchId} → 铁匠街七号）`,
+        `河湾商驿商队直运炉房仓精钢×4（批次${batchId}）`,
         batchId
       );
       if (cash) {
-        const pos = engine.playerPos;
-        addMaterialWithOverflow('steel', '精钢', 4, { area: 'overworld', x: pos.x + 16, y: pos.y + 12 });
         mutateWorld((st) => {
+          addMaterialToWarehouseMut(st, 'steel', 4, {
+            source: 'purchase',
+            detail: `河湾商驿直运炉房仓批次 ${batchId} (-${batchCost}金)`,
+          });
           st.caravan.tripCount += 1;
-          st.materialSources.push({ matId: 'steel', qty: 4, source: 'purchase', detail: `河湾商驿采购批次 ${batchId} (-${batchCost}金)` });
           st.caravan.orders.push({
             batchId,
             qtySteel: 4,
+            remainingSteel: 4,
             unitCost: 10.5,
             totalCost: batchCost,
             destination: '晨曦王都·铁匠街七号',
+            deliveryMode: 'warehouse',
             status: 'arrived',
             tripNo: st.caravan.tripCount,
             ledgerId: cash.id,
           });
         });
         sfx.coin();
-        onToast?.(`商队采购成功！实付 -${batchCost} 金，带回精钢 ×4，路网商队增至第 ${getWorldState().caravan.tripCount} 趟！`);
+        onToast?.(`商队采购成功！实付 -${batchCost} 金，批次 ${batchId} 精钢 ×4 已入铁匠铺炉房仓！`);
+      }
+      render();
+    });
+
+    // R07: Carry-with-you option — checks bag space BEFORE deducting a single coin!
+    layerEl.querySelector('#rp-buy-steel-carry')?.addEventListener('click', () => {
+      const st0 = getWorldState();
+      if (!st0.westCart.cleared || st0.gold < batchCost) return;
+      const sp = checkBagSpaceForMaterial(st0, 'steel', 4);
+      if (!sp.fits) {
+        sfx.warn();
+        onToast?.('随身行囊空间不足（装不下精钢 ×4），未扣款！可改选「商队直运炉房仓」或先腾出空位');
+        return;
+      }
+      const batchId = `CARRY-${st0.caravan.tripCount + 1}-${String(Date.now()).slice(-3)}`;
+      const cash = recordCash(
+        -batchCost,
+        'caravan_purchase',
+        `河湾商驿随身采买精钢×4（批次${batchId}）`,
+        batchId
+      );
+      if (cash) {
+        const pos = engine.playerPos;
+        addMaterialWithOverflow('steel', '精钢', 4, { area: 'overworld', x: pos.x, y: pos.y, source: 'purchase', detail: `河湾商驿随身购入批次 ${batchId}` });
+        mutateWorld((st) => {
+          st.caravan.tripCount += 1;
+          st.caravan.orders.push({
+            batchId,
+            qtySteel: 4,
+            remainingSteel: 4,
+            unitCost: 10.5,
+            totalCost: batchCost,
+            destination: '随身行囊（铁匠自携）',
+            deliveryMode: 'bag',
+            status: 'arrived',
+            tripNo: st.caravan.tripCount,
+            ledgerId: cash.id,
+          });
+        });
+        sfx.coin();
+        onToast?.(`随身采购成功！实付 -${batchCost} 金，精钢 ×4 已装入行囊！`);
       }
       render();
     });
 
     layerEl.querySelector('#rp-buy-silver')?.addEventListener('click', () => {
       if (getWorldState().gold < 26) return;
-      const bid = `SILVER-${Date.now().toString(36)}`;
-      const c = recordCash(-26, 'inn_material_buy', `河湾商驿购入银 ×2（${bid}）`, bid);
+      const bid = `SILVER-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 4)}`;
+      const c = recordCash(-26, 'inn_material_buy', `河湾商驿购入银 ×2 → 炉房仓（${bid}）`, bid);
       if (c) {
         mutateWorld((st) => {
-          st.materials.silver = (st.materials.silver || 0) + 2;
-          st.materialSources.push({ matId: 'silver', qty: 2, source: 'purchase', detail: `河湾商驿实付采购 (-26金)` });
+          addMaterialToWarehouseMut(st, 'silver', 2, { source: 'purchase', detail: `河湾商驿直发炉房仓 (-26金)` });
         });
         sfx.coin();
-        onToast?.('已购入银 ×2（实付 -26 金）');
+        onToast?.('已购入银 ×2 送入炉房仓（实付 -26 金）');
       }
       render();
     });
 
     layerEl.querySelector('#rp-buy-gold')?.addEventListener('click', () => {
       if (getWorldState().gold < 45) return;
-      const bid = `GOLD-${Date.now().toString(36)}`;
-      const c = recordCash(-45, 'inn_material_buy', `河湾商驿购入黄金 ×2（${bid}）`, bid);
+      const bid = `GOLD-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 4)}`;
+      const c = recordCash(-45, 'inn_material_buy', `河湾商驿购入黄金 ×2 → 炉房仓（${bid}）`, bid);
       if (c) {
         mutateWorld((st) => {
-          st.materials.gold = (st.materials.gold || 0) + 2;
-          st.materialSources.push({ matId: 'gold', qty: 2, source: 'purchase', detail: `河湾商驿实付采购 (-45金)` });
+          addMaterialToWarehouseMut(st, 'gold', 2, { source: 'purchase', detail: `河湾商驿直发炉房仓 (-45金)` });
         });
         sfx.coin();
-        onToast?.('已购入黄金 ×2（实付 -45 金）');
+        onToast?.('已购入黄金 ×2 送入炉房仓（实付 -45 金）');
       }
       render();
     });
@@ -663,19 +710,15 @@ export function mountRiverpostOverlay(layerEl, engine, { onToast, onClose }) {
     layerEl.querySelector('#rp-claim-sample')?.addEventListener('click', () => {
       if (getWorldState().social.retroGrantsClaimed.includes('river_silver_gold_sample')) return;
       mutateWorld((st) => {
-        st.materials.silver = (st.materials.silver || 0) + 2;
-        st.materials.gold = (st.materials.gold || 0) + 2;
+        addMaterialToWarehouseMut(st, 'silver', 2, { source: 'reward', detail: '河湾商驿通车首赠银锭试样（炉房仓）' });
+        addMaterialToWarehouseMut(st, 'gold', 2, { source: 'reward', detail: '河湾商驿通车首赠金锭试样（炉房仓）' });
         st.social.retroGrantsClaimed.push('river_silver_gold_sample');
-        st.materialSources.push(
-          { matId: 'silver', qty: 2, source: 'reward', detail: '河湾商驿通车首赠银锭试样' },
-          { matId: 'gold', qty: 2, source: 'reward', detail: '河湾商驿通车首赠金锭试样' }
-        );
         if (!st.notebook.memories.some((m) => m.id === 'mem-roland-sample')) {
           st.notebook.memories.push({ id: 'mem-roland-sample', who: '罗兰', text: '西桥通车后送来金银试样，记下商驿恢复供货的日期。' });
         }
       });
       sfx.bell();
-      onToast?.('已领取罗兰赠予的金银试样（银 ×2、黄金 ×2，仅一次）！');
+      onToast?.('已领取罗兰赠予的金银试样（银 ×2、黄金 ×2 已入炉房仓，仅一次）！');
       render();
     });
 

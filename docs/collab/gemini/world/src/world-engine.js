@@ -6,6 +6,7 @@ import { Forge, newSave } from '../../../../../src/sim/state.ts';
 import { WorldSim } from '../../../../../src/sim/world.ts';
 import { WORLD, OUTPOSTS } from '../../../../../src/sim/data.ts';
 import { getWorldState, mutateWorld, recordCash, saveWorldState } from './state.js';
+import { addMaterialToBagMut, MATERIAL_NAMES } from './inventory.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { sfx } from '../../audio/sfx.js';
 import { INTERIORS, clampInteriorPos } from './interiors.js';
@@ -44,10 +45,17 @@ export class WorldEngine {
     };
     this.forge = new Forge(simSave);
     this.sim = new WorldSim(this.forge);
+    this.lastSimGold = this.forge.s.gold;
+    this.wildLootCounter = 0;
 
     // Optional enemy-free flag strictly for automated route calibration tests if passed via URL ?noEnemies=1
     if (opts.noEnemies) {
       this.sim.ents = [];
+    }
+
+    // Restore persisted real leader HP so reloading after cave rockfall or combat preserves damage! (R05, R10)
+    if (typeof s.smith.hp === 'number' && s.smith.hp > 0 && this.sim.leader) {
+      this.sim.leader.hp = Math.min(this.sim.leader.maxHp, s.smith.hp);
     }
 
     this.time = 0;
@@ -117,6 +125,10 @@ export class WorldEngine {
         const tx = spawnX ?? s.location.overworldPos.x ?? 895;
         const ty = spawnY ?? s.location.overworldPos.y ?? 3430;
         this.sim.syncSquad(tx, ty, false);
+        this.syncEquippedStats(); // R13/W02: Immediately re-apply smith identity & equipped weapon after syncSquad!
+        if (typeof s.smith.hp === 'number' && s.smith.hp > 0 && this.sim.leader) {
+          this.sim.leader.hp = Math.min(this.sim.leader.maxHp, s.smith.hp);
+        }
         s.location.x = tx;
         s.location.y = ty;
         s.location.overworldPos = { x: tx, y: ty };
@@ -211,11 +223,120 @@ export class WorldEngine {
     }
   }
 
+  /**
+   * R05: Drains real `WorldSim` wild loot (gold, materials, wild gear/swords) & defeat retreats
+   * directly into `gemini_world_v1` single source of truth (ledger + bag/groundDrops + items registry)!
+   */
+  syncWildSimOutputs(s) {
+    const L = this.sim.leader;
+    // 1) Sync wild combat gold pickups into unified cash ledger!
+    if (this.forge.s.gold > this.lastSimGold) {
+      const delta = Math.round(this.forge.s.gold - this.lastSimGold);
+      this.lastSimGold = this.forge.s.gold;
+      if (delta > 0) {
+        recordCash(delta, 'wild_loot', '荒野讨伐拾取金币', null);
+      }
+    }
+
+    // 2) Drain wild items picked up by `WorldSim.step` into `gemini_world_v1` bag / items!
+    const simBag = this.forge.s.bag;
+    if (Array.isArray(simBag) && simBag.length > 0) {
+      const drained = [];
+      for (let i = 0; i < simBag.length; i++) {
+        if (simBag[i]) {
+          drained.push(simBag[i]);
+          simBag[i] = null;
+        }
+      }
+      if (drained.length > 0) {
+        mutateWorld((st) => {
+          for (const entry of drained) {
+            if (entry.type === 'mat') {
+              const rawId = entry.id || entry.mat || 'iron';
+              const matId = MATERIAL_NAMES[rawId] ? rawId : 'iron';
+              const count = Math.max(1, Number(entry.count) || 1);
+              addMaterialToBagMut(st, matId, MATERIAL_NAMES[matId], count, {
+                area: 'overworld',
+                x: L.x + 12,
+                y: L.y + 8,
+                source: 'wild_loot',
+                detail: `荒野击敌掉落（${rawId}→${MATERIAL_NAMES[matId]}×${count}）`,
+              });
+            } else if (entry.type === 'gear' && (entry.gear || entry.item)) {
+              const g = entry.gear || entry.item;
+              const itemId = `sw-wild-${Date.now().toString(36)}-${++this.wildLootCounter}`;
+              const grade = Math.max(0, Math.min(4, Number(g.grade ?? entry.q) || 0));
+              const wgt = Math.max(8, Math.min(18, Math.round(Number(g.weight) || 12)));
+              const rawPower = Number(g.power) || 240;
+              st.items[itemId] = {
+                itemId,
+                kind: 'sword',
+                patternId: 'standard',
+                patternName: '荒野拾获剑',
+                customName: null,
+                label: g.name ? `荒野拾获·${g.name}` : `荒野战利品剑(重${wgt})`,
+                creatorId: 'wild-drop',
+                creatorName: '荒野战利品',
+                makerMark: '荒野拾获',
+                grade,
+                handle: g.handle === 'leather' ? 'leather' : 'wood',
+                weight: wgt,
+                steel: wgt >= 14 ? 4 : 2,
+                pureSteel: wgt >= 14 ? 4 : 2,
+                steelEquiv: wgt >= 14 ? 4 : 2,
+                sharpness: Math.max(18, Math.round(rawPower / 10)),
+                toughness: 20,
+                materialCost: 60 + grade * 20,
+                formed: true,
+                fit: 78,
+                owner: 'warehouse',
+                firstWielder: null,
+              };
+            } else {
+              // Wild monster drops (gel/fang/gem/add) convert cleanly into scrap or iron so EVERY pickup is accounted for!
+              const count = Math.max(1, Number(entry.count) || 1);
+              addMaterialToBagMut(st, 'scrap', MATERIAL_NAMES.scrap, count, {
+                area: 'overworld',
+                x: L.x + 12,
+                y: L.y + 8,
+                source: 'wild_loot',
+                detail: `荒野战利品折算废铁（${entry.id || entry.type}×${count}）`,
+              });
+            }
+          }
+        });
+      }
+    }
+
+    // 3) Handle `WorldSim` wild defeat cleanly — preserve safeSlot & equipped sword, re-sync hero stats!
+    if (Array.isArray(this.sim.events) && this.sim.events.length > 0) {
+      const evs = this.sim.events.splice(0, this.sim.events.length);
+      for (const ev of evs) {
+        if (ev.t === 'defeat') {
+          this.syncEquippedStats();
+          mutateWorld((st) => {
+            st.location.x = Math.round(this.sim.leader.x);
+            st.location.y = Math.round(this.sim.leader.y);
+            st.location.overworldPos = { x: st.location.x, y: st.location.y };
+            st.smith.hp = Math.round(this.sim.leader.hp);
+          });
+          this.onToast?.('荒野力竭撤回据点！佩剑与安全格物品完好无损');
+        }
+      }
+    }
+
+    // 4) Persist live leader HP so reload preserves real damage!
+    if (L) {
+      s.smith.hp = Math.round(L.hp);
+    }
+  }
+
   stepOverworld(dt, joyVec, s) {
     // Drive the REAL WorldSim with the joystick vector!
     this.sim.moveX = joyVec.x;
     this.sim.moveY = joyVec.y;
     this.sim.step(dt);
+    this.syncWildSimOutputs(s);
 
     const L = this.sim.leader;
     s.location.x = Math.round(L.x);
@@ -436,6 +557,8 @@ export class WorldEngine {
           this.cartEvent.wolves = [];
           this.cartEvent.retreatCount += 1;
           this.sim.syncSquad(1100, 3350, false);
+          this.syncEquippedStats();
+          s.smith.hp = Math.round(this.sim.leader.hp);
           s.location.x = 1100;
           s.location.y = 3350;
           s.location.overworldPos = { x: 1100, y: 3350 };
@@ -569,6 +692,22 @@ export class WorldEngine {
         if (score < bestScore) {
           best = it;
           bestScore = score;
+        }
+      }
+      // R06: Also detect persistent ground drops inside interiors (e.g. Mine Cave overflow steel/mithril!)
+      for (const drop of s.bag.groundDrops || []) {
+        if (drop.area !== area) continue;
+        const d = Math.hypot(s.location.x - drop.x, s.location.y - drop.y);
+        if (d <= 62 && (d - 16) < bestScore) {
+          best = {
+            id: `drop-${drop.uid}`,
+            x: drop.x,
+            y: drop.y,
+            label: `拾取 ${drop.item.name} ×${drop.item.count}`,
+            action: 'pickup-ground',
+            dropUid: drop.uid,
+          };
+          bestScore = d - 16;
         }
       }
       return best;

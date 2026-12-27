@@ -614,6 +614,12 @@ export class WorldRenderer {
       drawVein(448, 84, '#e58e3b', s.mine.nodesMined.includes('right'), '右巷深层富矿(险)');
     }
 
+    // R06: Render persistent ground drops inside interiors (e.g. Mine Cave overflow steel & mithril!)
+    for (const drop of s.bag.groundDrops || []) {
+      if (drop.area !== areaId) continue;
+      this.drawCustomGroundDrop(ctx, drop);
+    }
+
     // NPCs inside Shop or Guild (Y-sorted with Player Smith!)
     const actors = [];
 

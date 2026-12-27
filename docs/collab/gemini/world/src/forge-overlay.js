@@ -30,6 +30,7 @@ import {
   smeltAlloyPure,
 } from './forge-rules.js';
 import { commitForgedSword, applyItemDestination } from './forge-tx.js';
+import { consumeMaterialUnifiedMut, addMaterialToWarehouseMut } from './inventory.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
 import { WORLD_REASON_TEXT } from './pricing.js';
@@ -491,11 +492,22 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             onToast?.(`炼制失败：${lackTxt}`);
             return;
           }
+          let smeltedOk = false;
           mutateWorld((st) => {
-            st.materials = res.nextStock;
+            const check = smeltAlloyPure(st.materials, alloyId);
+            if (!check.ok) return;
+            for (const [mId, qty] of Object.entries(check.consumed)) {
+              const r = consumeMaterialUnifiedMut(st, mId, qty, { prefer: 'warehouse', reason: `smelt:${alloyId}` });
+              if (!r.ok) return;
+            }
+            addMaterialToWarehouseMut(st, alloyId, check.produced, {
+              source: 'alloy_smelt',
+              detail: `${check.lineage} → ${check.alloyName}×${check.produced}`,
+            });
             if (!st.forge.alloyUnlocked.includes(alloyId)) st.forge.alloyUnlocked.push(alloyId);
-            st.materialSources.push({ matId: alloyId, qty: res.produced, source: 'alloy_smelt', detail: `${res.lineage} → ${res.alloyName}×${res.produced}` });
+            smeltedOk = true;
           });
+          if (!smeltedOk) { sfx.warn(); onToast?.('库存不足，炼制失败'); render(); return; }
           sfx.hiss();
           onToast?.(`炼成 ${res.alloyName} ×${res.produced}（消耗 ${res.lineage}，等量守恒）！`);
           render();

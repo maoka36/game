@@ -5,6 +5,12 @@
 //   - Every physical sword/equipment item has unique `itemId`, immutable `creatorId`/`creatorName`/`makerMark`, and single `owner`.
 //   - Every cash movement passes through `recordCash()` so `initialGold + sum(in) - sum(out) === gold`.
 
+import {
+  createDefaultWarehouseMaterials,
+  reconcileLegacyWarehouse,
+  syncMaterialsView,
+} from './inventory.js';
+
 export const WORLD_STORAGE_KEY = 'gemini_world_v1';
 export const SCHEMA_VERSION = 1;
 
@@ -24,6 +30,7 @@ export function createDefaultWorldState() {
       makerMark: '燕羽炉印',
       signboardHung: false,
       equippedWeaponId: 'sw-starter-01',
+      hp: null, // R05/R10: persisted real leader HP so reloading after cave rockfall/combat does NOT magically full-heal!
     },
     // Current playable area & coordinates (W03, W05, W09, W28)
     location: {
@@ -47,7 +54,10 @@ export function createDefaultWorldState() {
       { id: 'init-0', seq: 0, delta: 0, balance: 80, kind: 'init', label: '接手铁匠街七号初始周转金（试玩数据）', refId: null },
     ],
     nextSeq: 1,
-    // Materials & Inventory (W31-W34, F13-F17): 8-per-page paged bag + pinned safe slot + warehouse
+    // Materials & Inventory (W31-W34, F13-F17, R05-R07):
+    // Disjoint physical warehouse (`warehouseMaterials`) + carried bag (`bag.slots` + `safeSlot`).
+    // `materials` is ALWAYS synchronized as `warehouseMaterials + bag` — NEVER mirrored or double-counted!
+    warehouseMaterials: createDefaultWarehouseMaterials(),
     materials: {
       iron: 18,
       steel: 4,
@@ -60,9 +70,10 @@ export function createDefaultWorldState() {
       goldGleamSteel: 0,
       scrap: 0,
     },
+    materialTransfers: [],
     materialSources: [
-      { matId: 'iron', qty: 18, source: 'init', detail: '铁匠街七号旧炉房库存' },
-      { matId: 'steel', qty: 4, source: 'init', detail: '铁匠街七号旧炉房库存' },
+      { matId: 'iron', qty: 18, source: 'init', detail: '铁匠街七号旧炉房库存（仓13 + 随身5）' },
+      { matId: 'steel', qty: 4, source: 'init', detail: '铁匠街七号旧炉房库存（仓2 + 随身2）' },
     ],
     bag: {
       capacity: 12,
@@ -168,6 +179,7 @@ export function createDefaultWorldState() {
     village: {
       visited: false,
       copperButtonFound: false,
+      copperButtonPending: false, // R06: Deferred claim when both bag & safeSlot were full
       safeTipShown: false,
       miraSigned: false,
       windmillFixed: false,
@@ -176,6 +188,7 @@ export function createDefaultWorldState() {
       reorderAccepted: false,
       reorderDone: false,
       reorderLedgerId: null,
+      reorderCostRecord: null, // R07: Exact FIFO caravan batch cost vs remaining batches vs self-mined valuation
     },
     mine: {
       visited: false,
@@ -287,7 +300,10 @@ export function loadWorldState() {
       state = createDefaultWorldState();
       return state;
     }
+    const hadExplicitWarehouse = Boolean(parsed.warehouseMaterials && typeof parsed.warehouseMaterials === 'object');
     state = deepMerge(createDefaultWorldState(), parsed);
+    // R05: Reconcile disjoint warehouseMaterials + bag slots so `materials === warehouse + bag` ALWAYS holds!
+    reconcileLegacyWarehouse(state, hadExplicitWarehouse);
     // F14 & F34: Migrate legacy Round-2 saves safely without data loss!
     if (state.forge.forgeCount === 0 && Object.keys(state.items || {}).some((id) => id.startsWith('sw-forged-'))) {
       state.forge.firstIronDone = true;
@@ -336,6 +352,7 @@ export function isWorldStorageOk() {
 
 export function mutateWorld(fn, persist = true) {
   fn(state);
+  syncMaterialsView(state);
   if (persist) saveWorldState();
   listeners.forEach((cb) => cb(state));
   return state;

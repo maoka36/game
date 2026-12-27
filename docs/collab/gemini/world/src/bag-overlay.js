@@ -3,6 +3,7 @@
 
 import { getWorldState, mutateWorld, verifyCashInvariant } from './state.js';
 import { applyItemDestination } from './forge-tx.js';
+import { getBagMatCount, getWarehouseMatCount, depositBagMaterialsToWarehouseMut } from './inventory.js';
 import { HANDLE_LABELS, GRADE_META } from '../../data/preview.js';
 import { renderWeaponUnifiedSVG } from './art-theme.js';
 import { sfx } from '../../audio/sfx.js';
@@ -291,8 +292,11 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
             </div>
           ` : ''}
 
-          <div style="font-size:11px;color:#5a371e;margin-bottom:6px">
-            炉房统计：精钢 <b>${s.materials.steel}</b> · 轻铁 <b>${s.materials.iron}</b> · 秘银 <b>${s.materials.mithril}</b> ｜ 地面未拾掉落：<b>${(s.bag.groundDrops || []).length}</b> 处
+          <div style="font-size:11px;color:#5a371e;margin-bottom:6px;line-height:1.45" id="bag-stock-split">
+            <b>分仓实存（不重复相加）</b>：<br>
+            • 炉房仓：精钢 <b>${getWarehouseMatCount(s, 'steel')}</b> · 轻铁 <b>${getWarehouseMatCount(s, 'iron')}</b> · 秘银 <b>${getWarehouseMatCount(s, 'mithril')}</b> · 铜 <b>${getWarehouseMatCount(s, 'copper')}</b> · 黄金 <b>${getWarehouseMatCount(s, 'gold')}</b><br>
+            • 随身行囊：精钢 <b>${getBagMatCount(s, 'steel')}</b> · 轻铁 <b>${getBagMatCount(s, 'iron')}</b> · 秘银 <b>${getBagMatCount(s, 'mithril')}</b> ｜ 合计可用：钢 <b>${s.materials.steel}</b> · 铁 <b>${s.materials.iron}</b> · 秘银 <b>${s.materials.mithril}</b> ｜ 地面掉落：<b>${(s.bag.groundDrops || []).length}</b> 处
+            ${s.location.area === 'shop' ? `<button type="button" class="btn btn-wood btn-sm" id="bag-deposit-warehouse" style="margin-top:4px;width:100%;min-height:28px;font-size:11px">📦 将随身矿料存入炉房仓（转移不增殖）</button>` : ''}
           </div>
         ` : `
           <!-- W34 & W41 Weapons Rack, Equip & Surplus Sale -->
@@ -401,6 +405,19 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
       shrinkWarn = null;
       sfx.select();
       onToast?.('已换上 12 格大囊（开启第 2 页）');
+      render();
+    });
+    layerEl.querySelector('#bag-deposit-warehouse')?.addEventListener('click', () => {
+      let moved = 0;
+      mutateWorld((st) => {
+        moved = depositBagMaterialsToWarehouseMut(st).movedTotal;
+      });
+      if (moved > 0) {
+        sfx.select();
+        onToast?.(`已将随身 ${moved} 份矿料转入炉房仓（总数守恒）`);
+      } else {
+        onToast?.('随身行囊暂无可入库矿料');
+      }
       render();
     });
 

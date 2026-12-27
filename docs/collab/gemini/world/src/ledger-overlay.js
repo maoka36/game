@@ -83,9 +83,16 @@ export function mountLedgerOverlay(layerEl, { onClose }) {
       </div>
 
       ${s.caravan.orders.length > 0 ? `
-        <div style="font-size:11px;color:#4a2b18;margin-bottom:7px">
-          <b>商队精钢采购批次（共 ${s.caravan.orders.length} 批）</b>：
-          ${s.caravan.orders.map((o) => `<div>• <code>${o.batchId}</code> · 精钢×${o.qtySteel} · 实付 ${o.totalCost} 金 → ${o.destination}</div>`).join('')}
+        <div style="font-size:11px;color:#4a2b18;margin-bottom:7px" id="led-caravan-batches">
+          <b>商队精钢采购批次（共 ${s.caravan.orders.length} 批 · 按批次追踪余量与单笔成本）</b>：
+          ${s.caravan.orders.map((o) => `<div>• <code>${o.batchId}</code> · 购 <b>${o.qtySteel}</b> 钢（余 <b>${o.remainingSteel ?? o.qtySteel}</b> 钢）· 实付 ${o.totalCost} 金 → ${o.destination}</div>`).join('')}
+        </div>
+      ` : ''}
+
+      ${s.village.reorderCostRecord ? `
+        <div style="font-size:11px;padding:6px 8px;border-radius:6px;background:#eef6ec;border:1px solid #2b703d;color:#1b4726;margin-bottom:7px" id="led-reorder-cost">
+          <b>🌾 溪村复购单笔核算（与历史总采购严格分栏）</b>：<br>
+          实收 <b>+${s.village.reorderCostRecord.revenue} 金</b> ｜ 本单耗用购入钢 <b>${s.village.reorderCostRecord.caravanQtyUsed}</b> 份（实付批次成本 <b>${s.village.reorderCostRecord.caravanCostUsed} 金</b>）｜ 自采替代 <b>${s.village.reorderCostRecord.selfMinedQtyUsed}</b> 份（参考估值 ${s.village.reorderCostRecord.selfMinedValuation} 金，非现金支出）｜ 本单实付净盈余 <b>+${s.village.reorderCostRecord.cashNet} 金</b>
         </div>
       ` : ''}
 

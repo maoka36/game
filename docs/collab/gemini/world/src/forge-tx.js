@@ -7,6 +7,7 @@
 //   - Separates creatorName, firstWielder (null until actually equipped/delivered, never overwritten once set!), and buyerId/buyerOrg!
 
 import { getWorldState, mutateWorld, recordCash } from './state.js';
+import { consumeMaterialUnifiedMut, syncMaterialsView } from './inventory.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
 import { checkForgeMaterialAvailability, checkHiddenPatternDiscovery } from './forge-rules.js';
 import { getOrderSpecById } from './forge-data.js';
@@ -99,13 +100,15 @@ export function commitForgedSword({
   mutateWorld((st) => {
     // Re-verify inside atomic mutation callback (eliminates any concurrent/stale-stock race!)
     if (opId && st.forge.committedOps.includes(opId)) return;
+    syncMaterialsView(st);
     const recheck = checkForgeMaterialAvailability(st.materials, metrics.counts);
     if (!recheck.ok) return;
 
+    // R05: Deduct from real disjoint physical containers (warehouse first, then carried bag slots!)
+    // So ore mined into bag (e.g. 4 mithril for Swallow Return) is TRULY consumed from bag!
     for (const [matId, qty] of Object.entries(metrics.counts)) {
-      const nextVal = (Number(st.materials[matId]) || 0) - qty;
-      if (nextVal < 0) return; // Hard abort — never clamp negative!
-      st.materials[matId] = nextVal;
+      const cRes = consumeMaterialUnifiedMut(st, matId, qty, { prefer: 'warehouse', reason: `forge:${itemId}` });
+      if (!cRes.ok) return;
     }
 
     if (opId) {

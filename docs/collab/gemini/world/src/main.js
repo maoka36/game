@@ -412,6 +412,17 @@ window.__WORLD_TEST__ = {
       items: JSON.parse(JSON.stringify(s.items)),
       receipts: [...s.receipts],
       materials: { ...s.materials },
+      warehouseMaterials: { ...(s.warehouseMaterials || {}) },
+      leaderStats: engine.sim.leader ? {
+        name: engine.sim.leader.name,
+        atk: engine.sim.leader.atk,
+        interval: Number(engine.sim.leader.interval.toFixed(3)),
+        crit: Number(engine.sim.leader.crit.toFixed(4)),
+        critDmg: Number((engine.sim.leader.critDmg || 1.5).toFixed(2)),
+        defense: engine.sim.leader.defense || 0,
+        hp: Math.round(engine.sim.leader.hp),
+        maxHp: Math.round(engine.sim.leader.maxHp),
+      } : null,
       storageOk: isWorldStorageOk(),
       modalOpen,
     };
