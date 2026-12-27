@@ -140,7 +140,8 @@ export function simulateSparringTrial(wielderId, weapon, { durationSec = 12, see
 
   const durabilityUsed = Number((prof.maxDurability - dur).toFixed(1));
   const usedRatio = durabilityUsed / Math.max(1, prof.maxDurability);
-  const estimatedRepairGold = Math.max(1, Math.round(prof.repairCost * Math.max(0.25, usedRatio)));
+  const edgeMaintMult = (weapon?.technique?.edgeAngleDeg ?? 22) <= 18 ? 1.45 : 1.0;
+  const estimatedRepairGold = Math.max(1, Math.round(prof.repairCost * Math.max(0.25, usedRatio * 1.8) * edgeMaintMult));
 
   return {
     wielderId: prof.wielderId,

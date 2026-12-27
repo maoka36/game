@@ -30,6 +30,7 @@ import { mountParchmentMapOverlay } from './map-overlay.js';
 import { mountBagOverlay } from './bag-overlay.js';
 import { mountLedgerOverlay } from './ledger-overlay.js';
 import { mountApprenticeOverlay } from './apprentice-overlay.js';
+import { mountNotebookOverlay } from './notebook-overlay.js';
 import { evaluateFeatherOrder } from './pricing.js';
 import { registerClaudeArtHooks } from './art-theme.js';
 import { sfx } from '../../audio/sfx.js';
@@ -270,6 +271,11 @@ function openBag() {
 
 document.getElementById('btn-dock-bag')?.addEventListener('click', openBag);
 document.getElementById('btn-dock-safe')?.addEventListener('click', openBag);
+document.getElementById('btn-dock-notebook')?.addEventListener('click', () => {
+  sfx.tap();
+  setModalOpen(true);
+  mountNotebookOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+});
 
 document.getElementById('btn-dock-map')?.addEventListener('click', () => {
   sfx.tap();
