@@ -6,10 +6,11 @@ import { createGait } from '../../pixel/motion.js';
 import { inkText } from '../../pixel/pixel-text.js';
 import { baseAt } from '../../pixel/shop-scene.js';
 import { arrow, glow, viewScale } from '../../pixel/pixel-shop.js';
-import { DOOR, EDGE, FOLK, LIGHTS, P as at, SMOKE, SPOTS, WATER, WORLD, camLimit, lookAt, onFloor, sideOf, slide, zone } from './scene.js';
+import { DOOR, EDGE, FOLK, LIGHTS, P as at, SMOKE, SPOTS, WATER, camLimit, lookAt, onFloor, sideOf, slide, zone } from './scene.js';
 const load = (src) => { const i = new Image(); i.src = src; return i; }, ready = (i) => i.complete && i.naturalWidth > 0;
-export const toScene = (x, y) => [x - WORLD[0], y - WORLD[1]], toWorld = (x, y) => [x + WORLD[0], y + WORLD[1]];
-const HOME = toWorld(...DOOR), LEA_ROAD = [[168, 360], [250, 392], [350, 384], [410, 344], [434, 300], [440, 262], [441, 244]];
+import { northGate, placeStreet, patrolPoint, square } from '../../space.js';
+import { verifyOrderDelivery } from '../../../docs/collab/gemini/world/src/city-life-facts.js';
+const LEA_ROAD = [[168, 360], [250, 392], [350, 384], [410, 344], [434, 300], [440, 262], [441, 244]];
 function leaAt(x, y) { // 引擎里莉雅先往右上走 205×80，再笔直向北 300；画面里贴着弯街走
   const u = y >= 3350 ? Math.max(0, Math.min(1, (x - 895) / 205)) * 0.4 : 0.4 + Math.min(1, (3350 - y) / 300) * 0.6, n = LEA_ROAD.length - 1, i = Math.min(n - 1, Math.floor(u * n)), f = u * n - i, [a, b] = [LEA_ROAD[i], LEA_ROAD[i + 1]];
   return u >= 1 ? null : [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
@@ -34,50 +35,87 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
   let side = 'front', fade = 0, cam = null, look = 0.62, last = 0, edge = 0, parked = false, crowd = [], speech = null; const trail = [], bran = createFollower(62, 54), lea = createFollower(58, 96), leaWalk = { gait: createGait(58), x: 0, y: 0, on: false }, smoke = [], spray = [], leaves = Array.from({ length: 10 }, (_, i) => ({ u: (i * 0.618) % 1, v: (i * 0.37) % 1, s: 0.6 + ((i * 0.73) % 1) * 0.6 }));
   const reset = (x, y) => { side = onFloor('front', x, y) || !onFloor('back', x, y) ? 'front' : 'back'; fade = side === 'back' ? 1 : 0; cam = null; trail.length = 0; trail.push([x, y]); bran.off(); lea.off(); speech = null; };
 
-  const stepOld = Engine.prototype.stepOverworld;
-  Engine.prototype.stepOverworld = function (dt, v, s) {
-    const L = this.sim.leader; let [x, y] = toScene(L.x, L.y); if (!trail.length) reset(x, y);
-    [L.x, L.y] = HOME; stepOld.call(this, dt, { x: 0, y: 0 }, s);          // 旧大地图照常推进，但始终当掌柜站在铺门口，免得碰上旧地形和野怪
+  const stepOld = Engine.prototype.stepInterior;
+  Engine.prototype.stepInterior = function (dt, v, s, area, gesture) {
+    if (area !== 'capital') return stepOld.call(this, dt, v, s, area, gesture);
+    let { x, y } = s.location;
+    if (!trail.length) {
+      reset(x, y);
+      if (s.location.streetSide === 'back' && onFloor('back', x, y)) { side = 'back'; fade = 1; }
+    }
     [x, y] = onFloor(side, x, y) ? [x, y] : slide(side, x, y, 0, 0);
     const solid = crowd, ok = (a, b) => onFloor(side, a, b);
     [x, y] = hero.step(dt, v, x, y, (a, b, c, d) => sidestep(a, b, ...slide(side, a, b, c, d), solid, ok));
     const next = sideOf(side, x, y); if (next !== side && onFloor(next, x, y)) side = next;
-    [L.x, L.y] = toWorld(x, y); if (Math.abs(v.x) > 0.08 * Math.hypot(v.x, v.y)) L.facing = v.x >= 0 ? 1 : -1;
-    s.location.x = Math.round(L.x); s.location.y = Math.round(L.y); s.location.facing = L.facing; s.location.overworldPos = { x: s.location.x, y: s.location.y };
+    if (Math.abs(v.x) > 0.08 * Math.hypot(v.x, v.y)) s.location.facing = v.x >= 0 ? 1 : -1;
+    placeStreet(s, x, y, side);
     const e = trail[trail.length - 1]; if (Math.hypot(e[0] - x, e[1] - y) > 4) { trail.push([x, y]); if (trail.length > 90) trail.shift(); }
-    if (s.bran.following) { if (!bran.on) bran.start(...(s.bran.state === 'atSquare' ? [233, 361] : [x - 40, y])); bran.step(dt, trail); [s.bran.x, s.bran.y] = toWorld(bran.x, bran.y); } else bran.off();
-    if (s.lea.followingPlayer) { if (!lea.on) lea.start(...(leaAt(s.lea.x, s.lea.y) || [x + 40, y])); lea.step(dt, trail); [s.lea.x, s.lea.y] = toWorld(lea.x, lea.y); } else lea.off();
+    if (s.bran.following) { if (!bran.on) bran.start(...(s.bran.state === 'atSquare' ? [233, 361] : [x - 40, y])); bran.step(dt, trail); } else bran.off();
+    if (s.lea.followingPlayer) { if (!lea.on) lea.start(...(leaAt(s.lea.x, s.lea.y) || [x + 40, y])); lea.step(dt, trail); } else lea.off();
     if (speech && (speech.t -= dt) <= 0) nextLine(); if (speech && Math.hypot(speech.x - x, speech.y - y) > 120) speech = null;
     if (this.doorCooldown <= 0 && v.y < -0.3 && Math.abs(x - DOOR[0]) < 26 && y < DOOR[1] + 5) { this.doorCooldown = 0.6; hero.stopNow(); this.enterArea('shop'); return; }
+    if (side === 'front' && x > 385 && x < 490 && y < 295 && v.y < -0.35 && this.doorCooldown <= 0) {
+      this.enterArea('overworld', ...northGate.outside, gesture);
+      onEdge('北门外 · 沿路向北，左转去西桥');
+      return;
+    }
     edge -= dt; if (edge <= 0) for (const q of EDGE) if (q.over(side, x, y) && v.x * q.dir[0] + v.y * q.dir[1] > 0.4) { edge = 4; onEdge?.(q.text); break; }
   };
   const enter = Engine.prototype.enterArea;
-  Engine.prototype.enterArea = function (to, ...a) { hero.stopNow(); hero.gait.pose.dir = 'down'; trail.length = 0; cam = null; side = 'front'; fade = 0; speech = null; bran.off(); lea.off(); return enter.call(this, to, ...a); };
-  // 旧大地图上王都只有一小块：给地图和状态栏报缩小后的位置，黄点才会落在王都，不会跑到图边上
-  const pos = Object.getOwnPropertyDescriptor(Engine.prototype, 'playerPos');
-  Object.defineProperty(Engine.prototype, 'playerPos', { configurable: true, get() { const p = pos.get.call(this); return this.area === 'overworld' ? { ...p, x: HOME[0] + (p.x - HOME[0]) * 0.03, y: HOME[1] + (p.y - HOME[1]) * 0.03 } : p; } });
+  Engine.prototype.enterArea = function (to, ...a) {
+    hero.stopNow(); hero.gait.pose.dir = 'down'; trail.length = 0;
+    cam = null; side = 'front'; fade = 0; speech = null; crowd = []; bran.off(); lea.off();
+    if (to === 'overworld' && a[0] === 1100 && a[1] === 3350) return enter.call(this, 'capital', ...square, a[2]);
+    return enter.call(this, to, ...a);
+  };
+  const field = Engine.prototype.stepOverworld;
+  Engine.prototype.stepOverworld = function (dt, v, s, gesture) {
+    field.call(this, dt, v, s, gesture);
+    if (this.area !== 'overworld') return;
+    const { x, y } = this.playerPos;
+    if (y > 3150 || (Math.abs(x - 1100) < 100 && y >= 3058 && this.doorCooldown <= 0)) {
+      this.enterArea('capital', ...(y > 3150 ? square : northGate.inside), gesture);
+      onEdge('晨曦王都 · 向左回铺，向右去金狮广场');
+    }
+  };
   const title = Engine.prototype.getZoneTitle;
-  Engine.prototype.getZoneTitle = function () { if (this.area !== 'overworld') return title.call(this); return zone(side, ...toScene(this.sim.leader.x, this.sim.leader.y)); };
+  Engine.prototype.getZoneTitle = function () {
+    if (this.area !== 'capital') return title.call(this);
+    const { x, y } = this.playerPos;
+    return zone(side, x, y);
+  };
 
-  // 互动：只认这一带的人和门，旧地图上的锚点不会冒出来
   const findOld = Engine.prototype.findNearestInteractable;
   Engine.prototype.findNearestInteractable = function (s) {
-    if (s.location.area !== 'overworld') return findOld.call(this, s); if (speech) return null;
-    const [x, y] = toScene(this.sim.leader.x, this.sim.leader.y); let best = null, score = 1e9;
-    const test = (id, a, r, label, action, extra) => { const d = Math.hypot(a[0] - x, (a[1] - y) * 1.5); if (d < r && d < score) { score = d; const [wx, wy] = toWorld(...a); best = { id, x: wx, y: wy, radius: r, label, action, ...extra }; } };
+    if (s.location.area !== 'capital') return findOld.call(this, s); if (speech) return null;
+    const { x, y } = s.location; let best = null, score = 1e9;
+    const test = (id, a, r, label, action, extra) => { const d = Math.hypot(a[0] - x, (a[1] - y) * 1.5); if (d < r && d < score) { score = d; best = { id, x: a[0], y: a[1], radius: r, label, action, ...extra }; } };
     for (const q of SPOTS) if (!q.side || q.side === side) test(q.id, q.at, q.r, q.text, q.action || 'say', q.say && { say: q.say, over: q.over });
     for (const q of FOLK) if (!q.side || q.side === side) test(q.id, q.at, 52, q.text || `与${q.label}搭话`, q.action || 'say', q.say && { say: q.say, over: 126 });
     if (s.bran.following && bran.on) test('npc-bran-world', [bran.x, bran.y], 40, '布兰（同行中 · 交谈/暂离）', 'talk-bran'); else if (s.bran.state === 'atSquare' && side === 'front') test('npc-bran-world', [233, 361], 56, '与布兰交谈（邀同行/给剑）', 'talk-bran');
     if (s.lea.state === 'walkingToBridge') { const p = lea.on ? [lea.x, lea.y] : leaAt(s.lea.x, s.lea.y); if (p) test('npc-lea-world', p, 44, s.lea.followingPlayer ? '莉雅（同行中 · 交谈/离队）' : '与莉雅交谈（西桥护运）', 'talk-lea-world'); }
+    if (side === 'front') {
+      const guard = patrolPoint(this);
+      test('npc-eileen-patrol', [guard.x, guard.y], 58, '和巡防队的艾琳说话', 'talk-eileen');
+    }
+    if (best?.id === 'nora') {
+      const c = s.chapter1;
+      if (c?.grevenAsked && c.slipDropped && !c.noraDrawnMap && !c.noraDeclined) {
+        best.action = 'interact-royal-gutter-nora';
+        best.label = '诺拉正替你捡起退单';
+      }
+    }
     return best;
   };
   const nextLine = () => { if (++speech.i >= speech.lines.length) speech = null; else speech.t = 1.4 + speech.lines[speech.i].length * 0.12; };
-  const api = { say(q) { const [x, y] = toScene(q.x, q.y); speech = { x, y, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
+  const api = { say(q) { const { x, y } = q; speech = { x, y, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
 
-  Renderer.prototype.renderOverworld = function (ctx, s) {
+  const roomRender = Renderer.prototype.renderInterior;
+  Renderer.prototype.renderInterior = function (ctx, s, area, moving) {
+    if (area !== 'capital') return roomRender.call(this, ctx, s, area, moving);
     const { k, vw, vh } = viewScale(this.cv); if (buf.width !== vw || buf.height !== vh) { buf.width = vw; buf.height = vh; } g.imageSmoothingEnabled = false;
     if (![...front, back, occI, folkI, sheet].every(ready)) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1d1a2a'; ctx.fillRect(0, 0, this.cv.width, this.cv.height); ctx.restore(); return; }
-    const t = this.engine.time, dt = Math.min(0.05, Math.max(0, t - last)); last = t; const calm = !!s.settings.reduceFlash, L = this.engine.sim.leader, [lx, ly] = toScene(L.x, L.y);
+    const t = this.engine.time, dt = Math.min(0.05, Math.max(0, t - last)); last = t; const calm = !!s.settings.reduceFlash, { x: lx, y: ly } = s.location;
     const want = lookAt(side, lx), aim = (u) => camLimit(side, lx, ly - Math.max(vh * u, Math.min(vh - 14, 150)), vw, vh);
     if (!cam) { look = want; const [x, y] = aim(look); cam = { x, y }; } look += (want - look) * (1 - Math.exp(-dt * 2.2)); const [tx, ty] = aim(look), e = 1 - Math.exp(-dt * 6.5); cam.x += (tx - cam.x) * e; cam.y += (ty - cam.y) * e;
     const cx = Math.round(cam.x), cy = Math.round(cam.y); fade = side === 'back' ? Math.min(1, fade + dt / 0.22) : Math.max(0, fade - dt / 0.22);
@@ -91,6 +129,20 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     const lead = s.lea.state === 'walkingToBridge' && (lea.on ? [lea.x, lea.y] : leaAt(s.lea.x, s.lea.y));
     if (lead) { let G = lea.gait; if (!lea.on) { G = leaWalk.gait; G.tick(dt); const dx = lead[0] - leaWalk.x, dy = lead[1] - leaWalk.y; if (leaWalk.on && Math.hypot(dx, dy) > 0.1) { G.move(dx, dy / 0.86); leaWalk.hold = 0.08; } else if ((leaWalk.hold = (leaWalk.hold || 0) - dt) <= 0) G.rest(dt); Object.assign(leaWalk, { x: lead[0], y: lead[1], on: true }); } put(cast, 'lea', '莉雅', ...lead, 19, (x, y) => cast.draw('lea', G.pose, x, y, t, 1.3), !lea.on); } else leaWalk.on = false;
     if (s.bran.following && bran.on) put(cast, 'bran', '布兰', bran.x, bran.y, 26, (x, y) => cast.draw('bran', bran.gait.pose, x, y, t, 4.1), false); else if (s.bran.state === 'atSquare' && fade < 0.6) put(cast, 'bran', '布兰', 233, 361, 26, (x, y) => cast.idle('bran', x, y, false, t, 4.1));
+    if (fade < 0.6) {
+      const guard = patrolPoint(this.engine);
+      const fact = verifyOrderDelivery(s, 'order-small-guild-01');
+      const weapon = fact.verified ? s.items[fact.itemId] : null;
+      if (weapon) this.lastRenderedWeapons.push({ actor: 'eileen', itemId: weapon.itemId, patternId: weapon.patternId, customName: weapon.customName });
+      Q.push({ C: town, label: '艾琳', x: guard.x, y: guard.y, top: 112, r: 20, solid: false,
+        fn: (x, y) => {
+          g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(1.5, 1.5);
+          this.drawEileenPatrolCanvas(g, { x: 0, y: 0, t, facing: guard.facing, pose: guard.moving ? 'walk' : 'idle',
+            weapon: weapon && { ...weapon, glow: !calm }, hasDeliveredSword: !!weapon });
+          g.restore();
+        }
+      });
+    }
     crowd = side === 'front' ? Q.filter((q) => q.solid).map((q) => ({ x: q.x, y: q.y, r: 27 })) : [];
     const who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan'; put(cast, who, '', lx, ly, 20, (x, y) => cast.draw(who, hero.gait.pose, x, y, t), false);
     const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y); for (const q of Q) cast.shadow(q.x, q.y, q.r); hero.drawDust(g, dt, '196,190,196');
@@ -113,6 +165,9 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     }
     for (const q of Q) if (Math.hypot(q.x - lx, q.y - ly) < 170 && !(speech && Math.hypot(q.x - speech.x, q.y - speech.y) < 4)) q.C.label(q, t);
     if (Math.hypot(lx - DOOR[0], ly - DOOR[1]) < 70) { arrow(g, DOOR[0], DOOR[1] - 96 + (Math.sin(t * 5) > 0 ? 1 : 0)); inkText(g, '铁匠街七号', DOOR[0], DOOR[1] - 102, '#ffe7ae'); }
+    if (Math.hypot(lx - 430, ly - 302) < 216) {
+      arrow(g, 430, 289); inkText(g, '北门 · 原野', 430, 267, '#ffe7ae');
+    }
     if (speech) bubble(g, speech, t, cx, cy, vw);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, vw * k, vh * k); ctx.restore();
   };

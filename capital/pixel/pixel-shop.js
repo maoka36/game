@@ -10,6 +10,7 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
   const bg = load(art.shop), sheet = load(art.people), P = art.meta, room = INTERIORS.shop;
   Object.assign(room, { width: ROOM.width, height: ROOM.height, entrySpawn: ROOM.entrySpawn, obstacles: [] }); Object.assign(room.exitPoint, { x: SPOT.door[0], y: SPOT.door[1] + 8, radius: 34 });
   for (const it of room.interactables) if (INTERACT[it.id]) [it.x, it.y, it.radius] = INTERACT[it.id];
+  Object.assign(room.exitPoint, { targetArea: 'capital', targetX: 160, targetY: 356 });
   const finnAt = room.interactables.find((i) => i.id === 'shop-apprentice');
   mutateWorld((s) => { if (s.location.area === 'shop' && !walkable(s.location.x, s.location.y)) { s.location.x = ROOM.entrySpawn.x; s.location.y = ROOM.entrySpawn.y; } }, false);
   const hero = createHero(150); let folk = [];
