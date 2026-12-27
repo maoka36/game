@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 0 1200 844" width="1200" height="844">
+<defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2038"/><stop offset=".42" stop-color="#6a3a4c"/><stop offset=".6" stop-color="#6a3a4c"/><stop offset="1" stop-color="#3a2038"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc0bb"/><stop offset=".7" stop-color="#f0eab4"/><stop offset="1" stop-color="#fbf3c8"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8c4a4c"/><stop offset="1" stop-color="#5a2c40"/></linearGradient></defs>
+<rect x="-600" width="1200" height="844" fill="url(#w)"/>
+<g fill="#2a152c" opacity=".45"><path d="M-600 96h390v7h-390zM240 96h360v7H240zM-600 232h390v7h-390zM240 232h360v7H240zM-600 372h390v7h-390zM240 372h360v7H240z"/></g>
+<!-- 门外 -->
+<path d="M-190 540V130C-190 40-100-10 20-10S230 40 230 130v410z" fill="url(#d)"/>
+<path d="M-190 540V250l40-40 44 40v34h30V168h-4v-9l6-4v-34l16-24 16 24v34l6 4v9h-4v96l34-40 40 40v34h26v-54l50-46 60 50 30-10v300z" fill="#a9cdb8"/><path d="M-64 172h12v-20c0-9-12-9-12 0z" fill="#eef0c4"/>
+<path d="M-190 540V330l46-34 52 38v40h60v-26l54-40 64 44v40h50v-56l54-40 40 30v214z" fill="#d9a878"/><path d="M-190 330l46-34 52 38v14l-52-36-46 34zM-32 348l54-40 64 44v14l-64-42-54 38zM136 336l54-40 40 30v15l-40-29-54 39z" fill="#b8584a"/><g fill="#f9ecba"><path d="M-160 372h18v26h-18zM-126 372h16v26h-16zM0 384h16v26H0zM34 384h16v26H34zM164 372h16v28h-16z"/></g>
+<path d="M-190 460h420v80h-420z" fill="#efe0a8"/>
+<!-- 门框 -->
+<path d="M-214 540V130C-214 24-112-34 20-34S254 24 254 130v410h-26V130C228 44 134-8 20-8S-188 44-188 130v410z" fill="#2f1a30"/><path d="M-188 540V130C-188 44-96-8 20-8c60 0 112 14 150 38C130 10 80 0 20 0-92 0-180 50-180 130v410z" fill="#f2c489"/>
+<!-- 左右货架 -->
+<g><path d="M-600 300h340v14h-340zM296 300h304v14H296z" fill="#241229"/><path d="M-600 300h340v5h-340zM296 300h304v5H296z" fill="#b0705a"/><path d="M-330 300v-60c0-12 40-12 40 0v60zM-396 300v-40h50v40zM330 300v-70h30v70zM380 300v-44c10-14 40-14 50 0v44z" fill="#4c7f82"/><path d="M-296 300v-62c4 1 6 2 6 4v58zM-354 300v-40h8v40zM352 300v-70h8v70zM424 300v-50l6 6v44z" fill="#b9d8bd"/></g>
+</svg>

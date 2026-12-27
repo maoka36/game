@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 0 1200 844" width="1200" height="844">
+<defs>
+<radialGradient id="pool" gradientUnits="userSpaceOnUse" cx="0" cy="350" r="470"><stop offset="0" stop-color="#b8482f"/><stop offset=".45" stop-color="#6d2a3a"/><stop offset="1" stop-color="#2c1530"/></radialGradient>
+<linearGradient id="face" x1="0" x2="1"><stop offset="0" stop-color="#4b3550"/><stop offset=".5" stop-color="#7a4a55"/><stop offset="1" stop-color="#3f2c48"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a7f8e"/><stop offset="1" stop-color="#1e4258"/></linearGradient>
+</defs>
+<rect x="-600" width="1200" height="844" fill="url(#pool)"/>
+<g id="stones" fill="#1d0f26" opacity=".34"><path d="M-600 118C-400 100-300 130-120 112l-4 9c-160 14-300-12-476 6zM600 210C440 190 300 226 118 206l0 8c180 16 330-12 482 6zM-600 420c160-16 300 14 480-6v9c-170 18-330-10-480 6zM600 520c-150-16-300 12-480-8v9c160 16 320-8 480 8zM-600 690c170-14 260 10 470-8v8c-190 18-310-6-470 9z"/><path d="M-300 118l8 0 6 300-9 2zM-420 424l8-1-4 268h-8zM292 212l8 1 10 306-9-1zM420 0l9 0-5 206-9-2zM-190 690l8 0 4 160h-9zM330 524l8 0-4 320h-9z"/></g>
+<g id="coals"><path d="M200-40C120-20 96 60 128 116c40 58 150 56 232 34 70-20 90-130 40-190z" fill="#1d0f26"/><path d="M206-40c-56 26-74 90-46 134 40 44 130 40 196 22 50-22 64-104 30-156z" fill="#c43a26"/><path d="M232-40c-40 30-50 74-30 106 34 28 96 24 140 8 36-20 44-78 20-114z" fill="#ff8a2c"/><path d="M262-40c-24 26-30 56-14 78 24 16 60 12 84 2 22-16 26-54 12-80z" fill="#ffd257"/><g fill="#4a1a2c"><path d="M150 60l26-22 22 16-8 28-30 6zM214 98l30-12 24 18-12 22-34 2zM310 92l22-24 28 10-2 28-30 10zM206 10l20-18 20 12-8 24-24 4zM330 20l20-16 18 14-8 22-22 2z"/></g></g>
+<g id="tub"><ellipse cx="-262" cy="716" rx="152" ry="146" fill="#170c20"/><ellipse cx="-262" cy="706" rx="144" ry="138" fill="#6a3b3a"/><ellipse cx="-262" cy="706" rx="122" ry="116" fill="#2a1628"/><ellipse cx="-262" cy="710" rx="114" ry="107" fill="url(#water)"/><path d="M-340 670c40-34 90-40 140-22-50-6-92 2-124 30zM-300 760c36 16 78 12 104-8-20 32-72 38-104 8z" fill="#9fd4d0" opacity=".7"/></g>
+<g id="anvil"><path d="M-116 96C-120 60-60 36-34-26h70C62 36 124 58 122 96l10 560c0 22-14 34-34 34H-98c-20 0-34-14-33-34z" fill="#170c20" opacity=".72" transform="translate(-18 22)"/>
+<path d="M-112 96C-112 56-46 40-26-40h54C48 40 114 56 112 96l12 552c0 20-12 30-30 30H-94c-18 0-30-12-29-30z" fill="#2b1c36"/>
+<path d="M-98 104C-98 70-34 52-14-40h28C34 52 98 70 98 104l9 536c0 14-8 20-20 20H-87c-12 0-20-8-20-20z" fill="url(#face)"/>
+<path d="M-98 104C-98 70-34 52-14-40h6C-24 54-86 72-86 108l-8 530c0 14 4 22 8 22h-1c-12 0-20-8-20-20z" fill="#a9686a"/>
+<path d="M60 560h26v26H60z" fill="#170c20"/><circle cx="72" cy="616" r="8" fill="#170c20"/>
+<path d="M-40 150c20 60 10 130 26 180-22-40-34-120-26-180zM44 260c10 70-6 130 4 196-18-50-18-140-4-196zM-60 420c12 40 10 90 24 120-22-24-30-80-24-120z" fill="#d18a72" opacity=".28"/></g>
+</svg>

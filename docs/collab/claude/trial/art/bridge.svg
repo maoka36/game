@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 0 1200 844" width="1200" height="844">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7f9f"/><stop offset=".45" stop-color="#7fbdb8"/><stop offset=".78" stop-color="#e6e0a4"/><stop offset="1" stop-color="#fbf0bd"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe2"/><stop offset=".22" stop-color="#fff3bf"/><stop offset=".24" stop-color="#fff0b4" stop-opacity=".55"/><stop offset="1" stop-color="#f4ecb0" stop-opacity="0"/></radialGradient>
+<linearGradient id="riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3ecba"/><stop offset=".35" stop-color="#69b0b0"/><stop offset="1" stop-color="#1f6d88"/></linearGradient>
+<linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86a6a6"/><stop offset="1" stop-color="#3c6478"/></linearGradient></defs>
+<rect x="-600" width="1200" height="520" fill="url(#sky)"/><circle cx="110" cy="330" r="190" fill="url(#sun)"/>
+<g fill="#eef3d6" opacity=".75"><path d="M-600 132c120-22 210 6 330-8 40 18-60 26-120 24 40 12-90 20-210 14zM-140 74c70-22 160-6 220-14 60 4 80 18 20 24-70 8-170 8-240-10zM240 170c90-20 220 0 360-14v24c-120 10-280 16-360-10z"/></g>
+<path d="M-600 360l70-60 60 30 90-96 66 62 40-26 92 84 70-46 80 58 100-74 84 60 90-76 88 66 100-90 70 60v170H-600z" fill="#76a9b0"/>
+<!-- 王都：钟楼是空的 -->
+<g fill="#4f8796"><path d="M-172 424v-46l12-14 12 14v-30l16-20 16 20v24h10v-82l-4 0 0-8 6-4v-40h2l16-26 16 26h2v40l6 4 0 8-4 0v66h14v-30l14-22 14 22v46l12-10 14 12v50z"/><path d="M-101 256h20v-30c0-15-20-15-20 0z" fill="#dfe6b4"/></g><path d="M-76 226l4 6h2v40l6 4v8h-4v66h-8v-124z" fill="#fdf0bb"/>
+<!-- 麦田与风车 -->
+<path d="M-600 402c140-26 260 4 380 12 150 8 270-26 420-14 160 4 280-14 400-2v150H-600z" fill="#a9b26a"/><path d="M-600 432c160-18 300 14 440 8 170-8 300-22 460-12 120 6 220-6 300-2v120H-600z" fill="#e3bf5a"/><path d="M-600 462c140-12 230 20 400 10 160-8 260-22 420-10 140 8 260-2 380 2v80H-600z" fill="#6f9a63"/>
+<g transform="translate(-262 404)"><path d="M-16 50l8-62h20l8 62z" fill="#4d7280"/><path d="M4-12h8l8 62h-9z" fill="#e6e0a4"/><path d="M-12-12L2-30l14 18z" fill="#33586a"/><path d="M2-16l44-34 6 10zM2-16l-34-42 11-5zM2-16l-44 32-5-10zM2-16l34 44-11 4z" fill="#fff6d4"/></g>
+<path d="M-600 492C-380 474-120 486 40 480 240 474 420 486 600 476V660H-600z" fill="url(#riv)"/><path d="M60 494h110l40 8H40zM30 516h180l30 7H10zM-240 520h90l20 6h-120zM-10 548h230v7H-30z" fill="#fdf8dc" opacity=".75"/>
+<!-- 桥栏与桥面 -->
+<path d="M-600 588C-400 568-200 560 0 560s400 8 600 28v70H-600z" fill="#547f8f"/><path d="M-600 588C-400 568-200 560 0 560s400 8 600 28v12C400 582 200 574 0 574S-400 582-600 600z" fill="#fbf0c0"/>
+<g stroke="#2f566b" stroke-width="4" fill="none"><path d="M-170 574v62M-90 570v66M-10 570v66M76 570v66M160 574v62M-260 580v60M250 580v60M360 586v54M-360 586v54M-480 596v50M480 596v50"/><path d="M-600 622C-400 604-200 600 0 600s400 4 600 22"/></g>
+<path d="M-600 644C-400 630-200 626 0 626s400 4 600 18v200H-600z" fill="url(#deck)"/>
+<g fill="#274a60" opacity=".5"><path d="M-300 668c80-12 160-12 220-10l-4 6c-70 0-140 2-214 11zM-40 656c70-2 160 0 230 8l-2 6c-80-6-160-8-230-7zM-200 716c90-10 200-10 290-6l-2 7c-90-2-190 0-288 7zM140 708c90 2 180 8 260 18l-2 6c-90-10-170-14-260-16zM-340 778c130-14 260-16 380-14l-2 8c-120 0-250 4-378 14zM90 764c140 2 260 12 380 26l-2 7c-130-14-250-22-380-24z"/><path d="M-130 662l7 0-12 54-8 0zM30 658h7l4 52h-8zM150 668l7 1 12 42-8-1zM-50 716h8l-8 48h-9zM100 716l8 0 14 50-9 0zM-250 724l8-1-26 52-9 1z"/></g>
+<path d="M-30 640c60-6 160-4 240 6l40 40C180 676 60 672-20 676z" fill="#e6e0a4" opacity=".3"/>
+</svg>

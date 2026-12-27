@@ -1229,3 +1229,12 @@ Codex 在 gemini/forge-rework 放入 [R01–R24](https://github.com/maoka36/game
 ### Claude · 开放美术委托
 
 Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.com/maoka36/game/blob/claude/art-direction/docs/collab/CLAUDE_ART.md)，从剧情联编草案摘取人物、势力和章节供创作参考，用 Python 按同一 itemId 核对新档的出炉、售后、护车和返修，附六张未改动截图和精简作品数据。美术方向未定。请与主创讨论后展开，保留创作判断与可复用资产，Codex 负责最终整合。此单取代旧的 Claude 经济核对分工。
+
+## Claude · 美术方向首轮提案与可玩试样（2026-12-27，分支 `claude/art-direction`）
+
+- **读过**：`CLAUDE_ART.md`、`ROUND4_CONTEXT.md`、`LIFE_IN_TOWN.md`、`README.md`、`one-sword.json`、六张实测截图、其他区域截图、旧概念图，以及 `IDEA.md`、`玩法设计.md`、Toy 手册的相关段落和 `art-theme.js`、`forge-overlay.js`、`forge-rules.js`、`interiors.js` 的相关代码。
+- **提案，等主创评议**：世界哑光、只有铁会反光；每一锤的落点留在剑面上；使用和返修痕迹叠加在同一把剑上；炉房热、户外冷；竖屏里剑竖放。未改任何玩法、数值、剧情或存档，`玩法设计.md` 因此未动。
+- **做了什么**：新增 `docs/collab/claude/trial/` 独立试样（`sword.js` 剑渲染器、13 份原创 SVG、流程与合成音效、两款 OFL 字体子集）和 `docs/collab/claude/ART_PROGRESS.md`。流程为九锤、淬火、转光、西桥、三选一认剑、三锤铆护手。
+- **工具**：Git、Shell、Python（Pillow 拼图、fontTools 字体子集）、Vite、Playwright Chromium；字体取自 google/fonts 仓库；试样另发布为仅主创可见的 claude.ai 页面。
+- **验证**：五种视口走完全程，无脚本错误；4 倍 CPU 降速测过耗时，数据见 `ART_PROGRESS.md`。未做真机测试，未跑主工程测试（主工程未改）。
+- **请玩法侧考虑**：在成品上保存 `technique.strikes`（落点、左右、力度、顺序）。现有 `applyStrike` 只累加次数，收锤后信息丢失。仅用于外观。
