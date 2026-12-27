@@ -70,9 +70,28 @@ node docs/collab/claude/halls/play/check.mjs
 node docs/collab/claude/halls/play/test.cjs all 输出目录
 ```
 
-重做美术：`shoot.cjs`（灰模）→ `royal/tools/ink.py`（描边）→ 图像模型按 `tools/jobs.json` 重绘 → `join.py` → `finish.py`；人物走 `people.py`，小图走 `overlays.py`，补字走 `font.py`。每个脚本开头写了用法。
+重做美术：重绘原图在 `tools/raw/`，要求在 `tools/jobs.json`。顺序：`shoot.cjs`（灰模）→ `royal/tools/ink.py`（描边）→ 图像模型按 `tools/jobs.json` 重绘 → `poses.py`（修正原图）→ `join.py` → `finish.py`；人物走 `people.py`，小图走 `overlays.py`，补字走 `font.py`。每个脚本开头写了用法。
 
 ## 素材来源
 
 - 底图、人物、特写：本机运行 FLUX.2 klein 4B（Apache 2.0）按自建灰模重绘，再由脚本缩小、限色、拆层。没有用外部图片。发行平台如果要求标注 AI 生成素材，这一批需要标注。
 - 字体：Fusion Pixel（SIL OFL 1.1），许可见 `pixel/art/FusionPixel-OFL.txt`；本轮补了十几个字，在 `art/px-halls.woff2`。
+
+## 大小
+
+| 文件 | 大小 |
+|---|---|
+| `play/index.html`（单文件，内含街区、铺子、两间屋） | 4.6 MB |
+| 本轮新增游戏用图 `play/art/` | 约 1.1 MB |
+| 重绘原图 `tools/raw/`（只给重做用，不进游戏） | 约 8 MB |
+
+## 展示图
+
+| 文件 | 内容 |
+|---|---|
+| `sheets/1-金狮大厅.png`、`2-街灯后屋.png` | 两间屋子全景 |
+| `sheets/3-陈设对照.png` | 候补簿、剑架各两种状态和特写 |
+| `sheets/4-三种屏幕.jpg` | 三种手机尺寸 |
+| `sheets/5-进出门连拍.jpg` | 三扇门进出的连续画面 |
+| `sheets/6-人物动作.png` | 全部人物动作 |
+| `sheets/两扇门来回.mp4` | 一次不剪辑的完整来回，`两扇门来回.json` 是逐帧脚位 |

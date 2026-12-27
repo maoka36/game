@@ -1,0 +1,237 @@
+[
+ {
+  "name": "hall_tl",
+  "w": 704,
+  "h": 704,
+  "seed": 1,
+  "ref": [
+   "hall_tl.png",
+   "style_room.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. Keep the exact same camera angle, the exact same slanted walls, the exact same position, size and outline of every single object as in image 1. Isometric cutaway game room seen from above. Pale carved limestone blocks, fluted columns with carved capitals, a golden lion's head instead of the golden balls, old ledgers and paper rolls in the walnut pigeonholes. The area outside the walls stays plain dark navy."
+ },
+ {
+  "name": "hall_tr",
+  "w": 704,
+  "h": 704,
+  "seed": 1,
+  "ref": [
+   "hall_tr.png",
+   "style_room.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. Keep the exact same camera angle, the exact same slanted walls, the exact same position, size and outline of every single object as in image 1. Isometric cutaway game room seen from above. Pale carved limestone blocks, fluted columns with carved capitals, a golden lion's head instead of the golden balls, leaded glass in the arched windows. The area outside the walls stays plain dark navy."
+ },
+ {
+  "name": "hall_bl",
+  "w": 704,
+  "h": 704,
+  "seed": 1,
+  "ref": [
+   "hall_bl.png",
+   "style_room.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. Keep the exact same camera angle, the exact same slanted walls, the exact same position, size and outline of every single object as in image 1. Isometric cutaway game room seen from above. Pale polished marble floor tiles with fine veins, woven navy carpet, carved walnut furniture, polished steel swords. The area outside the walls stays plain dark navy."
+ },
+ {
+  "name": "hall_br",
+  "w": 704,
+  "h": 704,
+  "seed": 1,
+  "ref": [
+   "hall_br.png",
+   "style_room.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. Keep the exact same camera angle, the exact same slanted walls, the exact same position, size and outline of every single object as in image 1. Isometric cutaway game room seen from above. Pale polished marble floor tiles with fine veins, woven navy carpet, carved walnut furniture, red velvet ropes, leaded glass in the arched windows. The area outside the walls stays plain dark navy."
+ },
+ {
+  "name": "lamp",
+  "w": 704,
+  "h": 704,
+  "seed": 1,
+  "ref": [
+   "lamp_in.png",
+   "style_room.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and material detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. Keep the exact same camera angle, the exact same slanted walls, the exact same position, size and outline of every single object as in image 1. Isometric cutaway game room seen from above. Worn wooden planks and beams with grain, patched cream plaster, old red bricks with a glowing fire in the oven, a river view in the window, linen flour sacks, a woven rug. The area outside the walls stays plain dark navy."
+ },
+ {
+  "name": "greven_a",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "clerk.png"
+  ],
+  "p": "A different character: Greven, the stern cautious guild master of a royal guild, a tall broad-shouldered man in his fifties, close-cropped dark steel-grey hair with short pure white sideburns, clean-shaven strong square jaw, no moustache, no beard, calm tired eyes looking down, a long dark navy officer's coat with a high collar, gold lion clasp and thin gold trim, a brown belt, dark trousers and black boots. On his left hand he wears an old dented iron gauntlet, his other hand is bare and holds a short yellow pencil. He stands in three-quarter front view, head bowed, both hands held low in front of his belly as if writing on a desk. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
+ },
+ {
+  "name": "maeve_a",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "lea.png"
+  ],
+  "p": "A different character: Maeve, the head of a small poor craftsmen's guild, a warm thrifty woman in her thirties with dark brown hair tied in a low bun under a faded teal headscarf, a few loose strands, kind tired eyes, cream linen blouse buttoned to the neck with rolled up sleeves, a mended olive green work apron with a big pocket and one patch, a tiny green-capped lantern brooch, a small coin pouch on her belt, a long brown wool skirt and worn ankle boots. She holds one thick short iron axle pin up in front of her chest with both hands and examines it closely with narrowed eyes. Standing in three-quarter front view. No hat, no cloak, no weapon. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
+ },
+ {
+  "name": "trader",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "ella.png"
+  ],
+  "p": "A different character: a prosperous merchant woman of forty waiting in a queue, plump friendly face looking bored, blond braided hair pinned up, long burgundy wool travelling coat with fur collar over a cream dress, brown gloves, hugging a flat wooden sample box with brass corners in front of her chest, seen in three-quarter back view from the right, facing left. No weapon. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
+ },
+ {
+  "name": "carrier",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "bran.png"
+  ],
+  "p": "A different character: a young sturdy weapon porter waiting in a queue, short messy black hair, sleepy face, sleeveless leather jerkin over a grey shirt with rolled sleeves, thick work gloves, brown trousers and heavy boots, carrying on his shoulder a long bundle of six identical steel spears wrapped with rope and a small paper tag. Standing in three-quarter front view facing left. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
+ },
+ {
+  "name": "cat",
+  "w": 384,
+  "h": 320,
+  "seed": 1,
+  "ref": [
+   "lea.png"
+  ],
+  "p": "A small grey tabby cat sleeping curled up in a round ball, tail around its body, seen from slightly above in side view. Same pixel art style, crisp dark outline and line quality as the reference image. Only the cat, plain flat magenta background, no text."
+ },
+ {
+  "name": "maeve_b",
+  "w": 512,
+  "h": 640,
+  "seed": 2,
+  "ref": [
+   "maeve_a.png"
+  ],
+  "p": "Keep this exact same clothes, same green headscarf, same apron, same pose, same size, same position in the picture, same pixel art style and line quality, plain flat magenta background. Change only her head: she is a grown woman of about forty five with a longer mature face, relaxed soft eyebrows, calm kind eyes looking down at the iron pin, faint smile lines and a small gentle smile, a few grey strands in her brown hair."
+ },
+ {
+  "name": "greven_look",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "greven_a.png"
+  ],
+  "p": "Keep this exact same character, same face, same hair, same clothes, same size, same position in the picture, same pixel art style and line quality, plain flat magenta background. Change only the pose: his head is raised and his calm guarded eyes look straight at the viewer; his hands stay low in front of his belly, the pencil held still."
+ },
+ {
+  "name": "greven_press",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "greven_a.png"
+  ],
+  "p": "Keep this exact same character, same face, same hair, same clothes, same size, same position in the picture, same pixel art style and line quality, plain flat magenta background. Change only the pose: his head is raised, he looks at the viewer with a slight frown, his iron gauntlet hand is spread flat and pressed firmly downward in front of his belly as if holding a sheet of paper down on a desk, his other hand holds the pencil upright and still."
+ },
+ {
+  "name": "greven_stow",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "greven_a.png"
+  ],
+  "p": "Keep this exact same character, same face, same hair, same clothes, same size, same position in the picture, same pixel art style and line quality, plain flat magenta background. Change only the pose: his head is raised, he looks at the viewer and waits, his bare hand is putting the pencil into the breast pocket of his coat, his iron gauntlet hand rests low in front of his belly."
+ },
+ {
+  "name": "maeve_greet",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "maeve_a.png"
+  ],
+  "p": "Keep this exact same character, same face, same hair, same clothes, same size, same position in the picture, same pixel art style and line quality, plain flat magenta background. Change only the pose: she has lowered the iron pin to her belly and looks up at the viewer with a small warm tired smile."
+ },
+ {
+  "name": "maeve_sweep",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "maeve_a.png"
+  ],
+  "p": "Keep this exact same character, same face, same hair, same clothes, same size, same position in the picture, same pixel art style and line quality, plain flat magenta background. Change only the pose: she bends a little forward and pushes things aside on a table with both forearms, hands low at belly height to the left side, looking down at the table, no pin in her hands."
+ },
+ {
+  "name": "maeve_invite",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "maeve_a.png"
+  ],
+  "p": "Keep this exact same character, same face, same hair, same clothes, same size, same position in the picture, same pixel art style and line quality, plain flat magenta background. Change only the pose: she smiles warmly at the viewer and holds one open palm out to the side at waist height, inviting a guest to sit down; her other hand holds the iron pin against her apron."
+ },
+ {
+  "name": "props",
+  "w": 640,
+  "h": 320,
+  "seed": 1,
+  "ref": [
+   "style_room.png"
+  ],
+  "p": "A prop sheet of four small separate table objects in one row with wide gaps between them, detailed pixel art with crisp dark outlines and rich material detail in the style of the reference image, seen slightly from above: a small pile of paper bills tied with string, a chipped teal enamel mug, a small wooden tray with a few copper coins, one thick old iron axle pin lying on a folded grey cloth. Only these four objects, plain flat magenta background, no shadow, no text."
+ },
+ {
+  "name": "book_plain",
+  "w": 640,
+  "h": 480,
+  "seed": 1,
+  "ref": [
+   "style_room.png"
+  ],
+  "p": "Close-up of one big open old ledger lying on a dark walnut desk, seen from above, detailed pixel art with crisp dark outlines and rich material detail in the style of the reference image: thick red leather cover with brass corners, two large empty cream pages with thin brown ruled lines and columns but nothing written on them, a red ribbon, a short yellow pencil lying beside it. Warm lamplight. No writing, no letters, no hands."
+ },
+ {
+  "name": "rack_empty",
+  "w": 640,
+  "h": 480,
+  "seed": 1,
+  "ref": [
+   "style_room.png"
+  ],
+  "p": "Close-up of an empty wooden sword rack on a cream plaster wall between dark timber beams, detailed pixel art with crisp dark outlines and rich material detail in the style of the reference image: a dark plank board with two worn rails and three pairs of wooden pegs, faint lighter outlines on the wood where swords used to hang, dust. Warm lamplight from the left. The rack is completely empty, no swords, no text."
+ },
+ {
+  "name": "book_pencil",
+  "w": 640,
+  "h": 480,
+  "seed": 1,
+  "ref": [
+   "book_plain.png"
+  ],
+  "p": "Keep this picture exactly the same. Add only this: a few lines of faint grey pencil handwriting scribbles in the ruled rows of the left page, the last line fresh and a little darker, with a small empty box drawn at its end. Unreadable scribbles, no real letters."
+ },
+ {
+  "name": "rack_full",
+  "w": 640,
+  "h": 480,
+  "seed": 1,
+  "ref": [
+   "rack_empty.png"
+  ],
+  "p": "Keep this picture exactly the same. Add only these three things hanging from the wooden pegs, and no real sword: on the left a long narrow sheet of cream paper with a charcoal drawing of one straight sword on it, in the middle a round dark red wax seal on a short ribbon, on the right a small blue and white enamel tag in the shape of a shield on a leather cord. No text."
+ },
+ {
+  "name": "lamp_sacks",
+  "w": 512,
+  "h": 512,
+  "seed": 1,
+  "ref": [
+   "sack_in.png"
+  ],
+  "p": "Keep this exact same picture, same pixel art style, same room, same camera. Change only the three round grey wire balls: repaint them as three plump cream linen flour sacks in the same places and the same sizes, soft cloth folds, each tied at the top with brown string. No wire, no grid lines."
+ }
+]

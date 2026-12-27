@@ -82,7 +82,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
   };
   const LINES = {
     greven: ['七号。排到你了。', '账上没有你的货，我不先写好话。', '想记名，去看那本簿子。'], maeve: ['先坐，桌上我挪一挪。', '这根轴销断在旧口子上。', '能不能先做一根？就一根。'],
-    blades: ['六把剑，一个样。', '有一把的签子是反着放的。'], crest: ['柜子里全是立着的账本。', '最底下一格是空的。'], window: ['河对岸是钟楼。', '刚才就是从那边绕过来的。'], chair: ['椅腿补过两回。', '坐着应该不晃。']
+    blades: ['六把剑，一个样。', '有一把的签子是反着放的。'], crest: ['柜子里全是立着的账本。', '最底下一格是空的。'], window: ['河对岸有座绿顶亭子。', '刚才就是从那边绕过来的。'], chair: ['椅腿补过两回。', '坐着应该不晃。']
   };
   const say = (at, lines, h = 116, who = null) => { speech = { x: at[0], y: at[1], over: h, lines, i: 0, t: 1.5 + lines[0].length * 0.13, born: last, who }; };
   function next() { if (!speech) return false; const w = speech.who; if (++speech.i >= speech.lines.length) { speech = null; if (w === 'greven') { met.greven = true; actor.greven?.go('stow'); } } else { speech.t = 1.5 + speech.lines[speech.i].length * 0.13; speech.born = last; if (w === 'greven' && speech.i === 1) actor.greven?.go('press'); if (w === 'maeve' && speech.i === 1) actor.maeve?.go('show'); if (w === 'maeve' && speech.i === 2) actor.maeve?.go('invite'); } return true; }
@@ -117,14 +117,14 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     if (open > 0) { g.fillStyle = `rgba(20,18,44,${(0.74 * o1).toFixed(3)})`; g.fillRect(cx, cy, vw, vh); g.globalAlpha = o1; g.drawImage(base[area], ox, oy); overlay(r, ox, oy); flames(r, ox, oy, calm ? 0 : t); g.globalAlpha = 1; }
     // 人
     const Q = [], who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan', put = (o) => Q.push({ ...o, x: Math.round(o.x), y: Math.round(o.y) });
-    if (open > 0.02) for (const q of r.people) { const C = CM[q.key] || CM[q.key + '_' + actor[q.key]?.frame] ? team : art.folkMeta[q.key] ? town : null; if (!C) continue; const a = actor[q.key], name = a ? `${q.key}_${a.frame}` : q.key; if (!C.P[name]) continue; put({ C, x: q.at[0] + ox, y: q.at[1] + oy, r: 20, top: C.P[name].ay, label: q.label, solid: true, body: q.r, flat: !!q.lift, fn: (x, y) => C.idle(name, x, y - (q.lift || 0), (q.face || 1) < 0, t, (q.at[0] % 7)) }); }
+    if (open > 0.02) for (const q of r.people) { const C = CM[q.key] || CM[q.key + '_' + actor[q.key]?.frame] ? team : art.folkMeta[q.key] ? town : null; if (!C) continue; const a = actor[q.key], name = a ? `${q.key}_${a.frame}` : q.key; if (!C.P[name]) continue; put({ C, x: q.at[0] + ox, y: q.at[1] + oy, r: 20, top: C.P[name].ay, label: q.label, lead: !!a, solid: true, body: q.r, flat: !!q.lift, fn: (x, y) => C.idle(name, x, y - (q.lift || 0), (q.face || 1) < 0, t, (q.at[0] % 7)) }); }
     crowd = Q.map((q) => ({ x: q.x - ox, y: q.y - oy, r: q.body || 26 })); put({ x: lx, y: ly, r: 20, top: 108, me: true, fn: (x, y) => cast.draw(who, hero.gait.pose, x, y, t) }); const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y);
     for (const q of Q) { g.globalAlpha = q.me ? 1 : o1; if (!q.flat) cast.shadow(q.x, q.y, q.r); } g.globalAlpha = 1; hero.drawDust(g, dt, '206,196,190');
     lost = false; const mx = me.x - ox, my = me.y - oy, list = art.cutMeta[area], hid = list.some((o) => o.tall && my < baseAt(o.base, mx) && mx + 16 > o.x && mx - 16 < o.x + o.w && my - 100 < o.y + o.h); colFade += ((hid ? 0.38 : 1) - colFade) * (1 - Math.exp(-dt * 9)); lost = hid;
     for (const q of Q) { g.globalAlpha = q.me ? 1 : o1; q.fn(q.x, q.y); const x = q.x - ox, y = q.y - oy; if (!q.flat) for (const o of list) { if (x + 45 < o.x || x - 45 > o.x + o.w || y >= baseAt(o.base, x) || y - q.top > o.y + o.h) continue; g.globalAlpha = o1 * (q.me && o.tall ? colFade : 1); g.drawImage(cut[area], o.sx, o.sy, o.w, o.h, o.x + ox, o.y + oy, o.w, o.h); if (o.key === 'desk' || o.key === 'table') props(r, ox, oy, o1); } } g.globalAlpha = 1;
     // 光
     g.globalCompositeOperation = 'lighter'; const fl = calm ? 0.5 : 0.5 + 0.25 * Math.sin(t * 6.1) + 0.25 * Math.sin(t * 10.3 + 1); for (const G of r.lights) glow(g, G[0] + ox, G[1] + oy, G[2] * (0.96 + 0.06 * fl), G[3], G[4] * o1 * (0.85 + 0.3 * fl)); g.globalCompositeOperation = 'source-over'; if (!calm && open > 0.5) motes(cx, cy, vw, vh, t, r, ox, oy);
-    if (!cross) for (const q of Q) if (q.label && Math.hypot(q.x - lx, q.y - ly) < 150 && !(speech && Math.hypot(q.x - ox - speech.x, q.y - oy - speech.y) < 8)) q.C.label(q, t);
+    if (!cross) for (const q of Q) if (q.label && (q.lead || Math.hypot(q.x - lx, q.y - ly) < 62) && Math.hypot(q.x - lx, q.y - ly) < 150 && !(speech && Math.hypot(q.x - ox - speech.x, q.y - oy - speech.y) < 8)) q.C.label(q, t);
     if (!cross) { const e = r.points.exit.at; if (Math.hypot(lx - ox - e[0], ly - oy - e[1]) < 90) { const ax = Math.round(e[0] + ox + (area === 'royal-hall' ? 4 : 3)), ay = Math.round(e[1] + oy + 24 + (Math.sin(t * 5) > 0 ? 1 : 0)); arrow(g, ax, ay); inkText(g, r.points.exit.text, ax, ay + 22, '#ffe7ae'); } }
     if (speech) bubble(g, { ...speech, x: speech.x + ox, y: speech.y + oy }, t, cx, cy, vw); if (card) closeup(cx, cy, vw, vh);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, vw * k, vh * k); ctx.restore();
