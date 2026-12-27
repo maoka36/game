@@ -18,7 +18,12 @@ const __dir = dirname(fileURLToPath(import.meta.url));
 const WORLD_DIR = join(__dir, '..');
 const EVIDENCE_DIR = join(WORLD_DIR, 'evidence');
 const WORLD_URL_SAFE = process.env.WORLD_URL || 'http://127.0.0.1:5180/docs/collab/gemini/world/index.html?noEnemies=1';
-const WORLD_URL_LIVE = 'http://127.0.0.1:5180/docs/collab/gemini/world/index.html';
+function deriveLiveWorldUrl(rawUrl) {
+  const u = new URL(rawUrl || 'http://127.0.0.1:5180/docs/collab/gemini/world/index.html');
+  u.searchParams.delete('noEnemies');
+  return u.toString();
+}
+const WORLD_URL_LIVE = deriveLiveWorldUrl(process.env.WORLD_URL);
 
 function dirSizeBytes(dir) {
   let total = 0;

@@ -19,7 +19,12 @@ const __dir = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dir, '..', '..', '..', '..', '..');
 const ROUTES_PLAN = JSON.parse(readFileSync(join(ROOT, 'docs/collab/world-routes.json'), 'utf8'));
 const WORLD_URL_NO_ENEMIES = process.env.WORLD_URL || 'http://127.0.0.1:5180/docs/collab/gemini/world/index.html?noEnemies=1';
-const WORLD_URL_LIVE = 'http://127.0.0.1:5180/docs/collab/gemini/world/index.html';
+function deriveLiveWorldUrl(rawUrl) {
+  const u = new URL(rawUrl || 'http://127.0.0.1:5180/docs/collab/gemini/world/index.html');
+  u.searchParams.delete('noEnemies');
+  return u.toString();
+}
+const WORLD_URL_LIVE = deriveLiveWorldUrl(process.env.WORLD_URL);
 
 async function runNamedRoute(browser, routeId) {
   const route = ROUTES_PLAN.routes.find((r) => r.id === routeId);

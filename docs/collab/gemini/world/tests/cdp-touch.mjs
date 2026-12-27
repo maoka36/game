@@ -98,17 +98,36 @@ export async function launchTouchBrowser(port = 9260) {
   }
 
   async function goto(url) {
-    const loaded = new Promise((resolve) => {
-      const handler = (evt) => {
+    let cleanup = null;
+    const loaded = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        cleanup?.();
+        reject(new Error(`[URL_TIMEOUT] Timed out waiting for load: ${url}`));
+      }, 18000);
+      const onMsg = (evt) => {
         const msg = JSON.parse(String(evt.data));
         if (msg.method === 'Page.loadEventFired') {
-          ws.removeEventListener('message', handler);
+          cleanup?.();
           resolve();
         }
       };
-      ws.addEventListener('message', handler);
+      const onClose = () => {
+        cleanup?.();
+        reject(new Error(`[CDP_DISCONNECTED] WebSocket closed while loading: ${url}`));
+      };
+      cleanup = () => {
+        clearTimeout(timer);
+        ws.removeEventListener('message', onMsg);
+        ws.removeEventListener('close', onClose);
+      };
+      ws.addEventListener('message', onMsg);
+      ws.addEventListener('close', onClose);
     });
-    await send('Page.navigate', { url });
+    const nav = await send('Page.navigate', { url });
+    if (nav?.errorText) {
+      cleanup?.();
+      throw new Error(`[URL_UNREACHABLE] Failed to navigate to ${url}: ${nav.errorText}`);
+    }
     await loaded;
     await sleep(320);
   }
@@ -138,7 +157,13 @@ export async function launchTouchBrowser(port = 9260) {
       const hitOk = !!(hit && (hit === el || el.contains(hit) || hit.contains(el)));
       return { cx, cy, w: r.width, h: r.height, disabled: !!el.disabled, hitOk };
     })()`);
-    if (!box) throw new Error(`Element not found for tap: ${selector}`);
+    if (!box) {
+      const appErr = [...pageErrors, ...consoleErrors][0];
+      if (appErr) {
+        throw new Error(`[APP_ERROR] Element not found for tap (${selector}) with app error: ${appErr}`);
+      }
+      throw new Error(`[ELEMENT_MISSING] Element not found for tap: ${selector}`);
+    }
     if (!box.hitOk) throw new Error(`Element obscured at (${box.cx.toFixed(1)},${box.cy.toFixed(1)}): ${selector}`);
     await send('Input.dispatchTouchEvent', {
       type: 'touchStart',
