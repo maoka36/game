@@ -1,0 +1,39 @@
+{
+  "mode": "quick",
+  "node": "v22.24.0",
+  "elapsedMs": 7747,
+  "baseline": {
+    "baseline": "24d58a8",
+    "materials": 9,
+    "samples": 11,
+    "orders": 6,
+    "wearers": 5,
+    "alloys": 3,
+    "featherCases": 8,
+    "patrolWoodGold": 108,
+    "lightTargetCritRate": 0.055,
+    "lightTargetCritMult": 1.5,
+    "passed": true
+  },
+  "x01Ms": 3,
+  "x02": {
+    "unique": 43758,
+    "perm": 3486784401,
+    "ms": 1616
+  },
+  "x03Ms": 5633,
+  "x04": {
+    "replayFit": 98,
+    "ms": 3
+  },
+  "x05": {
+    "n": 80,
+    "ms": 108
+  },
+  "x06": {
+    "qualifying": 356,
+    "coverage": 0.008135655194478723,
+    "ms": 345
+  },
+  "passed": true
+}

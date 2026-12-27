@@ -1,0 +1,347 @@
+{
+  "scanned": 43758,
+  "qualifying": 356,
+  "coverage": 0.008135655194478723,
+  "cheapest": {
+    "key": "4-2-0-0-0-3-1-0-0",
+    "iron": 4,
+    "steel": 2,
+    "copper": 0,
+    "silver": 0,
+    "gold": 0,
+    "mithril": 3,
+    "redCopperSteel": 1,
+    "featherSteel": 0,
+    "goldGleamSteel": 0,
+    "weight": 11.38,
+    "sharpness": 28.25,
+    "toughness": 20,
+    "cost": 190,
+    "distinct": 4,
+    "formed": 1
+  },
+  "classic": {
+    "found": true,
+    "metrics": {
+      "w": 11,
+      "s": 30,
+      "t": 19,
+      "cost": 224
+    }
+  },
+  "oneStep": [
+    {
+      "id": "no_ridge",
+      "found": false,
+      "weight": 11,
+      "sharpness": 30,
+      "toughness": 19,
+      "formed": true,
+      "finalWeight": 11
+    },
+    {
+      "id": "no_fold",
+      "found": false,
+      "weight": 11,
+      "sharpness": 30,
+      "toughness": 19,
+      "formed": true,
+      "finalWeight": 11
+    },
+    {
+      "id": "unformed",
+      "found": false,
+      "weight": 11,
+      "sharpness": 30,
+      "toughness": 19,
+      "formed": false,
+      "finalWeight": 11
+    },
+    {
+      "id": "weight_over",
+      "found": false,
+      "weight": 12,
+      "sharpness": 32,
+      "toughness": 20,
+      "formed": true,
+      "finalWeight": 12
+    },
+    {
+      "id": "sharp_low",
+      "found": false,
+      "weight": 11,
+      "sharpness": 26,
+      "toughness": 20,
+      "formed": true,
+      "finalWeight": 11
+    },
+    {
+      "id": "tough_low",
+      "found": false,
+      "weight": 5,
+      "sharpness": 30,
+      "toughness": 10,
+      "formed": true,
+      "finalWeight": 5
+    },
+    {
+      "id": "single_mat",
+      "found": false,
+      "weight": 20,
+      "sharpness": 40,
+      "toughness": 30,
+      "formed": true,
+      "finalWeight": 20
+    }
+  ],
+  "orderInvariant": true,
+  "discoveryUsesBillet": {
+    "billetSharpness": 30,
+    "finalSharpnessThinBelly": 32,
+    "foundWhenBilletOk": true,
+    "note": "checkHiddenPatternDiscovery 读 metrics.sharpness / metrics.toughness，重量读 technique.finalWeight。"
+  },
+  "weightBoundary": [
+    {
+      "counts": {
+        "iron": 4,
+        "steel": 3,
+        "mithril": 3
+      },
+      "weight": 11.5,
+      "finalWeight": 11.5,
+      "sharp": 29,
+      "tough": 20,
+      "found": true
+    },
+    {
+      "counts": {
+        "iron": 3,
+        "steel": 3,
+        "mithril": 4
+      },
+      "weight": 11,
+      "finalWeight": 11,
+      "sharp": 30,
+      "tough": 19,
+      "found": true
+    },
+    {
+      "counts": {
+        "iron": 5,
+        "steel": 2,
+        "mithril": 3
+      },
+      "weight": 10.5,
+      "finalWeight": 10.5,
+      "sharp": 27,
+      "tough": 19,
+      "found": false
+    },
+    {
+      "counts": {
+        "iron": 2,
+        "steel": 3,
+        "mithril": 5
+      },
+      "weight": 10.5,
+      "finalWeight": 10.5,
+      "sharp": 31,
+      "tough": 18,
+      "found": true
+    }
+  ],
+  "models": [
+    {
+      "seed": 104729,
+      "model": "blind",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.0225,
+      "medianAttempts": 3,
+      "p90Attempts": 3,
+      "neverFound": 782,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 104729,
+      "model": "clue",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.0025,
+      "medianAttempts": 11.5,
+      "p90Attempts": 11.9,
+      "neverFound": 798,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 104729,
+      "model": "tweak",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0,
+      "medianAttempts": null,
+      "p90Attempts": null,
+      "neverFound": 800,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 104729,
+      "model": "craftAware",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.00625,
+      "medianAttempts": 4,
+      "p90Attempts": 4,
+      "neverFound": 795,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 130363,
+      "model": "blind",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.03125,
+      "medianAttempts": 3,
+      "p90Attempts": 4,
+      "neverFound": 775,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 130363,
+      "model": "clue",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.005,
+      "medianAttempts": 12.5,
+      "p90Attempts": 19.3,
+      "neverFound": 796,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 130363,
+      "model": "tweak",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0,
+      "medianAttempts": null,
+      "p90Attempts": null,
+      "neverFound": 800,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 130363,
+      "model": "craftAware",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.00375,
+      "medianAttempts": 4,
+      "p90Attempts": 4,
+      "neverFound": 797,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 196613,
+      "model": "blind",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.01875,
+      "medianAttempts": 3,
+      "p90Attempts": 3,
+      "neverFound": 785,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 196613,
+      "model": "clue",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.0025,
+      "medianAttempts": 12,
+      "p90Attempts": 12.8,
+      "neverFound": 798,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 196613,
+      "model": "tweak",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0,
+      "medianAttempts": null,
+      "p90Attempts": null,
+      "neverFound": 800,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    },
+    {
+      "seed": 196613,
+      "model": "craftAware",
+      "nPlayers": 800,
+      "maxTry": 24,
+      "discoveryRate": 0.005,
+      "medianAttempts": 4,
+      "p90Attempts": 4,
+      "neverFound": 796,
+      "assumption": "无遥测。库存、补给、尝试上限与手法概率均为实验室假设。"
+    }
+  ],
+  "rareBest": [
+    {
+      "role": "lea",
+      "rareDamage": 912,
+      "steelDamage": 912,
+      "rareWins": false,
+      "rareCost": 370
+    },
+    {
+      "role": "bran",
+      "rareDamage": 713,
+      "steelDamage": 851,
+      "rareWins": false,
+      "rareCost": 370
+    },
+    {
+      "role": "smith",
+      "rareDamage": 829,
+      "steelDamage": 829,
+      "rareWins": false,
+      "rareCost": 370
+    },
+    {
+      "role": "lin",
+      "rareDamage": 783,
+      "steelDamage": 783,
+      "rareWins": false,
+      "rareCost": 370
+    },
+    {
+      "role": "eileen",
+      "rareDamage": 747,
+      "steelDamage": 747,
+      "rareWins": false,
+      "rareCost": 370
+    }
+  ],
+  "schemes": {
+    "learnableCraft": {
+      "id": "two_layer_learnable",
+      "discovery": "保持现有物理条件：成形、成品重≤11.5、初坯锋利≥28、初坯韧≥16、至少两种料、留脊且内折。",
+      "repeat": "首次发现后手记给出份数与两个结构开关，复作不再靠猜。",
+      "gradeS": "S 级另要求贴合≥94 且（开刃≥75 或 淬火≥75），与剑型发现分开。",
+      "firstFind": "压印成功且条件全满足且存档尚无 swallow_return。",
+      "remake": "已发现后再次满足条件只更新作品，不再弹首次发现。",
+      "visual": "仅 patternId=swallow_return 换反向双翼贴图。",
+      "naming": "未自命名时用「燕返·品级」；S 级不自动改剑型名。",
+      "hint": "接近成功：重量已达标但未留脊/未内折时，手记只提示「护手刮缰」或「受力处该留脊」，不直接给配方。"
+    },
+    "clueThenCraft": {
+      "id": "clue_then_repeat",
+      "discovery": "莉雅护手线索 + 矿营留脊线索同时点亮后，才检测燕返；此前即使配比正确也不命名。",
+      "repeat": "命名后开放复作。",
+      "gradeS": "同 learnableCraft。",
+      "risk": "无线索的探索玩家会觉得条件被剧情门挡住。"
+    }
+  },
+  "starChime": "比例继续留白",
+  "elapsedMs": 715
+}
