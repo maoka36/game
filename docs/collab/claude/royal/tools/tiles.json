@@ -4,12 +4,12 @@
  "t_square_tl": ["square", 0, 320, 592, 960, 0, 0, 44, 0],
  "t_square_tc": ["square", 440, 320, 592, 960],
  "t_square_tr": ["square", 880, 320, 592, 960],
- "t_square_bl": ["square", 0, 1088, 592, 960],
  "t_square_br": ["square", 880, 1088, 592, 960],
- "t_quay_tl": ["quay", 0, 320, 704, 704],
- "t_quay_tr": ["quay", 576, 320, 704, 704],
+ "t_square_bl2": ["square", 0, 1088, 592, 960],
  "t_quay_bl": ["quay", 0, 896, 704, 704],
  "t_quay_br": ["quay", 576, 896, 704, 704],
+ "t_quay_tl2": ["quay", 0, 320, 704, 704],
+ "t_quay_tr2": ["quay", 576, 320, 704, 704],
  "t_bakery_a": ["bakery", 0, 0, 688, 784],
  "t_bakery_c": ["bakery", 656, 0, 496, 784],
  "t_bakery_d": ["bakery", 0, 720, 640, 688],
@@ -20,5 +20,7 @@
  "t_kit_c": ["kit", 0, 384, 560, 480],
  "t_kit_d": ["kit", 560, 384, 720, 480],
  "t_kit_e": ["kit", 0, 960, 768, 288],
- "t_kit_f": ["kit", 816, 896, 384, 368]
+ "t_kit_f": ["kit", 816, 896, 384, 368],
+ "t_east_e1": ["east", 0, 160, 768, 960],
+ "t_east_e2": ["east", 0, 1040, 768, 768]
 }

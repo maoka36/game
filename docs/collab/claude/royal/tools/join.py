@@ -1,6 +1,6 @@
 """把分块底图拼成整张：python join.py 分块目录 输出目录 [场景…]。先对齐重叠区的明暗色调，再用图割找最不显眼的缝。"""
 import sys,os,json,numpy as np,cv2; from PIL import Image
-D,O=sys.argv[1]+'/',sys.argv[2]+'/'; H=os.path.dirname(os.path.abspath(__file__))+'/'; M=json.load(open(H+'tiles.json')); SIZE=dict(square=(1472,2048),quay=(1280,1600),bakery=(1152,1408),kit=(1280,1280))
+D,O=sys.argv[1]+'/',sys.argv[2]+'/'; H=os.path.dirname(os.path.abspath(__file__))+'/'; M=json.load(open(H+'tiles.json')); SIZE=dict(square=(1472,2048),quay=(1280,1600),bakery=(1152,1408),kit=(1280,1280),east=(768,1808))
 lab=lambda a:cv2.cvtColor(a.astype('float32')/255,cv2.COLOR_RGB2LAB); rgb=lambda a:(cv2.cvtColor(a.astype('float32'),cv2.COLOR_LAB2RGB).clip(0,1)*255)
 def seam(A,B,mA,mB):   # 返回 B 盖住的范围
     f=cv2.detail_GraphCutSeamFinder('COST_COLOR_GRAD'); r=f.find([A.astype('float32'),B.astype('float32')],[(0,0),(0,0)],[cv2.UMat(mA.astype('uint8')*255),cv2.UMat(mB.astype('uint8')*255)]); g=lambda q:(q.get() if hasattr(q,'get') else q)>127; return g(r[0]),g(r[1])

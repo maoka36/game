@@ -1,0 +1,47 @@
+// node test.cjs [index.html] [输出目录]：真浏览器里用方向键走完整条路，查卡住、报错、互动、闪面、换尺寸
+const { chromium } = require('playwright'), path = require('node:path'), fs = require('node:fs');
+const file = path.resolve(process.argv[2] || path.join(__dirname, 'index.html')), out = path.resolve(process.argv[3] || '/tmp/royal-test'), only = process.argv[4]; fs.mkdirSync(out, { recursive: true });
+const DRIVE = require('./drive.cjs');
+const jobs = {
+  // 出铺门 → 广场 → 公会门 → 拱门 → 河岸 → 后巷 → 原路回铺
+  async walk(b) {
+    const { p, er } = await open(b, 390, 844, '?at=street'); const N = await p.evaluate(() => window.__DISTRICT__.nav.stops), R = [];
+    for (const [n, at, side] of N) { R.push(n + ':' + await p.evaluate(([a, s]) => window.__GO__(a, s), [at, side])); await p.waitForTimeout(650); await p.screenshot({ path: `${out}/walk-${String(R.length).padStart(2, '0')}-${n}.png` }); }
+    const g = await p.evaluate(() => window.__LOG__); return [R.every((r) => r.endsWith('到')) && !g.off && !g.stuck.length && !er.length, R.join(' '), JSON.stringify(g), er];
+  },
+  // 互动点逐个按
+  async talk(b) {
+    const { p, er } = await open(b, 390, 844, '?at=square'), R = []; let ok = true;
+    for (const [id, at, side] of await p.evaluate(() => window.__DISTRICT__.nav.near)) {
+      const g = await p.evaluate(([a, s]) => window.__GO__(a, s), [at, side]); await p.waitForTimeout(250); const near = await p.evaluate(() => window.__DISTRICT__.engine.nearby?.id); let r = 'x';
+      if (near) { await p.click('#btn-ctx-primary', { timeout: 2000 }).catch(() => { r = '按不到'; }); await p.waitForTimeout(260); r = await p.evaluate(() => { const o = document.getElementById('overlay-layer'); return !o.hidden ? '面板:' + o.innerText.trim().slice(0, 14).replace(/\s+/g, ' ') : window.__DISTRICT__.engine.area === 'shop' ? '进铺' : '说:' + window.__DISTRICT__.state().speech; }); await p.screenshot({ path: `${out}/talk-${id}.png` }); }
+      if (g !== '到' || near !== id || r === '说:null') ok = false; R.push(`${id}→${near} ${g} ${r}`);
+      if (r.startsWith('面板')) { await p.evaluate(() => { const o = document.getElementById('overlay-layer'); (o.querySelector('[data-close],.close,.btn-close') || [...o.querySelectorAll('button')].find((q) => /关闭|离开|返回|×|✕|知道|告辞/.test(q.textContent)))?.click(); }); await p.waitForTimeout(200); if (!await p.evaluate(() => document.getElementById('overlay-layer').hidden)) { ok = false; R.push('面板关不掉'); await p.keyboard.press('Escape'); } } else if (r === '进铺') break; else await p.evaluate(() => { while (window.__DISTRICT__.tap()); });
+    }
+    return [ok && !er.length, R.join('\n   '), er];
+  },
+  // 乱按 45 秒：不能掉出地面、不能卡死
+  async monkey(b) {
+    const { p, er } = await open(b, 390, 844, '?at=arch'); const r = await p.evaluate(async () => { const D = window.__DISTRICT__, K = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']; let off = 0, n = 0, flips = 0, s0 = 'front', nan = 0; const seen = new Set(), end = performance.now() + 45000; let next = 0, on = []; await new Promise((ok) => { const f = () => { const t = performance.now(); if (t > next) { on.forEach((k) => window.dispatchEvent(new KeyboardEvent('keyup', { key: k, code: k }))); on = [K[Math.random() * 4 | 0]]; if (Math.random() < 0.6) on.push(K[Math.random() * 4 | 0]); on.forEach((k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k }))); next = t + 120 + Math.random() * 1100; } const l = D.engine.sim.leader, s = D.state().side; if (D.engine.area === 'overworld') { const x = l.x - 735, y = l.y - 3074; if (!D.nav.onFloor(s, x, y)) off++; if (!(x === x)) nan++; if (s !== s0) { flips++; s0 = s; } seen.add((x >> 5) + ',' + (y >> 5)); } n++; t < end ? requestAnimationFrame(f) : ok(); }; f(); }); return { off, nan, flips, frames: n, cells: seen.size, area: D.engine.area }; });
+    return [!r.off && !r.nan && !er.length && r.cells > 12, JSON.stringify(r), er];
+  },
+  // 布兰、莉雅同行：过拱门也跟得上，不穿墙、不掉队
+  async mates(b) {
+    const { p, er } = await open(b, 390, 844, '?at=street'), R = []; let ok = true; await p.evaluate(() => window.__DISTRICT__.mutate((s) => { s.bran.following = true; s.lea.followingPlayer = true; s.lea.state = 'walkingToBridge'; })); await p.waitForTimeout(500);
+    for (const [n, a, s] of [['广场', [860, 590], 'front'], ['拱', null, null], ['巷', null, null]]) { const at = a || await p.evaluate((n) => window.__DISTRICT__.nav.stops.find((q) => q[0] === (n === '拱' ? '河岸' : '后巷')).slice(1), n), g = await p.evaluate(([a, s]) => window.__GO__(a, s), a ? [a, s] : at); await p.waitForTimeout(700); const d = await p.evaluate(() => { const D = window.__DISTRICT__, s = D.save(), l = D.engine.sim.leader, f = (q) => Math.round(Math.hypot(q.x - l.x, q.y - l.y)); return [f(s.bran), f(s.lea)]; }); if (g !== '到' || d[0] > 95 || d[1] > 150) ok = false; R.push(n + g + d); await p.screenshot({ path: `${out}/mates-${n}.png` }); }
+    return [ok && !er.length, R.join(' '), er];
+  },
+  // 不同屏幕，外加中途转屏
+  async sizes(b) {
+    const R = []; let ok = true; for (const [w, h] of [[360, 640], [430, 932], [820, 1180], [844, 390], [1440, 900]]) { const { p, er, c } = await open(b, w, h, '?at=guild'); await p.waitForTimeout(500); await p.screenshot({ path: `${out}/size-${w}x${h}.png` }); await p.setViewportSize({ width: h, height: w }); await p.waitForTimeout(400); const q = await p.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, document.getElementById('game-cv').width > 0]); if (er.length || q.includes(false)) ok = false; R.push(`${w}x${h}:${q}${er}`); await c.close(); } return [ok, R.join(' ')];
+  },
+  // 两位掌柜、存档刷新、进出铺子、帧率
+  async misc(b) {
+    const { p, er } = await open(b, 390, 844, '?at=quay&who=ryan'), R = []; let ok = true; const T = (n, v) => { if (!v) ok = false; R.push(n + (v ? '✓' : '✗')); };
+    T('河岸起步在背面', await p.evaluate(() => window.__DISTRICT__.state().side === 'back')); const a = await p.evaluate(() => window.__GO__([250, 470], 'front')); T('河岸走回街上:' + a, a === '到'); await p.evaluate(() => window.__GO__([160, 368], 'front')); await p.keyboard.down('ArrowUp'); await p.waitForTimeout(900); await p.keyboard.up('ArrowUp'); T('从门进铺', await p.evaluate(() => window.__DISTRICT__.engine.area === 'shop')); await p.screenshot({ path: `${out}/misc-shop.png` });
+    await p.waitForTimeout(500); await p.keyboard.down('ArrowDown'); await p.waitForTimeout(1500); await p.keyboard.up('ArrowDown'); const o = await p.evaluate(() => { const e = window.__DISTRICT__.engine; return [e.area, Math.round(e.sim.leader.x - 735), Math.round(e.sim.leader.y - 3074)]; }); T('出铺回到街上:' + o, o[0] === 'overworld' && Math.abs(o[1] - 160) < 60); await p.screenshot({ path: `${out}/misc-street.png` });
+    const f = await p.evaluate(() => new Promise((k) => { let n = 0, m = 0, l = performance.now(); const t0 = l, q = (t) => { m = Math.max(m, t - l); l = t; n++; t - t0 < 3000 ? requestAnimationFrame(q) : k([Math.round(n / 3), Math.round(m)]); }; requestAnimationFrame(q); })); R.push('帧率/最长帧 ' + f); return [ok && !er.length, R.join(' '), er];
+  }
+};
+async function open(b, w, h, q) { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 }), p = await c.newPage(), er = []; p.on('pageerror', (e) => er.push(e.message)); p.on('console', (m) => m.type() === 'error' && er.push(m.text())); await p.goto('file://' + file + q); await p.waitForFunction(() => window.__DISTRICT__?.engine?.sim, null, { timeout: 15000 }); await p.waitForTimeout(700); await p.evaluate(DRIVE); return { c, p, er }; }
+(async () => { const b = await chromium.launch(); let bad = 0; await Promise.all(Object.entries(jobs).filter(([n]) => !only || only.split(',').includes(n)).map(async ([n, f]) => { const [ok, ...r] = await f(b).catch((e) => [false, e.message]); if (!ok) bad++; console.log(ok ? '通过' : '✗ 失败', n, '\n  ', ...r); })); await b.close(); process.exit(bad ? 1 : 0); })();

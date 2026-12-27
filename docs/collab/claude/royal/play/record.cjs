@@ -1,0 +1,13 @@
+// node record.cjs 输出.mp4 [index.html]：逐帧录一段完整来回（固定步长，不受机器快慢影响），需要 ffmpeg
+const { chromium } = require('playwright'), path = require('node:path'), { spawn } = require('node:child_process'), DRIVE = require('./drive.cjs');
+const file = path.resolve(process.argv[3] || path.join(__dirname, 'index.html')), FPS = 30;
+const P = (e, n, h = 0) => [950 + e * Math.cos(Math.PI / 10) - n * Math.sin(Math.PI / 10), 384 - 0.5 * (e * Math.sin(Math.PI / 10) + n * Math.cos(Math.PI / 10)) - h];
+const S = [[[200, 420], 0.6], [[560, 540], 0], [P(0, -262), 0.9], [P(0, -16, 54), 1.6], [P(150, -262), 0], [P(286, -60), 0.3], [P(420, 160), 1.3], [P(668, 150), 0.5], [P(964, 88), 0.4, 'say'], [P(612, 120), 0], [P(612, -40), 0], [P(330, -200), 0.3], [[560, 540], 0], [[168, 380], 0.8]];
+(async () => {
+  const ff = spawn(process.env.FFMPEG || 'ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', FPS, '-i', '-', '-vf', 'scale=780:1688:flags=neighbor', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', process.argv[2]], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), p = await c.newPage(); await p.clock.install({ time: new Date('2026-12-27T10:00:00') }); await p.goto('file://' + file); for (let i = 0; i < 60 && !await p.evaluate(() => !!window.__DISTRICT__?.engine?.sim); i++) { await p.clock.runFor(50); await new Promise((r) => setTimeout(r, 60)); }
+  await p.clock.runFor(1500); await p.evaluate(DRIVE); let n = 0, t = 0; const frame = async () => { const d = Math.round(++n * 1000 / FPS) - t; t += d; await p.clock.runFor(d); const j = await p.screenshot({ type: 'jpeg', quality: 95 }); if (!ff.stdin.write(j)) await new Promise((r) => ff.stdin.once('drain', r)); }, wait = async (s) => { for (let i = 0; i < s * FPS; i++) await frame(); };
+  await wait(0.7); await p.keyboard.down('ArrowDown'); for (let i = 0; i < 90 && await p.evaluate(() => window.__DISTRICT__.engine.area) === 'shop'; i++) await frame(); await p.keyboard.up('ArrowDown'); await wait(0.4);
+  for (const [at, s, act] of S) { await p.evaluate((a) => { window.__DONE__ = 0; window.__GO__(a).then((r) => { window.__DONE__ = r; }); }, at); let r; for (let i = 0; i < 30 * FPS && !(r = await p.evaluate(() => window.__DONE__)); i++) await frame(); if (r !== '到') console.log('✗', at, r); if (act) { await p.evaluate(() => document.getElementById('btn-ctx-primary').click()); await wait(3.2); await p.evaluate(() => { while (window.__DISTRICT__.tap()); }); } await wait(s); }
+  await b.close(); ff.stdin.end(); await new Promise((r) => ff.on('close', r)); console.log((n / FPS).toFixed(1) + ' 秒', n + ' 帧');
+})();
