@@ -3,10 +3,11 @@
 // - Evaluates White Feather strictly through `evaluateFeatherOrder` (all 8 feather.json cases) & other slips via `evaluateCraftOrder`.
 // - Displays unified weapon art (`renderWeaponUnifiedSVG`, including hidden "燕返"!), custom names & frozen makerMark.
 
-import { getWorldState, mutateWorld, recordCash } from './state.js';
-import { evaluateFeatherOrder, FEATHER_ORDER_DEFAULT, WORLD_REASON_TEXT } from './pricing.js';
-import { ORDER_SLIPS } from './forge-data.js';
+import { getWorldState, mutateWorld } from './state.js';
+import { WORLD_REASON_TEXT } from './pricing.js';
+import { getOrderSpecById } from './forge-data.js';
 import { evaluateCraftOrder } from './forge-rules.js';
+import { applyItemDestination } from './forge-tx.js';
 import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { sfx } from '../../audio/sfx.js';
@@ -19,23 +20,30 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
 
   function render() {
     const s = getWorldState();
-    const order = activeSlipKey === 'whiteFeather' ? FEATHER_ORDER_DEFAULT : ORDER_SLIPS[activeSlipKey];
-    const slipMeta = ORDER_SLIPS[activeSlipKey] || ORDER_SLIPS.whiteFeather;
+    // R03: Single authoritative order spec looked up by orderId/slipKey for BOTH slip display & pricing!
+    const slipMeta = getOrderSpecById(activeSlipKey);
     const allItems = Object.values(s.items);
     if (!selectedId || !s.items[selectedId]) {
       selectedId = allItems.find((x) => x.owner === 'warehouse')?.itemId || allItems[0]?.itemId;
     }
     const cur = s.items[selectedId];
-    const evalRes = activeSlipKey === 'whiteFeather'
-      ? evaluateFeatherOrder(FEATHER_ORDER_DEFAULT, cur)
-      : evaluateCraftOrder(slipMeta, cur);
+    const evalRes = evaluateCraftOrder(slipMeta, cur);
 
-    const isWF = activeSlipKey === 'whiteFeather';
+    const isWF = slipMeta.orderId === 'order-white-feather-01';
     const alreadyDelivered = isWF
       ? !!s.lea.deliveredItemId
-      : (activeSlipKey === 'smallGuildBatch'
+      : (slipMeta.orderId === 'order-small-guild-01'
         ? !!s.social.smallGuild.smallOrderDone
         : s.receipts.some((r) => r.orderId === slipMeta.orderId));
+    const storedOrderStatus = s.forge.orderStates?.[slipMeta.orderId];
+    const orderStatus = alreadyDelivered
+      ? 'settled'
+      : (s.forge.activeOrderSlip?.orderId === slipMeta.orderId
+        ? 'carried'
+        : (storedOrderStatus === 'returned' ? 'returned' : 'available'));
+    const settledReceipt = alreadyDelivered
+      ? s.receipts.find((r) => r.orderId === slipMeta.orderId)
+      : null;
 
     const leaSword = s.lea.deliveredItemId ? s.items[s.lea.deliveredItemId] : null;
     const canRepairLeaGuard = !!(
@@ -46,8 +54,8 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
       !s.westCart.guardRepaired
     );
 
-    const carriedSameSlip = s.forge.activeOrderSlip?.orderId === slipMeta.orderId;
-    const showExtraOrders = s.forge.firstIronDone || s.bran.repaired || s.lea.orderAccepted || s.forge.activeOrderSlip;
+    const carriedSameSlip = orderStatus === 'carried';
+    const showExtraOrders = s.forge.firstIronDone || s.bran.repaired || s.lea.orderAccepted || s.forge.activeOrderSlip || Object.keys(s.forge.orderStates || {}).length > 0;
 
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
@@ -82,10 +90,17 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
             ③ 偏好：<b>${HANDLE_LABELS[slipMeta.preferredHandle] || '皮缠柄'}</b>（合意小费 <span class="slip-num">+${slipMeta.tipGold} 金</span>）<br>
             ④ 货款：<span class="slip-num">${slipMeta.baseGold} 金</span>（合意共 <span class="slip-num">${slipMeta.baseGold + slipMeta.tipGold} 金</span>）
           </div>
-          <div class="row" style="margin-top:6px">
-            <button type="button" class="btn btn-sm ${carriedSameSlip ? 'btn-wood' : 'btn-teal'} grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}">
-              ${carriedSameSlip ? '✅ 已把此牛皮纸票带在身上（去铁砧照票锻打）' : '📋 领此牛皮纸票带去铁砧'}
-            </button>
+          <div class="row" style="margin-top:6px;gap:5px" data-order-status="${orderStatus}">
+            ${alreadyDelivered ? `
+              <div style="font-size:11.5px;color:#145850;font-weight:700;padding:4px 6px">✅ 此单已结清${settledReceipt ? `（收据 ${settledReceipt.receiptNo} · 实付 ${settledReceipt.paidGold} 金）` : ''}，不再带回炉前</div>
+            ` : (carriedSameSlip ? `
+              <button type="button" class="btn btn-sm btn-wood grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}" disabled>✅ 已带在身上（去铁砧照票锻打）</button>
+              <button type="button" class="btn btn-sm btn-wood" id="cnt-return-slip">放回纸票</button>
+            ` : `
+              <button type="button" class="btn btn-sm btn-teal grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}">
+                ${orderStatus === 'returned' ? '📋 重新领此牛皮纸票带去铁砧' : '📋 领此牛皮纸票带去铁砧'}
+              </button>
+            `)}
           </div>
         </div>
 
@@ -144,6 +159,9 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
               : it.owner === 'equipped:bran' ? '布兰持有'
               : it.owner === 'consigned:guild' ? '公会寄售中'
               : it.owner === 'sold:lea' ? '已交莉雅'
+              : it.owner === 'sold:savin' ? '已交塞文'
+              : it.owner === 'sold:bran' ? '已交布兰'
+              : it.owner === 'sold:hark' ? '已交铁炉互助会'
               : it.owner.startsWith('sold:') ? '已售留档' : it.owner;
             return `
               <button type="button" class="npill ${it.itemId === selectedId ? 'on' : ''}" data-pick-item="${it.itemId}" style="padding:5px;text-align:left;font-size:11px;line-height:1.25">
@@ -191,10 +209,18 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
       });
     });
 
-    // F02: Carry foldable kraft-paper slip from counter to anvil!
+    // F02 & R04: Carry / Return foldable kraft-paper slip (strictly independent of tab switching!)
     layerEl.querySelector('#cnt-take-slip')?.addEventListener('click', () => {
+      if (alreadyDelivered) return;
       sfx.stamp();
       mutateWorld((st) => {
+        st.forge.orderStates = st.forge.orderStates || {};
+        if (st.forge.activeOrderSlip?.orderId && st.forge.activeOrderSlip.orderId !== slipMeta.orderId) {
+          if (st.forge.orderStates[st.forge.activeOrderSlip.orderId] === 'carried') {
+            st.forge.orderStates[st.forge.activeOrderSlip.orderId] = 'available';
+          }
+        }
+        st.forge.orderStates[slipMeta.orderId] = 'carried';
         st.forge.activeOrderSlip = { ...slipMeta, slipKey: activeSlipKey, accepted: true };
         st.forge.slipCollapsed = false;
         if (slipMeta.recommendedRecipeId && !st.notebook.recommended.includes(slipMeta.recommendedRecipeId)) {
@@ -212,6 +238,21 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
         subtitle: `已把牛皮纸票带在身上，走到铁砧旁即可照票十格配料`,
       }, { reduceFlash: getWorldState().settings.reduceFlash, skipAnim: getWorldState().settings.skipAnim });
       onToast?.(`已领「${slipMeta.title}」牛皮纸票！走到铁砧旁即可折叠对照配料`);
+      render();
+    });
+
+    layerEl.querySelector('#cnt-return-slip')?.addEventListener('click', () => {
+      sfx.tap();
+      mutateWorld((st) => {
+        st.forge.orderStates = st.forge.orderStates || {};
+        st.forge.orderStates[slipMeta.orderId] = 'returned';
+        if (st.forge.activeOrderSlip?.orderId === slipMeta.orderId) {
+          st.forge.activeOrderSlip = null;
+          st.forge.draftSlots = null;
+          st.forge.draftState = null;
+        }
+      });
+      onToast?.(`已把「${slipMeta.title}」纸票放回柜台，随时可再领`);
       render();
     });
 
@@ -254,76 +295,22 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
     layerEl.querySelector('#cnt-do-deliver')?.addEventListener('click', () => {
       if (deliverLock) return;
       const stCheck = getWorldState();
-      if (isWF && stCheck.lea.deliveredItemId) return;
-      if (!isWF && stCheck.receipts.some((r) => r.orderId === slipMeta.orderId)) return;
-
       const latestItem = stCheck.items[selectedId];
-      const latestEval = isWF
-        ? evaluateFeatherOrder(FEATHER_ORDER_DEFAULT, latestItem)
-        : evaluateCraftOrder(slipMeta, latestItem);
+      const latestEval = evaluateCraftOrder(slipMeta, latestItem);
       if (!latestEval.eligible) return;
       deliverLock = true;
 
-      const receiptNo = `${isWF ? 'WY' : 'OD'}-${String(Date.now()).slice(-4)}`;
-      // F29: Record base wage/payment & tip clearly!
-      const cashEntry = recordCash(
-        latestEval.total,
-        isWF ? 'feather_delivery' : 'order_delivery',
-        `${slipMeta.title}成交：${latestItem.customName || latestItem.label}（基${latestEval.base}+小费${latestEval.tip}）`,
-        slipMeta.orderId
-      );
+      const res = applyItemDestination(selectedId, 'deliver:order', {
+        orderId: slipMeta.orderId,
+        slipKey: activeSlipKey,
+        evalRes: latestEval,
+      });
 
-      if (cashEntry) {
-        mutateWorld((st) => {
-          const it = st.items[selectedId];
-          it.owner = isWF ? 'sold:lea' : `sold:${slipMeta.wielderId || 'client'}`;
-          it.firstWielder = slipMeta.customer;
-          if (isWF) {
-            st.lea.orderAccepted = true;
-            st.lea.deliveredItemId = selectedId;
-            st.lea.deliveredReceiptNo = receiptNo;
-            st.lea.state = 'walkingToBridge';
-            st.lea.pathIndex = 0;
-            st.lea.x = 895;
-            st.lea.y = 3430;
-            // F25: Record personal memory & org contribution (NO numeric affection!)
-            if (!st.notebook.memories.some((m) => m.id === 'mem-lea-sword')) {
-              st.notebook.memories.push({ id: 'mem-lea-sword', who: '莉雅', text: `亲手接过「${it.customName || it.label}」（${it.makerMark}），满意其单手出鞘手感。` });
-            }
-            if (!st.notebook.contributions.some((c) => c.id === 'contrib-wf-01')) {
-              st.notebook.contributions.push({ id: 'contrib-wf-01', org: '白羽游侠队', text: `交付西桥护运定制单手剑（收据 ${receiptNo}）` });
-            }
-          }
-          // F27: Small Guild growth arc upon real order fulfillment!
-          if (activeSlipKey === 'smallGuildBatch') {
-            st.social.smallGuild.smallOrderAccepted = true;
-            st.social.smallGuild.smallOrderDone = true;
-            st.social.smallGuild.benchSlotUnlocked = true;
-            st.social.smallGuild.depositUnlocked = true;
-            st.social.smallGuild.bigGuildInvited = true;
-            st.social.smallGuild.growthTier = Math.max(st.social.smallGuild.growthTier, 2);
-            if (!st.notebook.contributions.some((c) => c.id === 'contrib-sg-01')) {
-              st.notebook.contributions.push({ id: 'contrib-sg-01', org: st.social.smallGuild.name, text: '完成首批巡防单履约，解锁新工位、订金与大公会合作引荐' });
-            }
-          }
-          st.receipts.push({
-            receiptNo,
-            orderId: slipMeta.orderId,
-            itemId: selectedId,
-            itemLabel: it.customName || it.label,
-            makerMark: it.makerMark,
-            buyerId: slipMeta.wielderId || 'client',
-            buyerName: slipMeta.customer,
-            baseGold: latestEval.base,
-            tipGold: latestEval.tip,
-            paidGold: latestEval.total,
-            ledgerId: cashEntry.id,
-          });
-        });
+      if (res.ok) {
         sfx.stamp();
         setTimeout(() => sfx.coin(), 110);
         onEquipChanged?.();
-        onToast?.(`交剑成功！实收 ${latestEval.total} 金（收据 ${receiptNo}）`);
+        onToast?.(`交剑成功！实收 ${res.paid} 金（收据 ${res.receiptNo}），已完成纸票已从炉前撤下`);
       }
 
       confirmStep = false;

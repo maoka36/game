@@ -135,6 +135,7 @@ try {
   await browser.tapSelector('#wf-finish');
   await browser.tapSelector('#wf-do-stamp');
   await browser.tapSelector('#wf-consign-guild');
+  await browser.tapSelector('#wf-confirm-consign'); // R02: explicit 2-step destination+price confirmation!
   await sleep(140);
 
   snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);

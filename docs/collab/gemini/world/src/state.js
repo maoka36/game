@@ -216,6 +216,9 @@ export function createDefaultWorldState() {
       discoveredPatterns: [], // F20–F21: e.g., { patternId:'swallow_return', name:'燕返', ... }
       clues: [], // F19: 'lea_guard_clue' | 'mine_ridge_clue'
       forgeCount: 0,
+      orderStates: {}, // R04: { [orderId]: 'available' | 'carried' | 'returned' | 'settled' }
+      committedOps: [], // R02: idempotency keys for atomic forge commits
+      draftState: null, // R09: full mid-forge resume state (phase, slots, locks, sim, handle, ridge, guard, names)
     },
     notebook: {
       known: ['basic_iron_sword'], // F15: Starts ONLY with basic iron sword (no locked recipe wall!)

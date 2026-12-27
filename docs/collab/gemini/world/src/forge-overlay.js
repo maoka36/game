@@ -6,7 +6,7 @@
 // - F07–F10: Distinct Light vs Armor-Piercer silhouettes, tap vs hold force, contact sparks, quench & hone, ONE actionable tip!
 // - F16–F23: Alloy smelting lab, preset saving, previous-forge diff, principled hidden "燕返" discovery & preset-word naming!
 
-import { getWorldState, mutateWorld, recordCash } from './state.js';
+import { getWorldState, mutateWorld } from './state.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
 import { SWORD_GRADES } from '../../art/weapons.js';
 import {
@@ -16,6 +16,7 @@ import {
   WEAPON_NAME_PREFIXES,
   WEAPON_NAME_SUFFIXES,
   expandRecipeToSlots,
+  getOrderSpecById,
 } from './forge-data.js';
 import {
   FORGE_PROFILES,
@@ -25,27 +26,32 @@ import {
   evaluateCraftOrder,
   evaluateTechniqueOutcome,
   checkHiddenPatternDiscovery,
+  checkForgeMaterialAvailability,
   smeltAlloyPure,
 } from './forge-rules.js';
+import { commitForgedSword, applyItemDestination } from './forge-tx.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
-import { evaluateFeatherOrder, FEATHER_ORDER_DEFAULT, WORLD_REASON_TEXT } from './pricing.js';
+import { WORLD_REASON_TEXT } from './pricing.js';
 import { sfx } from '../../audio/sfx.js';
 
 const SEG_NAMES = ['剑根', '剑腹', '剑尖'];
 
 export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChanged }) {
   const initState = getWorldState();
-  const isBeginnerInit = !initState.forge.firstIronDone && !initState.forge.activeOrderSlip && !initState.bran.repaired;
+  const initActiveSlip = initState.forge.activeOrderSlip && initState.forge.orderStates?.[initState.forge.activeOrderSlip.orderId] !== 'settled'
+    ? getOrderSpecById(initState.forge.activeOrderSlip.orderId)
+    : null;
+  const isBeginnerInit = !initState.forge.firstIronDone && !initActiveSlip && !initState.bran.repaired;
 
-  // Initialize 10-slot draft cleanly (restores mid-forge draft on reload for F34, else recommended recipe!)
+  // Initialize 10-slot draft cleanly (restores mid-forge draft on reload, else active non-settled slip's recipe!)
   let draftSlots = Array.isArray(initState.forge.draftSlots) && initState.forge.draftSlots.length === 10
     ? [...initState.forge.draftSlots]
     : isBeginnerInit
       ? expandRecipeToSlots({ iron: 10 })
-      : initState.forge.activeOrderSlip?.orderId === 'order-heavy-breaker-01'
+      : initActiveSlip?.orderId === 'order-heavy-breaker-01'
         ? expandRecipeToSlots({ iron: 4, steel: 6 })
-        : initState.forge.activeOrderSlip?.orderId === 'order-gold-collector-01'
+        : initActiveSlip?.orderId === 'order-gold-collector-01'
           ? expandRecipeToSlots({ gold: 10 })
           : expandRecipeToSlots({ iron: 8, steel: 2 });
 
@@ -65,6 +71,9 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   let namePrefix = '';
   let nameSuffix = '';
   let lastTrialReport = null;
+  let stampOpId = null;
+  let confirmDest = null; // null | 'consign:guild'
+  let destLock = false;
 
   const sim = {
     t: 0,
@@ -146,6 +155,9 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     sim.chargingSeg = -1;
     sim.sparks = [];
     sim.lastInfo = '短点轻修轮廓 · 按住蓄力重锤延展（接触铁坯才出火星）';
+    stampOpId = `forge-op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    confirmDest = null;
+    destLock = false;
     phase = 'anvil';
     render();
   }
@@ -208,109 +220,44 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   }
 
   function finalizeRealItem() {
-    const s = getWorldState();
+    if (destLock) return;
     const metrics = getMetrics();
     const tech = getLiveTechnique();
-    const discovered = checkHiddenPatternDiscovery({ metrics, technique: tech, keepRidge, guardFold });
-    const isFirstDiscovery = Boolean(discovered && !s.forge.discoveredPatterns.some((d) => d.patternId === discovered.patternId));
-
-    const gm = GRADE_META[tech.grade] || GRADE_META[0];
-    const hTxt = HANDLE_LABELS[handleChoice] || '木柄';
-    const itemId = `sw-forged-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
-
-    const chosenCustomName = (namePrefix && nameSuffix)
-      ? `${namePrefix}·${nameSuffix}`
-      : (discovered ? `燕返·${gm.name}` : null);
-
-    const primaryRecipeLabel = metrics.isPureGold
-      ? '十格纯金仪剑'
-      : discovered
-        ? `燕返（重${tech.finalWeight}）`
-        : `手打${metrics.pureSteel}钢${metrics.counts.iron || 0}铁`;
-
-    const newItem = {
-      itemId,
-      kind: 'sword',
-      patternId: discovered ? discovered.patternId : 'standard',
-      patternName: discovered ? discovered.name : (profileId === 'armorPiercer' ? '破甲重剑' : '单手剑'),
-      customName: chosenCustomName,
-      label: `${primaryRecipeLabel} · ${gm.tier}${hTxt}剑`,
-      creatorId: s.smith.smithId,
-      creatorName: s.smith.name,
-      makerMark: `${s.smith.name}·${s.smith.makerMark}`,
-      grade: tech.grade,
-      handle: handleChoice,
-      weight: tech.finalWeight,
-      steel: metrics.pureSteel,
-      pureSteel: metrics.pureSteel,
-      steelEquiv: metrics.steelEquiv,
-      sharpness: tech.finalSharpness,
-      toughness: tech.finalToughness,
-      materialCost: metrics.materialCost,
-      materialCounts: { ...metrics.counts },
-      isPureGold: metrics.isPureGold,
-      formed: tech.formed,
-      fit: tech.fit,
-      technique: { ...tech },
-      owner: 'warehouse',
-      firstWielder: s.smith.name,
-    };
-
-    mutateWorld((st) => {
-      st.items[itemId] = newItem;
-      // Deduct exact materials used on real forge stamp ONLY (preview never deducts!)
-      for (const [matId, qty] of Object.entries(metrics.counts)) {
-        st.materials[matId] = Math.max(0, (st.materials[matId] || 0) - qty);
-      }
-      st.forge.forgeCount += 1;
-      st.forge.firstIronDone = true;
-      // Progressive unlock of Quenching & Honing after first forge (F10)!
-      st.forge.quenchUnlocked = true;
-      st.forge.honeUnlocked = true;
-      st.forge.draftSlots = null;
-      st.forge.lastForgeSnapshot = {
-        itemId,
-        label: newItem.customName || newItem.label,
-        weight: newItem.weight,
-        sharpness: newItem.sharpness,
-        toughness: newItem.toughness,
-        fit: newItem.fit,
-        critRate: tech.craftCritRate,
-        critMult: tech.craftCritMult,
-        durability: tech.durability,
-        repairCost: tech.repairCost,
-        counts: { ...metrics.counts },
-      };
-
-      // Update Smith's Notebook cleanly without duplicates (F15, F21)
-      if (metrics.counts.iron === 10 && !st.notebook.known.includes('basic_iron_sword')) st.notebook.known.push('basic_iron_sword');
-      if (metrics.counts.steel === 2 && metrics.counts.iron === 8 && !st.notebook.known.includes('standard_steel_sword')) st.notebook.known.push('standard_steel_sword');
-      if (metrics.counts.steel === 6 && metrics.counts.iron === 4 && !st.notebook.known.includes('heavy_steel_sword')) st.notebook.known.push('heavy_steel_sword');
-      if (metrics.isPureGold && !st.notebook.known.includes('pure_gold_sword')) st.notebook.known.push('pure_gold_sword');
-
-      if (isFirstDiscovery && discovered) {
-        st.forge.discoveredPatterns.push({
-          patternId: discovered.patternId,
-          name: discovered.name,
-          materials: { ...metrics.counts },
-          craftRange: { weightMax: 11.5, sharpnessMin: 28, toughnessMin: 16, keepRidge: true, guardFold: 'inward' },
-          firstWielder: s.smith.name,
-          firstItemId: itemId,
-          discoveredBy: s.smith.name,
-        });
-        if (!st.notebook.known.includes('swallow_return_blank')) st.notebook.known.push('swallow_return_blank');
-      }
+    const res = commitForgedSword({
+      opId: stampOpId || `forge-op-${Date.now().toString(36)}`,
+      metrics,
+      technique: tech,
+      profileId,
+      handleChoice,
+      keepRidge,
+      guardFold,
+      namePrefix,
+      nameSuffix,
     });
+    if (!res.ok) {
+      sfx.warn();
+      if (res.reason === 'insufficient_materials') {
+        const lackTxt = (res.missing || []).map((m) => `${m.name}缺${m.lack}`).join('、');
+        onToast?.(`库存不足，禁止无料出炉：${lackTxt || '请补齐材料或更换配方'}`);
+      } else if (res.reason === 'unformed') {
+        onToast?.('轮廓尚未成形（<65%），请继续修形、回炉或放弃本炉！');
+      } else if (res.reason === 'duplicate_op') {
+        onToast?.('本炉已压印完成，无需重复点击');
+      }
+      render();
+      return;
+    }
 
-    forgedItemId = itemId;
-    newlyDiscoveredPattern = isFirstDiscovery ? discovered : null;
+    forgedItemId = res.itemId;
+    newlyDiscoveredPattern = res.discovered || null;
     previewReelGrade = null;
     lastTrialReport = null;
+    confirmDest = null;
     sfx.stamp();
-    if (isFirstDiscovery && discovered) {
+    if (newlyDiscoveredPattern) {
       sfx.bell();
       playPresentationBanner('firstDiscovery', {
-        name: discovered.name,
+        name: newlyDiscoveredPattern.name,
         subtitle: `独有反向双翼内折护手轮廓已拓印入手记！`,
       }, { reduceFlash: getWorldState().settings.reduceFlash, skipAnim: getWorldState().settings.skipAnim });
     }
@@ -322,7 +269,10 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     stopAnim();
     const s = getWorldState();
     const metrics = getMetrics();
-    const activeSlip = s.forge.activeOrderSlip;
+    const rawActiveSlip = s.forge.activeOrderSlip;
+    const activeSlip = rawActiveSlip && s.forge.orderStates?.[rawActiveSlip.orderId] !== 'settled'
+      ? getOrderSpecById(rawActiveSlip.orderId)
+      : null;
     const isBeginnerMode = !s.forge.firstIronDone && !activeSlip && !s.bran.repaired;
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
@@ -372,9 +322,9 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       }
 
       // ================================================================
-      // F02–F04, F16–F17: FULL 10-SLOT COMPOSER + FOLDABLE KRAFT SLIP
+      // F02–F04, F16–F17, R02–R03: FULL 10-SLOT COMPOSER + FOLDABLE KRAFT SLIP
       // ================================================================
-      const slipOrder = activeSlip || FEATHER_ORDER_DEFAULT;
+      const slipOrder = activeSlip || getOrderSpecById('whiteFeather');
       const adjustHints = suggestOrderAdjustment(draftSlots, slipOrder);
       const comfort = evaluateCharacterComfort(slipOrder.wielderId || 'lea', metrics.weight);
       const previewItem = {
@@ -382,22 +332,14 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         weight: metrics.weight, steel: metrics.pureSteel, pureSteel: metrics.pureSteel,
         steelEquiv: metrics.steelEquiv, handle: handleChoice, materialCounts: metrics.counts,
       };
-      const slipPreviewEval = activeSlip && activeSlip.orderId !== 'order-white-feather-01'
-        ? evaluateCraftOrder(activeSlip, previewItem)
-        : evaluateFeatherOrder(FEATHER_ORDER_DEFAULT, previewItem);
+      const slipPreviewEval = evaluateCraftOrder(slipOrder, previewItem);
 
       const canSwapDown2Steel = slipOrder.maxWeight && metrics.weight > slipOrder.maxWeight && (metrics.counts.steel || 0) >= Math.max(2, (slipOrder.minSteel || 0) + 2);
       const lastSnap = s.forge.lastForgeSnapshot;
 
-      // Missing materials check with known source hints (F16)
-      const missingSources = [];
-      for (const [mId, need] of Object.entries(metrics.counts)) {
-        const have = s.materials[mId] || 0;
-        if (have < need) {
-          const mat = MATERIALS_TABLE[mId];
-          missingSources.push(`${mat?.name || mId}缺 ${need - have} 份（来源：${mat?.sourceHint || '野外探索'}）`);
-        }
-      }
+      // Real stock availability check (R01, R02: trial preview allowed, real stamp strictly gated!)
+      const stockAvail = checkForgeMaterialAvailability(s.materials, metrics.counts);
+      const missingSources = stockAvail.missing.map((m) => `${m.name}缺 ${m.lack} 份（库存 ${m.have}/${m.need} · 来源：${m.sourceHint}）`);
 
       layerEl.innerHTML = `
         <section class="parchment" role="dialog" aria-modal="true" aria-label="铁砧十格配料与研发" data-forge-mode="composer">
@@ -503,7 +445,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             </div>
             ${metrics.compositeBonus ? `<div style="color:#145850;font-weight:700">⚙️ ${metrics.compositeBonus.label}</div>` : ''}
             ${metrics.combatWeaknesses.length ? `<div style="color:#9e2a1b;font-weight:700" data-gold-weakness="true">⚠️ ${metrics.combatWeaknesses[0]}</div>` : ''}
-            ${missingSources.length ? `<div style="color:#804c18;font-size:10.5px" data-missing-source="true">📍 缺料去向：${missingSources[0]}（仍可先试坯体验）</div>` : ''}
+            ${missingSources.length ? `<div style="color:#8f2214;font-size:10.5px;font-weight:700" data-missing-source="true">📍 缺料去向：${missingSources.join('；')}（可自由试坯练手，但不可出炉实物）</div>` : ''}
           </div>
 
           <!-- Profile (Light vs Armor-Piercer, F07), Structure Techniques (F20) & Handle -->
@@ -521,7 +463,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           </div>
 
           <div class="row">
-            <button type="button" class="btn btn-gold grow" id="wf-start">🔥 点火上砧 · 开始锻打</button>
+            <button type="button" class="btn ${stockAvail.ok ? 'btn-gold' : 'btn-wood'} grow" id="wf-start" data-practice-only="${stockAvail.ok ? 'false' : 'true'}">${stockAvail.ok ? '🔥 点火上砧 · 开始锻打' : '🧪 缺料试坯练手（不可出炉实物）'}</button>
             <button type="button" class="btn btn-wood btn-sm" id="wf-cancel">回铁砧旁</button>
           </div>
         </section>
@@ -588,10 +530,18 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       layerEl.querySelectorAll('[data-mat-add]').forEach((el) => {
         el.addEventListener('click', () => {
           const matId = el.getAttribute('data-mat-add');
-          // Replace the last unlocked slot that isn't already `matId`!
+          // Prefer replacing unlocked filler 'iron' first (so adding two specialty materials doesn't overwrite the first!),
+          // otherwise replace the last unlocked slot that isn't already `matId`!
           let replaceIdx = -1;
-          for (let i = 9; i >= 0; i--) {
-            if (!lockedSlots.has(i) && draftSlots[i] !== matId) { replaceIdx = i; break; }
+          if (matId !== 'iron') {
+            for (let i = 9; i >= 0; i--) {
+              if (!lockedSlots.has(i) && draftSlots[i] === 'iron') { replaceIdx = i; break; }
+            }
+          }
+          if (replaceIdx < 0) {
+            for (let i = 9; i >= 0; i--) {
+              if (!lockedSlots.has(i) && draftSlots[i] !== matId) { replaceIdx = i; break; }
+            }
           }
           if (replaceIdx < 0) {
             onToast?.('所有未锁定格均已是该材料（可点击格子解锁）');
@@ -846,17 +796,31 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
 
     if (phase === 'stamp') {
       const tech = getLiveTechnique();
-      const willDiscover = checkHiddenPatternDiscovery({ metrics, technique: tech, keepRidge, guardFold });
+      const stockAvail = checkForgeMaterialAvailability(s.materials, metrics.counts);
+      const canStampReal = tech.formed && stockAvail.ok;
+      const willDiscover = canStampReal ? checkHiddenPatternDiscovery({ metrics, technique: tech, keepRidge, guardFold }) : null;
+      const blockReason = !stockAvail.ok ? 'insufficient_materials' : (!tech.formed ? 'unformed' : '');
       layerEl.innerHTML = `
         <section class="parchment" role="dialog" aria-modal="true" aria-label="起名与压下炉印">
           <div class="sheet-head">
-            <h2>收锤起名 · 压下「${s.smith.name}·${s.smith.makerMark}」</h2>
+            <h2>收锤核验 · 压下「${s.smith.name}·${s.smith.makerMark}」</h2>
             <button type="button" class="sheet-close" id="wf-close">✕</button>
           </div>
           <p style="font-size:12px;line-height:1.5;color:#4a2b17;margin:0 0 7px">
-            贴合度 <b>${tech.fit}%</b>（${tech.formed ? '✅ 已成形' : '⚠️ 未成形，交单会单独提示修形，绝不误报超重'}）｜重 <b>${tech.finalWeight}</b> · 暴击 <b>${Math.round(tech.craftCritRate * 100)}% / ${tech.craftCritMult}×</b> · 耐久 <b>${tech.durability}</b><br>
-            ${willDiscover ? `<b style="color:#145e56">✨ 炉火微暗，刃脊浮现未知反向双翼轮廓……</b>` : '压印后此剑将永久冻结打造人原炉印，后续换人或返修绝不篡改。'}
+            贴合度 <b>${tech.fit}%</b>（${tech.formed ? '✅ 已成形' : '⚠️ 未成形（需 ≥ 65%）'}）｜重 <b>${tech.finalWeight}</b> · 暴击 <b>${Math.round(tech.craftCritRate * 100)}% / ${tech.craftCritMult}×</b> · 耐久 <b>${tech.durability}</b><br>
+            ${willDiscover ? `<b style="color:#145e56">✨ 炉火微暗，刃脊浮现未知反向双翼轮廓……</b>` : '压印后将一次性核验扣除真实库存并永久冻结打造人原炉印。'}
           </p>
+
+          ${!stockAvail.ok ? `
+            <div data-stamp-blocked="insufficient_materials" style="padding:7px 9px;border-radius:7px;background:#fde9e4;border:1.5px solid #b53224;font-size:11.5px;color:#6e1a12;margin-bottom:8px">
+              ❌ <b>库存不足，禁止无料出炉成品</b>（本次仅为试坯练手，未扣料、未生成货品、未记收据）：<br>
+              ${stockAvail.missing.map((m) => `• <b>${m.name}</b> 缺 ${m.lack} 份（现有 ${m.have}/${m.need} · 来源：${m.sourceHint}）`).join('<br>')}
+            </div>
+          ` : (!tech.formed ? `
+            <div data-stamp-blocked="unformed" style="padding:7px 9px;border-radius:7px;background:#fff1d6;border:1.5px solid #b4741e;font-size:11.5px;color:#66390b;margin-bottom:8px">
+              ⚠️ <b>未成形坯（贴合 ${tech.fit}% &lt; 65%）不可压印为成品</b>：未成形坯不可穿戴、送人、交单、售予行商或公会寄售。请返回铁砧继续修形、回炉，或直接放弃本炉（不扣材料）。
+            </div>
+          ` : '')}
 
           <!-- F23: Preset-Word Weapon Naming (independent of 24+24 smith names, zero free input!) -->
           <div style="padding:6px 8px;border-radius:7px;background:rgba(56,33,21,0.07);margin-bottom:8px;font-size:11px">
@@ -868,27 +832,45 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             </div>
           </div>
 
-          <div class="row">
+          <div class="row" style="gap:5px;margin-bottom:5px">
             <button type="button" class="btn btn-wood btn-sm" id="wf-back-anvil">再敲两锤</button>
-            <button type="button" class="btn btn-crimson grow" id="wf-do-stamp">🔨 压下炉印 · 出炉成品</button>
+            <button type="button" class="btn btn-wood btn-sm" id="wf-back-setup">换配料方</button>
+            <button type="button" class="btn btn-wood btn-sm" id="wf-abandon-blank">放弃本炉</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-crimson grow" id="wf-do-stamp" data-block-reason="${blockReason}" ${canStampReal ? '' : 'disabled'}>
+              ${canStampReal ? '🔨 核验扣料 · 压下炉印出炉' : (!stockAvail.ok ? '缺料不可出炉（请换方或采买）' : '未成形不可出炉（请继续修形）')}
+            </button>
           </div>
         </section>
       `;
       layerEl.querySelector('#wf-close')?.addEventListener('click', closeAll);
       layerEl.querySelector('#wf-back-anvil')?.addEventListener('click', () => { phase = 'anvil'; render(); });
+      layerEl.querySelector('#wf-back-setup')?.addEventListener('click', () => { phase = 'setup'; render(); });
+      layerEl.querySelector('#wf-abandon-blank')?.addEventListener('click', () => {
+        sfx.tap();
+        mutateWorld((st) => { st.forge.draftSlots = null; st.forge.draftState = null; });
+        onToast?.('已放弃本炉试坯（未扣材料、未生成实物）');
+        closeAll();
+      });
       layerEl.querySelectorAll('[data-np]').forEach((b) => b.addEventListener('click', () => { sfx.select(); namePrefix = b.getAttribute('data-np'); if (!nameSuffix) nameSuffix = WEAPON_NAME_SUFFIXES[0]; render(); }));
       layerEl.querySelectorAll('[data-ns]').forEach((b) => b.addEventListener('click', () => { sfx.select(); nameSuffix = b.getAttribute('data-ns'); if (!namePrefix) namePrefix = WEAPON_NAME_PREFIXES[0]; render(); }));
-      layerEl.querySelector('#wf-do-stamp')?.addEventListener('click', () => finalizeRealItem());
+      layerEl.querySelector('#wf-do-stamp')?.addEventListener('click', () => {
+        if (!canStampReal) return;
+        finalizeRealItem();
+      });
       return;
     }
 
-    // Reveal Phase (F05, F12, F21–F23)
+    // Reveal Phase (F05, F12, F21–F23, R02, R03)
     const realItem = getWorldState().items[forgedItemId];
     const shownGrade = previewReelGrade !== null ? previewReelGrade : realItem.grade;
     const shownGm = GRADE_META[shownGrade] || GRADE_META[0];
     const realGm = GRADE_META[realItem.grade] || GRADE_META[0];
-    const evalRes = evaluateFeatherOrder(FEATHER_ORDER_DEFAULT, realItem);
+    const checkSlip = activeSlip || getOrderSpecById('whiteFeather');
+    const evalRes = evaluateCraftOrder(checkSlip, realItem);
     const consignPrice = Math.max(48, Math.round((realItem.materialCost || 80) * 1.15 + realItem.grade * 14));
+    const isFreeWarehouse = realItem.formed && realItem.owner === 'warehouse';
 
     layerEl.innerHTML = `
       <section class="parchment" role="dialog" aria-modal="true" aria-label="出炉成品与五品试看片">
@@ -925,7 +907,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
 
         <div style="font-size:11.5px;padding:6px 8px;border-radius:6px;background:rgba(56,33,21,0.08);margin-bottom:7px;color:#492a16;line-height:1.45">
           重 <b>${realItem.weight}</b> · 锋 <b>${realItem.sharpness}</b> · 韧 <b>${realItem.toughness}</b> · 暴击 <b>${Math.round((realItem.technique?.craftCritRate || 0.03) * 100)}%/${realItem.technique?.craftCritMult || 1.5}×</b> · 耐久 <b>${realItem.technique?.durability || 60}</b>（修 ${realItem.technique?.repairCost || 8}金）<br>
-          白羽单预检：<b>${WORLD_REASON_TEXT[evalRes.reason]}</b>（模拟报价 <b>${evalRes.total} 金</b>）
+          ${checkSlip.title}预检：<b>${WORLD_REASON_TEXT[evalRes.reason]}</b>（模拟报价 <b>${evalRes.total} 金</b>）
         </div>
 
         ${lastTrialReport ? `
@@ -934,16 +916,26 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           </div>
         ` : ''}
 
-        <!-- F05: 4 Post-Forge Destinations + Quick Sparring Trial -->
-        <div class="row" style="gap:5px;margin-bottom:5px">
-          <button type="button" class="btn btn-gold btn-sm grow" id="wf-keep-rack">上架现货 / 去柜台交单</button>
-          <button type="button" class="btn btn-wood btn-sm" id="wf-quick-trial">⚔️ 试刀录手记</button>
-        </div>
-        <div class="row" style="gap:5px">
-          <button type="button" class="btn btn-teal btn-sm grow" id="wf-equip-self">佩剑自用</button>
-          <button type="button" class="btn btn-wood btn-sm grow" id="wf-give-bran">留给布兰</button>
-          <button type="button" class="btn btn-crimson btn-sm grow" id="wf-consign-guild">公会寄售(+${consignPrice}金)</button>
-        </div>
+        ${confirmDest === 'consign:guild' && isFreeWarehouse ? `
+          <div style="padding:8px;border-radius:7px;background:#fff4d4;border:2px solid #a83324;margin-bottom:7px;font-size:11.5px">
+            确认把「<b>${realItem.customName || realItem.label}</b>」（原炉印：<b>${realItem.makerMark}</b>）以 <b>${consignPrice} 金</b> 交由公会寄售结算？确认后该剑锁定为寄售归属，不可再穿戴、送人或交单。
+            <div class="row" style="margin-top:6px">
+              <button type="button" class="btn btn-wood btn-sm" id="wf-cancel-consign">取消返回</button>
+              <button type="button" class="btn btn-crimson btn-sm grow" id="wf-confirm-consign">确认公会寄售（+${consignPrice} 金）</button>
+            </div>
+          </div>
+        ` : `
+          <!-- F05 & R02: 4 Post-Forge Destinations + Quick Sparring Trial -->
+          <div class="row" style="gap:5px;margin-bottom:5px">
+            <button type="button" class="btn btn-gold btn-sm grow" id="wf-keep-rack">上架现货 / 去柜台交单</button>
+            <button type="button" class="btn btn-wood btn-sm" id="wf-quick-trial">⚔️ 试刀录手记</button>
+          </div>
+          <div class="row" style="gap:5px">
+            <button type="button" class="btn btn-teal btn-sm grow" id="wf-equip-self" ${isFreeWarehouse ? '' : 'disabled'}>佩剑自用</button>
+            <button type="button" class="btn btn-wood btn-sm grow" id="wf-give-bran" ${isFreeWarehouse ? '' : 'disabled'}>留给布兰</button>
+            <button type="button" class="btn btn-crimson btn-sm grow" id="wf-consign-guild" ${isFreeWarehouse ? '' : 'disabled'}>公会寄售(+${consignPrice}金)</button>
+          </div>
+        `}
       </section>
     `;
 
@@ -973,60 +965,48 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     });
 
     layerEl.querySelector('#wf-equip-self')?.addEventListener('click', () => {
+      const res = applyItemDestination(forgedItemId, 'equip:smith');
+      if (!res.ok) { sfx.warn(); onToast?.('该剑当前不可穿戴'); return; }
       sfx.select();
-      mutateWorld((st) => {
-        const prevId = st.smith.equippedWeaponId;
-        if (prevId && st.items[prevId] && st.items[prevId].owner === 'equipped:smith') {
-          st.items[prevId].owner = 'warehouse';
-        }
-        st.items[forgedItemId].owner = 'equipped:smith';
-        st.smith.equippedWeaponId = forgedItemId;
-      });
       onEquipChanged?.();
       onToast?.(`掌柜已亲自佩上「${realItem.customName || realItem.label}」出门！`);
       closeAll();
     });
 
     layerEl.querySelector('#wf-give-bran')?.addEventListener('click', () => {
+      const res = applyItemDestination(forgedItemId, 'equip:bran');
+      if (!res.ok) { sfx.warn(); onToast?.('该剑当前不可交给布兰'); return; }
       sfx.select();
-      mutateWorld((st) => {
-        const prevBranId = st.bran.assignedWeaponId;
-        if (prevBranId && st.items[prevBranId] && st.items[prevBranId].owner === 'equipped:bran') {
-          st.items[prevBranId].owner = 'warehouse';
-        }
-        st.items[forgedItemId].owner = 'equipped:bran';
-        st.items[forgedItemId].firstWielder = '布兰';
-        st.bran.assignedWeaponId = forgedItemId;
-      });
       onToast?.(`已把「${realItem.customName || realItem.label}」亲手留给布兰！`);
       closeAll();
     });
 
-    // F05 & F29: Guild consignment — strict single-owner lock (`consigned:guild`) + idempotent cash entry!
+    // R02: 2-step Guild consignment confirmation + single atomic idempotent transaction!
     layerEl.querySelector('#wf-consign-guild')?.addEventListener('click', () => {
-      const itNow = getWorldState().items[forgedItemId];
-      if (!itNow || itNow.owner !== 'warehouse') return;
-      const entry = recordCash(
-        consignPrice,
-        'guild_consignment',
-        `公会寄售到账：${itNow.customName || itNow.label}（${itNow.makerMark}）`,
-        `consign-${forgedItemId}`
-      );
-      if (entry) {
-        mutateWorld((st) => {
-          st.items[forgedItemId].owner = 'consigned:guild';
-          st.social.guildConsignments.push({
-            id: `cg-${forgedItemId}`,
-            itemId: forgedItemId,
-            itemLabel: itNow.customName || itNow.label,
-            price: consignPrice,
-            status: 'settled',
-            ledgerId: entry.id,
-          });
-        });
-        sfx.coin();
-        onToast?.(`已送交公会寄售并到账 +${consignPrice} 金（原剑已锁定，不可重复交付）`);
+      if (!isFreeWarehouse) return;
+      sfx.tap();
+      confirmDest = 'consign:guild';
+      render();
+    });
+    layerEl.querySelector('#wf-cancel-consign')?.addEventListener('click', () => {
+      sfx.tap();
+      confirmDest = null;
+      render();
+    });
+    layerEl.querySelector('#wf-confirm-consign')?.addEventListener('click', () => {
+      if (destLock) return;
+      destLock = true;
+      const res = applyItemDestination(forgedItemId, 'consign:guild', { price: consignPrice });
+      destLock = false;
+      if (!res.ok) {
+        sfx.warn();
+        onToast?.('该剑已锁定或不可重复寄售');
+        confirmDest = null;
+        render();
+        return;
       }
+      sfx.coin();
+      onToast?.(`已确认送交公会寄售并到账 +${res.paid} 金（原剑已锁定，不可重复交付）`);
       closeAll();
     });
   }

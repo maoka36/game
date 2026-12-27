@@ -1,7 +1,8 @@
 // Batch 6 Paged 8-Slot Bag, Safe Slot & Pointer-Safe Drag-and-Drop Overlay (W31–W34, W41).
 // STRICT FIXES FOR ROUND-1 #01 (Zero item loss on shrink) & #02 (Clean drag ghost/listener teardown on cancel/out-of-bounds/multi-touch/page-switch)!
 
-import { getWorldState, mutateWorld, recordCash, verifyCashInvariant } from './state.js';
+import { getWorldState, mutateWorld, verifyCashInvariant } from './state.js';
+import { applyItemDestination } from './forge-tx.js';
 import { HANDLE_LABELS, GRADE_META } from '../../data/preview.js';
 import { renderWeaponUnifiedSVG } from './art-theme.js';
 import { sfx } from '../../audio/sfx.js';
@@ -299,8 +300,11 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
             ${activeWeapons.map((it) => {
               const isEq = it.owner === 'equipped:smith';
               const isBran = it.owner === 'equipped:bran';
+              const isConsigned = it.owner === 'consigned:guild';
+              const isFormed = it.formed !== false;
               const gm = GRADE_META[it.grade] || GRADE_META[0];
-              const canSell = it.owner === 'warehouse';
+              const canSell = isFormed && it.owner === 'warehouse';
+              const canEquip = isFormed && it.owner === 'warehouse';
               return `
                 <div style="padding:7px 8px;border-radius:8px;background:#fff8e6;border:1.5px solid ${isEq ? '#166a62' : '#9c6e41'};font-size:11.5px">
                   <div style="display:flex;align-items:center;gap:8px">
@@ -312,11 +316,17 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
                     })}</div>
                     <div style="flex:1;min-width:0;line-height:1.35">
                       <strong>${it.customName ? `${it.customName} · ` : ''}${it.label}</strong> <small style="color:#6c4322">(${gm.tier}·${HANDLE_LABELS[it.handle] || it.handle})</small><br>
-                      <small>炉印：<b>${it.makerMark}</b> ｜ 归属：<b>${isEq ? '掌柜穿戴' : isBran ? '布兰持有' : it.owner === 'consigned:guild' ? '公会寄售' : '货架闲置'}</b></small>
+                      <small>炉印：<b>${it.makerMark}</b> ｜ 归属：<b>${isEq ? '掌柜穿戴' : isBran ? '布兰持有' : isConsigned ? '公会寄售' : '货架闲置'}</b>${isFormed ? '' : ' · 未成形'}</small>
                     </div>
                   </div>
                   <div class="row" style="margin-top:5px">
-                    ${isEq ? `<span style="font-size:11px;color:#145850;font-weight:700">✅ 当前手执出城用剑</span>` : (!isBran ? `<button type="button" class="btn btn-teal btn-sm grow" data-equip-id="${it.itemId}">穿戴此剑出城</button>` : `<span style="font-size:11px;color:#7d4d1b">已交布兰护车使用</span>`)}
+                    ${!isFormed
+                      ? `<span style="font-size:11px;color:#8f2214;font-weight:700">⚠️ 未成形半成品（不可穿戴、送人、寄售或出售）</span>`
+                      : (isEq
+                        ? `<span style="font-size:11px;color:#145850;font-weight:700">✅ 当前手执出城用剑</span>`
+                        : (canEquip
+                          ? `<button type="button" class="btn btn-teal btn-sm grow" data-equip-id="${it.itemId}">穿戴此剑出城</button>`
+                          : `<span style="font-size:11px;color:#7d4d1b">${isBran ? '已交布兰护车使用' : '已锁定（公会寄售中）'}</span>`))}
                     ${canSell ? `<button type="button" class="btn btn-gold btn-sm" data-sell-surplus="${it.itemId}">售予行商 +72 金</button>` : ''}
                   </div>
                 </div>
@@ -424,52 +434,27 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
       });
     });
 
-    // W41: Equip another forged sword on Smith (strict single-owner swap!)
+    // W41 & R02: Equip another formed warehouse sword on Smith (strict single-owner swap via forge-tx!)
     layerEl.querySelectorAll('[data-equip-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-equip-id');
-        mutateWorld((st) => {
-          const target = st.items[id];
-          if (!target || target.owner !== 'warehouse') return;
-          const prev = st.items[st.smith.equippedWeaponId];
-          if (prev && prev.owner === 'equipped:smith') prev.owner = 'warehouse';
-          target.owner = 'equipped:smith';
-          st.smith.equippedWeaponId = id;
-        });
+        const res = applyItemDestination(id, 'equip:smith');
+        if (!res.ok) { sfx.warn(); onToast?.('该剑未成形或已锁定，不可穿戴'); return; }
         sfx.drawSword();
         onEquipChanged?.();
-        onToast?.(`已佩带「${getWorldState().items[id]?.label}」出城！`);
+        onToast?.(`已佩带「${getWorldState().items[id]?.customName || getWorldState().items[id]?.label}」出城！`);
         render();
       });
     });
 
-    // W34 & W35: Sell surplus warehouse sword for +72 gold -> unified ledger + strict sold ownership!
+    // W34, W35 & R02: Sell surplus formed warehouse sword for +72 gold -> unified ledger + strict sold ownership via forge-tx!
     layerEl.querySelectorAll('[data-sell-surplus]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-sell-surplus');
-        const it = getWorldState().items[id];
-        if (!it || it.owner !== 'warehouse') return;
-        const cash = recordCash(72, 'surplus_sale', `售出货架成品：${it.label}（${it.makerMark}）`, `sale-${id}`);
-        if (cash) {
-          mutateWorld((st) => {
-            st.items[id].owner = 'sold:shop';
-            st.receipts.push({
-              receiptNo: `SH-${String(Date.now()).slice(-4)}`,
-              orderId: `surplus-${id}`,
-              itemId: id,
-              itemLabel: st.items[id].label,
-              makerMark: st.items[id].makerMark,
-              buyerId: 'merchant',
-              buyerName: '王都行商',
-              baseGold: 72,
-              tipGold: 0,
-              paidGold: 72,
-              ledgerId: cash.id,
-            });
-          });
-          sfx.coin();
-          onToast?.(`已售出「${it.label}」，实收 +72 金并同步记入流水账本！`);
-        }
+        const res = applyItemDestination(id, 'sell:surplus', { price: 72 });
+        if (!res.ok) { sfx.warn(); onToast?.('该剑未成形或已锁定，不可售出'); return; }
+        sfx.coin();
+        onToast?.(`已售出「${getWorldState().items[id]?.customName || getWorldState().items[id]?.label}」，实收 +72 金并同步记入流水账本！`);
         render();
       });
     });

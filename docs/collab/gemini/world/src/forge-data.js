@@ -16,7 +16,7 @@ export const MATERIALS_TABLE = {
   },
   steel: {
     id: 'steel', name: '精钢', weight: 2, sharpness: 4, toughness: 3, unitCost: 18, stage: 1, playable: true,
-    steelEquiv: 1, color: '#5b88a8', trait: '受力稳定，刃部与护卫单基准料',
+    steelEquiv: 1, steelTwelfths: 12, color: '#5b88a8', trait: '受力稳定，刃部与护卫单基准料',
     sourceHint: '风车溪村试料 / 东木桥矿营 / 河湾商驿商队',
   },
   silver: {
@@ -65,20 +65,20 @@ export const MATERIALS_TABLE = {
     steelEquiv: 1, color: '#b33228', trait: '后期传世材料，需普通材料衬套与维修',
     sourceHint: '古代遗迹/龙巢候选（预留表）',
   },
-  // 3 Reproducible Craftable Alloys (F17: exact input/output conservation & raw lineage!)
+  // 3 Reproducible Craftable Alloys (F17 & R03: exact rational steelTwelfths conservation & raw lineage!)
   redCopperSteel: {
     id: 'redCopperSteel', name: '赤铜钢', weight: 1.875, sharpness: 3.25, toughness: 3, unitCost: 16, stage: 2, playable: true, isAlloy: true,
-    steelEquiv: 0.75, color: '#b66a4b', trait: '导能部件、机关复合（3精钢+1铜=4份）',
+    steelEquiv: 0.75, steelTwelfths: 9, color: '#b66a4b', trait: '导能部件、机关复合（3精钢+1铜=4份）',
     sourceHint: '铁砧合金炼制：3 精钢 + 1 铜 → 4 份赤铜钢',
   },
   featherSteel: {
     id: 'featherSteel', name: '羽钢', weight: 1.5, sharpness: 3.67, toughness: 2.33, unitCost: 24.67, stage: 3, playable: true, isAlloy: true,
-    steelEquiv: 0.67, color: '#6cb8d4', trait: '轻量工艺与剑身减重（2精钢+1秘银=3份）',
+    steelEquiv: 2 / 3, steelTwelfths: 8, color: '#6cb8d4', trait: '轻量工艺与剑身减重（2精钢+1秘银=3份）',
     sourceHint: '铁砧合金炼制：2 精钢 + 1 秘银 → 3 份羽钢',
   },
   goldGleamSteel: {
     id: 'goldGleamSteel', name: '金辉钢', weight: 2.25, sharpness: 3.25, toughness: 2.5, unitCost: 24.75, stage: 3, playable: true, isAlloy: true,
-    steelEquiv: 0.75, color: '#d4ab46', trait: '祝福载体、仪式短剑（3精钢+1黄金=4份）',
+    steelEquiv: 0.75, steelTwelfths: 9, color: '#d4ab46', trait: '祝福载体、仪式短剑（3精钢+1黄金=4份）',
     sourceHint: '铁砧合金炼制：3 精钢 + 1 黄金 → 4 份金辉钢',
   },
 };
@@ -129,14 +129,20 @@ export const CHARACTER_COMFORT = {
   eileen: { id: 'eileen', name: '艾琳', weaponClass: '骑士配盾剑', comfortMin: 11, comfortMax: 15, baseAtk: 110, baseSpd: 1.08, role: '城防配盾护卫' },
 };
 
-// Craftable Order Slips Catalog (F02, F04, F17, F27)
+// Craftable Order Slips Catalog (F02, F04, F17, F27, R03, R04)
+// Every order explicitly separates buyerId, buyerName, buyerOrg, wielderId, wielderName!
 export const ORDER_SLIPS = {
   whiteFeather: {
+    slipKey: 'whiteFeather',
     orderId: 'order-white-feather-01',
     title: '白羽游侠单 · 西桥护运',
     squad: '白羽游侠队',
+    buyerOrg: '白羽游侠队',
+    buyerId: 'lea',
+    buyerName: '莉雅',
     customer: '莉雅',
     wielderId: 'lea',
+    wielderName: '莉雅',
     purpose: '西桥护运 · 单手拔剑',
     kind: 'sword',
     maxWeight: 12,
@@ -151,11 +157,16 @@ export const ORDER_SLIPS = {
     note: '左手拉缰、右手单手抽剑；重量 ≤ 12、精钢 ≥ 2（认可精钢当量≥2），偏好皮缠柄 +12 金。',
   },
   heavyBreaker: {
+    slipKey: 'heavyBreaker',
     orderId: 'order-heavy-breaker-01',
     title: '破壳重剑单 · 护车冲量',
     squad: '晨曦驮队',
+    buyerOrg: '晨曦驮队',
+    buyerId: 'bran',
+    buyerName: '布兰',
     customer: '布兰',
     wielderId: 'bran',
+    wielderName: '布兰',
     purpose: '破石甲冲量 · 双手重剑',
     kind: 'sword',
     maxWeight: 18,
@@ -170,11 +181,16 @@ export const ORDER_SLIPS = {
     note: '明确冲量委托：要求重量 14–18 且纯精钢 ≥ 4（太轻砸不开石甲壳）。',
   },
   goldCollector: {
+    slipKey: 'goldCollector',
     orderId: 'order-gold-collector-01',
     title: '神殿仪剑单 · 纯金收藏',
     squad: '晨曦仪典司',
+    buyerOrg: '晨曦仪典司',
+    buyerId: 'savin',
+    buyerName: '典仪官·塞文',
     customer: '典仪官·塞文',
-    wielderId: 'smith',
+    wielderId: 'savin',
+    wielderName: '晨曦仪典司（仪典陈列）',
     purpose: '典礼陈列与祝福导引',
     kind: 'sword',
     maxWeight: 32,
@@ -189,11 +205,16 @@ export const ORDER_SLIPS = {
     note: '仅收十格纯黄金打造的典礼仪剑；实战极重且脆弱，但收藏与祝福仪典高价收储。',
   },
   smallGuildBatch: {
+    slipKey: 'smallGuildBatch',
     orderId: 'order-small-guild-01',
     title: '小公会巡防单 · 耐用铁钢剑',
     squad: '铁炉互助会',
+    buyerOrg: '铁炉互助会',
+    buyerId: 'hark',
+    buyerName: '巡防队长·哈克',
     customer: '巡防队长·哈克',
     wielderId: 'eileen',
+    wielderName: '艾琳（城防巡防）',
     purpose: '城墙日常巡防',
     kind: 'sword',
     maxWeight: 15,
@@ -208,6 +229,13 @@ export const ORDER_SLIPS = {
     note: '小公会首批试水单：完成履约后可解锁工坊新工位与大公会引荐资格。',
   },
 };
+
+export function getOrderSpecById(orderIdOrKey) {
+  if (!orderIdOrKey) return ORDER_SLIPS.whiteFeather;
+  if (ORDER_SLIPS[orderIdOrKey]) return ORDER_SLIPS[orderIdOrKey];
+  const found = Object.values(ORDER_SLIPS).find((o) => o.orderId === orderIdOrKey);
+  return found || ORDER_SLIPS.whiteFeather;
+}
 
 // Preset Weapon Naming Lexicon (F23 — completely independent of the 24+24 smith names!)
 export const WEAPON_NAME_PREFIXES = ['白羽', '夜航', '归燕', '晨炉', '赤羽', '青岚', '寒芒', '星桥'];

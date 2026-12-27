@@ -4,12 +4,18 @@
 // Pure function: never mutates `order` or `item`!
 
 export const FEATHER_ORDER_DEFAULT = {
+  orderId: 'order-white-feather-01',
+  buyerId: 'lea',
+  buyerName: '莉雅',
+  buyerOrg: '白羽游侠队',
+  wielderId: 'lea',
   customer: '莉雅',
   squad: '白羽游侠队',
   purpose: '西桥护运',
   kind: 'sword',
   maxWeight: 12,
   minSteel: 2,
+  acceptAlloySteelEquiv: true,
   preferredHandle: 'leather',
   baseGold: 126,
   tipGold: 12,
@@ -67,10 +73,10 @@ export function evaluateFeatherOrder(order, item) {
     return { eligible: false, reason: 'tooHeavy', base: 0, tip: 0, total: 0 };
   }
 
-  // 5) Steel check (supports alloy steelEquiv when order allows, preserves 100% fixture behavior when steelEquiv absent)
+  // 5) Steel check (R03: uses exact steelEquiv when order allows alloy equivalents; NEVER double-counts pure steel + alloy!)
   const effSteel = (ord.acceptAlloySteelEquiv && typeof item.steelEquiv === 'number')
-    ? Math.max(Number(item.steel) || 0, item.steelEquiv)
-    : item.steel;
+    ? item.steelEquiv
+    : (typeof item.pureSteel === 'number' ? item.pureSteel : item.steel);
   if (typeof effSteel !== 'number' || effSteel < ord.minSteel) {
     return { eligible: false, reason: 'needSteel', base: 0, tip: 0, total: 0 };
   }

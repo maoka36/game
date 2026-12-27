@@ -15,7 +15,7 @@ export function computeBilletMetrics(slots) {
   let sharpness = 0;
   let toughness = 0;
   let pureSteel = 0;
-  let steelEquiv = 0;
+  let steelTwelfths = 0;
   let materialCost = 0;
   const counts = {};
   const traits = new Set();
@@ -28,16 +28,20 @@ export function computeBilletMetrics(slots) {
     sharpness += m.sharpness;
     toughness += m.toughness;
     if (id === 'steel') pureSteel += 1;
-    steelEquiv += m.steelEquiv || 0;
+    // R03: Exact rational twelfths (steel=12/12, redCopperSteel=9/12, featherSteel=8/12, goldGleamSteel=9/12)
+    // Pure steel and alloys are mutually exclusive slots, so summing twelfths NEVER double-counts pureSteel!
+    steelTwelfths += typeof m.steelTwelfths === 'number'
+      ? m.steelTwelfths
+      : Math.round((m.steelEquiv || 0) * 12);
     materialCost += m.unitCost;
     traits.add(`${m.name}：${m.trait}`);
   }
 
-  // Round cleanly to 2 decimals to prevent IEEE float drift (e.g., 11.0000000001)
+  // Round cleanly to 2 decimals to prevent IEEE float drift (e.g., 11.0000000001; 3 * 8/12 = 24/12 = 2 exact!)
   weight = Math.round(weight * 100) / 100;
   sharpness = Math.round(sharpness * 100) / 100;
   toughness = Math.round(toughness * 100) / 100;
-  steelEquiv = Math.round(steelEquiv * 100) / 100;
+  const steelEquiv = Math.round((steelTwelfths / 12) * 100) / 100;
   materialCost = Math.round(materialCost * 100) / 100;
 
   // F17: Copper + Iron composite structure (iron core + replaceable copper sleeve/guard!)
@@ -62,6 +66,7 @@ export function computeBilletMetrics(slots) {
     sharpness,
     toughness,
     pureSteel,
+    steelTwelfths,
     steelEquiv,
     materialCost,
     traits: [...traits],
@@ -143,12 +148,38 @@ export function evaluateCharacterComfort(wielderId, weight) {
 }
 
 /**
+ * R02: Pure material-stock availability check before any real forge commit.
+ * NEVER clamps negative values — returns exact shortfall + real sourceHint for every missing material!
+ */
+export function checkForgeMaterialAvailability(materialsStock, counts) {
+  const missing = [];
+  const stock = materialsStock || {};
+  for (const [matId, needRaw] of Object.entries(counts || {})) {
+    const need = Number(needRaw) || 0;
+    if (need <= 0) continue;
+    const have = Math.max(0, Number(stock[matId]) || 0);
+    if (have < need) {
+      const m = MATERIALS_TABLE[matId];
+      missing.push({
+        matId,
+        name: m?.name || matId,
+        need,
+        have,
+        lack: need - have,
+        sourceHint: m?.sourceHint || '野外探索 / 商驿采购',
+      });
+    }
+  }
+  return { ok: missing.length === 0, missing };
+}
+
+/**
  * Unified craft order evaluator covering White Feather (100% delegating to `evaluateFeatherOrder`!),
- * Heavy Armor-Piercer (`minWeight`), Pure-Gold Collector, and Small Guild orders (F04, F06, F17, F27).
+ * Heavy Armor-Piercer (`minWeight`), Pure-Gold Collector, and Small Guild orders (F04, F06, F17, F27, R03).
  */
 export function evaluateCraftOrder(order, item) {
   if (!order || order.orderId === 'order-white-feather-01') {
-    // Strictly reuse Round-2 single entry for White Feather & all 8 feather.json cases!
+    // Strictly reuse single entry for White Feather & all 8 feather.json cases!
     return evaluateFeatherOrder(order, item);
   }
   if (!item) return { eligible: false, reason: 'wrongKind', base: 0, tip: 0, total: 0 };
