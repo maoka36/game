@@ -1492,6 +1492,282 @@ button:focus-visible {
   border-color: #fff1b8;
 }
 
+/* Batch 4: License, Old Shop, Village & Guild */
+.subtabs-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.subtabs-4 .subtab {
+  font-size: 11px;
+  padding: 4px 2px;
+}
+
+.license-sheet {
+  padding: 12px 11px 11px;
+  overflow: hidden;
+}
+
+.lic-head {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.lic-head small {
+  display: block;
+  font-size: 10.5px;
+  color: #7d4c27;
+  letter-spacing: 0.06em;
+}
+
+.lic-head h2 {
+  font-size: 23px;
+  color: #4a2315;
+  letter-spacing: 0.16em;
+  margin: 2px 0;
+}
+
+.lic-head p {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.gender-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.gp-card {
+  padding: 6px 6px 7px;
+  border-radius: 8px;
+  border: 2px solid rgba(135, 86, 44, 0.4);
+  background: rgba(255, 248, 224, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.gp-card.on {
+  background: linear-gradient(180deg, #dff0dc, #f4ebbf);
+  border-color: var(--teal);
+  box-shadow: inset 0 0 0 1px var(--teal-hi);
+}
+
+.gp-art {
+  width: 72px;
+  height: 78px;
+}
+
+.gp-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gp-card strong {
+  font-size: 12.5px;
+  color: #361d10;
+}
+
+.gp-card small {
+  font-size: 10.5px;
+  color: #6b4528;
+}
+
+.name-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pg-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: rgba(90, 54, 28, 0.14);
+  border: 1px solid rgba(90, 54, 28, 0.35);
+  font-size: 18px;
+  font-weight: 800;
+  color: #5a3118;
+  display: grid;
+  place-items: center;
+}
+
+.rand-btn {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(22, 106, 98, 0.14);
+  border: 1px solid rgba(22, 106, 98, 0.38);
+  color: #0f564f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.name-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.name-pill {
+  min-height: 36px;
+  border-radius: 6px;
+  border: 1.5px solid #c28e53;
+  background: rgba(255, 250, 228, 0.8);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #3d2315;
+}
+
+.name-pill.on {
+  background: var(--teal);
+  border-color: #0d403c;
+  color: #fff6cf;
+}
+
+.signed-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 5px 6px;
+  border-bottom: 1.5px dashed rgba(120, 74, 38, 0.5);
+  font-size: 12px;
+  color: #6b4324;
+}
+
+.signed-line strong {
+  font: 900 italic 21px/1.2 var(--serif);
+  color: #341d17;
+  letter-spacing: 0.12em;
+}
+
+.wax-stamp-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 58px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #da4c38, #912118 75%);
+  border: 2px solid #ffd180;
+  color: #fff0c2;
+  font: 900 13px/1.1 var(--serif);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  transform: rotate(14deg);
+  box-shadow: 0 4px 10px rgba(60, 12, 12, 0.45);
+  pointer-events: none;
+}
+
+.nora-box {
+  padding: 10px 11px;
+}
+
+.nora-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.nora-box p {
+  font-size: 13px;
+  color: #3b2214;
+  line-height: 1.55;
+}
+
+.dual-records {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.rec-mini {
+  padding: 6px 7px;
+  border-radius: 6px;
+  background: rgba(56, 33, 21, 0.08);
+  border: 1px solid rgba(90, 54, 28, 0.24);
+}
+
+.rec-mini strong {
+  display: block;
+  font-size: 11.5px;
+  color: #3f2213;
+}
+
+.rec-mini small {
+  display: block;
+  font-size: 11px;
+  color: #6b4628;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.guild-card {
+  padding: 10px 11px;
+}
+
+.rank-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 8px 0;
+}
+
+.rk-pill {
+  padding: 6px 4px;
+  border-radius: 7px;
+  text-align: center;
+  background: rgba(56, 33, 21, 0.08);
+  border: 1.5px solid rgba(90, 54, 28, 0.25);
+  color: #6e4b32;
+}
+
+.rk-pill b { display: block; font-size: 13px; }
+.rk-pill small { display: block; font-size: 10.5px; }
+.rk-pill.now { background: #fbe3ad; border-color: #c6801f; color: #4d2508; }
+.rk-pill.done { background: var(--ok-bg); border-color: rgba(37, 111, 58, 0.45); color: var(--ok); }
+
+.greven-panel {
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: rgba(45, 27, 16, 0.08);
+  border: 1px solid rgba(90, 54, 28, 0.26);
+}
+
+.gp-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.greven-quote {
+  font: 700 13.5px/1.45 var(--serif);
+  color: #381e11;
+}
+
+.greven-act {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #6b4528;
+}
+
 /* Responsive tightening for 320x568 and low-height landscape 844x390 */
 @media (max-width: 350px) {
   .scene-pad { padding: 7px 7px 14px; gap: 7px; }

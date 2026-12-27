@@ -37,9 +37,10 @@
         <button type="button" class="dt-chip" id="dt-mute">音效：开</button>
       </div>
       <div class="devtools-grid" id="dt-scenes">
+        <button type="button" class="dt-chip" data-scene="opening-story">开店序章 (G13–G16)</button>
         <button type="button" class="dt-chip active" data-scene="feather-order">白羽小票 (G01–G04)</button>
-        <button type="button" class="dt-chip" data-scene="west-bridge">西桥交剑 (G05–G08)</button>
         <button type="button" class="dt-chip" data-scene="forge-bench">铁砧锻打 (G09–G12)</button>
+        <button type="button" class="dt-chip" data-scene="west-bridge">西桥交剑 (G05–G08)</button>
       </div>
       <div class="devtools-grid">
         <button type="button" class="dt-chip" id="dt-sim-normal">样例：正常八例</button>
@@ -63,6 +64,7 @@
     import { mountFeatherOrderScene, setFeatherSimMode } from './scenes/feather-order.js';
     import { mountWestBridgeScene, stopWestBridgeLoop } from './scenes/west-bridge.js';
     import { mountForgeBenchScene, stopForgeLoop } from './scenes/forge-bench.js';
+    import { mountOpeningStoryScene, stopOpeningStoryLoop } from './scenes/opening-story.js';
     import { sfx } from './audio/sfx.js';
 
     loadState();
@@ -100,25 +102,29 @@
     }
 
     const SCENE_TITLES = {
+      'opening-story': '铁匠街七号 · 开店序章',
       'feather-order': '铁匠铺 · 白羽小票',
       'west-bridge': '西桥古道 · 认剑护车',
       'forge-bench': '铁砧工作台 · 看票锻打',
     };
 
-    async function navigate(sceneId) {
+    async function navigate(sceneId, opts = {}) {
       if (!SCENE_TITLES[sceneId]) {
         showToast('该场景将在后续批次开放');
         return;
       }
       stopWestBridgeLoop();
       stopForgeLoop();
+      stopOpeningStoryLoop();
       if (activeController?.destroy) activeController.destroy();
       updateState((s) => { s.scene = sceneId; });
       hdrTitle.textContent = SCENE_TITLES[sceneId];
       document.querySelectorAll('#dt-scenes .dt-chip').forEach((b) => {
         b.classList.toggle('active', b.getAttribute('data-scene') === sceneId);
       });
-      if (sceneId === 'feather-order') {
+      if (sceneId === 'opening-story') {
+        activeController = mountOpeningStoryScene(stage, { showToast, navigate, initialTab: opts.tab });
+      } else if (sceneId === 'feather-order') {
         activeController = await mountFeatherOrderScene(stage, { showToast, navigate });
       } else if (sceneId === 'west-bridge') {
         activeController = mountWestBridgeScene(stage, { showToast, navigate });
