@@ -1,0 +1,1132 @@
+{
+  "sequences": {
+    "novice": [
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "heavy",
+        "w": [
+          24,
+          22.8,
+          15.2
+        ],
+        "len": 172,
+        "temp": 98
+      },
+      {
+        "op": "strike",
+        "seg": 1,
+        "power": "heavy",
+        "w": [
+          22.8,
+          16,
+          14
+        ],
+        "len": 186,
+        "temp": 96.56
+      },
+      {
+        "op": "strike",
+        "seg": 0,
+        "power": "heavy",
+        "w": [
+          16,
+          14.8,
+          14
+        ],
+        "len": 200,
+        "temp": 95.12
+      },
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "light",
+        "w": [
+          16,
+          14.5,
+          11.4
+        ],
+        "len": 204.2,
+        "temp": 93.68
+      }
+    ],
+    "skilled": [
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "heavy",
+        "w": [
+          24,
+          22.8,
+          15.2
+        ],
+        "len": 172,
+        "temp": 98
+      },
+      {
+        "op": "strike",
+        "seg": 1,
+        "power": "heavy",
+        "w": [
+          22.8,
+          16,
+          14
+        ],
+        "len": 186,
+        "temp": 96.74
+      },
+      {
+        "op": "strike",
+        "seg": 0,
+        "power": "heavy",
+        "w": [
+          16,
+          14.8,
+          14
+        ],
+        "len": 200,
+        "temp": 95.48
+      },
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "heavy",
+        "w": [
+          16,
+          13.6,
+          7.2
+        ],
+        "len": 214,
+        "temp": 94.22
+      },
+      {
+        "op": "strike",
+        "seg": 0,
+        "power": "light",
+        "w": [
+          14.9,
+          13.3,
+          7.2
+        ],
+        "len": 218.2,
+        "temp": 92.96
+      },
+      {
+        "op": "strike",
+        "seg": 1,
+        "power": "light",
+        "w": [
+          14.6,
+          12.3,
+          6.9
+        ],
+        "len": 222.4,
+        "temp": 91.7
+      },
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "light",
+        "w": [
+          14.6,
+          12,
+          5.9
+        ],
+        "len": 226.6,
+        "temp": 90.44
+      },
+      {
+        "op": "quench",
+        "temp": 69.02,
+        "quenchScore": 90
+      },
+      {
+        "op": "hone",
+        "fit": 98,
+        "honeScore": 97
+      }
+    ],
+    "master": [
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "heavy",
+        "w": [
+          24,
+          22.8,
+          15.2
+        ],
+        "len": 172,
+        "temp": 98
+      },
+      {
+        "op": "strike",
+        "seg": 1,
+        "power": "heavy",
+        "w": [
+          22.8,
+          16,
+          14
+        ],
+        "len": 186,
+        "temp": 96.74
+      },
+      {
+        "op": "strike",
+        "seg": 0,
+        "power": "heavy",
+        "w": [
+          16,
+          14.8,
+          14
+        ],
+        "len": 200,
+        "temp": 95.48
+      },
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "heavy",
+        "w": [
+          16,
+          13.6,
+          7.2
+        ],
+        "len": 214,
+        "temp": 94.22
+      },
+      {
+        "op": "strike",
+        "seg": 0,
+        "power": "light",
+        "w": [
+          14.9,
+          13.3,
+          7.2
+        ],
+        "len": 218.2,
+        "temp": 92.96
+      },
+      {
+        "op": "strike",
+        "seg": 1,
+        "power": "light",
+        "w": [
+          14.6,
+          12.3,
+          6.9
+        ],
+        "len": 222.4,
+        "temp": 91.7
+      },
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "light",
+        "w": [
+          14.6,
+          12,
+          5.9
+        ],
+        "len": 226.6,
+        "temp": 90.44
+      },
+      {
+        "op": "quench",
+        "temp": 69.2,
+        "quenchScore": 91
+      },
+      {
+        "op": "hone",
+        "fit": 98,
+        "honeScore": 97
+      },
+      {
+        "op": "reheat",
+        "temp": 100
+      },
+      {
+        "op": "strike",
+        "seg": 0,
+        "power": "light",
+        "w": [
+          13.6,
+          11.7,
+          5.9
+        ],
+        "len": 230.8,
+        "temp": 100
+      },
+      {
+        "op": "quench",
+        "temp": 78,
+        "quenchScore": 98
+      },
+      {
+        "op": "hone",
+        "fit": 96,
+        "honeScore": 96
+      }
+    ],
+    "replay": [
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "heavy",
+        "w": [
+          24,
+          22.8,
+          15.2
+        ],
+        "len": 172,
+        "temp": 96.92
+      },
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "heavy",
+        "w": [
+          24,
+          21.6,
+          8.4
+        ],
+        "len": 186,
+        "temp": 95.84
+      },
+      {
+        "op": "strike",
+        "seg": 0,
+        "power": "heavy",
+        "w": [
+          17.2,
+          20.4,
+          8.4
+        ],
+        "len": 200,
+        "temp": 94.76
+      },
+      {
+        "op": "strike",
+        "seg": 1,
+        "power": "heavy",
+        "w": [
+          16,
+          13.6,
+          7.2
+        ],
+        "len": 214,
+        "temp": 93.68
+      },
+      {
+        "op": "strike",
+        "seg": 0,
+        "power": "light",
+        "w": [
+          14.9,
+          13.3,
+          7.2
+        ],
+        "len": 218.2,
+        "temp": 92.6
+      },
+      {
+        "op": "strike",
+        "seg": 2,
+        "power": "light",
+        "w": [
+          14.9,
+          13,
+          6.2
+        ],
+        "len": 222.4,
+        "temp": 91.52
+      },
+      {
+        "op": "strike",
+        "seg": 1,
+        "power": "light",
+        "w": [
+          14.6,
+          12,
+          5.9
+        ],
+        "len": 226.6,
+        "temp": 90.44
+      }
+    ]
+  },
+  "replayInputs": [
+    [
+      "strike",
+      2,
+      "heavy"
+    ],
+    [
+      "strike",
+      2,
+      "heavy"
+    ],
+    [
+      "strike",
+      0,
+      "heavy"
+    ],
+    [
+      "strike",
+      1,
+      "heavy"
+    ],
+    [
+      "strike",
+      0,
+      "light"
+    ],
+    [
+      "strike",
+      2,
+      "light"
+    ],
+    [
+      "strike",
+      1,
+      "light"
+    ]
+  ],
+  "replayFinal": {
+    "w": [
+      14.6,
+      12,
+      5.899999999999999
+    ],
+    "len": 226.59999999999997,
+    "fit": 98,
+    "formed": true
+  },
+  "ofat": [
+    {
+      "label": "ofat_hone_0",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 0,
+      "factor": "hone_0",
+      "note": "开刃分=clamp(58+0.4*fit,60,98)，玩家不能单点 50"
+    },
+    {
+      "label": "ofat_hone_50",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.1275,
+      "mult": 1.6,
+      "durability": 75,
+      "repair": 12,
+      "edge": 21,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 50,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 0,
+      "factor": "hone_50",
+      "note": "开刃分=clamp(58+0.4*fit,60,98)，玩家不能单点 50"
+    },
+    {
+      "label": "ofat_hone_98",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.1971,
+      "mult": 1.72,
+      "durability": 75,
+      "repair": 14,
+      "edge": 17,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 98,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 0,
+      "factor": "hone_98",
+      "note": "开刃分=clamp(58+0.4*fit,60,98)，玩家不能单点 50"
+    },
+    {
+      "label": "ofat_hone_100_extrap",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.2,
+      "mult": 1.72,
+      "durability": 75,
+      "repair": 14,
+      "edge": 17,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 100,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 0,
+      "factor": "hone_100_extrap",
+      "note": "开刃分=clamp(58+0.4*fit,60,98)，玩家不能单点 50"
+    },
+    {
+      "label": "ofat_quench_0",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 1,
+      "factor": "quench_0",
+      "note": ""
+    },
+    {
+      "label": "ofat_quench_55",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 80,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 55,
+      "hone": 0,
+      "tip": "刃形已稳！精磨开刃将直接决定暴击率与暴击倍率。",
+      "reachable": 0,
+      "factor": "quench_55",
+      "note": ""
+    },
+    {
+      "label": "ofat_quench_98",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 93,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 98,
+      "hone": 0,
+      "tip": "刃形已稳！精磨开刃将直接决定暴击率与暴击倍率。",
+      "reachable": 0,
+      "factor": "quench_98",
+      "note": ""
+    },
+    {
+      "label": "ofat_handle_wood",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 1,
+      "factor": "handle_wood",
+      "note": ""
+    },
+    {
+      "label": "ofat_handle_leather",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.56,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 1,
+      "factor": "handle_leather",
+      "note": ""
+    },
+    {
+      "label": "ofat_ridge_only",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 1,
+      "factor": "ridge_only",
+      "note": ""
+    },
+    {
+      "label": "ofat_fold_only",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 1,
+      "factor": "fold_only",
+      "note": ""
+    },
+    {
+      "label": "ofat_ridge_and_fold",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.095,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 1,
+      "factor": "ridge_and_fold",
+      "note": ""
+    },
+    {
+      "label": "ofat_tip_thin_4",
+      "billet": "standard",
+      "fit": 93,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 24,
+      "balance": 0.56,
+      "quench": 0,
+      "hone": 0,
+      "tip": "剑尖已过薄，再敲会损失韧性——建议点「纠偏」补厚！",
+      "reachable": 0,
+      "factor": "tip_thin_4",
+      "note": ""
+    },
+    {
+      "label": "ofat_tip_thick_10",
+      "billet": "standard",
+      "fit": 86,
+      "formed": 1,
+      "grade": 1,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.03,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 27,
+      "balance": 0.17,
+      "quench": 0,
+      "hone": 0,
+      "tip": "剑尖偏厚，轻点「剑尖」收薄尖端可提升贴合与刃角锐度。",
+      "reachable": 0,
+      "factor": "tip_thick_10",
+      "note": ""
+    },
+    {
+      "label": "ofat_belly_thin_9",
+      "billet": "standard",
+      "fit": 90,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 26,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 65,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 0,
+      "factor": "belly_thin_9",
+      "note": ""
+    },
+    {
+      "label": "ofat_belly_thick_17",
+      "billet": "standard",
+      "fit": 83,
+      "formed": 1,
+      "grade": 1,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 93,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "剑腹偏宽，蓄力轻展剑腹可让重心更顺手。",
+      "reachable": 0,
+      "factor": "belly_thick_17",
+      "note": ""
+    },
+    {
+      "label": "ofat_len_short_180",
+      "billet": "standard",
+      "fit": 92,
+      "formed": 1,
+      "grade": 2,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "剑身偏短，按住蓄力重锤延展剑根或剑腹可拉长成形。",
+      "reachable": 0,
+      "factor": "len_short_180",
+      "note": ""
+    },
+    {
+      "label": "ofat_trim_1_probe",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 11,
+      "sharpness": 24,
+      "toughness": 19.5,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 0,
+      "factor": "trim_1_probe",
+      "note": ""
+    },
+    {
+      "label": "ofat_trim_2_probe",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 2,
+      "weight": 10,
+      "sharpness": 24,
+      "toughness": 17,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 75,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 0,
+      "hone": 0,
+      "tip": "轮廓已成！完成淬火控温可大幅延长实战耐久。",
+      "reachable": 0,
+      "factor": "trim_2_probe",
+      "note": ""
+    }
+  ],
+  "interactions": [
+    {
+      "label": "ix_h0_r0_wood",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.5,
+      "durability": 91,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 0,
+      "tip": "刃形已稳！精磨开刃将直接决定暴击率与暴击倍率。",
+      "honeScore": 0,
+      "ridge": 0,
+      "handle": "wood"
+    },
+    {
+      "label": "ix_h0_r0_leather",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.055,
+      "mult": 1.56,
+      "durability": 91,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 0,
+      "tip": "刃形已稳！精磨开刃将直接决定暴击率与暴击倍率。",
+      "honeScore": 0,
+      "ridge": 0,
+      "handle": "leather"
+    },
+    {
+      "label": "ix_h0_r1_wood",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.095,
+      "mult": 1.5,
+      "durability": 91,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 0,
+      "tip": "刃形已稳！精磨开刃将直接决定暴击率与暴击倍率。",
+      "honeScore": 0,
+      "ridge": 1,
+      "handle": "wood"
+    },
+    {
+      "label": "ix_h0_r1_leather",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.095,
+      "mult": 1.56,
+      "durability": 91,
+      "repair": 12,
+      "edge": 25,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 0,
+      "tip": "刃形已稳！精磨开刃将直接决定暴击率与暴击倍率。",
+      "honeScore": 0,
+      "ridge": 1,
+      "handle": "leather"
+    },
+    {
+      "label": "ix_h84_r0_wood",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.1768,
+      "mult": 1.68,
+      "durability": 91,
+      "repair": 14,
+      "edge": 18,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 84,
+      "tip": "当前轮廓与火候达标，可直接收锤压印。",
+      "honeScore": 84,
+      "ridge": 0,
+      "handle": "wood"
+    },
+    {
+      "label": "ix_h84_r0_leather",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.1768,
+      "mult": 1.74,
+      "durability": 91,
+      "repair": 14,
+      "edge": 18,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 84,
+      "tip": "当前轮廓与火候达标，可直接收锤压印。",
+      "honeScore": 84,
+      "ridge": 0,
+      "handle": "leather"
+    },
+    {
+      "label": "ix_h84_r1_wood",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.2168,
+      "mult": 1.68,
+      "durability": 91,
+      "repair": 14,
+      "edge": 18,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 84,
+      "tip": "当前轮廓与火候达标，可直接收锤压印。",
+      "honeScore": 84,
+      "ridge": 1,
+      "handle": "wood"
+    },
+    {
+      "label": "ix_h84_r1_leather",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.2168,
+      "mult": 1.74,
+      "durability": 91,
+      "repair": 14,
+      "edge": 18,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 84,
+      "tip": "当前轮廓与火候达标，可直接收锤压印。",
+      "honeScore": 84,
+      "ridge": 1,
+      "handle": "leather"
+    },
+    {
+      "label": "ix_h98_r0_wood",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.1971,
+      "mult": 1.72,
+      "durability": 91,
+      "repair": 14,
+      "edge": 17,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 98,
+      "tip": "当前轮廓与火候达标，可直接收锤压印。",
+      "honeScore": 98,
+      "ridge": 0,
+      "handle": "wood"
+    },
+    {
+      "label": "ix_h98_r0_leather",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.1971,
+      "mult": 1.78,
+      "durability": 91,
+      "repair": 14,
+      "edge": 17,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 98,
+      "tip": "当前轮廓与火候达标，可直接收锤压印。",
+      "honeScore": 98,
+      "ridge": 0,
+      "handle": "leather"
+    },
+    {
+      "label": "ix_h98_r1_wood",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.2371,
+      "mult": 1.72,
+      "durability": 91,
+      "repair": 14,
+      "edge": 17,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 98,
+      "tip": "当前轮廓与火候达标，可直接收锤压印。",
+      "honeScore": 98,
+      "ridge": 1,
+      "handle": "wood"
+    },
+    {
+      "label": "ix_h98_r1_leather",
+      "billet": "standard",
+      "fit": 100,
+      "formed": 1,
+      "grade": 3,
+      "weight": 12,
+      "sharpness": 24,
+      "toughness": 22,
+      "crit": 0.2371,
+      "mult": 1.78,
+      "durability": 91,
+      "repair": 14,
+      "edge": 17,
+      "balance": 0.4,
+      "quench": 90,
+      "hone": 98,
+      "tip": "当前轮廓与火候达标，可直接收锤压印。",
+      "honeScore": 98,
+      "ridge": 1,
+      "handle": "leather"
+    }
+  ],
+  "hammerNoWeightLoss": true,
+  "trimProbe": {
+    "weight": 11,
+    "toughness": 19.5
+  },
+  "overlayDoesNotPassTrim": true,
+  "playerHoneFromFit": {
+    "fit65": 84,
+    "fit100": 98
+  },
+  "quenchTemps": {
+    "start98": 81,
+    "ideal78": 98,
+    "reheat100": 79
+  },
+  "doubleCount": {
+    "craftCritIncludesBalanceAndRidge": true,
+    "combatAddsWielderSkill": 0,
+    "note": "computeWielderCombatProfile.wielderSkillBonus 固定 0，暴击不与角色再叠一次。"
+  },
+  "notesForPlayers": [
+    {
+      "title": "先求成形，再追刃口",
+      "why": "贴合低于 65% 不能交货。第一把剑通常还没解锁淬火开刃。",
+      "next": "剑尖偏厚就轻点剑尖；过薄立刻纠偏。",
+      "cost": "过薄会掉韧性，后面维修更勤。"
+    },
+    {
+      "title": "淬火看温度，开刃看轮廓",
+      "why": "淬火理想温度 78°，开刃分数几乎由贴合决定，不是另一场独立小游戏。",
+      "next": "轮廓稳定后再等温度落到 78 附近淬火，然后开刃。",
+      "cost": "温度偏离会降低耐久倍率；过早收锤则品级上不去。"
+    },
+    {
+      "title": "留脊加内折是结构，不是免费暴击",
+      "why": "两者同时成立才给 +4% 暴击，并且是燕返发现条件。锤击不会让重量凭空下降。",
+      "next": "只有目标剑需要内折护手时再打开这两个开关。",
+      "cost": "对不需要该结构的巡防剑，这是操作成本，不是材料节省。"
+    }
+  ],
+  "elapsedMs": 3
+}
