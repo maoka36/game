@@ -134,6 +134,8 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
       if (!keys[k]) state.gestureSeq += 1;
       keys[k] = true;
     } else if (k === 'e' || k === ' ') {
+      if (e.repeat || (k === ' ' && e.target.closest?.('button'))) return;
+      e.preventDefault();
       hooks.onInteractKey?.();
     }
   }

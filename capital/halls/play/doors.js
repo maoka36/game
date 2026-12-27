@@ -2,19 +2,19 @@
 // 走近铺门时铺内画面先慢慢上移，露出门槛外那一截，换到街上时脚就不用跳了。
 import { ROOM, SPOT } from '../../pixel/shop-scene.js';
 import { viewScale } from '../../pixel/pixel-shop.js';
-import { DOOR, WORLD } from '../../royal/play/scene.js';
+import { DOOR } from '../../royal/play/scene.js';
 import { streetAim } from './pixel-rooms.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (t) => t * t * (3 - 2 * t);
 const shopCam = (x, y, vw, vh) => [ROOM.width <= vw ? (ROOM.width - vw) / 2 : clamp(x - vw / 2, 0, ROOM.width - vw), ROOM.height <= vh ? ROOM.height - vh : clamp(y - Math.max(vh * 0.56, Math.min(vh - 14, 150)), 0, ROOM.height - vh)];
 
 export function installDoors({ WorldRenderer: Renderer, WorldEngine: Engine, getWorldState }, { district, front, origin }) {
   const A = document.createElement('canvas'), a = A.getContext('2d'), B = document.createElement('canvas'), b = B.getContext('2d'); let now = null, renderer = null, trans = null, slip = [0, 0], prev = 0;
-  const foot = (s, vw, vh) => { if (s.location.area === 'shop') { const [cx, cy] = shopCam(s.location.x, s.location.y, vw, vh); return [s.location.x - cx + slip[0], s.location.y - cy + slip[1]]; } const L = renderer.engine.sim.leader, x = L.x - WORLD[0], y = L.y - WORLD[1], c = district.state().cam || (([cx, cy]) => ({ x: cx, y: cy }))(streetAim(x, y, vw, vh)); return [x - c.x, y - c.y]; };
+  const foot = (s, vw, vh) => { if (s.location.area === 'shop') { const [cx, cy] = shopCam(s.location.x, s.location.y, vw, vh); return [s.location.x - cx + slip[0], s.location.y - cy + slip[1]]; } const { x, y } = s.location, c = district.state().cam || (([cx, cy]) => ({ x: cx, y: cy }))(streetAim(x, y, vw, vh)); return [x - c.x, y - c.y]; };
   // 离门 80 像素以内，镜头慢慢换成门外的取景；最后一段把脚钉在屏幕同一点，跨过门槛时就没有位移
   const want = (s, vw, vh) => { const { x, y } = s.location, u = ease(clamp((y - 396) / 80, 0, 1)) * clamp(1 - (Math.abs(x - SPOT.door[0]) - 50) / 70, 0, 1), [cx, cy] = shopCam(x, y, vw, vh), [sx, sy] = streetAim(...DOOR, vw, vh); return [(DOOR[0] - sx - (SPOT.door[0] - cx)) * u, (DOOR[1] - sy - (y - cy)) * u]; };
   const enter = Engine.prototype.enterArea;
   Engine.prototype.enterArea = function (to, ...args) {
-    const s = getWorldState(), from = s.location.area, mine = (from === 'shop' && to === 'overworld') || (from === 'overworld' && to === 'shop'); if (!mine || !renderer) return enter.call(this, to, ...args);
+    const s = getWorldState(), from = s.location.area, mine = (from === 'shop' && to === 'capital') || (from === 'capital' && to === 'shop'); if (!mine || !renderer) return enter.call(this, to, ...args);
     const { k, vw, vh } = viewScale(renderer.cv), f0 = foot(s, vw, vh); A.width = vw; A.height = vh; a.imageSmoothingEnabled = false; a.drawImage(renderer.cv, 0, 0, vw * k, vh * k, 0, 0, vw, vh);
     const r = enter.call(this, to, ...args); trans = { t: 0, f0, to, calm: !!s.settings.reduceFlash, off: null }; if (to === 'shop') slip = want(getWorldState(), vw, vh); return r;
   };

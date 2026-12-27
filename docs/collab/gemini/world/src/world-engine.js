@@ -1090,6 +1090,7 @@ export class WorldEngine {
   /** Smooth non-teleporting, obstacle-respecting pathing for Lea along Dawn Capital -> North Gate -> West Bridge (W11, R16). */
   stepLeaRoute(dt, s) {
     if (s.lea.state !== 'walkingToBridge') return;
+    if (s.lea.followingPlayer && this.holdCompanion?.(s.location.area)) return;
     if (s.lea.followingPlayer && s.location.area === 'overworld') {
       // Follow smoothly behind player while accompanying — strictly obstacle-clamped!
       const L = this.sim.leader;

@@ -5,7 +5,7 @@ import { createCast, createHero, sidestep } from '../../pixel/pixel-actors.js';
 import { inkText } from '../../pixel/pixel-text.js';
 import { baseAt } from '../../pixel/shop-scene.js';
 import { arrow, glow, viewScale } from '../../pixel/pixel-shop.js';
-import { FOLK, LIGHTS, SPOTS, WORLD, camLimit, lookAt, sideOf } from '../../royal/play/scene.js';
+import { FOLK, LIGHTS, SPOTS, camLimit, lookAt, sideOf } from '../../royal/play/scene.js';
 import { doorPath, inside, metric, onRoom, slideRoom } from './walk.js';
 import { ACTS, createActor } from './acting.js';
 const load = (src) => { const i = new Image(); i.src = src; return i; }, ready = (i) => i.complete && i.naturalWidth > 0, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (t) => t * t * (3 - 2 * t);
@@ -14,7 +14,7 @@ export const streetAim = (x, y, vw, vh) => { const side = sideOf(sideOf('front',
 
 export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine, INTERIORS, mutateWorld, getWorldState }, art, { district, pop }) {
   const ROOMS = art.rooms, front = art.front.map(load), back = load(art.back), occI = load(art.occ), folkI = load(art.folk), sheet = load(art.people), crew = load(art.crew), over = load(art.overlays), base = {}, cut = {}; const { origin: [OX, OY], occ, back: BK } = art.scene;
-  for (const [k, r] of Object.entries(ROOMS)) { base[k] = load(art.base[k]); cut[k] = load(art.cut[k]); INTERIORS[k] = { id: k, name: r.name, width: r.size[0], height: r.size[1], entrySpawn: { x: r.points.entry.at[0], y: r.points.entry.at[1] }, exitPoint: { x: -999, y: -999, radius: 0, targetArea: 'overworld', targetX: r.exit.landing.world[0], targetY: r.exit.landing.world[1] }, obstacles: [], interactables: [] }; }
+  for (const [k, r] of Object.entries(ROOMS)) { base[k] = load(art.base[k]); cut[k] = load(art.cut[k]); INTERIORS[k] = { id: k, name: r.name, width: r.size[0], height: r.size[1], entrySpawn: { x: r.points.entry.at[0], y: r.points.entry.at[1] }, exitPoint: { x: -999, y: -999, radius: 0, targetArea: 'capital', targetX: r.exit.landing.street[0], targetY: r.exit.landing.street[1] }, obstacles: [], interactables: [] }; }
   const buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, art.meta), town = createCast(g, folkI, art.folkMeta), team = createCast(g, crew, art.crewMeta), hero = createHero(SPEED), PM = art.meta, CM = art.crewMeta;
   // state：陈设和表演只活在内存里，刷新就没了，从不写存档
   const look = { register: 'plain', rack: 'empty' }; let actor = {}, met = {}, cross = null, open = 0, cam = null, last = 0, speech = null, card = null, crowd = [], clutter = 0, colFade = 1, lost = false, quiet = 0, pencil = 0, renderer = null, visits = 0;
@@ -25,11 +25,11 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
 
   // ── 进门、出门 ───────────────────────────────
   function enter(engine, id) {
-    const r = ROOMS[id], s = getWorldState(); if (cross || s.location.area !== 'overworld') return false; if (!loaded(id)) { pop('门没推开，稍后再试'); return false; }
-    const L = engine.sim.leader, a = [L.x - WORLD[0] - r.origin[0], L.y - WORLD[1] - r.origin[1]], calm = !!s.settings.reduceFlash; district.tap();
+    const r = ROOMS[id], s = getWorldState(); if (cross || s.location.area !== 'capital') return false; if (!loaded(id)) { pop('门没推开，稍后再试'); return false; }
+    const L = s.location, a = [L.x - r.origin[0], L.y - r.origin[1]], calm = !!s.settings.reduceFlash; district.tap();
     seat(id); visits++; hero.stopNow(); hero.gait.pose.dir = 'up'; hero.gait.pose.still = 9; cam = district.state().cam; open = 0; const path = doorPath(a, [r.door.outside, r.door.through, r.door.inside].filter((p) => p[1] < a[1] + 1));
     cross = { kind: 'in', id, path, d: 0, dir: 1, from: [L.x, L.y], calm }; engine.sim.moveX = engine.sim.moveY = 0;
-    mutateWorld((q) => { q.location.overworldPos = { x: Math.round(L.x), y: Math.round(L.y) }; q.location.area = id; [q.location.x, q.location.y] = a; }); return true;
+    mutateWorld((q) => { q.location.area = id; [q.location.x, q.location.y] = a; }); return true;
   }
   function leave(s, r, v) {
     const a = [s.location.x, s.location.y], calm = !!s.settings.reduceFlash, w = hero.gait.pose, ph = w.walking ? w.phase : w.phase < 0.5 ? 0.25 : 0.75; speech = null; card = null;
@@ -37,10 +37,11 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     cross = { kind: 'out', id: r.roomId, path: doorPath(a, near.filter((p) => p[1] > a[1] - 1), r.exit.stretch, ph), d: 0, dir: 1, calm, cam0: null };
   }
   function land(engine, s, at, r) {   // 真正回到街上：位置、朝向、镜头、河岸那一面都先对好，再交还给街区
-    const x = at[0] + r.origin[0] + WORLD[0], y = at[1] + r.origin[1] + WORLD[1], face = s.location.facing; cross = null; open = 0; speech = null; card = null;
-    engine.enterArea('overworld', x, y); const L = engine.sim.leader; L.facing = face; engine.doorCooldown = 0.6;
-    engine.stepOverworld(0.001, { x: 0, y: 0 }, getWorldState()); [L.x, L.y] = [x, y];
-    if (renderer) { const t = engine.time, mute = { canvas: renderer.cv, save() {}, restore() {}, setTransform() {}, drawImage() {}, fillRect() {} }; for (let i = 0; i < 6; i++) { engine.time += 0.05; renderer.renderOverworld(mute, getWorldState()); } engine.time = t; renderer.renderOverworld(mute, getWorldState()); }
+    const x = at[0] + r.origin[0], y = at[1] + r.origin[1], face = s.location.facing; cross = null; open = 0; speech = null; card = null;
+    engine.enterArea('capital', x, y);
+    s.location.facing = face;
+    engine.doorCooldown = 0.6;
+    engine.stepInterior(0.001, { x: 0, y: 0 }, getWorldState(), 'capital');
   }
   const stepOld = Engine.prototype.stepInterior;
   Engine.prototype.stepInterior = function (dt, v, s, area) {
@@ -72,12 +73,19 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     if (M) { const seen = open >= 1; if (seen && M.state === 'busy' && !met.maeve && quiet > 0.7) { met.maeve = true; M.go('notice'); } if (M.state === 'clear' || clutter > 0) clutter = Math.min(1, clutter + (M.state === 'clear' && M.frame === 'sweep0' && M.since < 0.2 ? 0 : dt / 0.5)); if (M.state === 'wait' && M.since > 9 && !speech && !near(r, 'maeve', x, y, 1.3)) M.go('busy'); if (M.state === 'busy' && met.maeve && near(r, 'maeve', x, y, 1.1)) M.go('wait'); }
   }
 
-  // ── 屋里的互动：都只是看和说，不接单、不扣钱、不盖章 ───────────────────
+  // 主线走世界引擎的对话，房间仅管理陈设和路人。
   const findOld = Engine.prototype.findNearestInteractable;
   Engine.prototype.findNearestInteractable = function (s) {
     const r = here(s); if (!r) return findOld.call(this, s); if (cross || speech || card) return null; const { x, y } = s.location; let best = null, score = 1e9;
     const test = (id, at, rad, label, action, extra) => { const d = Math.hypot(at[0] - x, (at[1] - y) * 1.5); if (d < rad && d < score) { score = d; best = { id, x: at[0], y: at[1], radius: rad, label, action, ...extra }; } };
-    for (const [k, p] of Object.entries(r.points)) { if (k === 'entry') continue; if (k === 'exit') { test('exit', p.at, p.r, p.text, 'hall-exit'); continue; } if (k === 'greven' && met.greven) { test(k, p.at, p.r, '找格雷文评级（原面板）', 'talk-greven'); continue; } test(k, p.at, p.r, p.text, 'hall-look', { key: k }); }
+    for (const [k, p] of Object.entries(r.points)) { if (k === 'entry') continue; if (k === 'exit') { test('exit', p.at, p.r, p.text, 'hall-exit'); continue; } 
+      if (k === 'greven') {
+        const known = s.chapter1.grevenAsked || s.chapter1.skippedForVeteran;
+        test(k, p.at, p.r, known ? '格雷文 · 评级与合作' : '向格雷文申请接单', known ? 'talk-greven' : 'interact-royal-steps');
+        continue;
+      }
+      if (k === 'maeve') { test(k, p.at, p.r, '梅芙 · 街灯委托', 'interact-maeve-bakery'); continue; }
+      test(k, p.at, p.r, p.text, 'hall-look', { key: k }); }
     for (const q of r.people) if (q.say) test(q.key, q.at, q.lift ? 44 : 58, q.label ? `与${q.label}搭话` : '看看猫', 'hall-look', { key: q.key }); return best;
   };
   const LINES = {
@@ -145,10 +153,20 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
 
   const api = {
     use, tap, enter, get cross() { return cross; }, ROOMS, look, buffer: canvasOf,
-    breakArt(id) { base[id] = new Image(); },   // 测试用：装作图没载到
-    // 样片开关：只换图，不动人、不动碰撞、不写存档
-    toggle(k, v) { const o = Object.values(ROOMS).find((r) => r.overlays[k]).overlays[k], n = Object.keys(o.states); look[k] = v ?? n[(n.indexOf(look[k]) + 1) % n.length]; pencil = 0; return look[k]; },
-    write() { if (look.register !== 'pencilled') { look.register = 'pencilled'; pencil = 0.01; actor.greven?.go('pencil'); } },
+    greet(id) {
+      if (id === 'maeve') { met.maeve = true; actor.maeve?.go('show'); }
+      if (id === 'greven') actor.greven?.go('notice');
+    },
+    sync(displays, animate = false) {
+      const register = displays.rooms['royal-hall'].points.register;
+      const rack = displays.rooms['lamp-backroom'].points.rack;
+      if (animate && look.register !== register.state && register.state === 'pencilled') {
+        pencil = 0.01;
+        actor.greven?.go('pencil');
+      }
+      look.register = register.state;
+      look.rack = rack.state;
+    },
     foot: (s) => { const r = here(s); return r && cam ? [s.location.x + r.origin[0] - Math.round(cam.x), s.location.y + r.origin[1] - Math.round(cam.y)] : null; },
     state: () => ({ open, cross: cross && { kind: cross.kind, d: cross.d, len: cross.path.len, dir: cross.dir }, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null, card: card?.key || null, acts: Object.fromEntries(Object.entries(actor).map(([k, a]) => [k, a.state + '/' + a.frame])), pose: { ...hero.gait.pose }, met: { ...met }, clutter, visits, hid: lost })
   };

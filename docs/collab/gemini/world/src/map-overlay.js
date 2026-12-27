@@ -41,7 +41,7 @@ export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) 
     const py = Math.round(pos.y);
 
     // Check if physically standing at either recovered carriage station (Capital Square or Riverbend Inn)
-    const atCapitalStation = s.location.area === 'overworld' && Math.hypot(px - 1100, py - 3350) < 150;
+    const atCapitalStation = ['capital', 'overworld'].includes(s.location.area) && Math.hypot(px - 1100, py - 3350) < 150;
     const atRiverStation = s.location.area === 'overworld' && Math.hypot(px - 430, py - 1960) < 150;
     const canRideFromMap = s.westCart.cleared && (atCapitalStation || atRiverStation);
 
@@ -62,7 +62,7 @@ export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) 
         </div>
 
         <div style="font-size:11.5px;color:#5a371e;margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px">
-          <span>当前真实坐标：<b>(${px}, ${py})</b> ${s.location.area !== 'overworld' ? `（室内：${engine.getZoneTitle()}）` : ''}</span>
+          <span>世界坐标：<b>(${px}, ${py})</b> ${s.location.area !== 'overworld' ? `（${engine.getZoneTitle()}）` : ''}</span>
           <span>${s.map.targetLandmark ? `🧭 指向：<b>${s.map.targetLandmark.name}</b>` : '点地名设指南方向'}</span>
         </div>
 
