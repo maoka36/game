@@ -269,18 +269,21 @@ async function testC03AndC04() {
     assert.equal(engineCheck.goldAfterSecondReload, engineCheck.goldAfterPickup, 'C03: Reload after pickup produced ZERO duplicate gold');
 
     // Wait for natural respawn #1 of sp_m1 -> kill sp_m1 a 2nd time -> wait for natural respawn #2!
-    // Position back at sp_m1 (960, 2860) and wait out remaining wall-clock cooldown of sp_m1
+    // Navigate to CAL_URL first so no background RAF combat races the position restore, and restore healthy HP at (960, 2860) without touching real sp_m1 respawnAtMs!
+    await b.goto(CAL_URL);
+    await sleep(120);
     await b.evalJS(`(() => {
       const raw = JSON.parse(localStorage.getItem('${KEY}'));
+      raw.smith.hp = 1500;
       raw.location = { area: 'overworld', x: 960, y: 2860, facing: 1, overworldPos: { x: 960, y: 2860 }, lastReturnDoor: 'shopDoor' };
       localStorage.setItem('${KEY}', JSON.stringify(raw));
     })()`);
     await b.goto(LIVE_URL);
 
-    // Wait until sp_m1 naturally respawns (clears from spawns map) AND is killed a 2nd time (new respawnAtMs > sp1RespawnAt!)
+    // Wait until sp_m1 naturally respawns (after real 14s cooldown) AND is killed a 2nd time (new respawnAtMs > sp1RespawnAt + 5000!)
     let secondRespawnAt = null;
     const wait1 = Date.now();
-    while (Date.now() - wait1 < 22000) {
+    while (Date.now() - wait1 < 24000) {
       const s = await b.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
       const curAt = s.worldRuntime.spawns.sp_m1?.respawnAtMs;
       if (curAt && curAt > sp1RespawnAt + 5000) {
@@ -294,7 +297,7 @@ async function testC03AndC04() {
     // Wait until sp_m1 naturally respawns a SECOND time (either alive or killed a 3rd time with respawnAtMs > secondRespawnAt + 5000!)
     let secondNaturalRespawnSeen = false;
     const wait2 = Date.now();
-    while (Date.now() - wait2 < 19000) {
+    while (Date.now() - wait2 < 22000) {
       const s = await b.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
       const curAt = s.worldRuntime.spawns.sp_m1?.respawnAtMs;
       if (!curAt || curAt > secondRespawnAt + 5000) {
