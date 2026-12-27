@@ -266,14 +266,38 @@ export function createDefaultWorldState() {
       retroGrantsClaimed: [], // F14: One-time retroactive grants for legacy saves
       armorItems: [], // F28: Only populated after armor unlocks (or kept if legacy save had armor)
     },
+    // C03: Minimal overworld spawn cooldown & unclaimed wild drop persistence (keyed by stable spawnId & dropId)
+    worldRuntime: {
+      spawns: {}, // { [spawnId]: { respawnAtMs } }
+      pendingDrops: [], // [{ dropId, x, y, age, gold, item }]
+      claimedDropIds: [], // bounded recent claimed dropIds to prevent replay/duplication
+      dropSeq: 1,
+    },
+    // C10–C12: Chapter 1 "没有人签字" & Dawn Capital street continuity state (optional, non-blocking)
+    chapter1: {
+      grevenAsked: false,
+      grevenResponse: null, // 'polite_wait' | 'firm_self' | 'left_early'
+      slipDropped: false,
+      noraDrawnMap: false,
+      noraDeclined: false,
+      maeveMet: false,
+      maeveDecision: null, // 'deferred' | 'guided_small_guild' | 'declined'
+      pinHintSeen: false,
+      smallGuildDoorSignChanged: false,
+      smallGuildProofReceiptNo: null,
+      skippedForVeteran: false,
+    },
   };
 }
 
 let state = createDefaultWorldState();
 let storageOk = true;
-let persistBlockedReason = null; // null | 'incompatible_version' | 'corrupted_json' | 'storage_unavailable'
+let persistBlockedReason = null; // null | 'incompatible_version' | 'corrupted_json' | 'storage_unavailable' | 'unrecoverable_conflict'
+let lastSaveFailed = false;
+let lastSaveError = null;
 let loadNotice = null;
 const listeners = new Set();
+const saveErrorListeners = new Set();
 
 const VALID_AREAS = new Set(['shop', 'overworld', 'guild', 'mine']);
 const VALID_RANKS = new Set(['D', 'C', 'B', 'A', 'S']);
@@ -398,7 +422,30 @@ export function sanitizeWorldState(parsed) {
     repairedFields.push('smith.equippedWeaponId');
   }
 
-  // 5) Ledger, cash & receipts conservation
+  // 5) Ledger, cash & receipts conservation + C02 unrecoverable conflict check
+  const rawLedgerValid = Array.isArray(parsed?.ledger);
+  const rawItemsValid = isPlainObj(parsed?.items);
+  const rawReceiptsValid = Array.isArray(parsed?.receipts);
+  const rawBranDamaged = parsed && 'bran' in parsed && !isPlainObj(parsed.bran);
+  const rawWestCartDamaged = parsed && 'westCart' in parsed && !isPlainObj(parsed.westCart);
+  const rawLeaDamaged = parsed && 'lea' in parsed && !isPlainObj(parsed.lea);
+
+  let unrecoverableConflict = null;
+  if (!rawLedgerValid && (
+    (typeof parsed?.gold === 'number' && Number.isFinite(parsed.gold) && parsed.gold !== def.initialGold) ||
+    (rawReceiptsValid && parsed.receipts.length > 0) ||
+    rawBranDamaged ||
+    rawWestCartDamaged
+  )) {
+    unrecoverableConflict = 'ledger_missing_with_progress';
+  }
+  if (!unrecoverableConflict && !rawItemsValid && (
+    (rawReceiptsValid && parsed.receipts.length > 0) ||
+    rawLeaDamaged
+  )) {
+    unrecoverableConflict = 'items_missing_with_receipts';
+  }
+
   merged.initialGold = finiteOr(merged.initialGold, def.initialGold);
   if (!Array.isArray(merged.ledger)) {
     merged.ledger = [...def.ledger];
@@ -409,8 +456,185 @@ export function sanitizeWorldState(parsed) {
   }
   const ledgerSum = merged.ledger.reduce((acc, e) => acc + e.delta, merged.initialGold);
   merged.gold = finiteOr(merged.gold, ledgerSum);
-  if (!Array.isArray(merged.receipts)) { merged.receipts = []; repairedFields.push('receipts'); }
+  if (!Array.isArray(merged.receipts)) {
+    merged.receipts = [];
+    repairedFields.push('receipts');
+  } else {
+    merged.receipts = merged.receipts.filter((r) => isPlainObj(r) && typeof r.orderId === 'string');
+  }
   merged.nextSeq = Math.max(merged.ledger.length, Math.floor(finiteOr(merged.nextSeq, merged.ledger.length + 1)));
+
+  // C02: Verify receipts against items registry so settled orders cannot silently duplicate items/payouts!
+  if (!unrecoverableConflict) {
+    for (const rc of merged.receipts) {
+      if (rc.itemId) {
+        const it = merged.items[rc.itemId];
+        if (!it || (typeof it.owner === 'string' && !it.owner.startsWith('sold:'))) {
+          unrecoverableConflict = `receipt_item_conflict:${rc.itemId}`;
+          break;
+        }
+      }
+    }
+  }
+
+  // 5.5) C02: Deep field-by-field repair for settings, bran, westCart, lea, village, apprentice (handles null/missing/array/wrong-type!)
+  if (!isPlainObj(merged.settings)) {
+    merged.settings = { ...def.settings };
+    repairedFields.push('settings');
+  } else {
+    merged.settings.reduceFlash = Boolean(merged.settings.reduceFlash);
+    merged.settings.skipAnim = Boolean(merged.settings.skipAnim);
+    merged.settings.muted = Boolean(merged.settings.muted);
+  }
+
+  // Reconcile Bran from ledger (`bran_repair` / `bran-repair-once`) & items (`equipped:bran`)
+  const branLedger = merged.ledger.find((e) => e.kind === 'bran_repair' || e.refId === 'bran-repair-once');
+  const branAssignedItem = Object.values(merged.items).find((x) => x.owner === 'equipped:bran');
+  const VALID_BRAN_STATES = new Set(['inShop', 'walking', 'atSquare', 'atBridge', 'following']);
+  if (!isPlainObj(merged.bran)) {
+    merged.bran = { ...def.bran };
+    repairedFields.push('bran');
+    if (branLedger) {
+      merged.bran.repaired = true;
+      merged.bran.repairFeePaid = true;
+      merged.bran.repairLedgerId = branLedger.id || null;
+      merged.bran.state = 'atSquare';
+      merged.bran.x = 968;
+      merged.bran.y = 3435;
+      merged.smith.signboardHung = true;
+    }
+    if (branAssignedItem) merged.bran.assignedWeaponId = branAssignedItem.itemId;
+  } else {
+    merged.bran.repaired = Boolean(merged.bran.repaired || branLedger);
+    merged.bran.repairFeePaid = Boolean(merged.bran.repairFeePaid || branLedger);
+    if (!merged.bran.repairLedgerId && branLedger) merged.bran.repairLedgerId = branLedger.id || null;
+    merged.bran.following = Boolean(merged.bran.following);
+    if (!VALID_BRAN_STATES.has(merged.bran.state)) {
+      merged.bran.state = merged.bran.repaired ? 'atSquare' : 'inShop';
+      repairedFields.push('bran.state');
+    }
+    merged.bran.x = finiteOr(merged.bran.x, merged.bran.repaired ? 968 : def.bran.x);
+    merged.bran.y = finiteOr(merged.bran.y, merged.bran.repaired ? 3435 : def.bran.y);
+    if (merged.bran.assignedWeaponId && !merged.items[merged.bran.assignedWeaponId]) {
+      merged.bran.assignedWeaponId = branAssignedItem ? branAssignedItem.itemId : null;
+      repairedFields.push('bran.assignedWeaponId');
+    } else if (!merged.bran.assignedWeaponId && branAssignedItem) {
+      merged.bran.assignedWeaponId = branAssignedItem.itemId;
+    }
+  }
+
+  // Reconcile WestCart from ledger (`west_bridge_clear`) & notebook memories/contributions
+  const bridgeLedger = merged.ledger.find((e) => e.kind === 'west_bridge_clear' || (typeof e.refId === 'string' && e.refId.startsWith('west-bridge-trip-')));
+  const wfReceipt = merged.receipts.find((r) => r.orderId === 'order-white-feather-01');
+  const leaSoldItem = (wfReceipt?.itemId && merged.items[wfReceipt.itemId])
+    || Object.values(merged.items).find((x) => x.owner === 'sold:lea')
+    || null;
+  if (!isPlainObj(merged.westCart)) {
+    merged.westCart = { ...def.westCart };
+    repairedFields.push('westCart');
+    if (bridgeLedger) {
+      const lbl = String(bridgeLedger.label || '');
+      const inferredEscort = lbl.includes('莉雅') ? 'lea' : lbl.includes('布兰') ? 'bran' : 'smith';
+      merged.westCart.cleared = true;
+      merged.westCart.ropeCut = true;
+      merged.westCart.discovered = true;
+      merged.westCart.phase = 'cleared';
+      merged.westCart.cartY = 2030;
+      merged.westCart.firstRewardLedgerId = bridgeLedger.id || null;
+      merged.westCart.escortActual = inferredEscort;
+      merged.westCart.escortWeaponId = inferredEscort === 'lea'
+        ? (leaSoldItem?.itemId || null)
+        : inferredEscort === 'bran'
+          ? (merged.bran.assignedWeaponId || 'bran-default')
+          : (merged.smith.equippedWeaponId || 'smith-default');
+      if (isPlainObj(merged.social) && merged.social.whiteFeatherReferred) {
+        merged.westCart.guardRepaired = true;
+        merged.westCart.guardRepairHits = 3;
+      }
+    }
+  } else {
+    merged.westCart.tripNo = Math.max(1, Math.floor(finiteOr(merged.westCart.tripNo, 1)));
+    merged.westCart.discovered = Boolean(merged.westCart.discovered || bridgeLedger);
+    merged.westCart.cleared = Boolean(merged.westCart.cleared || bridgeLedger);
+    merged.westCart.ropeCut = Boolean(merged.westCart.ropeCut || merged.westCart.cleared);
+    merged.westCart.guardRepaired = Boolean(merged.westCart.guardRepaired);
+    merged.westCart.guardRepairHits = Math.max(0, Math.floor(finiteOr(merged.westCart.guardRepairHits, 0)));
+    merged.westCart.cartX = finiteOr(merged.westCart.cartX, def.westCart.cartX);
+    merged.westCart.cartY = finiteOr(merged.westCart.cartY, merged.westCart.cleared ? 2030 : def.westCart.cartY);
+    if (!merged.westCart.firstRewardLedgerId && bridgeLedger) merged.westCart.firstRewardLedgerId = bridgeLedger.id || null;
+  }
+
+  // Reconcile Lea from White Feather receipt & `sold:lea` item
+  const VALID_LEA_STATES = new Set(['atShopCounter', 'walkingToBridge', 'atBridge', 'returningShop', 'atShopRepair']);
+  if (!isPlainObj(merged.lea)) {
+    merged.lea = { ...def.lea };
+    repairedFields.push('lea');
+    if (wfReceipt || leaSoldItem) {
+      merged.lea.orderAccepted = true;
+      merged.lea.deliveredItemId = leaSoldItem?.itemId || wfReceipt?.itemId || null;
+      merged.lea.deliveredReceiptNo = wfReceipt?.receiptNo || null;
+      if (merged.westCart.cleared && merged.westCart.escortActual === 'lea' && !merged.westCart.guardRepaired) {
+        merged.lea.state = 'atShopRepair';
+        merged.lea.x = 314;
+        merged.lea.y = 174;
+      } else if (merged.westCart.cleared) {
+        merged.lea.state = 'atShopCounter';
+        merged.lea.x = def.lea.x;
+        merged.lea.y = def.lea.y;
+      } else {
+        merged.lea.state = 'atBridge';
+        merged.lea.x = 515;
+        merged.lea.y = 2325;
+      }
+    }
+  } else {
+    merged.lea.orderAccepted = Boolean(merged.lea.orderAccepted || wfReceipt || leaSoldItem);
+    if (!merged.lea.deliveredItemId && (leaSoldItem || wfReceipt?.itemId)) {
+      merged.lea.deliveredItemId = leaSoldItem?.itemId || wfReceipt?.itemId || null;
+    }
+    if (!merged.lea.deliveredReceiptNo && wfReceipt?.receiptNo) {
+      merged.lea.deliveredReceiptNo = wfReceipt.receiptNo;
+    }
+    if (!VALID_LEA_STATES.has(merged.lea.state)) {
+      merged.lea.state = merged.lea.deliveredItemId && !merged.westCart.cleared ? 'atBridge' : 'atShopCounter';
+      repairedFields.push('lea.state');
+    }
+    merged.lea.x = finiteOr(merged.lea.x, def.lea.x);
+    merged.lea.y = finiteOr(merged.lea.y, def.lea.y);
+    merged.lea.pathIndex = Math.max(0, Math.floor(finiteOr(merged.lea.pathIndex, 0)));
+    merged.lea.followingPlayer = Boolean(merged.lea.followingPlayer);
+  }
+
+  // Reconcile Village & Apprentice if null/non-object
+  if (!isPlainObj(merged.village)) {
+    merged.village = { ...def.village };
+    repairedFields.push('village');
+    const miraMillLed = merged.ledger.find((e) => e.kind === 'mira_windmill');
+    const miraReLed = merged.ledger.find((e) => e.kind === 'mira_reorder');
+    if (miraMillLed) {
+      merged.village.visited = true;
+      merged.village.miraSigned = true;
+      merged.village.windmillFixed = true;
+      merged.village.steelClaimed = true;
+      merged.village.miraLedgerId = miraMillLed.id || null;
+    }
+    if (miraReLed) {
+      merged.village.reorderAccepted = true;
+      merged.village.reorderDone = true;
+      merged.village.reorderLedgerId = miraReLed.id || null;
+    }
+  }
+  if (!isPlainObj(merged.apprentice)) {
+    merged.apprentice = { ...def.apprentice };
+    repairedFields.push('apprentice');
+  } else {
+    merged.apprentice.unlocked = merged.apprentice.unlocked !== false;
+    merged.apprentice.completedCount = Math.max(0, Math.floor(finiteOr(merged.apprentice.completedCount, 0)));
+    if (merged.apprentice.activeOrder !== null && !isPlainObj(merged.apprentice.activeOrder)) {
+      merged.apprentice.activeOrder = null;
+      repairedFields.push('apprentice.activeOrder');
+    }
+  }
 
   // 6) Guild, map, caravan, mine, forge, notebook, social arrays/enums
   if (!isPlainObj(merged.guild) || !VALID_RANKS.has(merged.guild.rank)) {
@@ -448,15 +672,62 @@ export function sanitizeWorldState(parsed) {
   }
 
   if (!isPlainObj(merged.social)) { merged.social = def.social; repairedFields.push('social'); }
+  if (!isPlainObj(merged.social.sparringTrial)) { merged.social.sparringTrial = { ...def.social.sparringTrial }; repairedFields.push('social.sparringTrial'); }
+  if (!isPlainObj(merged.social.smallGuild)) { merged.social.smallGuild = { ...def.social.smallGuild }; repairedFields.push('social.smallGuild'); }
+  if (!isPlainObj(merged.social.guardBracer)) { merged.social.guardBracer = { ...def.social.guardBracer }; repairedFields.push('social.guardBracer'); }
   if (!Array.isArray(merged.social.guildConsignments)) merged.social.guildConsignments = [];
   if (!Array.isArray(merged.social.retroGrantsClaimed)) merged.social.retroGrantsClaimed = [];
   if (!Array.isArray(merged.social.armorItems)) merged.social.armorItems = [];
   if (!Array.isArray(merged.materialSources)) merged.materialSources = [];
   if (!Array.isArray(merged.materialTransfers)) merged.materialTransfers = [];
 
+  // C03: Sanitize worldRuntime (spawns cooldown map + pending unclaimed drops)
+  if (!isPlainObj(merged.worldRuntime)) {
+    merged.worldRuntime = { ...def.worldRuntime };
+  }
+  if (!isPlainObj(merged.worldRuntime.spawns)) {
+    merged.worldRuntime.spawns = {};
+  } else {
+    for (const [spId, rec] of Object.entries(merged.worldRuntime.spawns)) {
+      if (!isPlainObj(rec) || typeof rec.respawnAtMs !== 'number' || !Number.isFinite(rec.respawnAtMs) || rec.respawnAtMs <= 0) {
+        delete merged.worldRuntime.spawns[spId];
+      }
+    }
+  }
+  if (!Array.isArray(merged.worldRuntime.pendingDrops)) {
+    merged.worldRuntime.pendingDrops = [];
+  } else {
+    merged.worldRuntime.pendingDrops = merged.worldRuntime.pendingDrops.filter((d) => (
+      isPlainObj(d)
+      && typeof d.dropId === 'string'
+      && typeof d.x === 'number' && Number.isFinite(d.x)
+      && typeof d.y === 'number' && Number.isFinite(d.y)
+    ));
+  }
+  if (!Array.isArray(merged.worldRuntime.claimedDropIds)) {
+    merged.worldRuntime.claimedDropIds = [];
+  } else {
+    merged.worldRuntime.claimedDropIds = merged.worldRuntime.claimedDropIds.filter((id) => typeof id === 'string').slice(-64);
+  }
+  merged.worldRuntime.dropSeq = Math.max(1, Math.floor(finiteOr(merged.worldRuntime.dropSeq, 1)));
+
+  // C10–C12: Sanitize chapter1 state
+  if (!isPlainObj(merged.chapter1)) {
+    merged.chapter1 = { ...def.chapter1 };
+  } else {
+    merged.chapter1.grevenAsked = Boolean(merged.chapter1.grevenAsked);
+    merged.chapter1.slipDropped = Boolean(merged.chapter1.slipDropped);
+    merged.chapter1.noraDrawnMap = Boolean(merged.chapter1.noraDrawnMap);
+    merged.chapter1.noraDeclined = Boolean(merged.chapter1.noraDeclined);
+    merged.chapter1.maeveMet = Boolean(merged.chapter1.maeveMet);
+    merged.chapter1.pinHintSeen = Boolean(merged.chapter1.pinHintSeen);
+    merged.chapter1.smallGuildDoorSignChanged = Boolean(merged.chapter1.smallGuildDoorSignChanged);
+    merged.chapter1.skippedForVeteran = Boolean(merged.chapter1.skippedForVeteran);
+  }
+
   // Reconcile disjoint warehouseMaterials + bag slots
   reconcileLegacyWarehouse(merged, hadExplicitWarehouse);
-  return { state: merged, repairedFields };
+  return { state: merged, repairedFields, unrecoverableConflict };
 }
 
 export function getWorldLoadNotice() {
@@ -466,9 +737,16 @@ export function clearWorldLoadNotice() {
   loadNotice = null;
 }
 
+export function onWorldSaveError(cb) {
+  saveErrorListeners.add(cb);
+  return () => saveErrorListeners.delete(cb);
+}
+
 export function loadWorldState() {
   loadNotice = null;
   persistBlockedReason = null;
+  lastSaveFailed = false;
+  lastSaveError = null;
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       storageOk = false;
@@ -479,20 +757,34 @@ export function loadWorldState() {
     }
     const raw = window.localStorage.getItem(WORLD_STORAGE_KEY);
     storageOk = true;
-    if (!raw) {
+    // C01: STRICTLY distinguish missing key (`raw === null`) from empty string `""` or whitespace `" "`!
+    if (raw === null) {
       persistBlockedReason = null;
+      state = createDefaultWorldState();
+      return state;
+    }
+    if (raw.trim() === '') {
+      persistBlockedReason = 'corrupted_json';
+      loadNotice = '检测到空白存档键，已原样保留原档并进入临时内存试玩（本次进度不会保存）';
       state = createDefaultWorldState();
       return state;
     }
     const parsed = JSON.parse(raw);
     if (!isPlainObj(parsed) || parsed.version !== SCHEMA_VERSION) {
-      // S1: Incompatible version or non-object -> keep original raw string verbatim in localStorage and run temporary in-memory session!
+      // S1/C01: Incompatible version or non-object -> keep original raw string verbatim in localStorage and run temporary in-memory session!
       persistBlockedReason = 'incompatible_version';
       loadNotice = '检测到异常版本存档，已原样保留原档并进入临时内存试玩（本次进度不会保存）';
       state = createDefaultWorldState();
       return state;
     }
-    const { state: clean, repairedFields } = sanitizeWorldState(parsed);
+    const { state: clean, repairedFields, unrecoverableConflict } = sanitizeWorldState(parsed);
+    if (unrecoverableConflict) {
+      // C02: Unrecoverable receipt/ledger/item conflict -> preserve original raw save verbatim & run safe temporary memory session!
+      persistBlockedReason = 'unrecoverable_conflict';
+      loadNotice = '检测到旧档关键凭据与缺失字段冲突，为避免重复领钱或复制物品已保留原档并以临时内存试玩（本次进度不会保存）';
+      state = createDefaultWorldState();
+      return state;
+    }
     state = clean;
     persistBlockedReason = null;
     if (repairedFields.length > 0) {
@@ -526,7 +818,7 @@ export function loadWorldState() {
 }
 
 export function saveWorldState() {
-  // S1: Never overwrite or delete an incompatible/corrupted original save during temporary in-memory play!
+  // S1/C01: Never overwrite or delete an incompatible/corrupted/empty/conflicting original save during temporary in-memory play!
   if (persistBlockedReason !== null) {
     return false;
   }
@@ -534,13 +826,22 @@ export function saveWorldState() {
     if (typeof window === 'undefined' || !window.localStorage) {
       storageOk = false;
       persistBlockedReason = 'storage_unavailable';
+      lastSaveFailed = true;
+      lastSaveError = 'StorageUnavailable';
       return false;
     }
     window.localStorage.setItem(WORLD_STORAGE_KEY, JSON.stringify(state));
     storageOk = true;
+    lastSaveFailed = false;
+    lastSaveError = null;
     return true;
-  } catch {
+  } catch (err) {
     storageOk = false;
+    lastSaveFailed = true;
+    lastSaveError = err?.name || 'WriteError';
+    saveErrorListeners.forEach((cb) => {
+      try { cb(lastSaveError, err); } catch {}
+    });
     return false;
   }
 }
@@ -564,6 +865,8 @@ export function getWorldPersistenceStatus() {
     tempSession,
     reason: persistBlockedReason,
     canSave: storageOk && !tempSession,
+    lastSaveFailed,
+    lastSaveError,
   };
 }
 
@@ -578,6 +881,8 @@ export function mutateWorld(fn, persist = true) {
 export function resetWorldOnly() {
   state = createDefaultWorldState();
   persistBlockedReason = null;
+  lastSaveFailed = false;
+  lastSaveError = null;
   loadNotice = null;
   try {
     if (typeof window !== 'undefined' && window.localStorage) {

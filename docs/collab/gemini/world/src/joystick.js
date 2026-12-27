@@ -13,6 +13,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
     vx: 0,
     vy: 0,
     paused: false,
+    gestureSeq: 0,
   };
   const keys = Object.create(null);
 
@@ -64,6 +65,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
     try { canvasEl.setPointerCapture(e.pointerId); } catch {}
     state.active = true;
     state.pointerId = e.pointerId;
+    state.gestureSeq += 1;
     state.ox = e.clientX;
     state.oy = e.clientY;
     applyDrag(e.clientX, e.clientY);
@@ -92,6 +94,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
     e.preventDefault();
     state.active = true;
     state.touchId = t.identifier;
+    state.gestureSeq += 1;
     state.ox = t.clientX;
     state.oy = t.clientY;
     applyDrag(t.clientX, t.clientY);
@@ -128,6 +131,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
     if (state.paused) return;
     const k = e.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+      if (!keys[k]) state.gestureSeq += 1;
       keys[k] = true;
     } else if (k === 'e' || k === ' ') {
       hooks.onInteractKey?.();
@@ -200,6 +204,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
     setPaused,
     resetInput,
     isActive: () => state.active,
+    getGestureSeq: () => state.gestureSeq,
     destroy,
   };
 }

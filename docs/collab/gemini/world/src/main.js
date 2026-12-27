@@ -10,6 +10,7 @@ import {
   subscribeWorld,
   isWorldStorageOk,
   getWorldPersistenceStatus,
+  onWorldSaveError,
   verifyCashInvariant,
   WORLD_STORAGE_KEY,
 } from './state.js';
@@ -67,6 +68,11 @@ function showToast(msg, durationMs = 2200) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, durationMs);
 }
+
+// C01: Always surface localStorage write failures (e.g., QuotaExceededError) so players know progress is unsaved!
+onWorldSaveError(() => {
+  showToast('⚠️ 本地存档写入失败（空间不足或存储受限），本次进度尚未保存！', 4200);
+});
 
 const engine = new WorldEngine({ noEnemies, onToast: showToast });
 const renderer = new WorldRenderer(cv, engine);
@@ -291,13 +297,17 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
   setModalOpen(true);
   const s = getWorldState();
   const ps = getWorldPersistenceStatus();
-  const saveStatusText = ps.canSave
-    ? '已启用本地保存'
-    : ps.reason === 'incompatible_version'
-      ? '原档版本异常已保留 · 临时内存试玩（本次进度不会保存）'
-      : ps.reason === 'corrupted_json'
-        ? '原档文本损坏已保留 · 临时内存试玩（本次进度不会保存）'
-        : '存储受限 · 纯内存试玩（本次进度不会保存）';
+  const saveStatusText = ps.lastSaveFailed
+    ? `写入失败（${ps.lastSaveError || 'StorageError'}）· 尚未保存`
+    : ps.canSave
+      ? '已启用本地保存'
+      : ps.reason === 'incompatible_version'
+        ? '原档版本异常已保留 · 临时内存试玩（本次进度不会保存）'
+        : ps.reason === 'corrupted_json'
+          ? '原档空白或损坏已保留 · 临时内存试玩（本次进度不会保存）'
+          : ps.reason === 'unrecoverable_conflict'
+            ? '旧档凭据冲突已保留 · 临时内存试玩（本次进度不会保存）'
+            : '存储受限 · 纯内存试玩（本次进度不会保存）';
   mountSimpleInfoSheet(overlayLayer, {
     title: '设置与进度（试玩数据）',
     bodyHTML: `存储键：<code>${WORLD_STORAGE_KEY}</code>（<span id="settings-save-status">${saveStatusText}</span>）<br>余额校验：${verifyCashInvariant().ok ? '✅ 账实一致' : '⚠️ 异常'}（${s.gold} 金）`,
@@ -362,13 +372,17 @@ function frame(now) {
 
   const vec = modalOpen ? { x: 0, y: 0 } : joystick.getVector();
   const moving = Math.hypot(vec.x, vec.y) > 0.05;
-  engine.step(dt, vec);
+  engine.step(dt, vec, joystick.getGestureSeq());
   renderer.render(moving);
   syncProximityUI();
   syncHudUI();
 
   rafId = requestAnimationFrame(frame);
 }
+
+window.addEventListener('pagehide', () => {
+  engine.flushPendingSave();
+});
 
 openLicenseIfNeeded();
 syncHudUI();
@@ -451,6 +465,15 @@ window.__WORLD_TEST__ = {
       tempSession: getWorldPersistenceStatus().tempSession,
       persistReason: getWorldPersistenceStatus().reason,
       canSave: getWorldPersistenceStatus().canSave,
+      lastSaveFailed: getWorldPersistenceStatus().lastSaveFailed,
+      lastSaveError: getWorldPersistenceStatus().lastSaveError,
+      bootWeaponSnapshot: engine.bootWeaponSnapshot ? { ...engine.bootWeaponSnapshot } : null,
+      worldRuntime: {
+        spawns: JSON.parse(JSON.stringify(s.worldRuntime?.spawns || {})),
+        pendingDrops: JSON.parse(JSON.stringify(s.worldRuntime?.pendingDrops || [])),
+        claimedDropCount: (s.worldRuntime?.claimedDropIds || []).length,
+      },
+      chapter1: JSON.parse(JSON.stringify(s.chapter1 || {})),
       modalOpen,
     };
   },

@@ -35,8 +35,10 @@ export function mountLicenseOverlay(layerEl, hooks = {}) {
           const detail = ps.reason === 'incompatible_version'
             ? '检测到异常版本原档，已原样保留，本次为临时内存试玩（进度不会保存）。'
             : ps.reason === 'corrupted_json'
-              ? '检测到损坏原档文本，已原样保留，本次为临时内存试玩（进度不会保存）。'
-              : '浏览器禁用了本地存储，本次为纯内存试玩（进度不会保存）。';
+              ? '检测到空白或损坏原档文本，已原样保留，本次为临时内存试玩（进度不会保存）。'
+              : ps.reason === 'unrecoverable_conflict'
+                ? '检测到旧档凭据与缺失字段冲突，已原样保留原档，本次为临时内存试玩（进度不会保存）。'
+                : '浏览器禁用了本地存储，本次为纯内存试玩（进度不会保存）。';
           return `<div id="wlic-temp-notice" style="margin:0 0 7px;padding:6px 8px;border-radius:7px;background:#fff1d6;border:1.5px solid #c67c22;color:#6c360b;font-size:11.5px;line-height:1.35">⚠️ ${detail}</div>`;
         })()}
         <div class="gender-grid" role="group" aria-label="选择掌柜外观">

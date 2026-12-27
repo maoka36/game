@@ -140,6 +140,8 @@ export class WorldEngine {
     this.saveAccum = 0;
     this.motionDirty = false;
     this.doorCooldown = 0; // Prevents immediate bounce-back after crossing a door (W03)
+    this.doorGestureSeq = -1; // C04/C09: Distinguish held doorway-exit finger from a brand-new input gesture!
+    this.lastGestureSeq = 0;
     this.smithDrawn = false; // W12: Draw / Sheathe stance toggle
     this.onToast = opts.onToast || null;
     this.combatFx = { slashT: 0, slashX: 0, slashY: 0, sparks: [] };
@@ -157,6 +159,144 @@ export class WorldEngine {
     this.passingCaravan = { x: 550, y: 2480, dir: -1 };
     this.nearby = null; // Currently focused proximity interactable
     this.syncEquippedStats();
+    // C03: Restore persisted spawn cooldowns & unclaimed wild drops BEFORE first simulation step!
+    this.restoreWorldRuntime(s, { restoreDrops: true });
+    // C04: Capture exact pre-step durability right after load/sync, prior to any frame-0 combat swing!
+    this.bootWeaponSnapshot = this.captureWeaponDurabilitySnapshot(s);
+  }
+
+  captureWeaponDurabilitySnapshot(s = getWorldState()) {
+    const L = this.sim?.leader;
+    const eqId = s?.smith?.equippedWeaponId || null;
+    const eq = eqId ? s.items?.[eqId] : null;
+    return {
+      itemId: eqId,
+      itemDurability: typeof eq?.currentDurability === 'number' ? eq.currentDurability : null,
+      wdur: L && Number.isFinite(L.wdur) ? Number(L.wdur.toFixed(2)) : null,
+      wmax: L && Number.isFinite(L.wmax) ? Number(L.wmax.toFixed(2)) : null,
+    };
+  }
+
+  /**
+   * C03: Restores active enemy respawn cooldowns (by stable spawnId against wall-clock respawnAtMs)
+   * and still-unclaimed wild ground drops (by unique dropId) so reloading or re-entering areas
+   * NEVER resets cooldown to full or 0 and NEVER duplicates claimed loot!
+   */
+  restoreWorldRuntime(s = getWorldState(), { restoreDrops = false } = {}) {
+    if (!s?.worldRuntime) return;
+    const spawns = s.worldRuntime.spawns || {};
+    const now = Date.now();
+    let expiredAny = false;
+    for (const e of this.sim.ents) {
+      const rec = spawns[e.spawnId];
+      if (!rec || typeof rec.respawnAtMs !== 'number') continue;
+      const remSec = (rec.respawnAtMs - now) / 1000;
+      if (remSec > 0.05) {
+        e.dead = true;
+        e.hp = 0;
+        e.respawnT = Math.min(e.def.respawn, remSec);
+      } else {
+        delete spawns[e.spawnId];
+        expiredAny = true;
+      }
+    }
+    if (restoreDrops && Array.isArray(s.worldRuntime.pendingDrops)) {
+      const claimed = new Set(s.worldRuntime.claimedDropIds || []);
+      for (const pd of s.worldRuntime.pendingDrops) {
+        if (!pd?.dropId || claimed.has(pd.dropId)) continue;
+        if (this.sim.drops.some((d) => d.__dropId === pd.dropId)) continue;
+        this.sim.drops.push({
+          uid: this.sim.uid++,
+          __dropId: pd.dropId,
+          x: pd.x,
+          y: pd.y,
+          vx: 0,
+          vy: 0,
+          age: Math.max(0.25, Number(pd.age) || 0.25),
+          gold: Number(pd.gold) || 0,
+          item: pd.item ? JSON.parse(JSON.stringify(pd.item)) : null,
+        });
+      }
+    }
+    if (expiredAny) {
+      saveWorldState();
+    }
+  }
+
+  /**
+   * C03: Synchronizes live enemy death/respawn transitions and unclaimed wild drops into `state.worldRuntime`
+   * strictly on state transitions (ZERO per-frame writes while idle or counting down!).
+   */
+  syncWorldRuntimeFromSim(s = getWorldState(), { persist = true } = {}) {
+    if (!s?.worldRuntime) return false;
+    const wr = s.worldRuntime;
+    if (!wr.spawns) wr.spawns = {};
+    if (!Array.isArray(wr.pendingDrops)) wr.pendingDrops = [];
+    if (!Array.isArray(wr.claimedDropIds)) wr.claimedDropIds = [];
+    const now = Date.now();
+    let dirty = false;
+
+    // 1) Track spawn alive <-> dead transitions ONLY (no per-frame countdown writes!)
+    for (const e of this.sim.ents) {
+      if (e.dead) {
+        if (!wr.spawns[e.spawnId]) {
+          const remMs = Math.max(250, Math.round(Math.max(0.25, e.respawnT || e.def.respawn) * 1000));
+          wr.spawns[e.spawnId] = { respawnAtMs: now + remMs };
+          dirty = true;
+        }
+      } else if (wr.spawns[e.spawnId]) {
+        delete wr.spawns[e.spawnId];
+        dirty = true;
+      }
+    }
+
+    // 2) Assign unique dropIds to newly spawned wild drops and track pickup removal
+    const liveIds = new Set();
+    for (const d of this.sim.drops) {
+      if (!d.__dropId) {
+        d.__dropId = `wd-${wr.dropSeq++}`;
+        wr.pendingDrops.push({
+          dropId: d.__dropId,
+          x: Number(d.x.toFixed(1)),
+          y: Number(d.y.toFixed(1)),
+          age: Number(d.age.toFixed(2)),
+          gold: Number(d.gold) || 0,
+          item: d.item ? JSON.parse(JSON.stringify(d.item)) : null,
+        });
+        dirty = true;
+      }
+      liveIds.add(d.__dropId);
+    }
+
+    // Any previously pending drop no longer in `this.sim.drops` was picked up or expired -> mark claimed & remove!
+    if (wr.pendingDrops.length > 0) {
+      const nextPending = [];
+      for (const pd of wr.pendingDrops) {
+        if (liveIds.has(pd.dropId)) {
+          nextPending.push(pd);
+        } else {
+          if (!wr.claimedDropIds.includes(pd.dropId)) {
+            wr.claimedDropIds.push(pd.dropId);
+            if (wr.claimedDropIds.length > 64) wr.claimedDropIds.shift();
+          }
+          dirty = true;
+        }
+      }
+      if (nextPending.length !== wr.pendingDrops.length) {
+        wr.pendingDrops = nextPending;
+      }
+    }
+
+    if (dirty && persist) saveWorldState();
+    return dirty;
+  }
+
+  /** C01/C04: Flush only genuine pending motion state on pagehide/unload (never writes during idle or temp sessions!). */
+  flushPendingSave() {
+    if (!this.motionDirty) return false;
+    this.motionDirty = false;
+    this.saveAccum = 0;
+    return saveWorldState();
   }
 
   get area() {
@@ -252,16 +392,18 @@ export class WorldEngine {
   }
 
   /** Transition cleanly between areas without losing overworld coords or bouncing back (W03, W05, W09, W28). */
-  enterArea(targetArea, spawnX, spawnY) {
+  enterArea(targetArea, spawnX, spawnY, gestureSeq = this.lastGestureSeq) {
     this.sim.moveX = 0;
     this.sim.moveY = 0;
     this.saveAccum = 0;
     this.motionDirty = false;
     this.doorCooldown = 0.55;
+    this.doorGestureSeq = gestureSeq;
 
     mutateWorld((s) => {
       if (s.location.area === 'overworld') {
         this.syncWeaponDurabilityFromSim(s, { persist: false });
+        this.syncWorldRuntimeFromSim(s, { persist: false });
         s.location.overworldPos = { x: Math.round(this.sim.leader.x), y: Math.round(this.sim.leader.y) };
       }
       s.location.area = targetArea;
@@ -270,6 +412,7 @@ export class WorldEngine {
         const ty = spawnY ?? s.location.overworldPos.y ?? 3430;
         this.sim.syncSquad(tx, ty, false);
         this.syncEquippedStats(); // R13/W02: Immediately re-apply smith identity & equipped weapon after syncSquad!
+        this.restoreWorldRuntime(s, { restoreDrops: false }); // C03: Preserve continuous spawn cooldowns across interiors!
         if (typeof s.smith.hp === 'number' && s.smith.hp > 0 && this.sim.leader) {
           this.sim.leader.hp = Math.min(this.sim.leader.maxHp, s.smith.hp);
         }
@@ -290,16 +433,17 @@ export class WorldEngine {
     });
   }
 
-  step(dt, joyVec) {
+  step(dt, joyVec, gestureSeq = this.lastGestureSeq) {
     this.time += dt;
+    this.lastGestureSeq = gestureSeq;
     this.doorCooldown = Math.max(0, this.doorCooldown - dt);
     const s = getWorldState();
     const area = s.location.area;
 
     if (area === 'overworld') {
-      this.stepOverworld(dt, joyVec, s);
+      this.stepOverworld(dt, joyVec, s, gestureSeq);
     } else {
-      this.stepInterior(dt, joyVec, s, area);
+      this.stepInterior(dt, joyVec, s, area, gestureSeq);
     }
 
     // Update Bran walking out inside shop -> leaves through door to Dawn Capital square (W10)
@@ -358,7 +502,7 @@ export class WorldEngine {
     }
   }
 
-  stepInterior(dt, joyVec, s, area) {
+  stepInterior(dt, joyVec, s, area, gestureSeq = this.lastGestureSeq) {
     const speed = 175;
     const len = Math.hypot(joyVec.x, joyVec.y);
     if (len > 0.04) {
@@ -377,7 +521,7 @@ export class WorldEngine {
     if (room && this.doorCooldown <= 0 && len > 0.2 && joyVec.y > 0.3) {
       const ep = room.exitPoint;
       if (Math.hypot(s.location.x - ep.x, s.location.y - ep.y) < ep.radius) {
-        this.enterArea(ep.targetArea, ep.targetX, ep.targetY);
+        this.enterArea(ep.targetArea, ep.targetX, ep.targetY, gestureSeq);
       }
     }
   }
@@ -385,15 +529,18 @@ export class WorldEngine {
   /**
    * R05: Drains real `WorldSim` wild loot (gold, materials, wild gear/swords) & defeat retreats
    * directly into `gemini_world_v1` single source of truth (ledger + bag/groundDrops + items registry)!
+   * Returns true if any cash/bag/defeat mutation already persisted state.
    */
   syncWildSimOutputs(s) {
     const L = this.sim.leader;
+    let persisted = false;
     // 1) Sync wild combat gold pickups into unified cash ledger!
     if (this.forge.s.gold > this.lastSimGold) {
       const delta = Math.round(this.forge.s.gold - this.lastSimGold);
       this.lastSimGold = this.forge.s.gold;
       if (delta > 0) {
         recordCash(delta, 'wild_loot', '荒野讨伐拾取金币', null);
+        persisted = true;
       }
     }
 
@@ -464,6 +611,7 @@ export class WorldEngine {
             }
           }
         });
+        persisted = true;
       }
     }
 
@@ -479,6 +627,7 @@ export class WorldEngine {
             st.location.overworldPos = { x: st.location.x, y: st.location.y };
             st.smith.hp = Math.round(this.sim.leader.hp);
           });
+          persisted = true;
           this.onToast?.('荒野力竭撤回据点！佩剑与安全格物品完好无损');
         }
       }
@@ -488,14 +637,16 @@ export class WorldEngine {
     if (L) {
       s.smith.hp = Math.round(L.hp);
     }
+    return persisted;
   }
 
-  stepOverworld(dt, joyVec, s) {
-    // Drive the REAL WorldSim with the joystick vector (brief 0.22s settle right after crossing a doorway
-    // so held exit drags do not lurch the player 40px past the threshold before the thumb releases!)
-    const transitionSettle = this.doorCooldown > 0.33;
-    this.sim.moveX = transitionSettle ? 0 : joyVec.x;
-    this.sim.moveY = transitionSettle ? 0 : joyVec.y;
+  stepOverworld(dt, joyVec, s, gestureSeq = this.lastGestureSeq) {
+    // Drive the REAL WorldSim with the joystick vector.
+    // C04/C09: Suppress ONLY the old held doorway-exit gesture during the 0.22s settle window;
+    // a brand-new finger/key gesture (`gestureSeq !== this.doorGestureSeq`) moves immediately on frame 0!
+    const heldDoorGesture = this.doorCooldown > 0.33 && gestureSeq === this.doorGestureSeq;
+    this.sim.moveX = heldDoorGesture ? 0 : joyVec.x;
+    this.sim.moveY = heldDoorGesture ? 0 : joyVec.y;
     // Keep roaming wild mobs just outside the West Bridge cart story encounter while the bridge wolf fight is active
     if (this.cartEvent.active) {
       for (const e of this.sim.ents) {
@@ -509,7 +660,11 @@ export class WorldEngine {
     }
     this.sim.step(dt);
     this.syncWeaponDurabilityFromSim(s);
-    this.syncWildSimOutputs(s);
+    const runtimeDirty = this.syncWorldRuntimeFromSim(s, { persist: false });
+    const lootPersisted = this.syncWildSimOutputs(s);
+    if (runtimeDirty && !lootPersisted) {
+      saveWorldState();
+    }
 
     const L = this.sim.leader;
     s.location.x = Math.round(L.x);
