@@ -360,11 +360,27 @@ export class WorldRenderer {
       });
     }
 
-    // Live West Bridge Grain Cart + Axle Rope + Wolf (W05, W19, W21)
+    // Live West Bridge Grain Cart + Axle Rope + Encounter Wolves + Post-Clear Caravan (W05, W19, W21, W24)
     drawables.push({
       y: s.westCart.cartY,
       fn: () => this.drawWestBridgeCartWorld(ctx, s),
     });
+
+    for (const w of this.engine.cartEvent.wolves || []) {
+      if (w.hp <= 0) continue;
+      drawables.push({
+        y: w.y,
+        fn: () => this.drawBridgeWolf(ctx, w),
+      });
+    }
+
+    if (s.westCart.cleared) {
+      const pc = this.engine.passingCaravan;
+      drawables.push({
+        y: pc.y,
+        fn: () => this.drawPassingCaravan(ctx, pc.x, pc.y, s.caravan.tripCount),
+      });
+    }
 
     // WorldSim enemies (when active)
     for (const e of sim.ents) {
@@ -776,6 +792,55 @@ export class WorldRenderer {
       0,
       30.5
     );
+    ctx.restore();
+  }
+
+  drawBridgeWolf(ctx, w) {
+    ctx.save();
+    ctx.translate(w.x, w.y);
+    ctx.fillStyle = 'rgba(20, 12, 8, 0.34)';
+    ctx.beginPath(); ctx.ellipse(0, 4, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.scale(w.facing || 1, 1);
+    ctx.fillStyle = '#5a636e';
+    ctx.strokeStyle = '#21252b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-16, -18, 28, 16, 7);
+    ctx.fill(); ctx.stroke();
+    // Wolf head & ears
+    ctx.beginPath();
+    ctx.arc(14, -15, 8.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(9, -22); ctx.lineTo(13, -30); ctx.lineTo(17, -21); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // Glowing amber eye
+    ctx.fillStyle = '#ffcf48';
+    ctx.beginPath(); ctx.arc(17, -16, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // HP bar
+    const pct = Math.max(0, w.hp / Math.max(1, w.maxHp));
+    ctx.fillStyle = 'rgba(20, 12, 10, 0.8)';
+    ctx.fillRect(w.x - 18, w.y - 35, 36, 5);
+    ctx.fillStyle = '#d9483b';
+    ctx.fillRect(w.x - 17, w.y - 34, Math.round(34 * pct), 3);
+  }
+
+  drawPassingCaravan(ctx, x, y, tripCount) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(20, 12, 8, 0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 5, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e5cfa9';
+    ctx.strokeStyle = '#382114';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(-24, -26, 48, 22, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1d6960';
+    ctx.fillRect(-22, -13, 44, 5);
+    ctx.fillStyle = 'rgba(24, 14, 10, 0.8)';
+    ctx.beginPath(); ctx.roundRect(-34, 10, 68, 15, 4); ctx.fill();
+    ctx.fillStyle = '#a8f2c2';
+    ctx.font = '700 9.5px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`商队·第${tripCount}趟`, 0, 20.5);
     ctx.restore();
   }
 

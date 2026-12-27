@@ -5,7 +5,9 @@
 import { Forge, newSave } from '../../../../../src/sim/state.ts';
 import { WorldSim } from '../../../../../src/sim/world.ts';
 import { WORLD, OUTPOSTS } from '../../../../../src/sim/data.ts';
-import { getWorldState, mutateWorld, saveWorldState } from './state.js';
+import { getWorldState, mutateWorld, recordCash, saveWorldState } from './state.js';
+import { HANDLE_LABELS } from '../../data/preview.js';
+import { sfx } from '../../audio/sfx.js';
 import { INTERIORS, clampInteriorPos } from './interiors.js';
 
 // Exterior doorway & world landmark anchors (matched directly to src/ui/anime.ts & world-routes.json!)
@@ -51,17 +53,19 @@ export class WorldEngine {
     this.saveAccum = 0;
     this.doorCooldown = 0; // Prevents immediate bounce-back after crossing a door (W03)
     this.smithDrawn = false; // W12: Draw / Sheathe stance toggle
+    this.onToast = opts.onToast || null;
     this.combatFx = { slashT: 0, slashX: 0, slashY: 0, sparks: [] };
     this.cartEvent = {
-      wolfHp: 60,
-      wolfMaxHp: 60,
-      wolfX: 590,
-      wolfY: 2265,
-      wolfActive: false,
+      active: false,
+      escortCandidate: null, // 'lea' | 'bran' | 'smith'
+      wolves: [], // Live bridge encounter wolves [{ id, x, y, hp, maxHp, atkCd, facing }]
+      wolvesCleared: false,
       wheelAngle: 0,
-      escortAction: 'idle', // 'idle' | 'fighting' | 'drawn' | 'slashing' | 'movingCart'
-      slashT: 0,
+      smithAtkCd: 0,
+      escortAtkCd: 0,
+      retreatCount: 0,
     };
+    this.passingCaravan = { x: 550, y: 2480, dir: -1 };
     this.nearby = null; // Currently focused proximity interactable
     this.syncEquippedStats();
   }
@@ -234,26 +238,11 @@ export class WorldEngine {
       s.apprentice.activeOrder.startedOutOfTown = true;
     }
 
-    // Advance West Bridge Cart smoothly across the stone bridge ONLY AFTER rope is cut (W21)!
-    if (s.westCart.ropeCut && !s.westCart.cleared) {
-      this.cartEvent.wheelAngle += 3.8 * dt;
-      s.westCart.cartY -= 72 * dt; // Northward across West Bridge (2315 -> 2020 towards Riverbend Inn)
-      if (s.westCart.cartY <= 2030) {
-        s.westCart.cartY = 2030;
-        s.westCart.cleared = true;
-        if (!visited.includes('westBridge')) visited.push('westBridge');
-        if (!visited.includes('riverInn')) visited.push('riverInn');
-        if (s.lea.state === 'atBridge' && s.westCart.escortActual === 'lea') {
-          s.lea.state = 'atShopRepair';
-          s.lea.x = 320;
-          s.lea.y = 166;
-        }
-        saveWorldState();
-      }
-    }
+    // Advance West Bridge Event: live wolf combat, autonomous escort, blade-contact rope cut, wheel rolling & post-clear caravan (W19–W24)
+    this.stepWestBridgeEvent(dt, s);
 
     // Update Bran following position when accompanying player (W12)
-    if (s.bran.following) {
+    if (s.bran.following && !(this.cartEvent.active && this.cartEvent.escortCandidate === 'bran')) {
       const tx = L.x - L.facing * 40;
       const ty = L.y + 28;
       const d = Math.hypot(tx - s.bran.x, ty - s.bran.y);
@@ -261,6 +250,258 @@ export class WorldEngine {
         const step = Math.min(d, 225 * dt);
         s.bran.x += ((tx - s.bran.x) / d) * step;
         s.bran.y += ((ty - s.bran.y) / d) * step;
+      }
+    }
+  }
+
+  /** Determines which escorts are physically standing at West Bridge right now (W20, W22). */
+  getPresentEscorts(s = getWorldState()) {
+    const leaPresent = Boolean(
+      s.lea.deliveredItemId &&
+      (s.lea.state === 'atBridge' ||
+        (s.lea.state === 'walkingToBridge' && Math.hypot(s.lea.x - s.westCart.cartX, s.lea.y - s.westCart.cartY) < 280))
+    );
+    const branPresent = Boolean(
+      s.bran.following ||
+      s.bran.state === 'atBridge' ||
+      (s.bran.state === 'atSquare' && Math.hypot(s.bran.x - s.westCart.cartX, s.bran.y - s.westCart.cartY) < 220)
+    );
+    return { leaPresent, branPresent };
+  }
+
+  /** Starts live overworld wolf battle at West Bridge without locking camera or joystick (W21). */
+  startWestBridgeEncounter(preferredRole = 'smith') {
+    const s = getWorldState();
+    if (s.westCart.cleared || s.westCart.ropeCut) return;
+    const { leaPresent, branPresent } = this.getPresentEscorts(s);
+    let chosen = preferredRole;
+    if (chosen === 'lea' && !leaPresent) chosen = branPresent ? 'bran' : 'smith';
+    if (chosen === 'bran' && !branPresent) chosen = leaPresent ? 'lea' : 'smith';
+
+    if (chosen === 'lea' && s.lea.state === 'walkingToBridge') {
+      s.lea.state = 'atBridge';
+      s.lea.followingPlayer = false;
+      s.lea.x = s.westCart.cartX - 38;
+      s.lea.y = s.westCart.cartY + 6;
+    }
+
+    this.smithDrawn = true;
+    this.cartEvent.active = true;
+    this.cartEvent.escortCandidate = chosen;
+    this.cartEvent.wolvesCleared = false;
+    this.cartEvent.smithAtkCd = 0.12;
+    this.cartEvent.escortAtkCd = 0.25;
+    this.cartEvent.wolves = [
+      { id: 'bridge-wolf-1', x: s.westCart.cartX - 68, y: s.westCart.cartY - 56, hp: 95, maxHp: 95, atkCd: 0.9, facing: 1 },
+      { id: 'bridge-wolf-2', x: s.westCart.cartX + 68, y: s.westCart.cartY - 52, hp: 95, maxHp: 95, atkCd: 1.15, facing: -1 },
+    ];
+  }
+
+  /** Performs blade-contact rope cut -> snaps rope -> triggers wheel spin & bridge crossing (W21, W22). */
+  cutCartRope(escortRole) {
+    const s = getWorldState();
+    if (s.westCart.ropeCut || s.westCart.cleared) return;
+    const role = escortRole || this.cartEvent.escortCandidate || 'smith';
+    const weaponId = role === 'lea'
+      ? s.lea.deliveredItemId
+      : role === 'bran'
+        ? (s.bran.assignedWeaponId || 'bran-default')
+        : (s.smith.equippedWeaponId || 'smith-default');
+
+    this.spawnSlashSparks(s.westCart.cartX - 28, s.westCart.cartY + 4, 22);
+    sfx.hammer(0.75);
+
+    mutateWorld((st) => {
+      st.westCart.escortActual = role;
+      st.westCart.escortWeaponId = weaponId;
+      st.westCart.ropeCut = true;
+    });
+    this.cartEvent.active = false;
+    this.cartEvent.wolves = [];
+  }
+
+  /** Finalizes cart reaching north bank / Riverbend Inn once (idempotent bounty + strict Lea repair gate W22–W24). */
+  completeWestCartClear(s) {
+    const role = s.westCart.escortActual || 'smith';
+    const wId = s.westCart.escortWeaponId;
+    const item = wId && s.items[wId] ? s.items[wId] : null;
+    const escortName = role === 'lea' ? '莉雅' : role === 'bran' ? '布兰' : s.smith.name;
+    const weaponLabel = item ? item.label : (role === 'bran' ? '修好的旧重剑（默认）' : '随身短刃');
+    const makerMark = item ? item.makerMark : (role === 'bran' ? '旧铺修补' : `${s.smith.name}·${s.smith.makerMark}`);
+    const handleTxt = item ? (HANDLE_LABELS[item.handle] || item.handle) : '木柄';
+
+    const rewardEntry = recordCash(
+      45,
+      'west_bridge_clear',
+      `西桥第${s.westCart.tripNo}车麦首通赏金（护车：${escortName}）`,
+      `west-bridge-trip-${s.westCart.tripNo}`
+    );
+
+    mutateWorld((st) => {
+      st.westCart.cartY = 2030;
+      st.westCart.cleared = true;
+      if (rewardEntry) st.westCart.firstRewardLedgerId = rewardEntry.id;
+      st.westCart.tradeRecord = {
+        tripNo: st.westCart.tripNo,
+        escortActual: role,
+        escortName,
+        escortWeaponId: wId,
+        weaponLabel,
+        handle: handleTxt,
+        weight: item ? item.weight : (role === 'bran' ? 16 : 12),
+        makerMark,
+        rewardGold: 45,
+        restockValuationBefore: 92,
+        restockValuationAfter: 84,
+      };
+      if (!st.map.visited.includes('westBridge')) st.map.visited.push('westBridge');
+      if (!st.map.visited.includes('riverInn')) st.map.visited.push('riverInn');
+
+      // STRICT W23 & Round-1 #04 GATE: ONLY Lea clearing with her delivered original sword triggers shop guard repair!
+      if (role === 'lea' && st.lea.deliveredItemId && wId === st.lea.deliveredItemId) {
+        st.lea.state = 'atShopRepair';
+        st.lea.x = 314;
+        st.lea.y = 174;
+      }
+    });
+    sfx.bell();
+    this.onToast?.(`第${s.westCart.tripNo}车麦已顺利抵达河湾商驿！（实际护车：${escortName}，+45 金）`);
+  }
+
+  /** Simulates live wolf combat, autonomous escort actions, defeat retreat, rope-cut roll & post-clear caravan (W19–W24). */
+  stepWestBridgeEvent(dt, s) {
+    const L = this.sim.leader;
+
+    // Post-clear: gentle caravan wagon rolling along cleared West Bridge road (W24, W42)
+    if (s.westCart.cleared) {
+      this.cartEvent.wheelAngle += 2.1 * dt;
+      this.passingCaravan.y += this.passingCaravan.dir * 52 * dt;
+      if (this.passingCaravan.y < 2050) this.passingCaravan.dir = 1;
+      if (this.passingCaravan.y > 2560) this.passingCaravan.dir = -1;
+      this.passingCaravan.x = this.passingCaravan.y > 2340
+        ? 550 + ((this.passingCaravan.y - 2340) / 220) * 170
+        : 550;
+      return;
+    }
+
+    // After rope cut: wheels turn and cart physically rolls north across West Stone Bridge! (W21, W24)
+    if (s.westCart.ropeCut) {
+      this.cartEvent.wheelAngle += 4.5 * dt;
+      s.westCart.cartY -= 110 * dt;
+      if (s.westCart.cartY <= 2030) {
+        this.completeWestCartClear(s);
+      }
+      return;
+    }
+
+    if (!this.cartEvent.active) return;
+
+    // W24: Player can leave mid-event freely without camera lock; encounter pauses safely until return!
+    if (Math.hypot(L.x - s.westCart.cartX, L.y - s.westCart.cartY) > 290) {
+      this.cartEvent.active = false;
+      this.cartEvent.wolves = [];
+      if (s.lea.state === 'atBridge') {
+        s.lea.x = 502;
+        s.lea.y = 2320;
+      }
+      this.onToast?.('已暂离西桥战场，粮车仍在桥南等待返场');
+      return;
+    }
+
+    const liveWolves = this.cartEvent.wolves.filter((w) => w.hp > 0);
+    this.cartEvent.smithAtkCd = Math.max(0, this.cartEvent.smithAtkCd - dt);
+    this.cartEvent.escortAtkCd = Math.max(0, this.cartEvent.escortAtkCd - dt);
+
+    // Move live wolves & handle enemy bites + defeat retreat (W21, W24)
+    for (const w of liveWolves) {
+      const dx = L.x - w.x;
+      const dy = L.y - w.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 26) {
+        w.x += (dx / d) * 64 * dt;
+        w.y += (dy / d) * 64 * dt;
+        w.facing = dx >= 0 ? 1 : -1;
+      }
+      w.atkCd -= dt;
+      if (d <= 44 && w.atkCd <= 0) {
+        w.atkCd = 1.1;
+        const dmg = Math.max(12, Math.round(L.maxHp * 0.08));
+        L.hp = Math.max(0, L.hp - dmg);
+        this.sim.floats.push({ x: L.x, y: L.y - 44, text: `-${dmg}`, color: '#ff7060', life: 0.7, big: false });
+        if (L.hp <= 0) {
+          // W24: Defeat retreat back to Dawn Capital Square safely; cart remains at bridge for return!
+          L.hp = L.maxHp;
+          this.cartEvent.active = false;
+          this.cartEvent.wolves = [];
+          this.cartEvent.retreatCount += 1;
+          this.sim.syncSquad(1100, 3350, false);
+          s.location.x = 1100;
+          s.location.y = 3350;
+          s.location.overworldPos = { x: 1100, y: 3350 };
+          saveWorldState();
+          this.onToast?.('不敌狼群，暂退回晨曦王都休整！西桥粮车仍在原地等候');
+          return;
+        }
+      }
+    }
+
+    // Player proximity auto-combat with equipped sword feedback (W21, W41)
+    if (liveWolves.length > 0 && this.cartEvent.smithAtkCd <= 0) {
+      const nearest = liveWolves.reduce((a, b) => (Math.hypot(a.x - L.x, a.y - L.y) < Math.hypot(b.x - L.x, b.y - L.y) ? a : b));
+      if (Math.hypot(nearest.x - L.x, nearest.y - L.y) <= 84) {
+        const eq = s.items[s.smith.equippedWeaponId];
+        const dmg = eq && eq.weight >= 15 ? 26 : 19;
+        nearest.hp = Math.max(0, nearest.hp - dmg);
+        this.cartEvent.smithAtkCd = eq && eq.handle === 'leather' ? 0.48 : 0.6;
+        L.swingT = 0.25;
+        this.spawnSlashSparks(nearest.x, nearest.y - 10, eq && eq.weight >= 15 ? 16 : 10);
+        this.sim.floats.push({ x: nearest.x, y: nearest.y - 34, text: `-${dmg}`, color: eq && eq.weight >= 15 ? '#ffd468' : '#fff2c2', life: 0.7, big: eq && eq.weight >= 15 });
+        sfx.hammer(0.55);
+      }
+    }
+
+    // Autonomous escort (Lea or Bran) moves independently toward wolves, then toward axle rope! (W21)
+    const role = this.cartEvent.escortCandidate;
+    if (role === 'lea' || role === 'bran') {
+      const actor = role === 'lea' ? s.lea : s.bran;
+      if (liveWolves.length > 0) {
+        const target = liveWolves[0];
+        const dx = target.x - actor.x;
+        const dy = target.y - actor.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 38) {
+          actor.x += (dx / d) * 105 * dt;
+          actor.y += (dy / d) * 105 * dt;
+        } else if (this.cartEvent.escortAtkCd <= 0) {
+          const escortDmg = role === 'bran' ? 18 : 16;
+          target.hp = Math.max(0, target.hp - escortDmg);
+          this.cartEvent.escortAtkCd = 0.72;
+          this.spawnSlashSparks(target.x, target.y - 10, 10);
+          this.sim.floats.push({ x: target.x, y: target.y - 32, text: `${role === 'bran' ? '布兰' : '莉雅'} -${escortDmg}`, color: '#9cf5d6', life: 0.7, big: false });
+        }
+      } else {
+        // Wolves driven off -> autonomous escort moves to axle rope and slashes it on blade contact!
+        this.cartEvent.wolvesCleared = true;
+        const ax = s.westCart.cartX - 28;
+        const ay = s.westCart.cartY + 6;
+        const dx = ax - actor.x;
+        const dy = ay - actor.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 18) {
+          actor.x += (dx / d) * 115 * dt;
+          actor.y += (dy / d) * 115 * dt;
+        } else {
+          this.cutCartRope(role);
+          this.onToast?.(`${role === 'lea' ? '莉雅' : '布兰'}一剑斩断车轴粗绳！车轮转动，第 1 车麦正驶过西桥！`);
+        }
+      }
+    } else if (liveWolves.length === 0) {
+      this.cartEvent.wolvesCleared = true;
+      this.cartEvent.wolves = [];
+      // If smith fought solo, allow walking right up to the snagged axle to slash rope automatically or via cart prompt!
+      if (Math.hypot(L.x - (s.westCart.cartX - 24), L.y - (s.westCart.cartY + 6)) < 58) {
+        this.cutCartRope('smith');
+        this.onToast?.('你挥剑斩断车轴粗绳！车轮转动，第 1 车麦开始越过西桥！');
       }
     }
   }
@@ -339,9 +580,20 @@ export class WorldEngine {
     const candidates = Object.entries(OVERWORLD_ANCHORS).map(([key, anc]) => ({
       ...anc,
       id: key,
+      label: key === 'westCart' && s.westCart.cleared ? `查看第${s.westCart.tripNo}车商路记录` : anc.label,
       x: key === 'westCart' ? s.westCart.cartX : anc.x,
       y: key === 'westCart' ? s.westCart.cartY : anc.y,
     }));
+    if (s.westCart.cleared) {
+      candidates.push({
+        id: 'westCartSouthRuts',
+        x: 550,
+        y: 2315,
+        radius: 76,
+        label: `西桥车辙 · 查看第${s.westCart.tripNo}车商路记录`,
+        action: 'interact-cart',
+      });
+    }
 
     // Dynamic overworld NPC interactions: Bran (atSquare/atBridge/following) & Lea (walkingToBridge/atBridge)
     if (s.bran.state === 'atSquare' || s.bran.state === 'atBridge' || s.bran.following) {
@@ -381,7 +633,8 @@ export class WorldEngine {
       const d = Math.hypot(dx, dy);
       if (d > c.radius) continue;
       const facingBonus = (dx * L.facing >= -8) ? -8 : 8;
-      const score = d + facingBonus;
+      const priorityBonus = (c.id === 'westCart' && d < 66) ? -22 : 0;
+      const score = d + facingBonus + priorityBonus;
       if (score < bestScore) {
         best = c;
         bestScore = score;

@@ -17,6 +17,7 @@ import { mountLicenseOverlay, mountSimpleInfoSheet } from './overlays.js';
 import { mountBranOverlay, mountNoraOverlay, mountGrevenOverlay, mountLeaWorldOverlay } from './npc-overlays.js';
 import { mountWorldForgeOverlay } from './forge-overlay.js';
 import { mountCounterOverlay } from './counter-overlay.js';
+import { mountWestBridgeOverlay } from './west-bridge-overlay.js';
 import { evaluateFeatherOrder } from './pricing.js';
 import { sfx } from '../../audio/sfx.js';
 
@@ -48,7 +49,7 @@ function showToast(msg) {
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
 }
 
-const engine = new WorldEngine({ noEnemies });
+const engine = new WorldEngine({ noEnemies, onToast: showToast });
 const renderer = new WorldRenderer(cv, engine);
 renderer.resize();
 window.addEventListener('resize', () => renderer.resize());
@@ -143,14 +144,7 @@ function handleInteract(target) {
     return;
   }
   if (target.action === 'interact-cart') {
-    mutateWorld((st) => { st.westCart.discovered = true; });
-    mountSimpleInfoSheet(overlayLayer, {
-      title: `西桥古道 · 第 ${s.westCart.tripNo} 车麦`,
-      bodyHTML: s.westCart.cleared
-        ? '第一车麦已顺利越过西桥驶往河湾商驿，路面留下车辙。你可以自由过桥、折返王都或绕去风车溪村。'
-        : '一辆挂着白羽旗的麦车停在西桥南岸，粗绳死死卡住了车轴！普通人可直接步行过桥，或绕去风车村、回铺锻剑后再来护车。',
-      onClose: closeOverlay,
-    });
+    mountWestBridgeOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
     return;
   }
 
@@ -323,6 +317,14 @@ window.__WORLD_TEST__ = {
       cashCheck: verifyCashInvariant(),
       visited: [...s.map.visited],
       westCart: { ...s.westCart },
+      cartEvent: {
+        active: engine.cartEvent.active,
+        wolvesAlive: engine.cartEvent.wolves.filter((w) => w.hp > 0).length,
+        wolvesCleared: engine.cartEvent.wolvesCleared,
+        escortCandidate: engine.cartEvent.escortCandidate,
+        retreatCount: engine.cartEvent.retreatCount,
+      },
+      ledger: [...s.ledger],
       items: JSON.parse(JSON.stringify(s.items)),
       receipts: [...s.receipts],
       materials: { ...s.materials },
