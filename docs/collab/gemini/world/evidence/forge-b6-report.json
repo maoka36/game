@@ -1,0 +1,75 @@
+{
+  "executedAt": "2026-12-27T07:05:38.532Z",
+  "platform": {
+    "os": "darwin 24.5.0 (arm64)",
+    "node": "v24.22.3",
+    "browser": "Chrome Headless CDP (Input.dispatchTouchEvent)",
+    "realPhoneTested": false,
+    "bilibiliToyTested": false
+  },
+  "f31f32ClaudeHooks": {
+    "version": "1.0",
+    "cssVar": "#f0d8a8",
+    "hasSwallow": true,
+    "results": [
+      {
+        "type": "orderAccept",
+        "existed": true,
+        "nonBlocking": true,
+        "skippedCleanly": true
+      },
+      {
+        "type": "firstDiscovery",
+        "existed": true,
+        "nonBlocking": true,
+        "skippedCleanly": true
+      },
+      {
+        "type": "chapterSignoff",
+        "existed": true,
+        "nonBlocking": true,
+        "skippedCleanly": true
+      }
+    ]
+  },
+  "f33Viewports": [
+    {
+      "viewport": "320x568",
+      "overflowX": false,
+      "dockInside": true,
+      "nbTouchable": true,
+      "hasNaN": false,
+      "recovered": true
+    },
+    {
+      "viewport": "375x667",
+      "overflowX": false,
+      "dockInside": true,
+      "nbTouchable": true,
+      "hasNaN": false,
+      "recovered": true
+    },
+    {
+      "viewport": "390x844",
+      "overflowX": false,
+      "dockInside": true,
+      "nbTouchable": true,
+      "hasNaN": false,
+      "recovered": true
+    },
+    {
+      "viewport": "844x390",
+      "overflowX": false,
+      "dockInside": true,
+      "nbTouchable": true,
+      "hasNaN": false,
+      "recovered": true
+    }
+  ],
+  "f34ResilienceAndMigration": {
+    "legacyR2Migrated": true,
+    "midForgeDraftReload": true,
+    "corruptedFallback": true,
+    "otherKeysUntouched": true
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "executedAt": "2026-12-27T07:05:53.040Z",
+  "envLabel": "darwin 24.5.0 (arm64) · Node v24.22.3",
+  "passed": 6,
+  "failed": 0,
+  "summary": [
+    {
+      "id": "Forge-B1-F01-F06",
+      "label": "Beginner Anvil, Foldable Kraft Slip, 10-Slot Composer, Heavy MinWeight & 4 Destinations",
+      "pass": true,
+      "ms": 16674,
+      "exitCode": 0
+    },
+    {
+      "id": "Forge-B2-F07-F12",
+      "label": "Light/Armor Silhouettes, Tap vs Hold, Quench/Hone, Single-Source Crit & Seeded Sparring Diff",
+      "pass": true,
+      "ms": 12841,
+      "exitCode": 0
+    },
+    {
+      "id": "Forge-B3-F13-F18",
+      "label": "12 Mats/11 Samples/8 Alloys, Legacy Retro Grant, 3 Craftable Alloys & 3 White Feather Solutions",
+      "pass": true,
+      "ms": 8316,
+      "exitCode": 0
+    },
+    {
+      "id": "Forge-B4-F19-F24",
+      "label": "Independent Discovery, 2 Principled 燕返 Solutions, Glow-OFF Silhouette, Preset Naming & 3-Wielder Trial",
+      "pass": true,
+      "ms": 16412,
+      "exitCode": 0
+    },
+    {
+      "id": "Forge-B5-F25-F30",
+      "label": "Zero Affection Numbers, Sparring Trial, Small Guild Arc, Deferrable Armor Unlock, 5-Way Ledger & Pinned Goal",
+      "pass": true,
+      "ms": 34335,
+      "exitCode": 0
+    },
+    {
+      "id": "Forge-B6-F31-F34",
+      "label": "Claude Art Hooks, 3 Skippable Presentations, 4 Viewports Touch Audit & Legacy R2 Save Migration",
+      "pass": true,
+      "ms": 14554,
+      "exitCode": 0
+    }
+  ]
+}
