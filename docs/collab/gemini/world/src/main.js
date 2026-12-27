@@ -9,6 +9,7 @@ import {
   saveWorldState,
   subscribeWorld,
   isWorldStorageOk,
+  getWorldPersistenceStatus,
   verifyCashInvariant,
   WORLD_STORAGE_KEY,
 } from './state.js';
@@ -59,12 +60,12 @@ const overlayLayer = document.getElementById('overlay-layer');
 const toastEl = document.getElementById('toast');
 
 let toastTimer = null;
-function showToast(msg) {
+function showToast(msg, durationMs = 2200) {
   if (!msg) return;
   toastEl.textContent = msg;
   toastEl.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, durationMs);
 }
 
 const engine = new WorldEngine({ noEnemies, onToast: showToast });
@@ -289,9 +290,17 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
   sfx.tap();
   setModalOpen(true);
   const s = getWorldState();
+  const ps = getWorldPersistenceStatus();
+  const saveStatusText = ps.canSave
+    ? '已启用本地保存'
+    : ps.reason === 'incompatible_version'
+      ? '原档版本异常已保留 · 临时内存试玩（本次进度不会保存）'
+      : ps.reason === 'corrupted_json'
+        ? '原档文本损坏已保留 · 临时内存试玩（本次进度不会保存）'
+        : '存储受限 · 纯内存试玩（本次进度不会保存）';
   mountSimpleInfoSheet(overlayLayer, {
     title: '设置与进度（试玩数据）',
-    bodyHTML: `存储键：<code>${WORLD_STORAGE_KEY}</code>（${isWorldStorageOk() ? '已启用本地保存' : '存储受限·纯内存试玩'}）<br>余额校验：${verifyCashInvariant().ok ? '✅ 账实一致' : '⚠️ 异常'}（${s.gold} 金）`,
+    bodyHTML: `存储键：<code>${WORLD_STORAGE_KEY}</code>（<span id="settings-save-status">${saveStatusText}</span>）<br>余额校验：${verifyCashInvariant().ok ? '✅ 账实一致' : '⚠️ 异常'}（${s.gold} 金）`,
     actions: [
       {
         label: s.settings.reduceFlash ? '减弱闪光：开' : '减弱闪光：关',
@@ -365,7 +374,7 @@ openLicenseIfNeeded();
 syncHudUI();
 const bootNotice = getWorldLoadNotice();
 if (bootNotice) {
-  showToast(bootNotice);
+  showToast(bootNotice, getWorldPersistenceStatus().tempSession ? 4500 : 2600);
   clearWorldLoadNotice();
 }
 rafId = requestAnimationFrame(frame);
@@ -437,6 +446,9 @@ window.__WORLD_TEST__ = {
       bridgeCombatLog: [...(engine.cartEvent.combatLog || [])],
       renderedWeapons: [...(renderer.lastRenderedWeapons || [])],
       storageOk: isWorldStorageOk(),
+      tempSession: getWorldPersistenceStatus().tempSession,
+      persistReason: getWorldPersistenceStatus().reason,
+      canSave: getWorldPersistenceStatus().canSave,
       modalOpen,
     };
   },

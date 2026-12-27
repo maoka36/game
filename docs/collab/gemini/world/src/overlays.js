@@ -4,7 +4,7 @@
 
 import { CANDIDATE_NAMES } from '../../data/lore.js';
 import { renderSmithPortraitSVG } from '../../art/characters.js';
-import { getWorldState, mutateWorld } from './state.js';
+import { getWorldState, mutateWorld, getWorldPersistenceStatus } from './state.js';
 import { sfx } from '../../audio/sfx.js';
 
 export function mountLicenseOverlay(layerEl, hooks = {}) {
@@ -29,6 +29,16 @@ export function mountLicenseOverlay(layerEl, hooks = {}) {
         <p style="font-size:12px;color:#5a371e;margin:0 0 6px">
           挑选你的掌柜外观与署名，盖章后即可在铁匠铺内自由走动、推摇杆出门探索整个北境世界。
         </p>
+        ${(() => {
+          const ps = getWorldPersistenceStatus();
+          if (!ps.tempSession) return '';
+          const detail = ps.reason === 'incompatible_version'
+            ? '检测到异常版本原档，已原样保留，本次为临时内存试玩（进度不会保存）。'
+            : ps.reason === 'corrupted_json'
+              ? '检测到损坏原档文本，已原样保留，本次为临时内存试玩（进度不会保存）。'
+              : '浏览器禁用了本地存储，本次为纯内存试玩（进度不会保存）。';
+          return `<div id="wlic-temp-notice" style="margin:0 0 7px;padding:6px 8px;border-radius:7px;background:#fff1d6;border:1.5px solid #c67c22;color:#6c360b;font-size:11.5px;line-height:1.35">⚠️ ${detail}</div>`;
+        })()}
         <div class="gender-grid" role="group" aria-label="选择掌柜外观">
           <button type="button" class="gcard ${g === 0 ? 'on' : ''}" data-g="0" aria-pressed="${g === 0 ? 'true' : 'false'}">
             ${renderSmithPortraitSVG(0)}

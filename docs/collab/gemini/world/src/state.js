@@ -271,6 +271,7 @@ export function createDefaultWorldState() {
 
 let state = createDefaultWorldState();
 let storageOk = true;
+let persistBlockedReason = null; // null | 'incompatible_version' | 'corrupted_json' | 'storage_unavailable'
 let loadNotice = null;
 const listeners = new Set();
 
@@ -368,8 +369,26 @@ export function sanitizeWorldState(parsed) {
       if (!isPlainObj(it) || typeof it.owner !== 'string') {
         delete merged.items[id];
         repairedFields.push(`items.${id}`);
-      } else if (!it.itemId) {
-        it.itemId = id;
+      } else {
+        if (!it.itemId) it.itemId = id;
+        if (it.maxDurability !== undefined) {
+          if (typeof it.maxDurability === 'number' && Number.isFinite(it.maxDurability) && it.maxDurability > 0) {
+            it.maxDurability = Number(it.maxDurability.toFixed(2));
+          } else {
+            delete it.maxDurability;
+            repairedFields.push(`items.${id}.maxDurability`);
+          }
+        }
+        if (it.currentDurability !== undefined) {
+          if (typeof it.currentDurability === 'number' && Number.isFinite(it.currentDurability)) {
+            let dur = Math.max(0, Number(it.currentDurability.toFixed(2)));
+            if (typeof it.maxDurability === 'number') dur = Math.min(it.maxDurability, dur);
+            it.currentDurability = dur;
+          } else {
+            delete it.currentDurability;
+            repairedFields.push(`items.${id}.currentDurability`);
+          }
+        }
       }
     }
   }
@@ -449,27 +468,33 @@ export function clearWorldLoadNotice() {
 
 export function loadWorldState() {
   loadNotice = null;
+  persistBlockedReason = null;
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       storageOk = false;
+      persistBlockedReason = 'storage_unavailable';
+      loadNotice = '当前环境不支持本地存储，已切换为临时内存试玩（本次进度不会保存）';
       state = createDefaultWorldState();
       return state;
     }
     const raw = window.localStorage.getItem(WORLD_STORAGE_KEY);
     storageOk = true;
     if (!raw) {
+      persistBlockedReason = null;
       state = createDefaultWorldState();
       return state;
     }
     const parsed = JSON.parse(raw);
     if (!isPlainObj(parsed) || parsed.version !== SCHEMA_VERSION) {
-      // Incompatible version or non-object -> safe fallback WITHOUT silently overwriting raw storage! (W43, R10)
-      loadNotice = '检测到存档版本不兼容或结构不可恢复，已安全开启临时新进度（未改动其他存档键）';
+      // S1: Incompatible version or non-object -> keep original raw string verbatim in localStorage and run temporary in-memory session!
+      persistBlockedReason = 'incompatible_version';
+      loadNotice = '检测到异常版本存档，已原样保留原档并进入临时内存试玩（本次进度不会保存）';
       state = createDefaultWorldState();
       return state;
     }
     const { state: clean, repairedFields } = sanitizeWorldState(parsed);
     state = clean;
+    persistBlockedReason = null;
     if (repairedFields.length > 0) {
       loadNotice = `存档部分受损字段（${repairedFields.slice(0, 3).join('、')}）已安全修复，其余进度与作品已尽量保留`;
     }
@@ -484,14 +509,16 @@ export function loadWorldState() {
     }
     return state;
   } catch {
-    // Handles both invalid JSON (corrupted data) and SecurityError (blocked storage)!
+    // Handles both invalid JSON (corrupted data -> preserve original raw string in memory-only temp session!) and SecurityError (blocked storage)!
     try {
       window.localStorage.getItem(WORLD_STORAGE_KEY);
       storageOk = true;
-      loadNotice = '检测到损坏的存档文本，已安全启用新进度（未清空其他存档键）';
+      persistBlockedReason = 'corrupted_json';
+      loadNotice = '检测到损坏的存档文本，已原样保留原档并进入临时内存试玩（本次进度不会保存）';
     } catch {
       storageOk = false;
-      loadNotice = '浏览器禁用了本地存储，已切换为纯内存试玩模式';
+      persistBlockedReason = 'storage_unavailable';
+      loadNotice = '浏览器禁用了本地存储，已切换为纯内存试玩模式（本次进度不会保存）';
     }
     state = createDefaultWorldState();
     return state;
@@ -499,9 +526,14 @@ export function loadWorldState() {
 }
 
 export function saveWorldState() {
+  // S1: Never overwrite or delete an incompatible/corrupted original save during temporary in-memory play!
+  if (persistBlockedReason !== null) {
+    return false;
+  }
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       storageOk = false;
+      persistBlockedReason = 'storage_unavailable';
       return false;
     }
     window.localStorage.setItem(WORLD_STORAGE_KEY, JSON.stringify(state));
@@ -521,6 +553,20 @@ export function isWorldStorageOk() {
   return storageOk;
 }
 
+export function isTempMemorySession() {
+  return persistBlockedReason !== null;
+}
+
+export function getWorldPersistenceStatus() {
+  const tempSession = persistBlockedReason !== null;
+  return {
+    storageOk,
+    tempSession,
+    reason: persistBlockedReason,
+    canSave: storageOk && !tempSession,
+  };
+}
+
 export function mutateWorld(fn, persist = true) {
   fn(state);
   syncMaterialsView(state);
@@ -531,12 +577,19 @@ export function mutateWorld(fn, persist = true) {
 
 export function resetWorldOnly() {
   state = createDefaultWorldState();
+  persistBlockedReason = null;
+  loadNotice = null;
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       window.localStorage.removeItem(WORLD_STORAGE_KEY);
+      storageOk = true;
+    } else {
+      storageOk = false;
+      persistBlockedReason = 'storage_unavailable';
     }
   } catch {
     storageOk = false;
+    persistBlockedReason = 'storage_unavailable';
   }
   listeners.forEach((cb) => cb(state));
   return state;
