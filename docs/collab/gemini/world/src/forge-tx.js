@@ -10,6 +10,7 @@ import { getWorldState, mutateWorld, recordCash } from './state.js';
 import { consumeMaterialUnifiedMut, syncMaterialsView } from './inventory.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
 import { checkForgeMaterialAvailability, checkHiddenPatternDiscovery } from './forge-rules.js';
+import { learnedRecipe } from './recipe-book.js';
 import { getOrderSpecById } from './forge-data.js';
 
 /**
@@ -145,10 +146,8 @@ export function commitForgedSword({
       honeScore: technique.honeScore || 0,
     };
 
-    if (metrics.counts.iron === 10 && !st.notebook.known.includes('basic_iron_sword')) st.notebook.known.push('basic_iron_sword');
-    if (metrics.counts.steel === 2 && metrics.counts.iron === 8 && !st.notebook.known.includes('standard_steel_sword')) st.notebook.known.push('standard_steel_sword');
-    if (metrics.counts.steel === 6 && metrics.counts.iron === 4 && !st.notebook.known.includes('heavy_steel_sword')) st.notebook.known.push('heavy_steel_sword');
-    if (metrics.isPureGold && !st.notebook.known.includes('pure_gold_sword')) st.notebook.known.push('pure_gold_sword');
+    const recipeId = learnedRecipe(metrics.counts);
+    if (recipeId && !st.notebook.known.includes(recipeId)) st.notebook.known.push(recipeId);
 
     if (isFirstDiscovery && discovered) {
       st.forge.discoveredPatterns.push({

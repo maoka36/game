@@ -4,6 +4,19 @@
 import { MATERIALS_TABLE, CHARACTER_COMFORT, ALLOY_RESEARCH_TABLE } from './forge-data.js';
 import { evaluateFeatherOrder } from './pricing.js';
 
+// Derive alloy fractions from a whole batch. Display fields in the table are
+// rounded unit values. Rounding each slot would create or lose value.
+const billetMaterials = { ...MATERIALS_TABLE };
+for (const recipe of ALLOY_RESEARCH_TABLE) {
+  if (!recipe.craftable) continue;
+  const material = { ...MATERIALS_TABLE[recipe.id] };
+  for (const key of ['weight', 'sharpness', 'toughness', 'unitCost']) {
+    const batch = Object.entries(recipe.inputs).reduce((sum, [id, n]) => sum + MATERIALS_TABLE[id][key] * n, 0);
+    material[key] = batch / recipe.outputQty;
+  }
+  billetMaterials[recipe.id] = material;
+}
+
 /**
  * Pure 10-slot billet stat calculator (F03, F04, F13, F17).
  * Computes exact total weight, sharpness, toughness, pure steel count, alloy steel-equivalent,
@@ -21,7 +34,7 @@ export function computeBilletMetrics(slots) {
   const traits = new Set();
 
   for (const id of safeSlots) {
-    const m = MATERIALS_TABLE[id];
+    const m = billetMaterials[id];
     if (!m) continue;
     counts[id] = (counts[id] || 0) + 1;
     weight += m.weight;

@@ -4,11 +4,10 @@
 import { getWorldState, mutateWorld } from './state.js';
 import {
   MATERIALS_TABLE,
-  BASE_12_MATERIAL_IDS,
   TEN_SLOT_SAMPLES,
-  ALLOY_RESEARCH_TABLE,
   CHARACTER_COMFORT,
 } from './forge-data.js';
+import { describeRecipe, discoveredMaterials } from './recipe-book.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { renderWeaponUnifiedSVG } from './art-theme.js';
@@ -50,7 +49,8 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
     const knownSet = new Set(s.notebook.known || []);
     const recSet = new Set(s.notebook.recommended || []);
     const expSet = new Set(s.notebook.experimenting || []);
-    const knownRecipes = TEN_SLOT_SAMPLES.filter((r) => knownSet.has(r.id));
+    const knownRecipes = TEN_SLOT_SAMPLES.filter(r => knownSet.has(r.id)).map(r => describeRecipe(r, s.materials));
+    const learned = discoveredMaterials(s);
     const recommendedRecipes = TEN_SLOT_SAMPLES.filter((r) => recSet.has(r.id));
 
     layerEl.hidden = false;
@@ -103,8 +103,13 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
               <b>① 已会配方（${knownRecipes.length}）</b>
               ${knownRecipes.map((r) => `
                 <div style="padding:5px 7px;border-radius:6px;background:#fff7e2;border:1px solid #b5844c;margin-top:4px">
-                  <b>${r.name}</b>（重${r.weight} · 锋${r.sharpness} · 韧${r.toughness}）<br>
-                  <small style="color:#5a371e">用料：${Object.entries(r.counts).map(([k, v]) => `${MATERIALS_TABLE[k]?.name || k}×${v}`).join('+')} ｜ 适用：${r.who}</small>
+                  <b>${r.name}</b>　重 ${r.weight} · 锋利度 ${r.sharpness} · 韧性 ${r.toughness}
+                  <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:6px 0">
+                    ${r.slots.map(id => `<i style="background:${MATERIALS_TABLE[id].color};height:13px;border:1px solid #583624;box-shadow:inset 0 2px #fff7,inset 0 -2px #3118"></i>`).join('')}
+                  </div>
+                  <div>${Object.entries(r.counts).map(([k,v]) => MATERIALS_TABLE[k].name+' × '+v).join(' ＋ ')}　料值 ${r.materialCost} 金</div>
+                  <div style="color:${r.missing.length ? '#884225' : '#185848'}">${r.missing.length ? '还缺 '+r.missing.map(m=>MATERIALS_TABLE[m.id].name+' × '+m.qty).join('、') : '材料已齐'} · ${r.who}</div>
+                  ${r.compositeBonus ? '<div>铁芯铜套 · 已计入韧性 +2，修费减四分之一</div>' : ''}
                 </div>
               `).join('')}
             </div>
@@ -199,28 +204,28 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
 
         ${tab === 'materials' ? `
           <div style="max-height:290px;overflow-y:auto;font-size:11px;line-height:1.45;margin-bottom:8px">
-            <b>① 12 种材料图谱（前 6 种本轮可获取，高阶仅备表）</b>
+            <b>见过的原料 · 每格用一份</b>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:5px 0 8px">
-              ${BASE_12_MATERIAL_IDS.map((id) => {
+              ${learned.materials.map((id) => {
                 const m = MATERIALS_TABLE[id];
                 const stock = s.materials[id] || 0;
                 return `
                   <div style="padding:4px 6px;border-radius:5px;background:${m.playable ? '#fff8e4' : 'rgba(56,33,21,0.06)'};border:1px solid ${m.playable ? '#b88a52' : 'rgba(90,54,28,0.2)'}">
                     <b>${m.name}</b> ${m.playable ? `(库 ${stock})` : '<small>(备表)</small>'}<br>
-                    <small>重${m.weight} 锋${m.sharpness} 韧${m.toughness} · ${m.unitCost}金</small>
+                    <small>重 ${m.weight} · 锋利度 ${m.sharpness} · 韧性 ${m.toughness}<br>料值 ${m.unitCost} 金</small>
                   </div>
                 `;
               }).join('')}
             </div>
 
-            <b>② 8 项合金研究页（3 条已通 · 星鸣钢留给剧情研究）</b>
-            ${ALLOY_RESEARCH_TABLE.map((a) => `
-              <div style="padding:4px 6px;border-bottom:1px dashed rgba(90,54,28,0.22)">
-                <b>${a.name}</b>（${a.ratioText}）— ${a.purpose} ${a.craftable ? `<b style="color:#166a62">[已可炼 · 库${s.materials[a.id] || 0}]</b>` : '<small>[研究项]</small>'}
+            ${learned.alloys.length ? '<b>合金配方</b>' : ''}
+            ${learned.alloys.map(a => `
+              <div style="padding:5px 6px;border-bottom:1px dashed #ac824e">
+                <b>${a.name}</b>　库存 ${s.materials[a.id] || 0}<br>${a.ratioText} · ${a.purpose}
               </div>
             `).join('')}
 
-            <b style="display:block;margin-top:7px">③ 原料来源记录（奖励 / 采购 / 采集 / 炼制）</b>
+            <b style="display:block;margin-top:7px">最近收到的原料</b>
             ${(s.materialSources || []).slice(-6).reverse().map((src) => `
               <div style="font-size:10.5px;color:#5a371e">• ${MATERIALS_TABLE[src.matId]?.name || src.matId} ×${src.qty}（${src.source} · ${src.detail}）</div>
             `).join('')}
