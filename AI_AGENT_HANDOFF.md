@@ -1278,3 +1278,16 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **工具**：Shell、Python（torch、diffusers、OpenCV、Pillow、fontTools）、Vite、Playwright Chromium、Git、claude.ai 私有页面。
 - **验证**：见 `ART_PROGRESS.md` 第四轮。未做真机测试，未跑主工程测试。
 - **待确认**：像素效果；铺开顺序；是否接受 AI 生成素材及平台标注要求。
+
+## Claude · 美术第五轮：精修动作、配料板皮肤、门外街角（2026-12-27，分支 `claude/art-direction`，起点 `f5ad416`）
+
+- **主创决定**：当前铁匠铺的精细像素风就是整个游戏的美术方向。动作要更流畅，莱恩、学徒的动作一般。学徒平时站着或待在别处，派了工作才在铁台打铁。先做高质量、能实际操作的 Demo，再扩大地图。
+- **人物动作**：改用分件骨架出帧（`tools/rig.py`、`tools/rigs.py`、`tools/pack.py`）。莱恩、艾拉正、背、侧各 12 帧；芬恩正、侧各 12 帧，抡锤 9 帧；布兰正、背、侧各 12 帧；莉雅侧、背各 12 帧。步幅由 52 改为 64，`motion.js` 与 `rig.py` 同步。新增停步收脚、转身过渡、缺方向回退侧面、起步与松手缓冲、脚跟落地扬灰、绕开别人脚下。
+- **新文件**：`pixel-actors.js`（人物绘制与走位）、`pixel-finn.js`（芬恩作息，只读 `state.apprentice.activeOrder`）、`pixel-street.js` + `street-scene.js` + `art/street.png`（街角）、`forge-skin.js/.css`（配料板皮肤）、`street/threshold.png`、`street/corner.png`、`tools/street.py`。
+- **改动**：`motion.js`、`pixel-shop.js`、`main.js`、`pixel-ui.css`；`forge-board.js` 只加调用皮肤的一行。布兰修剑后、莉雅交剑后都改为自己走到门口；掌柜走路会绕开别人。字体子集补「详」。演示加「换艾拉 / 换莱恩」按钮，默认带街角；Codex 的地表对齐模式保留在 `?street=1&guides=1`。
+- **没有动**：玩法、数值、存档结构、Gemini 目录、正式入口、`main`。
+- **请 Codex 看**：`docs/collab/claude/pixel/street/README.md` 末尾的场景数据和未接入项。街角替换了 `renderOverworld` 的画面和街面碰撞，引擎位置、门点、进店仍走原流程。
+- **素材**：本机 CPU 运行 FLUX.2 klein 4B 出底图，作业在 `tools/jobs/`，原图在 `tools/raw/`；其余由脚本拆件、摆姿势、限色、描边。没有外传项目内容。
+- **工具**：Shell、Python（torch、diffusers、OpenCV、Pillow）、Vite、Playwright Chromium、ffmpeg、Git、claude.ai 私有页面。
+- **验证**：见 `ART_PROGRESS.md` 第五轮。未做真机测试；主工程未改，未跑主工程测试。
+- **待确认**：动作是否够顺；街角效果；下一段先画河边还是公会；是否接受 AI 生成素材及平台标注要求。

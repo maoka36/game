@@ -1,5 +1,6 @@
 // Presentation adapter. Keep the actual buttons and their game handlers. No writes to the game state.
 import { MATERIALS_TABLE } from '@world/src/forge-data.js';
+import { dressForge, forgetSkin } from './forge-skin.js';
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -20,7 +21,7 @@ export function installForgeBoard(layer, getState) {
   // Both game versions rebuild the direct child on every edit. Observe only that boundary.
   function mount() {
     const host = layer.querySelector(':scope > [data-forge-mode="composer"]');
-    if (!host) { ui=fresh(); return; }
+    if (!host) { ui=fresh(); forgetSkin(); return; }
     if (host.classList.contains('forge-board')) return;
     const one = q => host.querySelector(q);
     const many = q => [...host.querySelectorAll(q)];
@@ -152,6 +153,7 @@ export function installForgeBoard(layer, getState) {
       raw.start.disabled=true;
     }
     go(ui.page,false);
+    dressForge(host,{ mats, locked, bad, order, calm:!!s.settings?.reduceFlash });
     area.addEventListener('scroll',()=>{if(host.isConnected)ui.scroll=area.scrollTop;});
   }
   const observer=new MutationObserver(mount);

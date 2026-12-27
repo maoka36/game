@@ -1,0 +1,31 @@
+/* 配料板的像素皮肤，盖在 forge-board.css 上面。不改布局尺寸，首屏高度不变。 */
+#world-app .forge-board { position:relative; background:
+  radial-gradient(120% 70% at 50% 0,#fff3cf66,transparent 70%),
+  repeating-linear-gradient(0deg,#b98a5012 0 2px,transparent 2px 6px,#fff6dc2e 6px 8px,transparent 8px 14px),
+  repeating-linear-gradient(90deg,#a873380d 0 2px,transparent 2px 22px),#f5dfb0; }
+.fb-corner {position:absolute;width:22px;height:22px;background:var(--fb-corner) 0 0/22px 22px;image-rendering:pixelated;pointer-events:none;z-index:2}
+.fb-corner.tl{left:0;top:0}.fb-corner.tr{right:0;top:0;transform:scaleX(-1)}.fb-corner.bl{left:0;bottom:0;transform:scaleY(-1)}.fb-corner.br{right:0;bottom:0;transform:scale(-1)}
+.fb-head {position:relative}
+.fb-seal {position:absolute;right:56px;top:50%;width:36px;height:36px;margin-top:-18px;image-rendering:pixelated;opacity:.16;filter:grayscale(1);transform:rotate(-9deg)}
+.fb-seal.on {opacity:1;filter:none}
+.fb-seal.stamp {animation:fb-stamp .34s steps(6) both}
+@keyframes fb-stamp {0%{transform:rotate(-24deg) scale(2.4);opacity:0}60%{transform:rotate(-6deg) scale(.86);opacity:1}100%{transform:rotate(-9deg) scale(1)}}
+.fb-blade.drawn {display:block;padding:0;position:relative;overflow:hidden;background:#1c1019;box-shadow:none;clip-path:var(--cut2)}
+.fb-blade.drawn>i,.fb-blade.drawn>span {display:none}
+.fb-blank {display:block;image-rendering:pixelated;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.fb-blade.drawn::after {content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 2px #3f2223,inset 0 0 0 4px #a0672f,inset 0 6px #f0be6a55;pointer-events:none}
+.fb-metal:before {width:34px;height:24px;background:var(--ingot) 0 0/34px 24px no-repeat;clip-path:none;box-shadow:none;image-rendering:pixelated}
+.fb-mat {padding:1px 0;border-bottom:2px dotted #c69a6388}
+.fb-mat:last-child {border-bottom:0}
+#world-app .fb-mat>b {color:#592919;background:#fff3cd;line-height:26px;box-shadow:inset 0 2px #b98a50,inset 0 -2px #fffbe8}
+.fb-tab {position:relative;box-shadow:inset 0 2px #f6dfae,inset 0 -3px #a46c44}
+.fb-tab[aria-pressed=true] {box-shadow:inset 0 2px #48a89f,inset 0 -4px #0d4849}
+.fb-tab[aria-pressed=true]::after {content:'';position:absolute;left:50%;bottom:4px;width:12px;height:2px;margin-left:-6px;background:#ffd878}
+.fb-stats {background:#e8c78d;box-shadow:inset 0 2px #f9e6bb;border-block-color:#a87440}
+/* 触摸反馈：按下去整块沉 2 像素，松手弹回 */
+.forge-board button:not(:disabled) {transition:transform 60ms steps(2)}
+.forge-board button:not(:disabled):active {transform:translateY(2px);filter:brightness(1.12)}
+#world-app .fb-line #wf-start {position:relative;text-shadow:none;background:linear-gradient(#ffd564 0 4px,#f5b13c 4px 80%,#dd8628 80%)}
+#world-app .fb-line #wf-start:not(:disabled)::before {content:'';position:absolute;inset:-2px;pointer-events:none;box-shadow:inset 0 0 0 2px #fff0b4;opacity:0;animation:fb-ready 1.8s steps(5) infinite}
+@keyframes fb-ready {0%,55%,100%{opacity:0}75%{opacity:.8}}
+@media (prefers-reduced-motion:reduce) {.fb-seal.stamp,#world-app .fb-line #wf-start::before {animation:none!important}}
