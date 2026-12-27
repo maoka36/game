@@ -1,5 +1,9 @@
 # 炉印与远征 · 本轮协作入口
 
+**Gemini 当前任务**　[启动提示词](codex/save-durability/START.md) · [补修 S1 与 S2](GEMINI_SAVE_DURABILITY.md) · [试玩包](codex/save-durability/README.md)
+
+当前分支 `gemini/save-durability` 从六批交回版本 `e301e74` 继续。主创已确定精细像素风，Claude 独立推进 Demo。下面保留上轮分工。
+
 两条工作线从已验收的游戏快照 `455f6a219867e6d5d0e34f91062645ccc7dbb1d3` 出发。仓库为 `maoka36/game`。请先确认自己在哪条分支，已有他人提交就先读差异，保留本地工作。若客户端限制写入特定前缀，从指定分支最新提交另开自己的可写分支，交回准确分支名和提交号，不要覆盖原分支。
 
 | 谁 | 本轮分支 | 打开该分支后先读 | 本轮产物 |

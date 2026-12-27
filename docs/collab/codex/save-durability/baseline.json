@@ -1,0 +1,38 @@
+[
+  {
+    "id": "S1",
+    "played": true,
+    "preserved": {
+      "boot": true,
+      "firstAction": false,
+      "reload": false
+    },
+    "pass": false
+  },
+  {
+    "id": "S2",
+    "pre": {
+      "area": "overworld",
+      "x": 960,
+      "y": 2860,
+      "id": "sw-shelf-pref",
+      "dur": 68
+    },
+    "worn": {
+      "area": "overworld",
+      "x": 960,
+      "y": 2860,
+      "id": "sw-shelf-pref",
+      "dur": 67
+    },
+    "saved": true,
+    "loaded": {
+      "area": "overworld",
+      "x": 960,
+      "y": 2860,
+      "id": "sw-shelf-pref",
+      "dur": 68
+    },
+    "pass": false
+  }
+]

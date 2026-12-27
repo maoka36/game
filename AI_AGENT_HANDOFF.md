@@ -1245,3 +1245,7 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
   5. **真实事件、三段式小公会与普通开敌双路线（R17–R20）**：西桥通车即刻写入个人经历与组织贡献并触发莉雅/布兰/米拉/诺拉/格雷文次日反应（全界面零好感数字）；拆实「铁炉互助会」三段成长（首批单 → Tier 1 真实 35 金订金预收/退还/余款抵扣续单 → Tier 2 开启格雷文/柜台可接可推辞的大公会合作试单 → Tier 3，与角色评级独立）；普通开敌下将 1 阶头领 `wolf_rider` 从西桥粮车旁顺移至西北林地 `(340,2560)` 消除交谈夹击，全流程跑通双路线普通开敌新档。
   6. **防竞态回归、四视口/性能采样与干净副本全测（R21–R24）**：消除空闲 0.6s 自动写档竞态（`check-batch3.mjs` 连跑 3/3 全绿）；修复 `375×667` 过场横幅遮挡关闭键与 `skipAnim` 残留；新增 `run-rework-all.mjs` 总入口，在独立干净工作树实测全通：**`npm test` 37/37**、**`npm run build` 0 错**、**`order-check.mjs` 43/43**、**`run-rework-all.mjs` 7/7（含开真敌）**、**`run-forge-all.mjs` 6/6**、**`run-all.mjs` 9/9（含首轮 8/8）**。
 - **未测边界与留待定案项**：全部触控与切后台校验基于 macOS 桌面无头 Chromium CDP 模拟（已区分模拟失焦/visibilitychange 与实体系统切后台），**未在实体 iOS/Android 手机或 B 站 Toy 容器内测试**；断绳后败退奖励规则与试刀会 `680` 门槛保留现行实现供主创定案。
+
+## 2026-12-27 · Gemini 两项补修交接
+
+Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability。用 Git 独立工作树、Shell、Node、Vite、Python 与 Chromium 整理[补修单](docs/collab/GEMINI_SAVE_DURABILITY.md)、[启动提示词](docs/collab/codex/save-durability/START.md)和基线检查。同步主创已确认的精细像素方向，未查看 Claude 工作。原型实测不兼容存档盖章后被覆盖，佩剑 68→67→68。两个检查的失败是派工依据。另从摇杆大地图入口构建旧版对照 ZIP，解压后按 HTTP 子路径验证开店、背包和读档。环境不允许浏览器直开本地文件。此次只交接，未修改游戏实现、完成修复、合并或发布上线。

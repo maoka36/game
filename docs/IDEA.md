@@ -1,6 +1,6 @@
 # 炉印与远征 · 游戏创意档案
 
-> **本轮交接 · 2026-12-27**　[当前分工](collab/README.md)和[玩家旅程](collab/ROUND4_CONTEXT.md)优先。Gemini 修复已验出的玩法问题。Claude 与主创讨论视觉方向，旧概念仅供回顾。Codex 负责最终衔接。以下各轮保留当时的讨论背景。
+> **本轮交接 · 2026-12-27**　[当前分工](collab/README.md)和[玩家旅程](collab/ROUND4_CONTEXT.md)优先。Gemini 修复已验出的玩法问题。主创和 Claude 已确定精细像素风。Claude 制作 Demo，暂不验收。Gemini 本次只处理[不兼容存档与野外耐久](collab/GEMINI_SAVE_DURABILITY.md)。Codex 负责最终衔接。以下各轮保留当时的讨论背景。
 
 > **最新方向 · 2026-12-27**　[掌柜带队走世界](#world-brief)。用户选择铁匠本人冒险，逐步发展经营。当前交给 Gemini 的是[第二轮独立试玩](collab/GEMINI_WORLD.md)。
 
