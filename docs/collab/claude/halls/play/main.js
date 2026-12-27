@@ -9,14 +9,14 @@ import f0 from '../../royal/play/art/front0.png?inline'; import f1 from '../../r
 import back from '../../royal/play/art/back.png?inline'; import occ from '../../royal/play/art/occ.png?inline'; import scene from '../../royal/play/art/scene.json'; import folk from '../../royal/play/art/folk.png?inline'; import folkMeta from '../../royal/play/art/folk.json';
 import hall from './art/royal-hall.png?inline'; import hallOcc from './art/royal-hall-occ.png?inline'; import lamp from './art/lamp-backroom.png?inline'; import lampOcc from './art/lamp-backroom-occ.png?inline'; import cutMeta from './art/cut.json';
 import crew from './art/people.png?inline'; import crewMeta from './art/people.json'; import overlays from './art/overlays.png?inline'; import over from './art/overlays.json';
-import data from '../rooms.json'; import css from './halls.css?inline';
+import data from '../rooms.json'; import css from './halls.css?inline'; import fontCss from './font.css?inline';
 import { installPixelRooms } from './pixel-rooms.js'; import { installDoors } from './doors.js';
 import { onRoom, slideRoom } from './walk.js';
-document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
+document.head.append(Object.assign(document.createElement('style'), { textContent: css + '\n' + fontCss })); document.fonts.load('12px PX', '狮梅芙屋');
 const D = window.__DISTRICT__, app = document.getElementById('world-app'), layer = document.getElementById('overlay-layer'), query = new URLSearchParams(location.search);
 let tip; const pop = (text) => { tip?.remove(); tip = Object.assign(document.createElement('div'), { className: 'pc-note', textContent: text }); app.append(tip); setTimeout((e) => e.remove(), 2200, tip); };
 const core = { WorldRenderer, WorldEngine, INTERIORS, mutateWorld, getWorldState };
-const doors = installDoors(core, { district: D });
+const doors = installDoors(core, { district: D, front: f0, origin: scene.origin });
 const rooms = installPixelRooms(core, { rooms: data.rooms, base: { 'royal-hall': hall, 'lamp-backroom': lamp }, cut: { 'royal-hall': hallOcc, 'lamp-backroom': lampOcc }, cutMeta, crew, crewMeta, overlays, overMeta: over.states, cardMeta: over.cards, propMeta: over.props, front: [f0, f1, f2, f3, f4, f5], back, occ, scene, people, meta, folk, folkMeta }, { district: D, pop });
 // 按钮和键盘：屋里的互动自己接，其余照旧交给游戏
 const act = (e) => { const q = D.engine?.nearby; if (!layer.hidden || !q?.action?.startsWith('hall-')) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) rooms.use(D.engine, q); };

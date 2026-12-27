@@ -1,0 +1,7 @@
+{
+ "greven": {"h": 118, "frames": {"write0": "greven_a", "write1": "greven_a", "look": "greven_look", "press": "greven_press", "stow": "greven_stow"}},
+ "maeve": {"h": 107, "frames": {"pin0": "maeve_a", "pin1": "maeve_a", "greet": "maeve_greet", "sweep0": "maeve_greet", "sweep1": "maeve_sweep", "invite": "maeve_invite"}},
+ "trader": {"h": 107, "frames": {"": "trader"}},
+ "carrier": {"h": 132, "frames": {"": "carrier"}},
+ "cat": {"h": 26, "frames": {"": "cat"}}
+}

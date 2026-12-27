@@ -30,8 +30,9 @@ const hall = {
     { key: 'trader', at: H.p(112, 186), r: 26, label: '粮商', face: 1, say: ['我也排着呢。', '他翻一页，能翻半炷香。'] }, { key: 'carrier', at: H.p(118, 96), r: 26, label: '送矛的脚夫', face: 1, say: ['六支，一模一样。', '少一支都不收。'] }
   ],
   door: { outside: H.p(0, 4), through: H.p(0, 4), inside: H.p(0, 24) },
-  exit: { zone: H.poly([-50, -40], [50, -40], [50, -14], [-50, -14]), dir: [0, 1], face: 'down', path: [H.p(0, -58)], stretch: H.p(0, -150) },
+  exit: { zone: H.poly([-50, -40], [50, -40], [50, -14], [-50, -14]), dir: [0, 1], face: 'down', path: [H.p(0, -76)], stretch: H.p(0, -150) },
   lights: [[...H.p(-8, 96, 262), 92, '255,196,110', 0.2], [...H.p(0, 250, 60), 74, '255,206,130', 0.13], [...H.p(200, 34, 90), 60, '170,205,255', 0.13], [...H.p(200, 164, 90), 60, '170,205,255', 0.13], [...H.p(200, 306, 90), 56, '170,205,255', 0.13]],
+  flames: Array.from({ length: 8 }, (_, i) => H.p(-8 + 36 * Math.cos(i * Math.PI / 4), 96 + 36 * Math.sin(i * Math.PI / 4), 231)),
   overlays: { register: { default: 'plain', at: 'register', states: { plain: null, pencilled: 'register-pencilled' }, rule: '只有掌柜答复过格雷文、并且真的写进候补簿，正式版才切到 pencilled' } },
   replaceable: ['base', 'occluders', 'greven', 'trader', 'carrier', 'register'], anchors: { stool: H.p(-78, 214), forgeStamp: H.p(-28, 250, 48) }
 };
@@ -48,12 +49,13 @@ const lamp = {
     { key: 'table', ids: ['table2'], base: L.base(888, 972, 234) }, { key: 'chair', ids: ['chair'], base: L.base(884, 908, 204) }, { key: 'bench', ids: ['bench-work'], base: L.base(1038, 1074, 160) },
     { key: 'sacks', ids: ['sacks'], base: L.base(858, 918, 148) }, { key: 'stove', ids: ['kettle'], base: L.base(856, 888, 256) }, { key: 'front', ids: ['cutwall', 'door-post'], base: [...L.base(840, 940, 122), ...L.base(988, 1090, 122)] }
   ],
-  people: [{ key: 'maeve', at: L.p(930, 296), r: 26, label: '梅芙' }],
+  people: [{ key: 'maeve', at: L.p(930, 296), r: 26, label: '梅芙' }, { key: 'cat', at: L.p(888, 158), r: 8, lift: 40, label: '', face: 1, say: ['它睁开一只眼，又闭上了。'] }],
   door: { outside: L.p(964, 108), through: L.p(964, 124), inside: L.p(964, 160) },
-  exit: { zone: L.poly([940, 104], [988, 104], [988, 144], [940, 144]), dir: [0, 1], face: 'down', path: [L.p(964, 124), L.p(964, 104)], stretch: L.p(962, 20) },
+  exit: { zone: L.poly([940, 104], [988, 104], [988, 144], [940, 144]), dir: [0, 1], face: 'down', path: [L.p(964, 124), L.p(964, 96)], stretch: L.p(962, 20) },
   lights: [[...L.p(882, 304, 26), 70, '255,140,50', 0.3], [...L.p(960, 340, 122), 80, '255,206,120', 0.22], [...L.p(930, 254, 50), 52, '255,200,120', 0.12], [...L.p(964, 120, 60), 40, '255,196,96', 0.1]],
+  flames: [], lamps: [0, 1, 2, 4, 5].map((i) => L.p(928 + i * 13, 344, 121)), fire: L.p(882, 304, 16),
   overlays: { rack: { default: 'empty', at: 'rack', states: { empty: null, delivered: 'rack-delivered' }, rule: '只有真实交货凭据才切到 delivered；画的是剑样图、哈克的签收牌和艾琳的巡防挂签，不是那把剑本身' } },
-  replaceable: ['base', 'occluders', 'maeve', 'clutter', 'rack'], anchors: { workName: L.p(1037, 345, 100), forgeStamp: L.p(1037, 345, 60), guest: L.p(912, 200) }
+  replaceable: ['base', 'occluders', 'maeve', 'cat', 'clutter', 'rack'], anchors: { workName: L.p(1037, 345, 100), forgeStamp: L.p(1037, 345, 60), guest: L.p(912, 200) }
 };
 for (const r of [hall, lamp]) {   // 回街时站回原来那一侧
   const [x, y] = r.exit.path.at(-1), w = [x + r.origin[0], y + r.origin[1]]; r.exit.landing = { street: w.map(R1), world: [Math.round(w[0] + 735), Math.round(w[1] + 3074)], side: sideOf(sideOf('front', ...w), ...w), radius: 46 };

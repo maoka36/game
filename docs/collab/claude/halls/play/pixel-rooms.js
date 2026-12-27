@@ -50,7 +50,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
       const c = cross, back = c.kind === 'in' ? v.y > 0.5 : v.y < -0.5; if (back && c.dir > 0 && c.d < c.path.len * 0.75 && !c.calm) { c.dir = -1; }   // 走到一半想回头，就真的回头
       const calm = c.calm ? 3 : 1, d0 = c.d; c.d = clamp(c.d + c.dir * SPEED * calm * dt, 0, c.path.len); const p = c.path.at(c.d), q = [s.location.x, s.location.y]; hero.gait.tick(dt);
       if (metric(p[0] - q[0], p[1] - q[1]) > 0.02) { hero.gait.move(p[0] - q[0], (p[1] - q[1]) / 0.86); if (Math.abs(p[0] - q[0]) > 0.3) s.location.facing = p[0] > q[0] ? 1 : -1; } else if (d0 === c.d) hero.gait.rest(dt);
-      [s.location.x, s.location.y] = p; const toRoom = (c.kind === 'in') === (c.dir > 0); open = clamp(open + (toRoom ? 1 : -1) * dt / (c.calm ? 0.12 : OPEN), 0, 1);
+      [s.location.x, s.location.y] = p; const toRoom = (c.kind === 'in') === (c.dir > 0); if (c.kind === 'out' && !toRoom) { c.open0 ??= open; open = c.open0 * (1 - c.d / c.path.len); } else open = clamp(open + (toRoom ? 1 : -1) * dt / (c.calm ? 0.12 : OPEN), 0, 1);   // 出门时墙跟着脚步合上，不用站着等
       const end = c.dir > 0 ? c.d >= c.path.len : c.d <= 0;
       if (toRoom && end) { cross = null; if (v.y === 0 && v.x === 0) hero.stopNow(); }                           // 手一直按着就接着走，没有顿挫；墙继续剖开
       else if (!toRoom && end && open <= 0) land(this, s, p, r);
@@ -78,7 +78,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     const r = here(s); if (!r) return findOld.call(this, s); if (cross || speech || card) return null; const { x, y } = s.location; let best = null, score = 1e9;
     const test = (id, at, rad, label, action, extra) => { const d = Math.hypot(at[0] - x, (at[1] - y) * 1.5); if (d < rad && d < score) { score = d; best = { id, x: at[0], y: at[1], radius: rad, label, action, ...extra }; } };
     for (const [k, p] of Object.entries(r.points)) { if (k === 'entry') continue; if (k === 'exit') { test('exit', p.at, p.r, p.text, 'hall-exit'); continue; } if (k === 'greven' && met.greven) { test(k, p.at, p.r, '找格雷文评级（原面板）', 'talk-greven'); continue; } test(k, p.at, p.r, p.text, 'hall-look', { key: k }); }
-    for (const q of r.people) if (q.say) test(q.key, q.at, 58, `与${q.label}搭话`, 'hall-look', { key: q.key }); return best;
+    for (const q of r.people) if (q.say) test(q.key, q.at, q.lift ? 44 : 58, q.label ? `与${q.label}搭话` : '看看猫', 'hall-look', { key: q.key }); return best;
   };
   const LINES = {
     greven: ['七号。排到你了。', '账上没有你的货，我不先写好话。', '想记名，去看那本簿子。'], maeve: ['先坐，桌上我挪一挪。', '这根轴销断在旧口子上。', '能不能先做一根？就一根。'],
@@ -91,7 +91,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     if (q.action === 'hall-exit') { leave(s, r); return; }
     const k = q.key, p = r.points[k]; hero.gait.pose.dir = p?.face === 'side' ? 'side' : p?.face || 'up'; if (p?.object && p.face === 'side') s.location.facing = hero.gait.pose.face = p.object[0] > s.location.x ? 1 : -1;
     if (k === 'register' || k === 'rack') { card = { key: k, t: 0, born: last }; return; }
-    const man = r.people.find((a) => a.key === k); if (k === 'greven') { say(p.npc, LINES.greven, 118, 'greven'); actor.greven.go('notice'); } else if (k === 'maeve') { met.maeve = true; say(p.npc, LINES.maeve, 116, 'maeve'); if (actor.maeve.state === 'busy') actor.maeve.go('notice'); } else if (man) say(man.at, man.say, (CM[k]?.ay || 108) + 6); else say(p.object, LINES[k], 46);
+    const man = r.people.find((a) => a.key === k); if (k === 'greven') { say(p.npc, LINES.greven, 118, 'greven'); actor.greven.go('notice'); } else if (k === 'maeve') { met.maeve = true; say(p.npc, LINES.maeve, 116, 'maeve'); if (actor.maeve.state === 'busy') actor.maeve.go('notice'); } else if (man) say(man.at, man.say, (CM[k]?.ay || 108) + 6 + (man.lift || 0)); else say(p.object, LINES[k], 46);
   }
   const tap = () => { if (card) { if (last - card.born > 0.25) card = null; return true; } return next(); };
 
@@ -114,14 +114,14 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     else { if (cross) cross.cam0 = null; const e = 1 - Math.exp(-dt * (calm ? 40 : 4.2)); cam.x += (tx - cam.x) * e; cam.y += (ty - cam.y) * e; }
     const cx = Math.round(cam.x), cy = Math.round(cam.y), o1 = ease(open);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#16142a'; g.fillRect(0, 0, vw, vh); g.translate(-cx, -cy); street(cx, cy, vw, vh, t, r, calm);
-    if (open > 0) { g.fillStyle = `rgba(20,18,44,${(0.74 * o1).toFixed(3)})`; g.fillRect(cx, cy, vw, vh); g.globalAlpha = o1; g.drawImage(base[area], ox, oy); overlay(r, ox, oy); g.globalAlpha = 1; }
+    if (open > 0) { g.fillStyle = `rgba(20,18,44,${(0.74 * o1).toFixed(3)})`; g.fillRect(cx, cy, vw, vh); g.globalAlpha = o1; g.drawImage(base[area], ox, oy); overlay(r, ox, oy); flames(r, ox, oy, calm ? 0 : t); g.globalAlpha = 1; }
     // 人
     const Q = [], who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan', put = (o) => Q.push({ ...o, x: Math.round(o.x), y: Math.round(o.y) });
-    if (open > 0.02) for (const q of r.people) { const C = CM[q.key] || CM[q.key + '_' + actor[q.key]?.frame] ? team : art.folkMeta[q.key] ? town : null; if (!C) continue; const a = actor[q.key], name = a ? `${q.key}_${a.frame}` : q.key; if (!C.P[name]) continue; put({ C, x: q.at[0] + ox, y: q.at[1] + oy, r: 20, top: C.P[name].ay, label: q.label, solid: true, body: q.r, fn: (x, y) => C.idle(name, x, y, (q.face || 1) < 0, t, (q.at[0] % 7)) }); }
+    if (open > 0.02) for (const q of r.people) { const C = CM[q.key] || CM[q.key + '_' + actor[q.key]?.frame] ? team : art.folkMeta[q.key] ? town : null; if (!C) continue; const a = actor[q.key], name = a ? `${q.key}_${a.frame}` : q.key; if (!C.P[name]) continue; put({ C, x: q.at[0] + ox, y: q.at[1] + oy, r: 20, top: C.P[name].ay, label: q.label, solid: true, body: q.r, flat: !!q.lift, fn: (x, y) => C.idle(name, x, y - (q.lift || 0), (q.face || 1) < 0, t, (q.at[0] % 7)) }); }
     crowd = Q.map((q) => ({ x: q.x - ox, y: q.y - oy, r: q.body || 26 })); put({ x: lx, y: ly, r: 20, top: 108, me: true, fn: (x, y) => cast.draw(who, hero.gait.pose, x, y, t) }); const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y);
-    for (const q of Q) { g.globalAlpha = q.me ? 1 : o1; cast.shadow(q.x, q.y, q.r); } g.globalAlpha = 1; hero.drawDust(g, dt, '206,196,190');
+    for (const q of Q) { g.globalAlpha = q.me ? 1 : o1; if (!q.flat) cast.shadow(q.x, q.y, q.r); } g.globalAlpha = 1; hero.drawDust(g, dt, '206,196,190');
     lost = false; const mx = me.x - ox, my = me.y - oy, list = art.cutMeta[area], hid = list.some((o) => o.tall && my < baseAt(o.base, mx) && mx + 16 > o.x && mx - 16 < o.x + o.w && my - 100 < o.y + o.h); colFade += ((hid ? 0.38 : 1) - colFade) * (1 - Math.exp(-dt * 9)); lost = hid;
-    for (const q of Q) { g.globalAlpha = q.me ? 1 : o1; q.fn(q.x, q.y); const x = q.x - ox, y = q.y - oy; for (const o of list) { if (x + 45 < o.x || x - 45 > o.x + o.w || y >= baseAt(o.base, x) || y - q.top > o.y + o.h) continue; g.globalAlpha = o1 * (q.me && o.tall ? colFade : 1); g.drawImage(cut[area], o.sx, o.sy, o.w, o.h, o.x + ox, o.y + oy, o.w, o.h); if (o.key === 'desk' || o.key === 'table') props(r, ox, oy, o1); } } g.globalAlpha = 1;
+    for (const q of Q) { g.globalAlpha = q.me ? 1 : o1; q.fn(q.x, q.y); const x = q.x - ox, y = q.y - oy; if (!q.flat) for (const o of list) { if (x + 45 < o.x || x - 45 > o.x + o.w || y >= baseAt(o.base, x) || y - q.top > o.y + o.h) continue; g.globalAlpha = o1 * (q.me && o.tall ? colFade : 1); g.drawImage(cut[area], o.sx, o.sy, o.w, o.h, o.x + ox, o.y + oy, o.w, o.h); if (o.key === 'desk' || o.key === 'table') props(r, ox, oy, o1); } } g.globalAlpha = 1;
     // 光
     g.globalCompositeOperation = 'lighter'; const fl = calm ? 0.5 : 0.5 + 0.25 * Math.sin(t * 6.1) + 0.25 * Math.sin(t * 10.3 + 1); for (const G of r.lights) glow(g, G[0] + ox, G[1] + oy, G[2] * (0.96 + 0.06 * fl), G[3], G[4] * o1 * (0.85 + 0.3 * fl)); g.globalCompositeOperation = 'source-over'; if (!calm && open > 0.5) motes(cx, cy, vw, vh, t, r, ox, oy);
     if (!cross) for (const q of Q) if (q.label && Math.hypot(q.x - lx, q.y - ly) < 150 && !(speech && Math.hypot(q.x - ox - speech.x, q.y - oy - speech.y) < 8)) q.C.label(q, t);
@@ -129,6 +129,13 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     if (speech) bubble(g, { ...speech, x: speech.x + ox, y: speech.y + oy }, t, cx, cy, vw); if (card) closeup(cx, cy, vw, vh);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, vw * k, vh * k); ctx.restore();
   };
+  // 烛火、炉口：每朵火各跳各的
+  function flames(r, ox, oy, t) {
+    const px = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+    r.flames?.forEach(([a, b], i) => { const x = Math.round(a) + ox, y = Math.round(b) + oy, k = Math.sin(t * (7 + i % 3) + i * 1.9), h = k > 0.3 ? 6 : 5, l = k < -0.6 ? 1 : 0; px('#c2571f', x - 1, y - h + 1, 3, h - 1); px('#ffb43c', x - 1, y - h + 2, 3, h - 2); px('#ffe9a0', x, y - h + 1 + l, 1, h - 1 - l); px('#ffb43c', x + (k > 0 ? 0 : 1) - (k > 0.8 ? 1 : 0), y - h, 1, 1); });
+    r.lamps?.forEach(([a, b], i) => { const k = Math.sin(t * (2.3 + i * 0.4) + i * 2.2); if (k > 0.1) px('rgba(255,240,170,.55)', Math.round(a) + ox - 2, Math.round(b) + oy - 3, 4, 5); });
+    if (r.fire) { const [a, b] = r.fire; for (let i = -6; i <= 6; i++) { const h = 3 + 5 * (1 - (i / 7) ** 2) * (0.6 + 0.4 * Math.sin(t * 8 + i * 1.7) * Math.sin(t * 5.3 + i)), x = Math.round(a) + ox + i, y = Math.round(b - i * 0.16) + oy; px('#ff8a2a', x, Math.round(y - h), 1, Math.round(h)); px('#ffe08a', x, Math.round(y - h * 0.5), 1, Math.max(1, Math.round(h * 0.5))); } }
+  }
   // 桌上会动的小东西：梅芙把它们往边上拢；遮挡重画桌子之后要再画一次
   function props(r, ox, oy, a) { const L = art.propMeta?.[r.roomId]; if (!L || !ready(over)) return; const e = ease(clutter); g.globalAlpha = a; for (const p of L) g.drawImage(over, p.sx, p.sy, p.w, p.h, Math.round(p.x + (p.dx || 0) * e) + ox, Math.round(p.y + (p.dy || 0) * e) + oy, p.w, p.h); if (r.roomId === 'royal-hall') overlay(r, ox, oy, a); }
   function overlay(r, ox, oy, a) { if (!ready(over)) return; if (a == null) props2(r, ox, oy); for (const [k, o] of Object.entries(r.overlays)) { const n = o.states[look[k]], m = n && art.overMeta[n]; if (!m) continue; const part = k === 'register' && pencil > 0 && pencil < 1 ? Math.ceil(m.h * pencil) : m.h; g.drawImage(over, m.sx, m.sy, m.w, part, m.x + ox, m.y + oy, m.w, part); } }

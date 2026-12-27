@@ -1344,3 +1344,8 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **检查脚本**：`play/check.mjs`（离线可达）、`play/test.cjs`（浏览器）、`play/drive.cjs`（真按方向键的自动走路）。结果见 `halls/PROGRESS.md`。
 - **用到的工具**：Bash、Read；three.js 灰模渲染、本地 FLUX.2 klein 重绘、Playwright 无头 Chromium。
 - **踩过的坑**：合成按键直接派发在 `window` 上会跳过捕获阶段，误触旧面板；测试改为派发在 `body`，真实按键不受影响。
+
+### 批二进行中（大厅正式底图）
+- 大厅 1280×1280 分四块按灰模重绘，`tools/join.py` 沿砖缝拼合（先对齐明暗，再找两张图最像的弯路切），`tools/finish.py` 统一石色、金色、蓝旗、棋盘格地面和墙顶线脚，去掉窗边漏出来的青色反光，再拆出 10 件前景遮挡。
+- **门再修一轮**：铺门按「离门 80 像素内慢慢换取景」对齐，门槛外垫的是真正的街面；出屋时墙随脚步合上。`play/doorshots.cjs` 连拍每扇门换图前后的帧，`tools/measure.py` 在截图里找掌柜像素量脚位和人高，不依赖游戏自报坐标。
+- 烛火、炉口、灯串在 `pixel-rooms.js` 里逐点跳动，减动效时静止。
