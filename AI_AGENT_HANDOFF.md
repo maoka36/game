@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+> **本轮入口 · 2026-12-27**　Gemini 读取[世界任务](docs/collab/GEMINI_WORLD.md)，从 W01 起接续。下方历次记录的旧任务与停工点只用于追溯。
+
 > **最新入口 · 2026-12-27 第四轮**　先读 [创意档案](docs/IDEA.md) 第 20 节。本轮只做静态图和成本评估，无 3D 实装。
 
 > **2026-12-27 第三轮**　先读 [创意档案](docs/IDEA.md) 第 19 节，发布前查阅 [规则手册](docs/B站Toy发布与运营规则.md)。本轮造型评审见下文第 11 节。未动主游戏代码。
@@ -1177,3 +1179,11 @@ Show both full length from head to soles, including complete tools, large in fra
 - `write_file` / `edit_file`：在 `docs/collab/gemini/` 创建完整原型模块、9 份可编辑 SVG 源文件、CDP 自动化校验脚本与 `PROGRESS.md`。
 - `run_command`：启动本地 Vite 开发服，运行 `node docs/collab/gemini/tests/run-all.mjs`（6/6 全通过，零控制台/页面报错），运行主工程 `npm test`（4 文件 37/37 全通过）与 `npm run build`（零错）；经 Git 分批提交并通过官方 `gh api` 推送至远端分支 `gemini/feather-ui`。
 - **未验证边界**：全部浏览器校验基于 macOS Chrome Headless 模拟移动端视口，真机触控手感、实体刘海安全区与 B 站 Toy 容器尚未测试。
+
+## Codex · 摇杆大世界协作任务下发
+
+用户选择铁匠本人带队，保留单手摇杆探索，逐步发展经营。要求给 Gemini 足量、信息完整、连续执行并有实用交付的任务。按 [创意档案](docs/IDEA.md#world-brief) 和玩法设计第 16 节，在 `gemini/world-exploration` 验独立试玩。
+
+Codex 使用云环境状态、插件目录、Git 和 shell 核对可用渠道、工作树、源文件、交接与玩法。基于上一轮 `125ad3e` 创建独立工作树。复制 [首轮八项差异](docs/collab/codex/GEMINI_REVIEW.md)，整理 [48 个实现项](docs/collab/GEMINI_WORLD.md) 和路网输入，补充可运行的基线复验。使用 Node、Vite 和现有 WorldSim 在独立内存局验证 4 条路线及 3 处阻挡，去除敌人，仅验几何通行。用脚本核查任务编号、链接、样例和修改范围。
+
+本次下发只有协作材料。未改主程序、首轮试玩、依赖、存档、样例和 main。分支推送无法证明 Gemini 已启动。下一次以本次任务提交后的实现、真实移动证据、收支和物品归属为准，验收前不合并。

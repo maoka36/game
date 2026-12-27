@@ -1,0 +1,41 @@
+{
+  "baseline": "125ad3eb612bc24543a18a61fb31b3287c8ee7c1",
+  "units": "WorldSim world coordinates, north is decreasing y",
+  "size": [2200, 3800],
+  "tolerance": 18,
+  "points": {
+    "square": [1100, 3350],
+    "shopDoor": [895, 3430],
+    "guildDoor": [1310, 3430],
+    "gateInside": [1100, 3090],
+    "gateOutside": [1100, 2990],
+    "fork": [1100, 2740],
+    "westBend": [720, 2560],
+    "westCart": [550, 2340],
+    "westBridge": [550, 2220],
+    "westBank": [550, 2150],
+    "riverpost": [430, 1960],
+    "windmill": [1520, 2660],
+    "eastBend": [1610, 2440],
+    "eastBridge": [1635, 2220],
+    "eastBank": [1635, 2150],
+    "minecamp": [1690, 1960],
+    "westPass": [520, 1450],
+    "eastPass": [1690, 1440],
+    "westHigh": [820, 1240],
+    "eastHigh": [1380, 1240],
+    "ashfort": [1100, 1130],
+    "southPath": [550, 2440]
+  },
+  "routes": [
+    {"id":"J1","title":"出门，西桥步行过河，原路回铺","walk":["square","shopDoor","square","gateInside","gateOutside","fork","westBend","westCart","westBridge","westBank","riverpost","westBank","westBridge","westCart","westBend","fork","gateOutside","gateInside","square","shopDoor"]},
+    {"id":"J2","title":"公会经村子去矿营，折返村口","walk":["square","guildDoor","square","gateInside","gateOutside","fork","windmill","eastBend","eastBridge","eastBank","minecamp","eastBank","eastBridge","eastBend","windmill"]},
+    {"id":"J3","title":"先见坏车，南岸绕行，回到同一辆车","walk":["square","gateInside","gateOutside","fork","westBend","westCart","southPath","eastBend","windmill","eastBend","southPath","westCart"]},
+    {"id":"J4","title":"东路北上越岭，西路回城","walk":["square","gateInside","gateOutside","fork","windmill","eastBend","eastBridge","eastBank","minecamp","eastPass","eastHigh","ashfort","westHigh","westPass","riverpost","westBank","westBridge","westCart","westBend","fork","gateOutside","gateInside","square"]}
+  ],
+  "blocks": [
+    {"id":"B1","title":"城墙外不能穿墙","start":[750,2950],"vector":[0,1],"steps60Hz":90,"axis":"y","max":3032},
+    {"id":"B2","title":"两桥之间不能趟河","start":[1090,2380],"vector":[0,-1],"steps60Hz":90,"axis":"y","min":2255},
+    {"id":"B3","title":"两路之间不能穿山","start":[900,1800],"vector":[1,0],"steps60Hz":90,"axis":"x","max":1055}
+  ]
+}

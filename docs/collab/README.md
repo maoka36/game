@@ -1,5 +1,9 @@
 # 三方协作试单 · 莉雅要一把单手剑
 
+> **Gemini 当前任务**　[铁匠亲自走到西桥 · 八批 48 项](GEMINI_WORLD.md)，使用 `gemini/world-exploration`。附[首轮复核](codex/GEMINI_REVIEW.md)和[可运行的路网检查](codex/WORLD_CHECKS.md)。以下为首轮协作档案，首轮分支和停工点仅供追溯。
+>
+> 给 Gemini 的指令　请获取 maoka36/game 的 gemini/world-exploration 分支，先读 docs/collab/GEMINI_WORLD.md，直接实现 W01–W48。先交可实走的第一批，再逐批测试、提交、推送并继续。不要停在计划、首批或截图，不要改主游戏或合并 main。
+
 **当前顺序**　先由 Gemini 连续完成[六批 24 项任务](GEMINI_TASKS.md)，第一批使用[共用样例](feather.json)。Claude 的任务保留，Gemini 可以独立推进。主游戏规则保持原样，项目所有者决定何时接入。
 
 这次试一笔具体的生意。莉雅左手要拉缰，想用右手拔剑。玩家手里有两把同样精良的剑，应该能看出她愿意买哪把、差在哪里、交货会收到多少钱。
