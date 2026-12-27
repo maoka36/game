@@ -32,13 +32,15 @@ for j,y in enumerate(YS): r=tile(f'st_{j}0',0,y); r=glue(r,tile(f'st_{j}1',Q,y),
 T=rows[0]
 for r in rows[1:]: k=Z-(YS[1]-YS[0]); T=glue(T.transpose(1,0,2),r.transpose(1,0,2),k).transpose(1,0,2)
 w,h=W//2,Hh//2; S=half(T,w,h); I=idm('street',w,h)
+if os.path.exists(SRC+'st_12.png') and os.path.exists(SRC+'st_10.png'):   # 能进的门都透暖光：酒馆门洞借面包房门里的那块光
+    g=half(G,w,h); warm=lambda y0,y1,x0,x1:cv2.morphologyEx(((g[y0:y1,x0:x1,0]>170)&(g[y0:y1,x0:x1,1]>105)&(g[y0:y1,x0:x1,2]<130)).astype('uint8'),cv2.MORPH_CLOSE,np.ones((3,3))); m=warm(346,446,664,724); ys,xs=np.where(m); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; m=m[y0:y1,x0:x1]; src=cv2.resize(S[446:506,232:250],(x1-x0,y1-y0),interpolation=cv2.INTER_LINEAR); al=bl(m.astype('float32'),.5)[...,None]; q=S[346+y0:346+y1,664+x0:664+x1]; q[:]=q*(1-al)+src*np.linspace(.93,1.02,y1-y0)[:,None,None]*al
 old=np.array(Image.open(H+'../../royal/play/art/front5.png').convert('RGB')).astype('float32')[:h,2016-1760:]   # 老图最东 96 列
 k=old.shape[1]; sky=I==0
 def skies(a):   # 天空：老图的天是一条竖向渐变，照着接过去
     ref=np.array([np.median(old[y,-24:],0) if y<150 else 0*old[0,0] for y in range(h)]); y0=np.where(sky[:,-1])[0]; top=ref[:120]; f=np.array([np.interp(np.arange(h),np.arange(120),top[:,c]) for c in range(3)]).T; cl=lab(a)[...,0]; m=sky.astype('float32'); al=bl(cv2.erode(m,np.ones((3,3))),1)[...,None]; det=lab(a)-bl(lab(a)*m[...,None],30)/(bl(m,30)[...,None]+1e-3); base=lab(np.repeat(f[:,None],a.shape[1],1).astype('float32')); return a*(1-al)+rgb(base+det*.55)*al
 if any(os.path.exists(SRC+f'st_0{i}.png') for i in range(3)): S=skies(S)
 if os.path.exists(SRC+'st_02.png'):   # 城墙垛口被画成了红瓦：明暗留着，颜色收回到石头
-    m=bl(cv2.dilate((I==ids['gate']).astype('uint8'),np.ones((3,3))).astype('float32'),.8)[...,None]; L=lab(S); t=L.copy(); t[...,1:]=t[...,1:]*.18+np.median(L[I==ids['gate-tower']],0)[1:]*.82; t[...,0]=np.where(L[...,1]>12,t[...,0]*1.25+6,t[...,0]); S=rgb(L*(1-m)+t*m)
+    m=bl(cv2.dilate((I==ids['gate']).astype('uint8'),np.ones((3,3))).astype('float32'),.8)[...,None]; L=lab(S); t=L.copy(); t[...,1:]=t[...,1:]*.18+np.median(L[I==ids['gate-tower']],0)[1:]*.82; t[...,0]+=np.clip((L[...,1]-6)*.7,0,12); m=m*(np.arange(h)[:,None]<205+(np.arange(w)[None,:]-864)*1.82)[...,None]; S=rgb(L*(1-m)+t*m)
 df=bl(lab(old)-lab(S[:,:k]),14); F=np.zeros((h,w,3),'float32'); F[:,:k]=df; F[:,k:]=df[:,-1:]*np.exp(-np.arange(w-k)/170)[None,:,None]; SK=bl(sky.astype('float32'),1)[...,None]; fade=np.clip(1-np.arange(w)/k,0,1)[None,:,None]; F=F*(1-SK)+F*SK*fade*.6; S=rgb(lab(S)+F*.85)
 p=seam(old,S[:,:k]); al=np.ones((h,w),bool); al[:,:k]=np.arange(k)[None,:]>p[:,None]
 q=pal(S,254); o=np.dstack([q,al*255]).astype('uint8'); o[~al]=0
@@ -52,9 +54,9 @@ for n,b in dict(fruit=(8,0,344,324),pots=(360,0,696,324),tree=(304,400,428,672))
     if os.path.exists(p): t=np.array(Image.open(p).convert('RGB').resize((b[2]-b[0],b[3]-b[1]),Image.LANCZOS)).astype('float32'); a[b[1]:b[3],b[0]:b[2]]=t
 KI=np.array(Image.open(B+'kit_id.png').convert('RGB').resize((704,704),0)).astype(int); KV=np.round(KI[...,0]/3).astype(int)+80*np.round(KI[...,1]/100).astype(int); KV[KI[...,2]<200]=0; J={}; pcs={}
 def tone(c,g,v,n):   # 单件是在洋红底上画的，颜色偏艳：往灰模的底色收一点；路牌的牌面直接用灰模的颜色
-    w=v.astype('float32'); f=lambda t:bl(t*w[...,None],9)/(bl(w,9)[...,None]+1e-3); L,q=lab(c),lab(g); d=f(q)-f(L); L=L+d*np.array((.45,.5,.5)) if n!='sign' else np.dstack([L[...,0]*.45+q[...,0]*.55,q[...,1:]*.9+L[...,1:]*.1]); return rgb(L.astype('float32'))
+    w=v.astype('float32'); f=lambda t:bl(t*w[...,None],9)/(bl(w,9)[...,None]+1e-3); L,q=lab(c),lab(g); d=f(q)-f(L); L=L+d*np.array((.8,.7,.7) if n=='tree' else (.45,.5,.5)) if n!='sign' else np.dstack([L[...,0]*.45+q[...,0]*.55,q[...,1:]*.9+L[...,1:]*.1]); return rgb(L.astype('float32'))
 for n,(ax,ay) in AT.items():
-    m=KV==ids['p-'+n]; m=cv2.dilate(m.astype('uint8'),np.ones((5,5)))>0; mg=(a[...,0]>150)&(a[...,2]>95)&(a[...,1]<100)&(a[...,2]-a[...,1]>70); m&=~cv2.dilate((mg).astype('uint8'),np.ones((2,2))).astype(bool); al=cv2.resize(m.astype('float32'),(352,352),interpolation=cv2.INTER_AREA); c=cv2.resize(a*m[...,None],(352,352),interpolation=cv2.INTER_AREA)/np.maximum(al,1e-3)[...,None]; c=(c+(c-bl(c,.8))*.5).clip(0,255); v=al>.5
+    m=KV==ids['p-'+n]; m=cv2.dilate(m.astype('uint8'),np.ones((5,5)))>0; mg=(a[...,0]>150)&(a[...,2]>85)&(a[...,1]<100)&(a[...,2]-a[...,1]>50); m&=~cv2.dilate((mg).astype('uint8'),np.ones((2,2))).astype(bool); al=cv2.resize(m.astype('float32'),(352,352),interpolation=cv2.INTER_AREA); c=cv2.resize(a*m[...,None],(352,352),interpolation=cv2.INTER_AREA)/np.maximum(al,1e-3)[...,None]; c=(c+(c-bl(c,.8))*.5).clip(0,255); v=al>.5
     if os.path.exists(kp): c=tone(c,cv2.resize(KG*m[...,None],(352,352),interpolation=cv2.INTER_AREA)/np.maximum(al,1e-3)[...,None],v,n)
     n_,lb,st,_=cv2.connectedComponentsWithStats(v.astype('uint8')); v&=np.isin(lb,[i for i in range(1,n_) if st[i,4]>14]); ys,xs=np.where(v); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; c=np.dstack([c,v*255])[y0:y1,x0:x1].copy(); vv=v[y0:y1,x0:x1]; c[~vv]=0; rim=vv&~(cv2.erode(np.pad(vv,1).astype('uint8'),np.ones((3,3)))[1:-1,1:-1]>0); dk=c[...,:3].mean(-1)>70; c[rim&dk,:3]=c[rim&dk,:3]*.35+np.array((38,22,34))*.65; pcs[n]=c.astype('uint8'); J[n]=dict(w=int(x1-x0),h=int(y1-y0),ax=int(ax-x0),ay=int(ay-y0))
 if os.path.exists(H+'icons.py') and os.path.exists(kp): import icons; icons.sign(pcs["sign"],J["sign"],dict(bread=(15,-88),kettle=(13,-68),lamp=(-12,-43)))
