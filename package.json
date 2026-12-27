@@ -7,7 +7,9 @@
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:capital": "node capital/build.mjs",
+    "test:capital": "node --test capital/*.test.mjs"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
