@@ -1,0 +1,13 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./three.module.js"}}</script><script type="module">
+import * as T from 'three'; import { build, IDS, C, S, ORIGIN } from './rooms3d.js';
+const cv = document.createElement('canvas'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
+window.shot = (o) => { const { x, y, w, h, k = 2, d = 0.5, on, sun, warm = [] } = o, sc = new T.Scene(); build(sc, (n) => on.includes(n)); sc.background = new T.Color('#2a2c50');
+  sc.add(new T.HemisphereLight('#c6d2ff', '#8a7086', 2.3)); const L = new T.DirectionalLight('#ffe2b0', 1.7); L.position.set(...sun[0]); L.target.position.set(...sun[1]); sc.add(L, L.target); L.castShadow = true; L.shadow.mapSize.set(4096, 4096); Object.assign(L.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, near: 1, far: 3000 }); L.shadow.bias = -.0008; L.shadow.normalBias = 1.5;
+  for (const [e, n, y, i, c, r] of warm) { const p = new T.PointLight(c, i, r, 1.2); p.position.set(e, y, -n); sc.add(p); }
+  const cam = new T.Camera(), Z = 4000, cx = x + w / 2, cy = y + h / 2; const PM = new T.Matrix4().set(C * 2 / w, 0, S * 2 / w, (ORIGIN[0] - cx) * 2 / w, d * S * 2 / h, 2 / h, -d * C * 2 / h, (cy - ORIGIN[1]) * 2 / h, S / Z, -d / Z, -C / Z, 0, 0, 0, 0, 1);
+  cam.projectionMatrix.copy(PM); cam.projectionMatrixInverse.copy(PM).invert(); cam.matrixAutoUpdate = false; R.setPixelRatio(1); R.outputColorSpace = T.SRGBColorSpace; R.setSize(w * k, h * k); sc.traverse((m) => m.frustumCulled = false); R.render(sc, cam); const out = { color: cv.toDataURL() };
+  const N = new Map(), V = []; sc.traverse((m) => { if (m.isMesh) V.push(m); }); sc.background = new T.Color('#000'); R.outputColorSpace = T.LinearSRGBColorSpace; const pass = (f) => { V.forEach(f); R.setSize(w * k, h * k); R.render(sc, cam); return cv.toDataURL(); };
+  out.id = pass((m) => { m.material = N.get(m.userData.tag) ?? N.set(m.userData.tag, new T.MeshBasicMaterial({ side: T.DoubleSide, color: new T.Color().setRGB(IDS[m.userData.tag] * 3 / 255, IDS[m.userData.tag] * 3 / 255, 1, T.LinearSRGBColorSpace) })).get(m.userData.tag); });
+  const nm = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;void main(){vec3 n=normalize(cross(dFdx(p),dFdy(p)));float z=fract(dot(p,vec3(${S.toFixed(4)},${(-d).toFixed(4)},${(-C).toFixed(4)}))/510.+.5);gl_FragColor=vec4(abs(n.x)*.5+.25,abs(n.y)*.5+.25,z,1.);}` }); out.nz = pass((m) => { m.material = nm; }); out.ids = { ...IDS }; return out; };
+window.ready = true;
+</script>

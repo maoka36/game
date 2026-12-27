@@ -1330,3 +1330,17 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **请 Codex 看**：接入时只需 `play/pixel-district.js`、`play/scene.js`、`play/art/`。街角巷口往北仍是透视远景，和大地图北门的衔接要另画一段。
 - **待确认**：街区观感；下一段先画公会大厅、街灯公会屋里，还是铁匠街往北到河边；是否接受 AI 生成素材及平台标注要求。
 
+---
+
+## 第七轮 · 两扇门里的生活（Claude，分支 `claude/p00-guild-halls`，2026-12-27）
+
+任务单 `docs/collab/p00/CLAUDE.md`、`ROOMS.md`。只新增 `docs/collab/claude/halls/`，前六轮、Gemini、根游戏都没改；没有改动玩法和数值，所以 `docs/玩法设计.md` 不动（任务单也限定只提交新目录和本记录）。
+
+### 批一（A07.01–A07.03）
+- **方案**：两间屋子的灰模直接摆在街上那栋楼的位置，和第六轮街区共用坐标、镜头和 1:1 人物。进门 = 把楼剖开（0.42 秒），街道压暗留在四周；人和镜头都不换位置，所以没有黑屏、闪白和跳脚。
+- **复用**：`halls/play/main.js` 直接引入 `royal/play/main.js`，在它外面再装 `pixel-rooms.js`（两间屋子）和 `doors.js`（铺门过场）。街上两扇门的互动从「评级面板 / 一句话」改成主动推门进屋；旧评级面板挪到大厅里格雷文面前，仍能打开。
+- **铺门**：铺内和街上是两张角度不同的画。走近门槛时铺内画面先上移，换图时脚停在屏幕同一点，旧画面 0.26 秒淡出。
+- **数据**：`halls/tools/plan.mjs` → `halls/rooms.json`（站位、地面、障碍、遮挡、出口、落点、叠图）。
+- **检查脚本**：`play/check.mjs`（离线可达）、`play/test.cjs`（浏览器）、`play/drive.cjs`（真按方向键的自动走路）。结果见 `halls/PROGRESS.md`。
+- **用到的工具**：Bash、Read；three.js 灰模渲染、本地 FLUX.2 klein 重绘、Playwright 无头 Chromium。
+- **踩过的坑**：合成按键直接派发在 `window` 上会跳过捕获阶段，误触旧面板；测试改为派发在 `body`，真实按键不受影响。
