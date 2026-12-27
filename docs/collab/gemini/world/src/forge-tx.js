@@ -304,12 +304,27 @@ export function applyItemDestination(itemId, destination, opts = {}) {
     const isWF = slip.orderId === 'order-white-feather-01';
     if (isWF && st0.lea.deliveredItemId) return { ok: false, reason: 'already_settled' };
     if (!isWF && st0.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
+    if (slip.orderId === 'order-small-guild-deposit-01' && !st0.social.smallGuild.depositUnlocked) {
+      return { ok: false, reason: 'stage_locked' };
+    }
+    if (slip.orderId === 'order-big-guild-coop-01' && !st0.social.smallGuild.bigGuildInvited) {
+      return { ok: false, reason: 'stage_locked' };
+    }
+
+    // R18: If delivering the Small Guild deposit-backed follow-up order while a deposit is held, deduct deposit from final balance!
+    const heldDep = (slip.orderId === 'order-small-guild-deposit-01' && st0.social.smallGuild.depositActive?.status === 'held')
+      ? st0.social.smallGuild.depositActive
+      : null;
+    const depositDeducted = heldDep ? Number(heldDep.amount) || 0 : 0;
+    const netPaid = Math.max(0, evalRes.total - depositDeducted);
 
     const receiptNo = `${isWF ? 'WY' : 'OD'}-${String(Date.now()).slice(-4)}`;
     const cash = recordCash(
-      evalRes.total,
+      netPaid,
       isWF ? 'feather_delivery' : 'order_delivery',
-      `${slip.title}成交：${it0.customName || it0.label}（基${evalRes.base}+小费${evalRes.tip}）`,
+      depositDeducted > 0
+        ? `${slip.title}余款结清：${it0.customName || it0.label}（总额${evalRes.total}-已收订金${depositDeducted}=${netPaid}）`
+        : `${slip.title}成交：${it0.customName || it0.label}（基${evalRes.base}+小费${evalRes.tip}）`,
       slip.orderId
     );
     if (!cash) return { ok: false, reason: 'duplicate_op' };
@@ -355,19 +370,70 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         }
       }
 
-      // Small guild order fulfillment (NOTE: R18 will further stage growth steps in Batch 5!)
+      // R18: Real staged Small Guild growth — Stage 1 unlocks ONLY the real playable Advance Deposit desk!
+      // Stage 2 (Big Guild Cooperation Invite) opens ONLY after completing the real deposit-backed follow-up order!
       if (slip.orderId === 'order-small-guild-01') {
         st.social.smallGuild.smallOrderAccepted = true;
         st.social.smallGuild.smallOrderDone = true;
-        st.social.smallGuild.benchSlotUnlocked = true;
         st.social.smallGuild.depositUnlocked = true;
-        st.social.smallGuild.bigGuildInvited = true;
-        st.social.smallGuild.growthTier = Math.max(st.social.smallGuild.growthTier, 2);
+        st.social.smallGuild.growthTier = Math.max(st.social.smallGuild.growthTier || 0, 1);
+        if (!st.notebook.memories.some((m) => m.id === 'mem-hark-first')) {
+          st.notebook.memories.push({
+            id: 'mem-hark-first',
+            who: slip.buyerName || '哈克',
+            text: `签收首批巡防剑「${it.customName || it.label}」，为店铺开通互助会订金预付续单资格。`,
+          });
+        }
         if (!st.notebook.contributions.some((c) => c.id === 'contrib-sg-01')) {
           st.notebook.contributions.push({
             id: 'contrib-sg-01',
             org: st.social.smallGuild.name,
-            text: '完成首批巡防单履约，解锁工坊协力工位与订金资格',
+            text: `完成首批巡防单履约（收据 ${receiptNo}），开通真实可用的订金预付续单`,
+          });
+        }
+      }
+
+      if (slip.orderId === 'order-small-guild-deposit-01') {
+        if (st.social.smallGuild.depositActive && st.social.smallGuild.depositActive.status === 'held') {
+          st.social.smallGuild.depositActive.status = 'settled';
+          st.social.smallGuild.depositActive.settledReceiptNo = receiptNo;
+        }
+        st.social.smallGuild.depositOrdersCompleted = (st.social.smallGuild.depositOrdersCompleted || 0) + 1;
+        st.social.smallGuild.bigGuildInvited = true;
+        st.social.smallGuild.growthTier = Math.max(st.social.smallGuild.growthTier || 0, 2);
+        if (!st.notebook.memories.some((m) => m.id === 'mem-hark-deposit')) {
+          st.notebook.memories.push({
+            id: 'mem-hark-deposit',
+            who: slip.buyerName || '哈克',
+            text: `按约交付订金续单「${it.customName || it.label}」${depositDeducted > 0 ? `（抵扣 ${depositDeducted} 金订金结清余款）` : ''}，替店铺递上大公会合作引荐信。`,
+          });
+        }
+        if (!st.notebook.contributions.some((c) => c.id === 'contrib-sg-02')) {
+          st.notebook.contributions.push({
+            id: 'contrib-sg-02',
+            org: st.social.smallGuild.name,
+            text: `履约互助会订金续单（收据 ${receiptNo}，${depositDeducted > 0 ? `抵扣订金 ${depositDeducted} 金` : '全款结清'}），开启大公会合作试单机会`,
+          });
+        }
+      }
+
+      if (slip.orderId === 'order-big-guild-coop-01') {
+        st.social.smallGuild.bigGuildCoopAccepted = true;
+        st.social.smallGuild.bigGuildCoopDeclined = false;
+        st.social.smallGuild.bigGuildCoopDone = true;
+        st.social.smallGuild.growthTier = Math.max(st.social.smallGuild.growthTier || 0, 3);
+        if (!st.notebook.memories.some((m) => m.id === 'mem-aldric-coop')) {
+          st.notebook.memories.push({
+            id: 'mem-aldric-coop',
+            who: slip.buyerName || '奥德里克',
+            text: `验收大公会合作试单「${it.customName || it.label}」，将店铺列入北境商路协作工坊名册。`,
+          });
+        }
+        if (!st.notebook.contributions.some((c) => c.id === 'contrib-bg-01')) {
+          st.notebook.contributions.push({
+            id: 'contrib-bg-01',
+            org: slip.buyerOrg || '晨曦大公会商路处',
+            text: `完成大公会护路钢刃合作试单（收据 ${receiptNo}，与个人评级分开记录）`,
           });
         }
       }
@@ -387,13 +453,86 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         wielderName: slip.wielderName || slip.buyerName || slip.customer,
         baseGold: evalRes.base,
         tipGold: evalRes.tip,
-        paidGold: evalRes.total,
+        grossTotal: evalRes.total,
+        depositDeducted,
+        depositLedgerId: heldDep?.ledgerId || null,
+        paidGold: netPaid,
         ledgerId: cash.id,
       });
     });
 
-    return { ok: true, owner: `sold:${slip.buyerId || 'client'}`, paid: evalRes.total, receiptNo, ledgerId: cash.id };
+    return { ok: true, owner: `sold:${slip.buyerId || 'client'}`, paid: netPaid, grossTotal: evalRes.total, depositDeducted, receiptNo, ledgerId: cash.id };
   }
 
   return { ok: false, reason: 'unknown_destination' };
+}
+
+/** R18: Collect traceable Advance Deposit (+35g) on Small Guild follow-up order! */
+export function takeSmallGuildDeposit() {
+  const s = getWorldState();
+  const sg = s.social.smallGuild;
+  const slip = getOrderSpecById('smallGuildDeposit');
+  if (!sg.depositUnlocked) return { ok: false, reason: 'not_unlocked' };
+  if (s.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
+  if (sg.depositActive?.status === 'held') return { ok: false, reason: 'already_held' };
+
+  const seq = (sg.depositSeq || 0) + 1;
+  const amount = slip.depositGold || 35;
+  const cash = recordCash(
+    amount,
+    'small_guild_deposit',
+    `${sg.name}续单订金预收（第 ${seq} 笔，交剑时自动抵扣余款）`,
+    `sg-deposit-take-${seq}`
+  );
+  if (!cash) return { ok: false, reason: 'duplicate_op' };
+
+  mutateWorld((st) => {
+    st.social.smallGuild.depositSeq = seq;
+    st.social.smallGuild.depositActive = {
+      orderId: slip.orderId,
+      seq,
+      amount,
+      ledgerId: cash.id,
+      status: 'held',
+    };
+    st.forge.orderStates = st.forge.orderStates || {};
+    st.forge.orderStates[slip.orderId] = 'carried';
+    st.forge.activeOrderSlip = { ...slip, slipKey: 'smallGuildDeposit', accepted: true };
+    st.forge.slipCollapsed = false;
+  });
+  return { ok: true, amount, ledgerId: cash.id, seq };
+}
+
+/** R18: Cancel / refund unfulfilled Small Guild Advance Deposit (-35g) cleanly without negative gold! */
+export function refundSmallGuildDeposit() {
+  const s = getWorldState();
+  const sg = s.social.smallGuild;
+  const dep = sg.depositActive;
+  if (!dep || dep.status !== 'held') return { ok: false, reason: 'no_active_deposit' };
+  const amount = Number(dep.amount) || 35;
+  if (s.gold < amount) return { ok: false, reason: 'insufficient_gold', need: amount, have: s.gold };
+
+  const cash = recordCash(
+    -amount,
+    'small_guild_deposit_refund',
+    `${sg.name}续单取消 · 退还预收订金（原流水 ${dep.ledgerId}）`,
+    `sg-deposit-refund-${dep.seq || 1}`
+  );
+  if (!cash) return { ok: false, reason: 'duplicate_op' };
+
+  mutateWorld((st) => {
+    st.social.smallGuild.depositActive = {
+      ...dep,
+      status: 'refunded',
+      refundLedgerId: cash.id,
+    };
+    st.forge.orderStates = st.forge.orderStates || {};
+    st.forge.orderStates[dep.orderId] = 'returned';
+    if (st.forge.activeOrderSlip?.orderId === dep.orderId) {
+      st.forge.activeOrderSlip = null;
+      st.forge.draftSlots = null;
+      st.forge.draftState = null;
+    }
+  });
+  return { ok: true, amount, ledgerId: cash.id };
 }

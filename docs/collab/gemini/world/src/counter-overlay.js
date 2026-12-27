@@ -7,7 +7,7 @@ import { getWorldState, mutateWorld } from './state.js';
 import { WORLD_REASON_TEXT } from './pricing.js';
 import { getOrderSpecById } from './forge-data.js';
 import { evaluateCraftOrder } from './forge-rules.js';
-import { applyItemDestination } from './forge-tx.js';
+import { applyItemDestination, takeSmallGuildDeposit, refundSmallGuildDeposit } from './forge-tx.js';
 import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { sfx } from '../../audio/sfx.js';
@@ -30,10 +30,16 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
     const evalRes = evaluateCraftOrder(slipMeta, cur);
 
     const isWF = slipMeta.orderId === 'order-white-feather-01';
+    const isSGDeposit = slipMeta.orderId === 'order-small-guild-deposit-01';
+    const isBGCoop = slipMeta.orderId === 'order-big-guild-coop-01';
+    const sg = s.social.smallGuild;
+    const heldDep = isSGDeposit && sg.depositActive?.status === 'held' ? sg.depositActive : null;
+    const depositDeducted = heldDep ? (Number(heldDep.amount) || 35) : 0;
+    const netTotal = Math.max(0, evalRes.total - depositDeducted);
     const alreadyDelivered = isWF
       ? !!s.lea.deliveredItemId
       : (slipMeta.orderId === 'order-small-guild-01'
-        ? !!s.social.smallGuild.smallOrderDone
+        ? !!sg.smallOrderDone
         : s.receipts.some((r) => r.orderId === slipMeta.orderId));
     const storedOrderStatus = s.forge.orderStates?.[slipMeta.orderId];
     const orderStatus = alreadyDelivered
@@ -56,6 +62,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
 
     const carriedSameSlip = orderStatus === 'carried';
     const showExtraOrders = s.forge.firstIronDone || s.bran.repaired || s.lea.orderAccepted || s.forge.activeOrderSlip || Object.keys(s.forge.orderStates || {}).length > 0;
+    const bgDeclinedNow = isBGCoop && sg.bigGuildCoopDeclined && !sg.bigGuildCoopAccepted && !alreadyDelivered;
 
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
@@ -66,17 +73,30 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
           <button type="button" class="sheet-close" id="cnt-close" aria-label="关闭">✕</button>
         </div>
 
-        <!-- Order Slip Switcher (Beginner sees White Feather first; extra slips open cleanly as player progresses!) -->
+        <!-- Order Slip Switcher (Beginner sees White Feather first; R18 staged tabs unlock ONLY after real prior stage!) -->
         ${showExtraOrders ? `
-          <div class="row" style="gap:4px;margin-bottom:7px">
+          <div class="row" style="gap:4px;margin-bottom:7px;flex-wrap:wrap">
             <button type="button" class="btn btn-sm ${activeSlipKey === 'whiteFeather' ? 'btn-teal' : 'btn-wood'}" data-slip-tab="whiteFeather" style="font-size:11px;min-height:30px;padding:2px 7px">白羽单</button>
             <button type="button" class="btn btn-sm ${activeSlipKey === 'heavyBreaker' ? 'btn-teal' : 'btn-wood'}" data-slip-tab="heavyBreaker" style="font-size:11px;min-height:30px;padding:2px 7px">破壳重剑</button>
-            <button type="button" class="btn btn-sm ${activeSlipKey === 'smallGuildBatch' ? 'btn-teal' : 'btn-wood'}" data-slip-tab="smallGuildBatch" style="font-size:11px;min-height:30px;padding:2px 7px">${s.social.smallGuild.name}</button>
+            <button type="button" class="btn btn-sm ${activeSlipKey === 'smallGuildBatch' ? 'btn-teal' : 'btn-wood'}" data-slip-tab="smallGuildBatch" style="font-size:11px;min-height:30px;padding:2px 7px">${sg.name}</button>
+            ${sg.depositUnlocked ? `<button type="button" class="btn btn-sm ${activeSlipKey === 'smallGuildDeposit' ? 'btn-teal' : 'btn-wood'}" data-slip-tab="smallGuildDeposit" style="font-size:11px;min-height:30px;padding:2px 7px">互助订金单</button>` : ''}
+            ${sg.bigGuildInvited ? `<button type="button" class="btn btn-sm ${activeSlipKey === 'bigGuildCoop' ? 'btn-teal' : 'btn-wood'}" data-slip-tab="bigGuildCoop" style="font-size:11px;min-height:30px;padding:2px 7px">大公会合作</button>` : ''}
             <button type="button" class="btn btn-sm ${activeSlipKey === 'goldCollector' ? 'btn-teal' : 'btn-wood'}" data-slip-tab="goldCollector" style="font-size:11px;min-height:30px;padding:2px 7px">纯金仪剑</button>
           </div>
         ` : ''}
 
-        <!-- F02: 4-Line Kraft Paper Order Slip with crisp numbers & handwritten signature -->
+        <!-- R17: Next-visit real-event reaction from Lea (strictly grounded in what actually happened!) -->
+        ${isWF && s.westCart.cleared ? `
+          <div id="cnt-lea-reaction" style="padding:6px 8px;border-radius:6px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.35);font-size:11.5px;color:#114a44;margin-bottom:7px">
+            💬 莉雅：${s.westCart.guardRepaired
+              ? `「第 ${s.westCart.tripNo} 车麦通车后护手也铆得稳稳当当，白羽游侠队已经替你向格雷文会长递上引荐函啦！」`
+              : s.westCart.escortActual === 'lea'
+                ? `「第 ${s.westCart.tripNo} 车麦顺利过西桥了！只是斩断粗绳时护手震松了点，正等你帮原剑敲三锤呢。」`
+                : `「听商队说第 ${s.westCart.tripNo} 车麦已由<b>${s.westCart.escortActual === 'bran' ? '布兰' : s.smith.name}</b>护过西桥了！北路通车真是好消息。」`}
+          </div>
+        ` : ''}
+
+        <!-- F02 & R18: 4-Line Kraft Paper Order Slip with crisp numbers, real Advance Deposit controls & Big Guild accept/decline -->
         <div class="kraft-slip" id="cnt-kraft-slip">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
             <span style="font-size:12px;font-weight:800">① ${slipMeta.squad} · ${slipMeta.purpose}</span>
@@ -88,17 +108,38 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
               ? `<b>十格纯黄金</b>`
               : `${slipMeta.minWeight ? `重量 <span class="slip-num">${slipMeta.minWeight}–${slipMeta.maxWeight}</span>` : `重量 ≤ <span class="slip-num">${slipMeta.maxWeight}</span>`} · 精钢 ≥ <span class="slip-num">${slipMeta.minSteel}</span>${slipMeta.acceptAlloySteelEquiv ? '（认可钢当量）' : '（限纯精钢）'}`}<br>
             ③ 偏好：<b>${HANDLE_LABELS[slipMeta.preferredHandle] || '皮缠柄'}</b>（合意小费 <span class="slip-num">+${slipMeta.tipGold} 金</span>）<br>
-            ④ 货款：<span class="slip-num">${slipMeta.baseGold} 金</span>（合意共 <span class="slip-num">${slipMeta.baseGold + slipMeta.tipGold} 金</span>）
+            ④ 货款：<span class="slip-num">${slipMeta.baseGold} 金</span>（合意共 <span class="slip-num">${slipMeta.baseGold + slipMeta.tipGold} 金</span>${isSGDeposit ? ` · 可预收订金 <span class="slip-num">${slipMeta.depositGold} 金</span>` : ''}）
           </div>
+          ${isSGDeposit && !alreadyDelivered ? `
+            <div id="cnt-sg-deposit-bar" style="margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(22,106,98,0.12);border:1px solid #166a62;font-size:11px">
+              ${heldDep
+                ? `💰 <b>已预收订金 +${heldDep.amount} 金</b>（流水 <code>${heldDep.ledgerId}</code>），交剑时自动抵扣余款；若取消须退还 ${heldDep.amount} 金。<br>
+                   <button type="button" class="btn btn-wood btn-sm" id="cnt-sg-refund-deposit" style="margin-top:4px;min-height:28px;font-size:11px">退还 ${heldDep.amount} 金订金并取消续单</button>`
+                : `💰 <b>互助会订金机制（Stage 1 实际福利）</b>：接单即可先收 <b>+${slipMeta.depositGold} 金</b> 订金周转（独立流水、交剑抵扣余款，履约后开启大公会合作）。<br>
+                   <button type="button" class="btn btn-teal btn-sm" id="cnt-sg-take-deposit" style="margin-top:4px;min-height:28px;font-size:11px">💰 签收并预收 ${slipMeta.depositGold} 金订金</button>`}
+            </div>
+          ` : ''}
+          ${isBGCoop && !alreadyDelivered ? `
+            <div id="cnt-bg-coop-bar" style="margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(166,40,28,0.08);border:1px solid #9c5a24;font-size:11px">
+              ${sg.bigGuildCoopAccepted
+                ? `🏛️ <b>已接下大公会合作试单</b>（与掌柜公会评级分开记录，随时可改推辞）
+                   <button type="button" class="btn btn-wood btn-sm" id="cnt-bg-decline" style="margin-left:6px;min-height:26px;font-size:10.5px">改推辞此合作单</button>`
+                : `🏛️ <b>大公会合作试单（可接可推辞，零惩罚）</b>${bgDeclinedNow ? ' — 当前已暂辞，随时可改接' : ''}：
+                   <div class="row" style="gap:5px;margin-top:4px">
+                     <button type="button" class="btn btn-teal btn-sm grow" id="cnt-bg-accept" style="min-height:28px;font-size:11px">接受大公会合作试单</button>
+                     <button type="button" class="btn btn-wood btn-sm" id="cnt-bg-decline" style="min-height:28px;font-size:11px">推辞（零惩罚）</button>
+                   </div>`}
+            </div>
+          ` : ''}
           <div class="row" style="margin-top:6px;gap:5px" data-order-status="${orderStatus}">
             ${alreadyDelivered ? `
-              <div style="font-size:11.5px;color:#145850;font-weight:700;padding:4px 6px">✅ 此单已结清${settledReceipt ? `（收据 ${settledReceipt.receiptNo} · 实付 ${settledReceipt.paidGold} 金）` : ''}，不再带回炉前</div>
+              <div style="font-size:11.5px;color:#145850;font-weight:700;padding:4px 6px">✅ 此单已结清${settledReceipt ? `（收据 ${settledReceipt.receiptNo} · 实付 ${settledReceipt.paidGold} 金${settledReceipt.depositDeducted ? `，另已抵扣订金 ${settledReceipt.depositDeducted} 金` : ''}）` : ''}，不再带回炉前</div>
             ` : (carriedSameSlip ? `
               <button type="button" class="btn btn-sm btn-wood grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}" disabled>✅ 已带在身上（去铁砧照票锻打）</button>
               <button type="button" class="btn btn-sm btn-wood" id="cnt-return-slip">放回纸票</button>
             ` : `
-              <button type="button" class="btn btn-sm btn-teal grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}">
-                ${orderStatus === 'returned' ? '📋 重新领此牛皮纸票带去铁砧' : '📋 领此牛皮纸票带去铁砧'}
+              <button type="button" class="btn btn-sm btn-teal grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}" ${bgDeclinedNow ? 'disabled' : ''}>
+                ${bgDeclinedNow ? '已推辞（点击上方「接受」可重开）' : (orderStatus === 'returned' ? '📋 重新领此牛皮纸票带去铁砧' : '📋 领此牛皮纸票带去铁砧')}
               </button>
             `)}
           </div>
@@ -142,12 +183,16 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
             </div>
           </div>
 
-          <div style="padding:7px 9px;border-radius:7px;margin-bottom:8px;color:#fff;background:${evalRes.eligible && !alreadyDelivered ? '#185445' : '#5b221c'}" data-cnt-reason="${evalRes.reason}" data-cnt-total="${evalRes.total}">
+          <div style="padding:7px 9px;border-radius:7px;margin-bottom:8px;color:#fff;background:${evalRes.eligible && !alreadyDelivered && !bgDeclinedNow ? '#185445' : '#5b221c'}" data-cnt-reason="${evalRes.reason}" data-cnt-total="${netTotal}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-              <strong style="font-size:12.5px">${alreadyDelivered ? '本单已交剑（不重复交货）' : (WORLD_REASON_TEXT[evalRes.reason] || evalRes.reason)}</strong>
-              <span style="font:800 16px var(--serif);color:#ffe48a">${alreadyDelivered ? '0' : evalRes.total} 金</span>
+              <strong style="font-size:12.5px">${alreadyDelivered ? '本单已交剑（不重复交货）' : bgDeclinedNow ? '已推辞此合作单' : (WORLD_REASON_TEXT[evalRes.reason] || evalRes.reason)}</strong>
+              <span style="font:800 16px var(--serif);color:#ffe48a">${alreadyDelivered || bgDeclinedNow ? '0' : netTotal} 金</span>
             </div>
-            <small style="font-size:11px;opacity:0.9">${evalRes.eligible && !alreadyDelivered ? `基 ${evalRes.base} + 费 ${evalRes.tip} ｜ 实物将在确认时转交` : '取消或拒收均不扣料、不发钱、不锁货'}</small>
+            <small style="font-size:11px;opacity:0.9">${evalRes.eligible && !alreadyDelivered && !bgDeclinedNow
+              ? (depositDeducted > 0
+                ? `基 ${evalRes.base} + 费 ${evalRes.tip} - 已收订金 ${depositDeducted} = 余款 ${netTotal} 金`
+                : `基 ${evalRes.base} + 费 ${evalRes.tip} ｜ 实物将在确认时转交`)
+              : '取消或拒收均不扣料、不发钱、不锁货'}</small>
           </div>
         ` : ''}
 
@@ -172,18 +217,18 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
           }).join('')}
         </div>
 
-        ${confirmStep && evalRes.eligible && !alreadyDelivered ? `
+        ${confirmStep && evalRes.eligible && !alreadyDelivered && !bgDeclinedNow ? `
           <div style="padding:8px;border-radius:7px;background:#fff4d4;border:2px solid #a83324;margin-bottom:8px;font-size:12px">
-            确认把「<b>${cur.customName || cur.label}</b>」（原炉印：<b>${cur.makerMark}</b>）以 <b>${evalRes.total} 金</b> 交付给${slipMeta.customer}？交付后不可再次穿戴或出售。
+            确认把「<b>${cur.customName || cur.label}</b>」（原炉印：<b>${cur.makerMark}</b>）交付给${slipMeta.customer}${depositDeducted > 0 ? `，抵扣已收订金 <b>${depositDeducted} 金</b> 后实收余款 <b>${netTotal} 金</b>` : `，实收 <b>${netTotal} 金</b>`}？交付后不可再次穿戴或出售。
             <div class="row" style="margin-top:6px">
               <button type="button" class="btn btn-wood btn-sm" id="cnt-cancel-confirm">取消返回</button>
-              <button type="button" class="btn btn-crimson btn-sm grow" id="cnt-do-deliver">确认交剑（+${evalRes.total} 金）</button>
+              <button type="button" class="btn btn-crimson btn-sm grow" id="cnt-do-deliver">确认交剑（+${netTotal} 金）</button>
             </div>
           </div>
         ` : `
           <div class="row">
-            <button type="button" class="btn btn-gold grow" id="cnt-open-confirm" ${(!evalRes.eligible || alreadyDelivered) ? 'disabled' : ''}>
-              ${alreadyDelivered ? '本单已完成交付' : (evalRes.eligible ? `交剑收款（${evalRes.total} 金）` : '当前不可交付')}
+            <button type="button" class="btn btn-gold grow" id="cnt-open-confirm" ${(!evalRes.eligible || alreadyDelivered || bgDeclinedNow) ? 'disabled' : ''}>
+              ${alreadyDelivered ? '本单已完成交付' : bgDeclinedNow ? '已推辞此合作单' : (evalRes.eligible ? (depositDeducted > 0 ? `交剑结清余款（+${netTotal} 金）` : `交剑收款（${netTotal} 金）`) : '当前不可交付')}
             </button>
             <button type="button" class="btn btn-wood btn-sm" id="cnt-dismiss">离开柜台</button>
           </div>
@@ -325,6 +370,53 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
       render();
     });
 
+    layerEl.querySelector('#cnt-sg-take-deposit')?.addEventListener('click', () => {
+      const res = takeSmallGuildDeposit();
+      if (!res.ok) {
+        sfx.warn();
+        onToast?.('当前无法预收订金');
+        return;
+      }
+      sfx.coin();
+      onToast?.(`已预收 ${sg.name} 订金 +${res.amount} 金（流水 ${res.ledgerId}），交剑时自动抵扣余款！`);
+      render();
+    });
+
+    layerEl.querySelector('#cnt-sg-refund-deposit')?.addEventListener('click', () => {
+      const res = refundSmallGuildDeposit();
+      if (!res.ok) {
+        sfx.warn();
+        onToast?.(res.reason === 'insufficient_gold' ? `余额不足 ${res.need} 金（当前 ${res.have} 金），请先补足周转金再退还订金` : '当前无在手订金可退');
+        return;
+      }
+      sfx.tap();
+      onToast?.(`已退还 ${res.amount} 金订金并取消续单（流水 ${res.ledgerId}），后续仍可重接`);
+      render();
+    });
+
+    layerEl.querySelector('#cnt-bg-accept')?.addEventListener('click', () => {
+      sfx.stamp();
+      mutateWorld((st) => {
+        st.social.smallGuild.bigGuildCoopAccepted = true;
+        st.social.smallGuild.bigGuildCoopDeclined = false;
+      });
+      onToast?.('已接下大公会合作试单！可领票去铁砧打制或交付合标剑');
+      render();
+    });
+
+    layerEl.querySelector('#cnt-bg-decline')?.addEventListener('click', () => {
+      sfx.tap();
+      mutateWorld((st) => {
+        st.social.smallGuild.bigGuildCoopAccepted = false;
+        st.social.smallGuild.bigGuildCoopDeclined = true;
+        if (st.forge.activeOrderSlip?.orderId === 'order-big-guild-coop-01') {
+          st.forge.activeOrderSlip = null;
+        }
+      });
+      onToast?.('已推辞大公会合作试单（零惩罚，随时可在柜台或会长处重接）');
+      render();
+    });
+
     layerEl.querySelector('#cnt-repair-guard')?.addEventListener('click', () => {
       if (!canRepairLeaGuard) return;
       sfx.hammer(0.7);
@@ -335,7 +427,10 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
           st.social.whiteFeatherReferred = true;
           st.social.sparringTrial.invited = true;
           if (!st.notebook.memories.some((m) => m.id === 'mem-lea-repair')) {
-            st.notebook.memories.push({ id: 'mem-lea-repair', who: '莉雅', text: '西桥通车后带原剑回铺修好护手，并向公会推荐了你的手艺（开启试刀会邀请）。' });
+            st.notebook.memories.push({ id: 'mem-lea-repair', who: '莉雅', text: `西桥第 ${st.westCart.tripNo} 车通车后带原剑回铺修好护手，并向公会引荐了你的手艺（开启试刀会邀请）。` });
+          }
+          if (!st.notebook.contributions.some((c) => c.id === 'contrib-wf-referral')) {
+            st.notebook.contributions.push({ id: 'contrib-wf-referral', org: '白羽游侠队', text: `第 ${st.westCart.tripNo} 车麦通车后返修原剑护手，获白羽游侠队引荐参加公会试刀会` });
           }
         }
       });

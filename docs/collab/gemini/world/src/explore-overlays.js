@@ -202,10 +202,13 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
           </div>
         ` : '')}
 
-        <p style="font-size:12.5px;line-height:1.55;margin:0 0 8px">
+        <p style="font-size:12.5px;line-height:1.55;margin:0 0 8px" id="mira-reaction-speech">
           ${vv.windmillFixed
             ? `「${cur.smith.name}掌柜，修好水槽后风车转得飞快！往东过木桥就是萤火矿营，那儿也有精钢可采。」`
             : `「${cur.smith.name}掌柜，还没接公会大单也欢迎先来溪村！磨坊水槽卡死、风车停转了，帮我签收修好它，我给你 <b>65 金</b> 和 <b>6 份精钢试料</b>！」`}
+          ${cur.westCart.cleared
+            ? `<br><span style="color:#1b5a2e">「刚听商队捎信说，西桥第 ${cur.westCart.tripNo} 车麦已由<b>${cur.westCart.escortActual === 'lea' ? '莉雅' : cur.westCart.escortActual === 'bran' ? '布兰' : cur.smith.name}</b>护通了！溪村麦面往北运踏实多了。」</span>`
+            : ''}
         </p>
 
         ${!vv.windmillFixed ? `
@@ -345,6 +348,13 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
             cashNet: 110 - caravanCostUsed,
             totalHistoricalCaravanSpent: (st.caravan.orders || []).reduce((a, o) => a + (o.totalCost || 0), 0),
           };
+          // R17: Record real Mira reorder memory & village contribution!
+          if (!st.notebook.memories.some((m) => m.id === 'mem-mira-reorder')) {
+            st.notebook.memories.push({ id: 'mem-mira-reorder', who: '米拉', text: '签收 4 份精钢农具复购单（+110 金），磨坊和溪村农户都认准了铁匠街七号。' });
+          }
+          if (!st.notebook.contributions.some((c) => c.id === 'contrib-village-02')) {
+            st.notebook.contributions.push({ id: 'contrib-village-02', org: '风车溪村', text: '交付精钢农具与磨轴钢件复购单（实收 110 金）' });
+          }
         });
         sfx.coin();
         const r = getWorldState().village.reorderCostRecord;
@@ -375,7 +385,7 @@ export function mountMineNodeOverlay(layerEl, engine, nodeId, { onToast, onClose
     const desc = isSurface
       ? '东木桥北岸矿营旁的露天矿脉，无需通西桥也能亲手采到带数量的精钢与轻铁带回铺子打剑。'
       : isRisk
-        ? '右巷石壁渗出耀眼钢光，但顶板松动且藏有石甲虫——强行开采会承受一次塌石冲击（可拔剑硬抗），成功可采得精钢 ×4 + 秘银 ×1！'
+        ? '右巷石壁渗出耀眼钢光，但顶板松动且藏有石甲虫——强行开采会承受一次塌石冲击（可拔剑硬抗），成功可采得精钢 ×4 + 秘银 ×4！'
         : '左巷支护稳固，适合稳妥开采精钢 ×3，离开井口后直接回到萤火矿营（绝不自动触发王都入库）。';
 
     layerEl.hidden = false;

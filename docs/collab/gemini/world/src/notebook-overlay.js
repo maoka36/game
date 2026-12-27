@@ -253,7 +253,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
             <!-- F25: Traceable Organization Contributions -->
             <div id="nb-contributions">
               <b>🏛️ 组织可查贡献（角色评级与公会成长分开记录）</b>
-              <div style="font-size:11px;color:#5a371e">掌柜原型评级：<b>${s.guild.rank} 级</b> ｜ ${s.social.smallGuild.name}成长阶段：<b>Tier ${s.social.smallGuild.growthTier}</b>${s.social.smallGuild.benchSlotUnlocked ? '（已解锁新工位+订金）' : ''}</div>
+              <div style="font-size:11px;color:#5a371e">掌柜原型评级：<b>${s.guild.rank} 级</b> ｜ ${s.social.smallGuild.name}成长阶段：<b>Tier ${s.social.smallGuild.growthTier}</b>${s.social.smallGuild.bigGuildCoopDone ? '（大公会合作试单已完成）' : s.social.smallGuild.bigGuildInvited ? '（已获大公会合作邀请）' : s.social.smallGuild.depositUnlocked ? '（已开通订金预付续单）' : '（待履约首批巡防单）'}</div>
               ${(s.notebook.contributions || []).map((c) => `<div style="padding:3px 6px;border-bottom:1px dashed rgba(90,54,28,0.2)">• <b>${c.org}</b>：${c.text}</div>`).join('')}
             </div>
           </div>

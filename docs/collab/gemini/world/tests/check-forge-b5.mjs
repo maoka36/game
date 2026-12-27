@@ -59,11 +59,45 @@ try {
   await sleep(120);
   await browser.tapSelector('#cnt-dismiss');
 
+  // R18/R21: Stage 1 unlocks real Advance Deposit (`depositUnlocked`, growthTier 1) — NOT jumping straight to bigGuildInvited!
   let snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
-  assert.equal(snap.social.smallGuild.smallOrderDone, true, 'F27: Small guild order fulfilled');
-  assert.equal(snap.social.smallGuild.benchSlotUnlocked, true, 'F27: New bench slot unlocked');
-  assert.equal(snap.social.smallGuild.bigGuildInvited, true, 'F27: Big guild cooperation opened');
+  assert.equal(snap.social.smallGuild.smallOrderDone, true, 'F27/R18 Stage 1: Small guild order fulfilled');
+  assert.equal(snap.social.smallGuild.depositUnlocked, true, 'F27/R18 Stage 1: Real advance deposit unlocked');
+  assert.equal(snap.social.smallGuild.bigGuildInvited, false, 'R18 Stage 1: Big guild invite waits for real deposit-order fulfillment');
   assert.equal(snap.guild.rank, 'D', 'F27: Character guild rank tracked separately from small guild growth');
+
+  // Stage 1 -> Stage 2: Forge a real 2-steel 8-iron sword at anvil, collect +35g deposit, & fulfill follow-up deposit order!
+  await browser.walkByTouchTo(198, 146, { tol: 24, maxMs: 5000, label: 'f27ForgeDep' });
+  await browser.tapSelector('#btn-ctx-primary');
+  await browser.tapSelector('[data-mat-add="steel"]');
+  await browser.tapSelector('[data-mat-add="steel"]');
+  await browser.tapSelector('#wf-start');
+  for (let k = 0; k < 3; k++) {
+    await browser.tapSelector('[data-seg="0"]');
+    await browser.tapSelector('[data-seg="1"]');
+    await browser.tapSelector('[data-seg="2"]');
+  }
+  await browser.tapSelector('#wf-correct');
+  await browser.tapSelector('#wf-quench');
+  await browser.tapSelector('#wf-finish');
+  await browser.tapSelector('#wf-do-stamp');
+  await browser.tapSelector('#wf-keep-rack');
+  await sleep(100);
+  const depSwordId = await browser.evalJS(`Object.values(window.__WORLD_TEST__.getSnapshot().items).find(x => x.owner === 'warehouse' && x.steel >= 2 && x.itemId !== 'sw-shelf-pref' && x.itemId !== 'sw-shelf-plain')?.itemId`);
+
+  await browser.walkByTouchTo(310, 168, { tol: 26, maxMs: 5000, label: 'f27CounterDep' });
+  await browser.tapSelector('#btn-ctx-primary');
+  await browser.tapSelector('[data-slip-tab="smallGuildDeposit"]');
+  await browser.tapSelector('#cnt-sg-take-deposit');
+  await browser.tapSelector(`[data-pick-item="${depSwordId}"]`);
+  await browser.tapSelector('#cnt-open-confirm');
+  await browser.tapSelector('#cnt-do-deliver');
+  await sleep(120);
+  await browser.tapSelector('#cnt-dismiss');
+
+  snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
+  assert.equal(snap.social.smallGuild.bigGuildInvited, true, 'F27/R18 Stage 2: Big guild cooperation opened AFTER real deposit order');
+  assert.equal(snap.guild.rank, 'D', 'F27: Character guild rank remains independent');
 
   // Walk out of shop -> enter Guild Hall -> test F28 (defer then complete City Guard bracer) & F26 (decline, lose with clue, win once +60g, repeat no dup)!
   await browser.walkByTouchTo(220, 310, { tol: 24, maxMs: 6000, label: 'exitShopF5', stopOnAreaChange: true });

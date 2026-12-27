@@ -117,6 +117,16 @@ export class WorldEngine {
     // Optional enemy-free flag strictly for automated route calibration tests if passed via URL ?noEnemies=1
     if (opts.noEnemies) {
       this.sim.ents = [];
+    } else {
+      // R20: Keep ALL 31 live enemies active, but shift `sp_m_boss` (wolf_rider) from (520,2380) to NW Meadow clearing (340,2560)
+      // so the Tier-1 boss does NOT spawn-camp players interacting with the West Bridge grain cart at (550,2315)!
+      const bossEnt = this.sim.ents.find((e) => e.spawnId === 'sp_m_boss');
+      if (bossEnt) {
+        bossEnt.x = 340;
+        bossEnt.y = 2560;
+        bossEnt.homeX = 340;
+        bossEnt.homeY = 2560;
+      }
     }
 
     // Restore persisted real leader HP so reloading after cave rockfall or combat preserves damage! (R05, R10)
@@ -277,11 +287,19 @@ export class WorldEngine {
     // Compute closest valid proximity interactable (W08)
     this.nearby = this.findNearestInteractable(s);
 
-    // Periodic lightweight autosave (~every 0.6s while moving)
-    this.saveAccum += dt;
-    if (this.saveAccum >= 0.6) {
-      this.saveAccum = 0;
-      saveWorldState();
+    // Periodic lightweight autosave (~every 0.6s ONLY while moving or live world actor/event is active!
+    // Prevents idle localStorage overwrite races & eliminates unnecessary idle JSON serialization — R21/W13–18!)
+    const activeMotion = Math.hypot(joyVec.x, joyVec.y) > 0.04
+      || this.cartEvent.active
+      || s.westCart.ropeCut
+      || s.bran.state === 'walking'
+      || s.lea.state === 'walkingToBridge';
+    if (activeMotion) {
+      this.saveAccum += dt;
+      if (this.saveAccum >= 0.6) {
+        this.saveAccum = 0;
+        saveWorldState();
+      }
     }
   }
 
@@ -421,6 +439,17 @@ export class WorldEngine {
     // Drive the REAL WorldSim with the joystick vector!
     this.sim.moveX = joyVec.x;
     this.sim.moveY = joyVec.y;
+    // Keep roaming wild mobs just outside the West Bridge cart story encounter while the bridge wolf fight is active
+    if (this.cartEvent.active) {
+      for (const e of this.sim.ents) {
+        if (e.dead) continue;
+        const d = Math.hypot(e.x - s.westCart.cartX, e.y - s.westCart.cartY);
+        if (d < 180) {
+          e.x = e.homeX;
+          e.y = e.homeY;
+        }
+      }
+    }
     this.sim.step(dt);
     this.syncWildSimOutputs(s);
 
@@ -587,6 +616,24 @@ export class WorldEngine {
       if (!st.map.visited.includes('westBridge')) st.map.visited.push('westBridge');
       // R16: Clearing West Bridge unlocks the route (heard) — NEVER falsely stamps Riverbend Inn as physically visited!
       if (!st.map.heard.includes('riverInn')) st.map.heard.push('riverInn');
+
+      // R17: Record West Bridge clearing IMMEDIATELY in personal memories & org contributions (NEVER wait for guard repair!)
+      const memBridgeId = `mem-bridge-trip-${st.westCart.tripNo}`;
+      if (!st.notebook.memories.some((m) => m.id === memBridgeId)) {
+        st.notebook.memories.push({
+          id: memBridgeId,
+          who: escortName,
+          text: `持「${weaponLabel}」在西桥驱狼断绳，护送第 ${st.westCart.tripNo} 车麦顺利通车抵达河湾商驿。`,
+        });
+      }
+      const contribBridgeId = `contrib-bridge-trip-${st.westCart.tripNo}`;
+      if (!st.notebook.contributions.some((c) => c.id === contribBridgeId)) {
+        st.notebook.contributions.push({
+          id: contribBridgeId,
+          org: role === 'lea' ? '白羽游侠队' : role === 'bran' ? '晨曦驮队' : '晨曦商路护运',
+          text: `第 ${st.westCart.tripNo} 车麦西桥通车（实际护车：${escortName} · 用剑：${weaponLabel}）`,
+        });
+      }
 
       // STRICT W23 & Round-1 #04 GATE: ONLY Lea clearing with her delivered original sword triggers shop guard repair!
       if (role === 'lea' && st.lea.deliveredItemId && wId === st.lea.deliveredItemId) {

@@ -35,14 +35,20 @@ export function mountBranOverlay(layerEl, { onToast, onClose }) {
         </section>
       `;
     } else {
+      const branReaction = s.westCart.cleared
+        ? (s.westCart.escortActual === 'bran'
+          ? `「西桥第 ${s.westCart.tripNo} 车麦那回硬是让咱们护过去了，绳子一断车轮就滚起来，痛快！」`
+          : `「听商队说西桥第 ${s.westCart.tripNo} 车麦已经由${s.westCart.escortActual === 'lea' ? '莉雅' : s.smith.name}护通了，北路跑车踏实多了。」`)
+        : (s.westCart.discovered ? `「听说西桥南岸卡了第 ${s.westCart.tripNo} 车麦，要我搭把手就喊我同行或先去桥头盯车。」` : '');
       layerEl.innerHTML = `
         <section class="parchment" role="dialog" aria-modal="true" aria-label="与布兰交谈">
           <div class="sheet-head">
             <h2>布兰·石肩 · 驮队护卫</h2>
             <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
           </div>
-          <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px">
+          <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="bran-reaction-speech">
             “${s.smith.name}掌柜，招牌「${s.smith.name}铁匠铺」挂得结结实实！当前我手里拿的是：<b>${assigned ? `${assigned.customName ? `${assigned.customName}（${assigned.label}）` : assigned.label}（${assigned.makerMark}）` : '修好的默认旧重剑'}</b>。”
+            ${branReaction ? `<br><span style="color:#1b5a2e">${branReaction}</span>` : ''}
           </p>
           <p style="font-size:11.5px;color:#744b2a;margin:0 0 10px">
             修剑工钱（15 金）已结清一次，不会重复付款。可以邀我同行护路，或让我先去西桥盯麦车。
@@ -80,6 +86,12 @@ export function mountBranOverlay(layerEl, { onToast, onClose }) {
           st.bran.state = 'walking';
           st.bran.x = 340;
           st.bran.y = 206;
+          if (!st.notebook.memories.some((m) => m.id === 'mem-bran-repair')) {
+            st.notebook.memories.push({ id: 'mem-bran-repair', who: '布兰', text: '在铺内三锤接好断重剑，顺手用车板削挂起店铺新招牌。' });
+          }
+          if (!st.notebook.contributions.some((c) => c.id === 'contrib-bran-01')) {
+            st.notebook.contributions.push({ id: 'contrib-bran-01', org: '晨曦驮队', text: '修补护卫布兰的旧重剑（首单 15 金）' });
+          }
         });
         sfx.coin();
         onToast?.(`布兰断剑修好！实收 15 金，招牌「${getWorldState().smith.name}铁匠铺」已挂起`);
@@ -145,9 +157,17 @@ export function mountNoraOverlay(layerEl, { onToast, onClose }) {
           “欢迎来到冒险者公会，<b>${s.smith.name}</b>掌柜！你的营业执照「<b>${shopName}</b>」已经登记在案（当前原型评级：<b>${rank.title}</b>）。”
         </p>
         <div style="padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08);border:1px solid rgba(90,54,28,0.24);font-size:11.5px;color:#4b2b16;margin-bottom:8px">
-          <b>下一处推荐去向（可随时自由改道）：</b><br>
+          <b>近期实绩与去向（可随时自由改道）：</b><br>
           • 目标：${rank.nextQuest.name}（找${rank.nextQuest.who} · ${rank.nextQuest.where}）<br>
-          • <b>${sg.name}（小公会成长）</b>：${sg.smallOrderDone ? `✅ 已完成首批巡防单（已解锁新工位、订金与大公会引荐，Tier ${sg.growthTier}）` : '可在铁匠铺柜台切至「小公会巡防单」履约起步（角色评级与公会成长分开记录）'}
+          ${s.westCart.cleared ? `• 商路简报：西桥第 ${s.westCart.tripNo} 车麦已由<b>${s.westCart.escortActual === 'lea' ? '莉雅' : s.westCart.escortActual === 'bran' ? '布兰' : s.smith.name}</b>护通。<br>` : ''}
+          ${s.social.whiteFeatherReferred ? `• 白羽引荐：白羽游侠队已递交试刀会引荐函，可向格雷文会长报到。<br>` : ''}
+          • <b>${sg.name}（小公会成长 Tier ${sg.growthTier}）</b>：${sg.bigGuildCoopDone
+            ? '✅ 已完成大公会合作试单（个人评级与小公会成长分开记录）'
+            : sg.bigGuildInvited
+              ? '✅ 已履约订金续单并获大公会合作邀请（可向格雷文或在柜台接单/推辞）'
+              : sg.depositUnlocked
+                ? '✅ 首批巡防单已签收，柜台已真实开通「互助订金单」（预收 35 金订金，履约后获大公会引荐）'
+                : '可在铁匠铺柜台切至「铁炉互助会」首批巡防单起步（角色评级与公会成长分开记录）'}
         </div>
 
         <!-- F28: Natural Armor Unlock via Short City Guard Bracer Repair Commission (deferrable; hidden before first craft!) -->
@@ -241,11 +261,31 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
         <p style="font-size:11.5px;color:#6c482b;margin:0 0 8px">
           动作反应（${rank.inkStyle}）：${rank.grevenAction}
         </p>
-        <div style="font-size:11.5px;color:#4a2b17;margin-bottom:8px;padding:7px 8px;border-radius:6px;background:rgba(56,33,21,0.08)">
+        <div style="font-size:11.5px;color:#4a2b17;margin-bottom:8px;padding:7px 8px;border-radius:6px;background:rgba(56,33,21,0.08)" id="greven-event-summary">
           实绩核对（角色评级与制造品级、小公会成长分开记录）：<br>
-          • 风车溪村米拉签收：<b>${s.village.miraSigned ? '✅ 已完成' : '未完成'}</b> ｜ 西桥通车：<b>${s.westCart.cleared ? `✅ 已通车（${s.westCart.escortActual === 'lea' ? '莉雅' : s.westCart.escortActual === 'bran' ? '布兰' : s.smith.name}）` : '未完成'}</b><br>
-          • ${s.social.smallGuild.name}合作资格：<b>${s.social.smallGuild.bigGuildInvited ? '✅ 已获大公会合作邀请' : '履约小公会单后解锁'}</b>
+          • 风车溪村米拉签收：<b>${s.village.miraSigned ? '✅ 已完成' : '未完成'}</b> ｜ 西桥第 ${s.westCart.tripNo} 车通车：<b>${s.westCart.cleared ? `✅ 已通车（实际护车：${s.westCart.escortActual === 'lea' ? '莉雅' : s.westCart.escortActual === 'bran' ? '布兰' : s.smith.name}）` : '未完成'}</b><br>
+          ${s.social.whiteFeatherReferred ? `• 白羽游侠队引荐：<b>✅ 莉雅返修原剑后已正式递函引荐参加试刀会</b><br>` : ''}
+          • ${s.social.smallGuild.name}（Tier ${s.social.smallGuild.growthTier}）：<b>${s.social.smallGuild.bigGuildCoopDone
+            ? '✅ 大公会合作试单已完成'
+            : s.social.smallGuild.bigGuildInvited
+              ? '✅ 已完成订金续单并获大公会合作邀请'
+              : s.social.smallGuild.depositUnlocked
+                ? '已开订金续单（完成订金单后开启大公会合作）'
+                : '待履约小公会首批巡防单'}</b>
         </div>
+
+        <!-- R18 Stage 2 -> 3: Real Acceptable & Refusable Big Guild Cooperation Commission (ONLY after real deposit order!) -->
+        ${s.social.smallGuild.bigGuildInvited && !s.social.smallGuild.bigGuildCoopDone ? `
+          <div id="greven-big-coop-box" style="padding:7px 9px;border-radius:7px;background:#eef5f2;border:1.5px solid #166a62;font-size:11.5px;color:#114a44;margin-bottom:8px">
+            <b>🏛️ 晨曦大公会合作试单 · 护路钢刃（可接可推辞，零惩罚）</b><br>
+            ${s.social.smallGuild.name}在订金续单履约后推荐了你。条件：单手剑 · 重 11–15 · 精钢 ≥ 3 · 186 金（皮柄 +22 金）。<br>
+            当前状态：<b>${s.social.smallGuild.bigGuildCoopAccepted ? '✅ 已接受（可回铺柜台「大公会合作」页交剑）' : s.social.smallGuild.bigGuildCoopDeclined ? '已暂辞（随时可重接）' : '待决定'}</b>
+            <div class="row" style="gap:5px;margin-top:5px">
+              <button type="button" class="btn btn-teal btn-sm grow" id="greven-big-coop-accept" ${s.social.smallGuild.bigGuildCoopAccepted ? 'disabled' : ''}>${s.social.smallGuild.bigGuildCoopAccepted ? '✅ 已接下合作试单' : '接受大公会合作试单'}</button>
+              <button type="button" class="btn btn-wood btn-sm" id="greven-big-coop-decline">推辞（零惩罚）</button>
+            </div>
+          </div>
+        ` : ''}
 
         <!-- F26: White Feather Referral & Guild Sparring Trial (Refusable, Loss Clue, Idempotent First-Win Reward!) -->
         ${canTrial ? `
@@ -277,6 +317,29 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
     };
     layerEl.querySelector('#ov-close')?.addEventListener('click', close);
     layerEl.querySelector('#ov-dismiss')?.addEventListener('click', close);
+
+    layerEl.querySelector('#greven-big-coop-accept')?.addEventListener('click', () => {
+      sfx.stamp();
+      mutateWorld((st) => {
+        st.social.smallGuild.bigGuildCoopAccepted = true;
+        st.social.smallGuild.bigGuildCoopDeclined = false;
+      });
+      onToast?.('已接下大公会合作试单！回铺柜台切至「大公会合作」即可领票交剑');
+      render();
+    });
+
+    layerEl.querySelector('#greven-big-coop-decline')?.addEventListener('click', () => {
+      sfx.tap();
+      mutateWorld((st) => {
+        st.social.smallGuild.bigGuildCoopAccepted = false;
+        st.social.smallGuild.bigGuildCoopDeclined = true;
+        if (st.forge.activeOrderSlip?.orderId === 'order-big-guild-coop-01') {
+          st.forge.activeOrderSlip = null;
+        }
+      });
+      onToast?.('已推辞大公会合作试单（零惩罚，随时可再来重接）');
+      render();
+    });
 
     layerEl.querySelector('#greven-trial-decline')?.addEventListener('click', () => {
       sfx.tap();

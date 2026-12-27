@@ -251,7 +251,13 @@ export function createDefaultWorldState() {
         smallOrderDone: false,
         benchSlotUnlocked: false,
         depositUnlocked: false,
+        depositActive: null, // R18: { orderId, amount, ledgerId, status: 'held'|'settled'|'refunded' }
+        depositSeq: 0,
+        depositOrdersCompleted: 0,
         bigGuildInvited: false,
+        bigGuildCoopAccepted: false,
+        bigGuildCoopDeclined: false,
+        bigGuildCoopDone: false,
         growthTier: 0,
       },
       guardBracer: { offered: false, deferred: false, done: false }, // F28
