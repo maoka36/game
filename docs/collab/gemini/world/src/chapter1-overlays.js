@@ -350,7 +350,7 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
               收据　<code>${rack.receiptNo}</code>
               <div id="ch1-rack-cross-status" style="margin-top:4px;color:#145850;font-weight:700">
                 ${summary.eileenSeenMatches
-                  ? '与艾琳佩剑上的炉印相符。'
+                  ? '炉印与收据都对上了，艾琳佩的正是同一把剑。'
                   : '🔍 尚未在街上同巡哨艾琳核对（她正带着这把剑在晨曦广场一带巡哨）'}
               </div>
               ${depStatusText ? `<div id="ch1-rack-followup" style="margin-top:4px;color:#5a371e">${depStatusText}</div>` : ''}
@@ -590,7 +590,7 @@ export function mountEileenPatrolOverlay(layerEl, { onToast, onClose }) {
         </p>
         <div id="eileen-trace-line" style="font-size:11px;color:#5a371e;margin-bottom:8px">
           回访已记入手记　收据 <code>${first.receiptNo}</code>
-          ${rackAlreadyChecked ? '<br><b style="color:#145850">与后屋剑架上的挂签相符。</b>' : ''}
+          ${rackAlreadyChecked ? '<br><b style="color:#145850">后屋挂签记的正是同一把剑。</b>' : ''}
         </div>
         <div class="row" style="gap:6px">
           ${!rackAlreadyChecked ? `<button type="button" class="btn btn-teal btn-sm grow" id="eileen-pin-backroom">🧭 设方向去后屋核对挂签</button>` : ''}
