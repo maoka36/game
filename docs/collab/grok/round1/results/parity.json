@@ -1,0 +1,1483 @@
+{
+  "version": "grok-round1-x01-x06-v1",
+  "source": "live prototype JS",
+  "materials": 15,
+  "samples": [
+    {
+      "id": "basic_iron_sword",
+      "name": "普通铁剑",
+      "counts": {
+        "iron": 10
+      },
+      "table": {
+        "weight": 10,
+        "sharpness": 20,
+        "toughness": 20
+      },
+      "rawSum": {
+        "weight": 10,
+        "sharpness": 20,
+        "toughness": 20,
+        "cost": 60
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 10,
+        "sharpness": 20,
+        "toughness": 20,
+        "cost": 60,
+        "steelTwelfths": 0,
+        "steelEquiv": 0
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 10,
+        "sharpness": 20,
+        "toughness": 20
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 20,
+        "finalToughness": 20
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "standard_steel_sword",
+      "name": "标准钢剑",
+      "counts": {
+        "iron": 8,
+        "steel": 2
+      },
+      "table": {
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22
+      },
+      "rawSum": {
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "steelTwelfths": 24,
+        "steelEquiv": 2
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 24,
+        "finalToughness": 22
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "reinforced_steel_sword",
+      "name": "强化钢剑",
+      "counts": {
+        "iron": 6,
+        "steel": 4
+      },
+      "table": {
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24
+      },
+      "rawSum": {
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24,
+        "cost": 108
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24,
+        "cost": 108,
+        "steelTwelfths": 48,
+        "steelEquiv": 4
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 28,
+        "finalToughness": 24
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "heavy_steel_sword",
+      "name": "重型钢剑",
+      "counts": {
+        "iron": 4,
+        "steel": 6
+      },
+      "table": {
+        "weight": 16,
+        "sharpness": 32,
+        "toughness": 26
+      },
+      "rawSum": {
+        "weight": 16,
+        "sharpness": 32,
+        "toughness": 26,
+        "cost": 132
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 16,
+        "sharpness": 32,
+        "toughness": 26,
+        "cost": 132,
+        "steelTwelfths": 72,
+        "steelEquiv": 6
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 16,
+        "sharpness": 32,
+        "toughness": 26
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 32,
+        "finalToughness": 26
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "copper_etched_sword",
+      "name": "铜纹剑",
+      "counts": {
+        "iron": 8,
+        "copper": 2
+      },
+      "table": {
+        "weight": 11,
+        "sharpness": 18,
+        "toughness": 22
+      },
+      "rawSum": {
+        "weight": 11,
+        "sharpness": 18,
+        "toughness": 22,
+        "cost": 68
+      },
+      "compositeBonus": {
+        "label": "铁芯铜套复合结构（易修换、维修费 -25%，韧性 +2）",
+        "toughnessBonus": 2,
+        "repairDiscount": 0.25
+      },
+      "computed": {
+        "weight": 11,
+        "sharpness": 18,
+        "toughness": 24,
+        "cost": 68,
+        "steelTwelfths": 0,
+        "steelEquiv": 0
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 11,
+        "sharpness": 18,
+        "toughness": 24
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 18,
+        "finalToughness": 24
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "copper_steel_sword",
+      "name": "铜钢剑",
+      "counts": {
+        "iron": 6,
+        "copper": 2,
+        "steel": 2
+      },
+      "table": {
+        "weight": 13,
+        "sharpness": 22,
+        "toughness": 24
+      },
+      "rawSum": {
+        "weight": 13,
+        "sharpness": 22,
+        "toughness": 24,
+        "cost": 92
+      },
+      "compositeBonus": {
+        "label": "铁芯铜套复合结构（易修换、维修费 -25%，韧性 +2）",
+        "toughnessBonus": 2,
+        "repairDiscount": 0.25
+      },
+      "computed": {
+        "weight": 13,
+        "sharpness": 22,
+        "toughness": 26,
+        "cost": 92,
+        "steelTwelfths": 24,
+        "steelEquiv": 2
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 13,
+        "sharpness": 22,
+        "toughness": 26
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 22,
+        "finalToughness": 26
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "mithril_light_sword",
+      "name": "秘银轻剑",
+      "counts": {
+        "iron": 6,
+        "steel": 2,
+        "mithril": 2
+      },
+      "table": {
+        "weight": 11,
+        "sharpness": 26,
+        "toughness": 20
+      },
+      "rawSum": {
+        "weight": 11,
+        "sharpness": 26,
+        "toughness": 20,
+        "cost": 148
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 11,
+        "sharpness": 26,
+        "toughness": 20,
+        "cost": 148,
+        "steelTwelfths": 24,
+        "steelEquiv": 2
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 11,
+        "sharpness": 26,
+        "toughness": 20
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 26,
+        "finalToughness": 20
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "swallow_return_blank",
+      "name": "燕返试坯",
+      "counts": {
+        "iron": 3,
+        "steel": 3,
+        "mithril": 4
+      },
+      "table": {
+        "weight": 11,
+        "sharpness": 30,
+        "toughness": 19
+      },
+      "rawSum": {
+        "weight": 11,
+        "sharpness": 30,
+        "toughness": 19,
+        "cost": 224
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 11,
+        "sharpness": 30,
+        "toughness": 19,
+        "cost": 224,
+        "steelTwelfths": 36,
+        "steelEquiv": 3
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 11,
+        "sharpness": 30,
+        "toughness": 19
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 30,
+        "finalToughness": 19
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "pure_mithril_sword",
+      "name": "纯秘银剑",
+      "counts": {
+        "mithril": 10
+      },
+      "table": {
+        "weight": 5,
+        "sharpness": 30,
+        "toughness": 10
+      },
+      "rawSum": {
+        "weight": 5,
+        "sharpness": 30,
+        "toughness": 10,
+        "cost": 380
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 5,
+        "sharpness": 30,
+        "toughness": 10,
+        "cost": 380,
+        "steelTwelfths": 0,
+        "steelEquiv": 0
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 5,
+        "sharpness": 30,
+        "toughness": 10
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 30,
+        "finalToughness": 10
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "pure_gold_sword",
+      "name": "纯金剑",
+      "counts": {
+        "gold": 10
+      },
+      "table": {
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10
+      },
+      "rawSum": {
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10,
+        "cost": 450
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10,
+        "cost": 450,
+        "steelTwelfths": 0,
+        "steelEquiv": 0
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 10,
+        "finalToughness": 10
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    },
+    {
+      "id": "pure_steel_sword",
+      "name": "纯钢剑",
+      "counts": {
+        "steel": 10
+      },
+      "table": {
+        "weight": 20,
+        "sharpness": 40,
+        "toughness": 30
+      },
+      "rawSum": {
+        "weight": 20,
+        "sharpness": 40,
+        "toughness": 30,
+        "cost": 180
+      },
+      "compositeBonus": null,
+      "computed": {
+        "weight": 20,
+        "sharpness": 40,
+        "toughness": 30,
+        "cost": 180,
+        "steelTwelfths": 120,
+        "steelEquiv": 10
+      },
+      "rounding": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughnessBeforeComposite": 0
+      },
+      "expectedAfterComposite": {
+        "weight": 20,
+        "sharpness": 40,
+        "toughness": 30
+      },
+      "matchComputed": true,
+      "techniqueRef": {
+        "fit": 100,
+        "formed": true,
+        "crit": 0.055,
+        "mult": 1.5,
+        "finalSharpness": 40,
+        "finalToughness": 30
+      },
+      "validateCounts": {
+        "ok": true,
+        "sum": 10
+      }
+    }
+  ],
+  "diffs": [
+    {
+      "id": "basic_iron_sword",
+      "tableToughness": 20,
+      "computedToughness": 20,
+      "deltaToughness": 0,
+      "reason": "一致"
+    },
+    {
+      "id": "standard_steel_sword",
+      "tableToughness": 22,
+      "computedToughness": 22,
+      "deltaToughness": 0,
+      "reason": "一致"
+    },
+    {
+      "id": "reinforced_steel_sword",
+      "tableToughness": 24,
+      "computedToughness": 24,
+      "deltaToughness": 0,
+      "reason": "一致"
+    },
+    {
+      "id": "heavy_steel_sword",
+      "tableToughness": 26,
+      "computedToughness": 26,
+      "deltaToughness": 0,
+      "reason": "一致"
+    },
+    {
+      "id": "copper_etched_sword",
+      "tableToughness": 22,
+      "computedToughness": 24,
+      "deltaToughness": 2,
+      "reason": "铁芯铜套复合 +2，基线断言按表值+2，禁止改预期抹平"
+    },
+    {
+      "id": "copper_steel_sword",
+      "tableToughness": 24,
+      "computedToughness": 26,
+      "deltaToughness": 2,
+      "reason": "铁芯铜套复合 +2，基线断言按表值+2，禁止改预期抹平"
+    },
+    {
+      "id": "mithril_light_sword",
+      "tableToughness": 20,
+      "computedToughness": 20,
+      "deltaToughness": 0,
+      "reason": "一致"
+    },
+    {
+      "id": "swallow_return_blank",
+      "tableToughness": 19,
+      "computedToughness": 19,
+      "deltaToughness": 0,
+      "reason": "一致"
+    },
+    {
+      "id": "pure_mithril_sword",
+      "tableToughness": 10,
+      "computedToughness": 10,
+      "deltaToughness": 0,
+      "reason": "一致"
+    },
+    {
+      "id": "pure_gold_sword",
+      "tableToughness": 10,
+      "computedToughness": 10,
+      "deltaToughness": 0,
+      "reason": "一致"
+    },
+    {
+      "id": "pure_steel_sword",
+      "tableToughness": 30,
+      "computedToughness": 30,
+      "deltaToughness": 0,
+      "reason": "一致"
+    }
+  ],
+  "featherCases": [
+    {
+      "id": "plain",
+      "expected": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 126,
+        "tip": 0,
+        "total": 126
+      },
+      "got": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 126,
+        "tip": 0,
+        "total": 126
+      },
+      "match": true
+    },
+    {
+      "id": "preferred",
+      "expected": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 126,
+        "tip": 12,
+        "total": 138
+      },
+      "got": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 126,
+        "tip": 12,
+        "total": 138
+      },
+      "match": true
+    },
+    {
+      "id": "heavy",
+      "expected": {
+        "eligible": false,
+        "reason": "tooHeavy",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "got": {
+        "eligible": false,
+        "reason": "tooHeavy",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "match": true
+    },
+    {
+      "id": "tooLittleSteel",
+      "expected": {
+        "eligible": false,
+        "reason": "needSteel",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "got": {
+        "eligible": false,
+        "reason": "needSteel",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "match": true
+    },
+    {
+      "id": "wrongKind",
+      "expected": {
+        "eligible": false,
+        "reason": "wrongKind",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "got": {
+        "eligible": false,
+        "reason": "wrongKind",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "match": true
+    },
+    {
+      "id": "worn",
+      "expected": {
+        "eligible": false,
+        "reason": "worn",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "got": {
+        "eligible": false,
+        "reason": "worn",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "match": true
+    },
+    {
+      "id": "reserved",
+      "expected": {
+        "eligible": false,
+        "reason": "reserved",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "got": {
+        "eligible": false,
+        "reason": "reserved",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "match": true
+    },
+    {
+      "id": "sold",
+      "expected": {
+        "eligible": false,
+        "reason": "sold",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "got": {
+        "eligible": false,
+        "reason": "sold",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "match": true
+    }
+  ],
+  "orderReplay": {
+    "patrolWood": {
+      "eligible": true,
+      "reason": "ok",
+      "base": 98,
+      "tip": 10,
+      "total": 108
+    },
+    "featherWood": {
+      "eligible": true,
+      "reason": "ok",
+      "base": 126,
+      "tip": 0,
+      "total": 126
+    },
+    "featherLeather": {
+      "eligible": true,
+      "reason": "ok",
+      "base": 126,
+      "tip": 12,
+      "total": 138
+    },
+    "heavyOnStandard": {
+      "eligible": false,
+      "reason": "tooLight",
+      "base": 0,
+      "tip": 0,
+      "total": 0
+    }
+  },
+  "startInventoryIronSteel": [
+    {
+      "counts": {
+        "iron": 10,
+        "steel": 0
+      },
+      "metrics": {
+        "weight": 10,
+        "sharpness": 20,
+        "toughness": 20,
+        "cost": 60
+      },
+      "whiteFeatherWood": {
+        "eligible": false,
+        "reason": "needSteel",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "whiteFeatherLeather": {
+        "eligible": false,
+        "reason": "needSteel",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "patrolWood": {
+        "eligible": false,
+        "reason": "needSteel",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "heavy": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      }
+    },
+    {
+      "counts": {
+        "iron": 9,
+        "steel": 1
+      },
+      "metrics": {
+        "weight": 11,
+        "sharpness": 22,
+        "toughness": 21,
+        "cost": 72
+      },
+      "whiteFeatherWood": {
+        "eligible": false,
+        "reason": "needSteel",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "whiteFeatherLeather": {
+        "eligible": false,
+        "reason": "needSteel",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "patrolWood": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 10,
+        "total": 108
+      },
+      "heavy": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      }
+    },
+    {
+      "counts": {
+        "iron": 8,
+        "steel": 2
+      },
+      "metrics": {
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84
+      },
+      "whiteFeatherWood": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 126,
+        "tip": 0,
+        "total": 126
+      },
+      "whiteFeatherLeather": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 126,
+        "tip": 12,
+        "total": 138
+      },
+      "patrolWood": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 10,
+        "total": 108
+      },
+      "heavy": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      }
+    },
+    {
+      "counts": {
+        "iron": 7,
+        "steel": 3
+      },
+      "metrics": {
+        "weight": 13,
+        "sharpness": 26,
+        "toughness": 23,
+        "cost": 96
+      },
+      "whiteFeatherWood": {
+        "eligible": false,
+        "reason": "tooHeavy",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "whiteFeatherLeather": {
+        "eligible": false,
+        "reason": "tooHeavy",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "patrolWood": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 10,
+        "total": 108
+      },
+      "heavy": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      }
+    },
+    {
+      "counts": {
+        "iron": 6,
+        "steel": 4
+      },
+      "metrics": {
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24,
+        "cost": 108
+      },
+      "whiteFeatherWood": {
+        "eligible": false,
+        "reason": "tooHeavy",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "whiteFeatherLeather": {
+        "eligible": false,
+        "reason": "tooHeavy",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "patrolWood": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 10,
+        "total": 108
+      },
+      "heavy": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 168,
+        "tip": 0,
+        "total": 168
+      }
+    }
+  ],
+  "alloys": [
+    {
+      "id": "redCopperSteel",
+      "craftable": true,
+      "inputs": {
+        "steel": 3,
+        "copper": 1
+      },
+      "outputQty": 4,
+      "table": {
+        "weight": 1.875,
+        "sharpness": 3.25,
+        "toughness": 3,
+        "unitCost": 16,
+        "steelTwelfths": 9
+      },
+      "exactAverage": {
+        "weight": 1.875,
+        "sharpness": 3.25,
+        "toughness": 3,
+        "unitCost": 16,
+        "steelTwelfths": 9,
+        "batchCost": 64,
+        "outputQty": 4
+      },
+      "tableMinusExact": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughness": 0,
+        "unitCost": 0
+      },
+      "fullSmelt": {
+        "ok": true,
+        "produced": 4,
+        "steelTwelfthsOut": 36,
+        "expectedTwelfths": 36
+      },
+      "shortOne": {
+        "ok": false,
+        "reason": "insufficient_materials",
+        "missing": [
+          {
+            "matId": "steel",
+            "name": "精钢",
+            "need": 3,
+            "have": 2,
+            "lack": 1
+          }
+        ]
+      },
+      "consecutive": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        }
+      ],
+      "leftover": {
+        "unusedUnitsIfNeedOneLess": 3,
+        "amortizedIfCarry": 16,
+        "costIfMustConsumeWholeBatchWithoutCarry": 21.33
+      },
+      "conservationNote": "精钢当量按十二分之一整数累加，不把表列四舍五入当量再乘份数。"
+    },
+    {
+      "id": "silverSteel",
+      "craftable": false,
+      "note": "待灵体遭遇版本实装",
+      "ratioText": "3 精钢 + 1 银（研究项）",
+      "starChimeLeftBlank": false
+    },
+    {
+      "id": "featherSteel",
+      "craftable": true,
+      "inputs": {
+        "steel": 2,
+        "mithril": 1
+      },
+      "outputQty": 3,
+      "table": {
+        "weight": 1.5,
+        "sharpness": 3.67,
+        "toughness": 2.33,
+        "unitCost": 24.67,
+        "steelTwelfths": 8
+      },
+      "exactAverage": {
+        "weight": 1.5,
+        "sharpness": 3.6666666666666665,
+        "toughness": 2.3333333333333335,
+        "unitCost": 24.666666666666668,
+        "steelTwelfths": 8,
+        "batchCost": 74,
+        "outputQty": 3
+      },
+      "tableMinusExact": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughness": 0,
+        "unitCost": 0
+      },
+      "fullSmelt": {
+        "ok": true,
+        "produced": 3,
+        "steelTwelfthsOut": 24,
+        "expectedTwelfths": 24
+      },
+      "shortOne": {
+        "ok": false,
+        "reason": "insufficient_materials",
+        "missing": [
+          {
+            "matId": "steel",
+            "name": "精钢",
+            "need": 2,
+            "have": 1,
+            "lack": 1
+          }
+        ]
+      },
+      "consecutive": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        }
+      ],
+      "leftover": {
+        "unusedUnitsIfNeedOneLess": 2,
+        "amortizedIfCarry": 24.67,
+        "costIfMustConsumeWholeBatchWithoutCarry": 37
+      },
+      "conservationNote": "精钢当量按十二分之一整数累加，不把表列四舍五入当量再乘份数。"
+    },
+    {
+      "id": "goldGleamSteel",
+      "craftable": true,
+      "inputs": {
+        "steel": 3,
+        "gold": 1
+      },
+      "outputQty": 4,
+      "table": {
+        "weight": 2.25,
+        "sharpness": 3.25,
+        "toughness": 2.5,
+        "unitCost": 24.75,
+        "steelTwelfths": 9
+      },
+      "exactAverage": {
+        "weight": 2.25,
+        "sharpness": 3.25,
+        "toughness": 2.5,
+        "unitCost": 24.75,
+        "steelTwelfths": 9,
+        "batchCost": 99,
+        "outputQty": 4
+      },
+      "tableMinusExact": {
+        "weight": 0,
+        "sharpness": 0,
+        "toughness": 0,
+        "unitCost": 0
+      },
+      "fullSmelt": {
+        "ok": true,
+        "produced": 4,
+        "steelTwelfthsOut": 36,
+        "expectedTwelfths": 36
+      },
+      "shortOne": {
+        "ok": false,
+        "reason": "insufficient_materials",
+        "missing": [
+          {
+            "matId": "steel",
+            "name": "精钢",
+            "need": 3,
+            "have": 2,
+            "lack": 1
+          }
+        ]
+      },
+      "consecutive": [
+        {
+          "i": 0,
+          "ok": true
+        },
+        {
+          "i": 1,
+          "ok": true
+        },
+        {
+          "i": 2,
+          "ok": true
+        }
+      ],
+      "leftover": {
+        "unusedUnitsIfNeedOneLess": 3,
+        "amortizedIfCarry": 24.75,
+        "costIfMustConsumeWholeBatchWithoutCarry": 33
+      },
+      "conservationNote": "精钢当量按十二分之一整数累加，不把表列四舍五入当量再乘份数。"
+    },
+    {
+      "id": "blackEdgeSteel",
+      "craftable": false,
+      "note": "高阶矿脉未开放前仅列研究页",
+      "ratioText": "2 黑曜钢 + 1 精钢（研究项）",
+      "starChimeLeftBlank": false
+    },
+    {
+      "id": "frostPatternSteel",
+      "craftable": false,
+      "note": "高阶雪山支路预留",
+      "ratioText": "2 寒霜铁 + 1 秘银（研究项）",
+      "starChimeLeftBlank": false
+    },
+    {
+      "id": "starMeteorAlloy",
+      "craftable": false,
+      "note": "烬火裂谷候选预留",
+      "ratioText": "2 陨铁 + 1 星银（研究项）",
+      "starChimeLeftBlank": false
+    },
+    {
+      "id": "starChimeSteel",
+      "craftable": false,
+      "note": "未定唯一配方，不在原型擅自写死比例",
+      "ratioText": "陨铁、星银、赤晶（比例留给剧情研究）",
+      "starChimeLeftBlank": true
+    }
+  ],
+  "compositeVsAlloy": [
+    {
+      "label": "铜纹复合",
+      "composite": {
+        "counts": {
+          "iron": 8,
+          "copper": 2
+        },
+        "weight": 11,
+        "sharpness": 18,
+        "toughness": 24,
+        "cost": 68,
+        "steelTwelfths": 0,
+        "steelEquiv": 0,
+        "composite": true,
+        "pureSteel": 0
+      },
+      "alloyLike": {
+        "counts": {
+          "iron": 8,
+          "copper": 2
+        },
+        "weight": 11,
+        "sharpness": 18,
+        "toughness": 24,
+        "cost": 68,
+        "steelTwelfths": 0,
+        "steelEquiv": 0,
+        "composite": true,
+        "pureSteel": 0
+      }
+    },
+    {
+      "label": "铜钢复合",
+      "composite": {
+        "counts": {
+          "iron": 6,
+          "copper": 2,
+          "steel": 2
+        },
+        "weight": 13,
+        "sharpness": 22,
+        "toughness": 26,
+        "cost": 92,
+        "steelTwelfths": 24,
+        "steelEquiv": 2,
+        "composite": true,
+        "pureSteel": 2
+      },
+      "rawUnsmelted": {
+        "counts": {
+          "iron": 6,
+          "copper": 2,
+          "steel": 2
+        },
+        "weight": 13,
+        "sharpness": 22,
+        "toughness": 26,
+        "cost": 92,
+        "steelTwelfths": 24,
+        "steelEquiv": 2,
+        "composite": true,
+        "pureSteel": 2
+      },
+      "smeltedPartial": {
+        "counts": {
+          "iron": 6,
+          "redCopperSteel": 4
+        },
+        "weight": 13.5,
+        "sharpness": 25,
+        "toughness": 24,
+        "cost": 100,
+        "steelTwelfths": 36,
+        "steelEquiv": 3,
+        "composite": false,
+        "pureSteel": 0
+      }
+    },
+    {
+      "label": "未达铜套门槛",
+      "composite": {
+        "counts": {
+          "iron": 6,
+          "copper": 1,
+          "steel": 3
+        },
+        "weight": 13.5,
+        "sharpness": 25,
+        "toughness": 24,
+        "cost": 100,
+        "steelTwelfths": 36,
+        "steelEquiv": 3,
+        "composite": false,
+        "pureSteel": 3
+      },
+      "alloy": {
+        "counts": {
+          "iron": 6,
+          "redCopperSteel": 4
+        },
+        "weight": 13.5,
+        "sharpness": 25,
+        "toughness": 24,
+        "cost": 100,
+        "steelTwelfths": 36,
+        "steelEquiv": 3,
+        "composite": false,
+        "pureSteel": 0
+      }
+    },
+    {
+      "label": "羽钢三格",
+      "feather": {
+        "counts": {
+          "iron": 7,
+          "featherSteel": 3
+        },
+        "weight": 11.5,
+        "sharpness": 25.01,
+        "toughness": 20.99,
+        "cost": 116.01,
+        "steelTwelfths": 24,
+        "steelEquiv": 2,
+        "composite": false,
+        "pureSteel": 0
+      },
+      "raw": {
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "weight": 11.5,
+        "sharpness": 25,
+        "toughness": 21,
+        "cost": 116,
+        "steelTwelfths": 24,
+        "steelEquiv": 2,
+        "composite": false,
+        "pureSteel": 2
+      }
+    },
+    {
+      "label": "金辉四格",
+      "gleam": {
+        "counts": {
+          "iron": 6,
+          "goldGleamSteel": 4
+        },
+        "weight": 15,
+        "sharpness": 25,
+        "toughness": 22,
+        "cost": 135,
+        "steelTwelfths": 36,
+        "steelEquiv": 3,
+        "composite": false,
+        "pureSteel": 0
+      },
+      "raw": {
+        "counts": {
+          "iron": 6,
+          "steel": 3,
+          "gold": 1
+        },
+        "weight": 15,
+        "sharpness": 25,
+        "toughness": 22,
+        "cost": 135,
+        "steelTwelfths": 36,
+        "steelEquiv": 3,
+        "composite": false,
+        "pureSteel": 3
+      }
+    }
+  ],
+  "expandHazards": {
+    "shortPadsIron": [
+      "steel",
+      "steel",
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "iron"
+    ],
+    "overflowTruncates": [
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "iron",
+      "steel",
+      "steel"
+    ],
+    "note": "查询与枚举必须先校验十格，再展开。直接调用会补铁或截断。"
+  },
+  "elapsedMs": 4
+}
