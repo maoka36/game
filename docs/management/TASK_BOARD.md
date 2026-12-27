@@ -8,9 +8,14 @@
 | Claude | A08.01–16，面包房前店、商业街、酒馆与艾琳 | 排队，A07 推送最终版后接续 | [A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md) |
 | Gemini | 上轮 C01–C16，王都与存档 | 已交付 24d58a8，待 Codex 完整验收 | [原分支](https://github.com/maoka36/game/tree/gemini/world-continuity) |
 | Gemini | 下轮 L01–16，玩家的剑在巡防队手里 | 进行中，cb41ffb 已提交 L01–08 | [1bb2a2d](https://github.com/maoka36/game/blob/1bb2a2db0cbc1278978dc884b80ed8d5d9b23859/docs/collab/p00/GEMINI.md) |
+| Grok | 锻造材料、配比、角色、工艺、战斗、隐藏剑型 | 已发分支，等待启动回执 | [X01–X06](https://github.com/maoka36/game/blob/bb5b752244cbd1d4407e28f408f0df6125016cb1/docs/collab/grok/round1/README.md) |
 | Codex | P00 任务发布与接续档案 | 已发布两份任务并读回核对，下一段从 C01 接续 | 本分支 |
 
-发布到 GitHub 只表示外部工作区可读，不代表模型自动收到消息、开始执行或验收通过。两位协作者使用各自的云端会话。发出后核对回报的工作分支。
+发布到 GitHub 只表示外部工作区可读，不代表模型自动收到消息、开始执行或验收通过。三位协作者使用各自的云端会话。发出后核对回报的工作分支。
+
+## Grok · 现在可发
+
+> 请在私有仓库 maoka36/game 的 grok/forge-balance 分支工作。先读 docs/collab/grok/round1/README.md 和 CASES.md，从仓库根运行 node docs/collab/grok/round1/check-baseline.mjs。直接编写并运行 X01–X06 测算，精确枚举 43,758 种十格配比，分别验证五名角色、六类订单、工艺、耐久、暴击与燕返。按任务单区分原型实测和候选设计。只在研究目录新增成果，分批提交并推回本分支。交可复算程序、数据、结论、失败项和最终 SHA，不改游戏，不等其他 AI。
 
 ## Claude · 现在可发的接力词
 

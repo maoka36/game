@@ -1286,3 +1286,7 @@ Claude 第七轮出单 256d937，Gemini 下轮出单 964b20d。上轮最新工�
 ## Claude 第八轮预排
 
 第七轮进度快照 49f8118 已有两室正式底图与格雷文、梅芙首帧。剩余动作、陈设特写和最终整圈复测以 A07 最终交付为准。Gemini cb41ffb 已提交 L01–08 的显示、巡逻与回访代码。以上均未由 Codex 完整验收。 通过 GitHub 查询第七轮进度、已有过门代码说明和 Gemini 的场景显示、巡逻与人物绘制参数。在独立分支 `claude/a08-market-street` 发布 [A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md)，比对与回读只新增一份任务文档。A07 先收尾再交接，整合时核实祖先关系。未改两位协作者的当前分支或游戏逻辑。本轮仅做远端核对与任务安排。
+
+## Grok 第一轮 · 锻造平衡研究
+
+GitHub 核对 24d58a8 的原型实现、配方和参考资料后，在独立分支 grok/forge-balance 发布 [X01–X06](https://github.com/maoka36/game/blob/bb5b752244cbd1d4407e28f408f0df6125016cb1/docs/collab/grok/round1/README.md)、CASES.md 和 check-baseline.mjs。GitHub 读回校验与 Node 24 自检通过。铜纹剑和铜钢剑的结算韧性各比基础样表多 2，参考轻剑轮廓零开刃时工艺暴击率为 5.5%，待完整分析。无主游戏变更。主创设置访问权限，启动和完成回执待确认。

@@ -2,6 +2,10 @@
 
 **先看[任务与完整启动词](TASK_BOARD.md)。** 本分支 `codex/p00-handoff` 存放接续档案。用户报 19% 后已完成 Gemini 上轮交接和独立包启动检查。下次按用户额度做 C01 与 C02，优先固定验收 24d58a8，不把后续 L 系列开发掺进来。[上轮报告](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/CONTINUITY_PROGRESS.md) · [独立试玩包](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/world-continuity-preview.zip) · [新任务](https://github.com/maoka36/game/blob/1bb2a2db0cbc1278978dc884b80ed8d5d9b23859/docs/collab/p00/GEMINI.md)
 
+## Grok 独立研究
+
+已在 `grok/forge-balance` 发布 [X01–X06](https://github.com/maoka36/game/blob/bb5b752244cbd1d4407e28f408f0df6125016cb1/docs/collab/grok/round1/README.md)，提交 `bb5b752244cbd1d4407e28f408f0df6125016cb1`。主创自行配置权限。启动词见任务板。交付后单独检查基线、quick、full 的命令结果、可复算数据和反例，先审再决定 C08 采用哪些变化。不要整分支并入游戏。
+
 ## 交接顺序
 
 1. 第七轮进度快照 49f8118 已有两室正式底图与格雷文、梅芙首帧。剩余动作、陈设特写和最终整圈复测以 A07 最终交付为准。Gemini cb41ffb 已提交 L01–08 的显示、巡逻与回访代码。以上均未由 Codex 完整验收。 [A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md) 已排队，任务版本 `d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850`。先在 `claude/p00-guild-halls` 完成 A07。A08 分支 `claude/a08-market-street` 从过程快照出单，Claude 开工前仅在新分支包含 A07 最终 SHA。分别保留两轮验收基线。启动词见任务板。

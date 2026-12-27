@@ -1,5 +1,7 @@
 # 炉印与远征 · 游戏创意档案
 
+> **锻造测算**　Grok 独立研究 [X01–X06](https://github.com/maoka36/game/blob/bb5b752244cbd1d4407e28f408f0df6125016cb1/docs/collab/grok/round1/README.md)，等待量化结果。现有游戏数值未改。
+
 > **A08 预排**　[A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md)。第七轮收尾后由后巷接到商业街，艾琳的佩剑和后屋挂签指向同一作品。尚未实装。
 
 > **P00 · 主创确认并行开发安排**　[下次从这里继续](management/NEXT_SESSION.md) · [分支与启动词](management/TASK_BOARD.md)。以前的本轮入口按历史记录阅读。
@@ -761,3 +763,7 @@ Show both full length from head to soles, including complete tools, large in fra
 ## A08 · 让玩家在街上认出作品
 
 主创希望第七轮结束后能直接续做，避免额度空等。Codex 建议用短街连接已有面包房、前店和酒馆。借艾琳的巡逻展示同一把剑，街上可以擦肩而过，也能主动查看。先复用统一镜头、门与遮挡，保留 Claude 的构图自由。商业街演示站位不改变正式巡逻。路线、规模和整合效果仍需试走后评审。
+
+## 锻造先做对照，再选参数
+
+主创确认把代码测算交给 Grok。先以铁匠十格剑核对材料、手法、角色和订单，再比较普通钢剑、铜铁复合、燕返和纯金收藏。要回答低阶材料是否长期有用，以及轻、高伤和高暴击共存时的代价。候选品质、隐藏发现和调参均未定案。完整建议在研究结果可复算后评审。

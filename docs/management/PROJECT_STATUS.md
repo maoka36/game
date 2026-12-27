@@ -32,3 +32,7 @@ Claude 与 Gemini 已独立推进。两室共用交接表把点位和显示状�
 ### 第八轮排期
 
 第七轮进度快照 49f8118 已有两室正式底图与格雷文、梅芙首帧。剩余动作、陈设特写和最终整圈复测以 A07 最终交付为准。Gemini cb41ffb 已提交 L01–08 的显示、巡逻与回访代码。以上均未由 Codex 完整验收。 [A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md) 仅增加任务文档，逐字回读一致。两处商业街停步点只用于演示，正式巡逻当前仍是三处。正式路线与新街的对应待 Codex 整合。第七轮未交付前，保留当前作业和原分支。没有自动唤起外部模型。
+
+### Grok 第一轮
+
+[X01–X06](https://github.com/maoka36/game/blob/bb5b752244cbd1d4407e28f408f0df6125016cb1/docs/collab/grok/round1/README.md) 在 grok/forge-balance 以 24d58a8de96c93366249ab941bce0687c528e125 为冻结基线。已核对远端与本地检查输入一致，Node 24 自检通过。共 9 种当前可用料，3 种可炼合金已包含在内。11 张样剑、8 个白羽旧例、6 种订单和 5 个角色为研究输入。43,758 是十格不区分顺序的组合数，尚未收到 Grok 全量结果。仅发布任务，未代主创设置权限或启动外部模型。
