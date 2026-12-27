@@ -3,6 +3,7 @@
 
 import { getWorldState, mutateWorld, verifyCashInvariant } from './state.js';
 import { applyItemDestination } from './forge-tx.js';
+import { computeWielderCombatProfile } from './forge-combat.js';
 import { getBagMatCount, getWarehouseMatCount, depositBagMaterialsToWarehouseMut } from './inventory.js';
 import { HANDLE_LABELS, GRADE_META } from '../../data/preview.js';
 import { renderWeaponUnifiedSVG } from './art-theme.js';
@@ -309,8 +310,13 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
               const gm = GRADE_META[it.grade] || GRADE_META[0];
               const canSell = isFormed && it.owner === 'warehouse';
               const canEquip = isFormed && it.owner === 'warehouse';
+              const prof = isFormed ? computeWielderCombatProfile('smith', it) : null;
+              const maxDur = prof ? prof.maxDurability : null;
+              const curDur = prof
+                ? ((typeof it.currentDurability === 'number' && Number.isFinite(it.currentDurability)) ? it.currentDurability : maxDur)
+                : null;
               return `
-                <div style="padding:7px 8px;border-radius:8px;background:#fff8e6;border:1.5px solid ${isEq ? '#166a62' : '#9c6e41'};font-size:11.5px">
+                <div style="padding:7px 8px;border-radius:8px;background:#fff8e6;border:1.5px solid ${isEq ? '#166a62' : '#9c6e41'};font-size:11.5px" data-weapon-card="${it.itemId}">
                   <div style="display:flex;align-items:center;gap:8px">
                     <div style="width:94px;height:44px;flex:none;background:#193b34;border-radius:5px;padding:2px">${renderWeaponUnifiedSVG(it, {
                       orientation: 'horizontal',
@@ -320,7 +326,7 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
                     })}</div>
                     <div style="flex:1;min-width:0;line-height:1.35">
                       <strong>${it.customName ? `${it.customName} · ` : ''}${it.label}</strong> <small style="color:#6c4322">(${gm.tier}·${HANDLE_LABELS[it.handle] || it.handle})</small><br>
-                      <small>炉印：<b>${it.makerMark}</b> ｜ 归属：<b>${isEq ? '掌柜穿戴' : isBran ? '布兰持有' : isConsigned ? '公会寄售' : '货架闲置'}</b>${isFormed ? '' : ' · 未成形'}</small>
+                      <small>炉印：<b>${it.makerMark}</b> ｜ 归属：<b>${isEq ? '掌柜穿戴' : isBran ? '布兰持有' : isConsigned ? '公会寄售' : '货架闲置'}</b>${isFormed ? ` ｜ 耐久：<b data-weapon-dur="${it.itemId}" style="color:${curDur <= 0 ? '#a6281c' : '#145850'}">${curDur}/${maxDur}${curDur <= 0 ? ' 已钝' : ''}</b>` : ' · 未成形'}</small>
                     </div>
                   </div>
                   <div class="row" style="margin-top:5px">

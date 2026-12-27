@@ -104,11 +104,13 @@ export class WorldEngine {
     this.lastSimGold = this.forge.s.gold;
     this.wildLootCounter = 0;
     this.lastCombatProfile = null;
+    this.syncedWeaponId = null;
 
-    // R13/W02: Wrap `sim.syncSquad` permanently so NO internal WorldSim reset (enter overworld, wild defeat, etc.)
-    // can ever overwrite the player's smith identity, sword stats, attack speed, crit, or armor defense back to "大石 / 40 / 1.0s"!
+    // R13/W02/S2: Wrap `sim.syncSquad` permanently so NO internal WorldSim reset (enter overworld, wild defeat, etc.)
+    // can ever overwrite the player's smith identity, sword stats, durability, attack speed, crit, or armor defense back to defaults!
     const origSyncSquad = this.sim.syncSquad.bind(this.sim);
     this.sim.syncSquad = (...args) => {
+      this.syncWeaponDurabilityFromSim(getWorldState(), { persist: false });
       const res = origSyncSquad(...args);
       this.syncEquippedStats();
       return res;
@@ -183,13 +185,16 @@ export class WorldEngine {
     if (eq) {
       const prof = computeWielderCombatProfile('smith', eq, { armorDef });
       this.lastCombatProfile = prof;
+      this.syncedWeaponId = eq.itemId;
       L.atk = prof.overworldAtk;
       L.interval = prof.effectiveInterval;
       L.crit = prof.totalCritRate;
       L.critDmg = prof.totalCritMult;
       L.defense = prof.armorDefense;
       L.wmax = prof.maxDurability;
-      L.wdur = Math.min(prof.maxDurability, Math.max(0, Number(eq.currentDurability ?? prof.maxDurability)));
+      const hasDur = typeof eq.currentDurability === 'number' && Number.isFinite(eq.currentDurability);
+      const rawDur = hasDur ? eq.currentDurability : prof.maxDurability;
+      L.wdur = Math.min(prof.maxDurability, Math.max(0, rawDur));
     } else {
       const unarmedProf = computeWielderCombatProfile(
         'smith',
@@ -197,13 +202,52 @@ export class WorldEngine {
         { armorDef }
       );
       this.lastCombatProfile = unarmedProf;
+      this.syncedWeaponId = null;
       L.atk = unarmedProf.overworldAtk;
       L.interval = unarmedProf.effectiveInterval;
       L.crit = unarmedProf.totalCritRate;
       L.critDmg = unarmedProf.totalCritMult;
       L.defense = unarmedProf.armorDefense;
+      L.wmax = Infinity;
+      L.wdur = Infinity;
     }
     L.name = s.smith.name;
+  }
+
+  /**
+   * S2: Writes real overworld `WorldSim.leader.wdur` wear (and Dawn Capital repair) directly back onto
+   * the currently equipped weapon item (`state.items[equippedWeaponId]`) by exact itemId.
+   * Only persists when durability actually changes so idle frames keep 0 writes (patch 77b1393).
+   */
+  syncWeaponDurabilityFromSim(s, { persist = true } = {}) {
+    const L = this.sim?.leader;
+    if (!L || !s?.smith) return false;
+    const eqId = s.smith.equippedWeaponId;
+    if (!eqId) {
+      if (this.syncedWeaponId !== null) this.syncEquippedStats();
+      return false;
+    }
+    if (this.syncedWeaponId !== eqId) {
+      // Weapon changed externally — sync leader from new weapon instead of writing old wear onto it.
+      this.syncEquippedStats();
+      return false;
+    }
+    const eq = s.items?.[eqId];
+    if (!eq || eq.owner !== 'equipped:smith' || eq.formed === false) {
+      this.syncEquippedStats();
+      return false;
+    }
+    if (!Number.isFinite(L.wdur) || !Number.isFinite(L.wmax) || L.wmax <= 0) return false;
+
+    const nextDur = Math.max(0, Math.min(L.wmax, Number(L.wdur.toFixed(2))));
+    const hasPrev = typeof eq.currentDurability === 'number' && Number.isFinite(eq.currentDurability);
+    const prevDur = hasPrev ? Math.max(0, Math.min(L.wmax, Number(eq.currentDurability.toFixed(2)))) : L.wmax;
+    if (nextDur === prevDur) return false;
+
+    eq.maxDurability = L.wmax;
+    eq.currentDurability = nextDur;
+    if (persist) saveWorldState();
+    return true;
   }
 
   /** Transition cleanly between areas without losing overworld coords or bouncing back (W03, W05, W09, W28). */
@@ -214,6 +258,7 @@ export class WorldEngine {
 
     mutateWorld((s) => {
       if (s.location.area === 'overworld') {
+        this.syncWeaponDurabilityFromSim(s, { persist: false });
         s.location.overworldPos = { x: Math.round(this.sim.leader.x), y: Math.round(this.sim.leader.y) };
       }
       s.location.area = targetArea;
@@ -451,6 +496,7 @@ export class WorldEngine {
       }
     }
     this.sim.step(dt);
+    this.syncWeaponDurabilityFromSim(s);
     this.syncWildSimOutputs(s);
 
     const L = this.sim.leader;
@@ -737,9 +783,16 @@ export class WorldEngine {
         nearest.hp = Math.max(0, nearest.hp - strike.damage);
         this.cartEvent.smithAtkCd = prof.effectiveInterval;
         if (eq) {
-          const curDur = Number(eq.currentDurability ?? prof.maxDurability);
+          const hasDur = typeof eq.currentDurability === 'number' && Number.isFinite(eq.currentDurability);
+          const curDur = hasDur ? eq.currentDurability : prof.maxDurability;
+          eq.maxDurability = prof.maxDurability;
           eq.currentDurability = Math.max(0, Number((curDur - prof.drainPerHit).toFixed(1)));
           eq.combatHits = (eq.combatHits || 0) + 1;
+          if (this.syncedWeaponId === eq.itemId) {
+            L.wmax = prof.maxDurability;
+            L.wdur = eq.currentDurability;
+          }
+          saveWorldState();
         }
         this.cartEvent.combatLog.push({
           actor: 'smith',
@@ -788,9 +841,12 @@ export class WorldEngine {
           // R16: ONLY apply wear to the ACTUAL escort's real item (NEVER Lea's sword when Bran escorts!)
           if (escortWeapon?.itemId && s.items[escortWeapon.itemId]) {
             const realItem = s.items[escortWeapon.itemId];
-            const curDur = Number(realItem.currentDurability ?? escortProf.maxDurability);
+            const hasDur = typeof realItem.currentDurability === 'number' && Number.isFinite(realItem.currentDurability);
+            const curDur = hasDur ? realItem.currentDurability : escortProf.maxDurability;
+            realItem.maxDurability = escortProf.maxDurability;
             realItem.currentDurability = Math.max(0, Number((curDur - escortProf.drainPerHit).toFixed(1)));
             realItem.combatHits = (realItem.combatHits || 0) + 1;
+            saveWorldState();
           }
           this.cartEvent.combatLog.push({
             actor: role,

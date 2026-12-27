@@ -441,6 +441,8 @@ window.__WORLD_TEST__ = {
         defense: engine.sim.leader.defense || 0,
         hp: Math.round(engine.sim.leader.hp),
         maxHp: Math.round(engine.sim.leader.maxHp),
+        wdur: Number.isFinite(engine.sim.leader.wdur) ? Number(engine.sim.leader.wdur.toFixed(2)) : null,
+        wmax: Number.isFinite(engine.sim.leader.wmax) ? Number(engine.sim.leader.wmax.toFixed(2)) : null,
       } : null,
       combatProfile: engine.lastCombatProfile ? JSON.parse(JSON.stringify(engine.lastCombatProfile)) : null,
       bridgeCombatLog: [...(engine.cartEvent.combatLog || [])],
