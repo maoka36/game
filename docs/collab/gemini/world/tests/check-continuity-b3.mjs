@@ -318,6 +318,9 @@ async function runRouteBRyanAndVeteran() {
     assert.ok(snap.y <= 2780, `Route B: Reached meadow fork toward West Bridge & East Mine cleanly (y=${snap.y})`);
 
     // 6) Injected veteran B-rank old save check (explicitly separated from fresh routes!)
+    // Navigate to ?noEnemies=1 first so live meadow combat at (1100,2740) cannot race the localStorage injection!
+    await b.goto(`${LIVE_URL}?noEnemies=1`);
+    await sleep(140);
     await b.evalJS(`(() => {
       const raw = JSON.parse(localStorage.getItem('${KEY}'));
       raw.guild.rank = 'B';
