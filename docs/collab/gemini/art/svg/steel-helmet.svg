@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="钢制头盔">
+    <defs>
+      <linearGradient id="hl6st" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e5edf5"/>
+        <stop offset="55%" stop-color="#96a4b4"/>
+        <stop offset="100%" stop-color="#4e5866"/>
+      </linearGradient>
+    </defs>
+    <g transform="">
+      <path d="M 24 68 C 24 30 40 16 60 16 C 80 16 96 30 96 68 L 102 88 L 78 96 L 74 72 L 46 72 L 42 96 L 18 88 Z"
+            fill="url(#hl6st)" stroke="#2b1b14" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M 55 14 L 65 14 L 63 68 L 57 68 Z" fill="#e5ad48" stroke="#2b1b14" stroke-width="1.8"/>
+      <rect x="34" y="54" width="52" height="10" rx="3" fill="#231c21" stroke="#e5ad48" stroke-width="1.6"/>
+      <path d="M 38 34 Q 50 24 62 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+      <circle cx="30" cy="78" r="2.6" fill="#e5ad48"/><circle cx="90" cy="78" r="2.6" fill="#e5ad48"/>
+    </g>
+  </svg>

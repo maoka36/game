@@ -38,8 +38,8 @@
       </div>
       <div class="devtools-grid" id="dt-scenes">
         <button type="button" class="dt-chip active" data-scene="feather-order">白羽小票 (G01–G04)</button>
-        <button type="button" class="dt-chip" data-scene="west-bridge" disabled>西桥交剑 (待第二批)</button>
-        <button type="button" class="dt-chip" data-scene="forge-bench" disabled>铁砧锻打 (待第三批)</button>
+        <button type="button" class="dt-chip" data-scene="west-bridge">西桥交剑 (G05–G08)</button>
+        <button type="button" class="dt-chip" data-scene="forge-bench">铁砧锻打 (G09–G12)</button>
       </div>
       <div class="devtools-grid">
         <button type="button" class="dt-chip" id="dt-sim-normal">样例：正常八例</button>
@@ -61,6 +61,8 @@
     import { loadState, getState, updateState, resetAllState, subscribe } from './data/store.js';
     import { renderPreview } from './data/preview.js';
     import { mountFeatherOrderScene, setFeatherSimMode } from './scenes/feather-order.js';
+    import { mountWestBridgeScene, stopWestBridgeLoop } from './scenes/west-bridge.js';
+    import { mountForgeBenchScene, stopForgeLoop } from './scenes/forge-bench.js';
     import { sfx } from './audio/sfx.js';
 
     loadState();
@@ -97,16 +99,45 @@
         : '共享交付记录：空（尚未成交）。接口 window.FeatherUI.renderPreview(order, item, result) 已就绪。';
     }
 
+    const SCENE_TITLES = {
+      'feather-order': '铁匠铺 · 白羽小票',
+      'west-bridge': '西桥古道 · 认剑护车',
+      'forge-bench': '铁砧工作台 · 看票锻打',
+    };
+
     async function navigate(sceneId) {
-      if (sceneId !== 'feather-order') {
-        showToast('该场景将在后续批次开放，先体验白羽小票试单');
+      if (!SCENE_TITLES[sceneId]) {
+        showToast('该场景将在后续批次开放');
         return;
       }
+      stopWestBridgeLoop();
+      stopForgeLoop();
+      if (activeController?.destroy) activeController.destroy();
       updateState((s) => { s.scene = sceneId; });
-      hdrTitle.textContent = '铁匠铺 · 白羽小票';
-      activeController = await mountFeatherOrderScene(stage, { showToast, navigate });
+      hdrTitle.textContent = SCENE_TITLES[sceneId];
+      document.querySelectorAll('#dt-scenes .dt-chip').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-scene') === sceneId);
+      });
+      if (sceneId === 'feather-order') {
+        activeController = await mountFeatherOrderScene(stage, { showToast, navigate });
+      } else if (sceneId === 'west-bridge') {
+        activeController = mountWestBridgeScene(stage, { showToast, navigate });
+      } else if (sceneId === 'forge-bench') {
+        activeController = await mountForgeBenchScene(stage, { showToast, navigate });
+      }
+      stage.scrollTop = 0;
       syncHeader();
     }
+
+    document.querySelectorAll('#dt-scenes .dt-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sc = btn.getAttribute('data-scene');
+        if (sc && !btn.disabled) {
+          sfx.tap();
+          navigate(sc);
+        }
+      });
+    });
 
     btnDevtools.addEventListener('click', () => {
       sfx.tap();
