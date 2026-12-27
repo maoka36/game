@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>炉印与远征 · Gemini 独立试玩原型</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div id="shell">
+    <header class="topbar">
+      <div class="brand-plaque">
+        <div class="crest-mini" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="22" height="22">
+            <path d="M18 3 L32 10 V26 L18 33 L4 26 V10 Z" fill="#a83d26" stroke="#f7d27a" stroke-width="1.8"/>
+            <path d="M9 17 H27 L25 22 H13 L11 26 H25" fill="none" stroke="#fff3d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 7 Q23 11 18 15 Q13 11 18 7 Z" fill="#ffe18c"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <strong id="hdr-title">铁匠铺 · 白羽小票</strong>
+          <small id="hdr-sub">莱恩 · D级见习 · 试玩数据</small>
+        </div>
+      </div>
+      <div class="demo-pill" title="试玩模拟金币（不接正式存档）">
+        <span class="coin-dot" aria-hidden="true"></span>
+        <span id="hdr-gold">80</span>
+      </div>
+      <button type="button" class="tool-btn" id="btn-devtools" aria-expanded="false" aria-controls="devtools-drawer">
+        试玩工具 ▾
+      </button>
+    </header>
+
+    <aside class="devtools" id="devtools-drawer" hidden aria-label="可折叠试玩工具">
+      <div class="devtools-head">
+        <span>试玩工具 · 切场景 / 查样例 / 辅助选项</span>
+        <button type="button" class="dt-chip" id="dt-mute">音效：开</button>
+      </div>
+      <div class="devtools-grid" id="dt-scenes">
+        <button type="button" class="dt-chip active" data-scene="feather-order">白羽小票 (G01–G04)</button>
+        <button type="button" class="dt-chip" data-scene="west-bridge" disabled>西桥交剑 (待第二批)</button>
+        <button type="button" class="dt-chip" data-scene="forge-bench" disabled>铁砧锻打 (待第三批)</button>
+      </div>
+      <div class="devtools-grid">
+        <button type="button" class="dt-chip" id="dt-sim-normal">样例：正常八例</button>
+        <button type="button" class="dt-chip" id="dt-sim-empty">模拟：空货架</button>
+        <button type="button" class="dt-chip" id="dt-sim-error">模拟：加载失败</button>
+        <button type="button" class="dt-chip" id="dt-flash">减弱闪光：关</button>
+        <button type="button" class="dt-chip danger" id="dt-reset-all">重置全部试玩</button>
+      </div>
+      <p class="devtools-note" id="dt-status">
+        共用接口：已读取 ../feather.json 并挂载 window.FeatherUI.renderPreview(order, item, result)。金额与记录仅原型模拟。
+      </p>
+    </aside>
+
+    <main id="stage" aria-live="polite"></main>
+    <div id="toast" class="toast" hidden role="status"></div>
+  </div>
+
+  <script type="module">
+    import { loadState, getState, updateState, resetAllState, subscribe } from './data/store.js';
+    import { renderPreview } from './data/preview.js';
+    import { mountFeatherOrderScene, setFeatherSimMode } from './scenes/feather-order.js';
+    import { sfx } from './audio/sfx.js';
+
+    loadState();
+
+    const stage = document.getElementById('stage');
+    const drawer = document.getElementById('devtools-drawer');
+    const btnDevtools = document.getElementById('btn-devtools');
+    const toastEl = document.getElementById('toast');
+    const hdrTitle = document.getElementById('hdr-title');
+    const hdrSub = document.getElementById('hdr-sub');
+    const hdrGold = document.getElementById('hdr-gold');
+    const dtStatus = document.getElementById('dt-status');
+
+    let toastTimer = null;
+    let activeController = null;
+
+    function showToast(msg) {
+      if (!msg) return;
+      toastEl.textContent = msg;
+      toastEl.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2200);
+    }
+
+    function syncHeader() {
+      const s = getState();
+      hdrGold.textContent = String(s.demoGold);
+      const rankLabel = s.guildRank === 'B' ? 'B级护路' : s.guildRank === 'C' ? 'C级授印' : 'D级见习';
+      hdrSub.textContent = `${s.smith.name} · ${rankLabel} · 试玩数据`;
+      document.body.classList.toggle('reduce-flash', !!s.reduceFlash);
+      const rec = s.deliveryRecord;
+      dtStatus.textContent = rec
+        ? `共享交付记录：${rec.buyer} 收下「${rec.label}」（${rec.caseId} / 品级${rec.grade} / ${rec.handle} / ${rec.makerMark} / ${rec.paidGold}金）`
+        : '共享交付记录：空（尚未成交）。接口 window.FeatherUI.renderPreview(order, item, result) 已就绪。';
+    }
+
+    async function navigate(sceneId) {
+      if (sceneId !== 'feather-order') {
+        showToast('该场景将在后续批次开放，先体验白羽小票试单');
+        return;
+      }
+      updateState((s) => { s.scene = sceneId; });
+      hdrTitle.textContent = '铁匠铺 · 白羽小票';
+      activeController = await mountFeatherOrderScene(stage, { showToast, navigate });
+      syncHeader();
+    }
+
+    btnDevtools.addEventListener('click', () => {
+      sfx.tap();
+      const willOpen = drawer.hidden;
+      drawer.hidden = !willOpen;
+      btnDevtools.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      btnDevtools.textContent = willOpen ? '试玩工具 ▴' : '试玩工具 ▾';
+    });
+
+    document.getElementById('dt-mute').addEventListener('click', (e) => {
+      const m = sfx.toggleMute();
+      e.currentTarget.textContent = m ? '音效：关' : '音效：开';
+    });
+
+    document.getElementById('dt-flash').addEventListener('click', (e) => {
+      sfx.tap();
+      updateState((s) => { s.reduceFlash = !s.reduceFlash; });
+      e.currentTarget.textContent = getState().reduceFlash ? '减弱闪光：开' : '减弱闪光：关';
+      syncHeader();
+    });
+
+    document.getElementById('dt-sim-normal').addEventListener('click', async () => {
+      sfx.select();
+      setFeatherSimMode('normal');
+      await navigate('feather-order');
+      showToast('已恢复正常八例');
+    });
+
+    document.getElementById('dt-sim-empty').addEventListener('click', async () => {
+      sfx.tap();
+      setFeatherSimMode('empty');
+      await navigate('feather-order');
+      showToast('已模拟空货架状态');
+    });
+
+    document.getElementById('dt-sim-error').addEventListener('click', async () => {
+      sfx.reject();
+      setFeatherSimMode('error');
+      await navigate('feather-order');
+      showToast('已模拟样例加载失败');
+    });
+
+    document.getElementById('dt-reset-all').addEventListener('click', async () => {
+      sfx.tap();
+      setFeatherSimMode('normal');
+      resetAllState();
+      await navigate('feather-order');
+      showToast('已重置全部试玩进度');
+    });
+
+    subscribe(syncHeader);
+
+    // Public hook for external evaluators (e.g. Claude's evaluate(order, item)) & automated checks
+    window.FeatherUI = {
+      renderPreview,
+      getState,
+      navigate,
+    };
+
+    navigate('feather-order');
+  </script>
+</body>
+</html>
