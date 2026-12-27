@@ -1,0 +1,202 @@
+{
+  "routeId": "J2",
+  "title": "公会经村子去矿营，折返村口",
+  "executedAt": "2026-12-27T06:06:25.370Z",
+  "waypoints": [
+    {
+      "point": "square",
+      "target": [
+        1100,
+        3350
+      ],
+      "reached": [
+        1092.2,
+        3353.8
+      ],
+      "dist": 8.7,
+      "samples": 0
+    },
+    {
+      "point": "guildDoor",
+      "target": [
+        1310,
+        3430
+      ],
+      "reached": [
+        1312.5,
+        3430.7
+      ],
+      "dist": 2.6,
+      "samples": 0
+    },
+    {
+      "point": "square",
+      "target": [
+        1100,
+        3350
+      ],
+      "reached": [
+        1118.1,
+        3357.3
+      ],
+      "dist": 19.5,
+      "samples": 0
+    },
+    {
+      "point": "gateInside",
+      "target": [
+        1100,
+        3090
+      ],
+      "reached": [
+        1100.2,
+        3097
+      ],
+      "dist": 7,
+      "samples": 0
+    },
+    {
+      "point": "gateOutside",
+      "target": [
+        1100,
+        2990
+      ],
+      "reached": [
+        1099.8,
+        3011
+      ],
+      "dist": 21,
+      "samples": 0
+    },
+    {
+      "point": "fork",
+      "target": [
+        1100,
+        2740
+      ],
+      "reached": [
+        1099.8,
+        2753
+      ],
+      "dist": 13,
+      "samples": 0
+    },
+    {
+      "point": "windmill",
+      "target": [
+        1520,
+        2660
+      ],
+      "reached": [
+        1510.5,
+        2661.9
+      ],
+      "dist": 9.7,
+      "samples": 0
+    },
+    {
+      "point": "eastBend",
+      "target": [
+        1610,
+        2440
+      ],
+      "reached": [
+        1603.4,
+        2455.6
+      ],
+      "dist": 16.9,
+      "samples": 0
+    },
+    {
+      "point": "eastBridge",
+      "target": [
+        1635,
+        2220
+      ],
+      "reached": [
+        1632.8,
+        2235.6
+      ],
+      "dist": 15.8,
+      "samples": 0
+    },
+    {
+      "point": "eastBank",
+      "target": [
+        1635,
+        2150
+      ],
+      "reached": [
+        1635,
+        2167.6
+      ],
+      "dist": 17.6,
+      "samples": 0
+    },
+    {
+      "point": "minecamp",
+      "target": [
+        1690,
+        1960
+      ],
+      "reached": [
+        1688,
+        1966.8
+      ],
+      "dist": 7.1,
+      "samples": 0
+    },
+    {
+      "point": "eastBank",
+      "target": [
+        1635,
+        2150
+      ],
+      "reached": [
+        1637.2,
+        2142.3
+      ],
+      "dist": 8,
+      "samples": 0
+    },
+    {
+      "point": "eastBridge",
+      "target": [
+        1635,
+        2220
+      ],
+      "reached": [
+        1635.1,
+        2210.1
+      ],
+      "dist": 9.9,
+      "samples": 0
+    },
+    {
+      "point": "eastBend",
+      "target": [
+        1610,
+        2440
+      ],
+      "reached": [
+        1611.6,
+        2427.4
+      ],
+      "dist": 12.7,
+      "samples": 0
+    },
+    {
+      "point": "windmill",
+      "target": [
+        1520,
+        2660
+      ],
+      "reached": [
+        1525.2,
+        2647.2
+      ],
+      "dist": 13.8,
+      "samples": 0
+    }
+  ]
+}

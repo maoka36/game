@@ -899,6 +899,33 @@ export class WorldRenderer {
     ctx.beginPath(); ctx.moveTo(670, 2545); ctx.lineTo(670, 2495); ctx.stroke();
     ctx.fillStyle = '#2d4659';
     ctx.beginPath(); ctx.moveTo(670, 2497); ctx.lineTo(698, 2507); ctx.lineTo(670, 2518); ctx.closePath(); ctx.fill();
+
+    // East Mine-Cart Tracks from Windmill -> East Bridge -> Mine Camp (W25 landmark!)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(72, 54, 42, 0.62)';
+    ctx.lineWidth = 2.2;
+    for (const off of [-6, 6]) {
+      ctx.beginPath();
+      ctx.moveTo(1540 + off, 2610);
+      ctx.lineTo(1610 + off, 2440);
+      ctx.lineTo(1635 + off, 2220);
+      ctx.lineTo(1685 + off, 1985);
+      ctx.stroke();
+    }
+    // Surface steel outcrop at Mine Camp (W27)
+    const minedSurf = (s.mine.nodesMined || []).includes('surface');
+    ctx.fillStyle = minedSurf ? '#58616a' : '#5bb6d8';
+    ctx.strokeStyle = '#1d242b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(1640, 2002); ctx.lineTo(1652, 2012); ctx.lineTo(1648, 2024); ctx.lineTo(1632, 2024); ctx.lineTo(1628, 2012);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#eef8ff';
+    ctx.font = '700 9.5px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(minedSurf ? '露头矿(已采)' : '露头精钢', 1640, 2037);
+    ctx.restore();
   }
 
   drawCustomGroundDrop(ctx, drop) {

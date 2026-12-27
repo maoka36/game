@@ -1,0 +1,306 @@
+{
+  "routeId": "J4",
+  "title": "东路北上越岭，西路回城",
+  "executedAt": "2026-12-27T06:07:28.132Z",
+  "waypoints": [
+    {
+      "point": "square",
+      "target": [
+        1100,
+        3350
+      ],
+      "reached": [
+        1100.1,
+        3331.3
+      ],
+      "dist": 18.7,
+      "samples": 0
+    },
+    {
+      "point": "gateInside",
+      "target": [
+        1100,
+        3090
+      ],
+      "reached": [
+        1100.1,
+        3101.9
+      ],
+      "dist": 11.9,
+      "samples": 0
+    },
+    {
+      "point": "gateOutside",
+      "target": [
+        1100,
+        2990
+      ],
+      "reached": [
+        1100.1,
+        2998
+      ],
+      "dist": 8,
+      "samples": 0
+    },
+    {
+      "point": "fork",
+      "target": [
+        1100,
+        2740
+      ],
+      "reached": [
+        1100.1,
+        2761.5
+      ],
+      "dist": 21.5,
+      "samples": 0
+    },
+    {
+      "point": "windmill",
+      "target": [
+        1520,
+        2660
+      ],
+      "reached": [
+        1498.7,
+        2664.9
+      ],
+      "dist": 21.9,
+      "samples": 0
+    },
+    {
+      "point": "eastBend",
+      "target": [
+        1610,
+        2440
+      ],
+      "reached": [
+        1611.8,
+        2436.1
+      ],
+      "dist": 4.3,
+      "samples": 0
+    },
+    {
+      "point": "eastBridge",
+      "target": [
+        1635,
+        2220
+      ],
+      "reached": [
+        1634.3,
+        2226.3
+      ],
+      "dist": 6.3,
+      "samples": 0
+    },
+    {
+      "point": "eastBank",
+      "target": [
+        1635,
+        2150
+      ],
+      "reached": [
+        1634.9,
+        2161.8
+      ],
+      "dist": 11.8,
+      "samples": 0
+    },
+    {
+      "point": "minecamp",
+      "target": [
+        1690,
+        1960
+      ],
+      "reached": [
+        1688.5,
+        1965
+      ],
+      "dist": 5.2,
+      "samples": 0
+    },
+    {
+      "point": "eastPass",
+      "target": [
+        1690,
+        1440
+      ],
+      "reached": [
+        1690,
+        1452.9
+      ],
+      "dist": 12.9,
+      "samples": 0
+    },
+    {
+      "point": "eastHigh",
+      "target": [
+        1380,
+        1240
+      ],
+      "reached": [
+        1379.3,
+        1239.7
+      ],
+      "dist": 0.8,
+      "samples": 0
+    },
+    {
+      "point": "ashfort",
+      "target": [
+        1100,
+        1130
+      ],
+      "reached": [
+        1109.3,
+        1133.7
+      ],
+      "dist": 10,
+      "samples": 0
+    },
+    {
+      "point": "westHigh",
+      "target": [
+        820,
+        1240
+      ],
+      "reached": [
+        825.1,
+        1237.9
+      ],
+      "dist": 5.5,
+      "samples": 0
+    },
+    {
+      "point": "westPass",
+      "target": [
+        520,
+        1450
+      ],
+      "reached": [
+        522.3,
+        1448.6
+      ],
+      "dist": 2.7,
+      "samples": 0
+    },
+    {
+      "point": "riverpost",
+      "target": [
+        430,
+        1960
+      ],
+      "reached": [
+        432.9,
+        1943.7
+      ],
+      "dist": 16.6,
+      "samples": 0
+    },
+    {
+      "point": "westBank",
+      "target": [
+        550,
+        2150
+      ],
+      "reached": [
+        539.8,
+        2132.5
+      ],
+      "dist": 20.3,
+      "samples": 0
+    },
+    {
+      "point": "westBridge",
+      "target": [
+        550,
+        2220
+      ],
+      "reached": [
+        550.2,
+        2224.4
+      ],
+      "dist": 4.4,
+      "samples": 0
+    },
+    {
+      "point": "westCart",
+      "target": [
+        550,
+        2340
+      ],
+      "reached": [
+        550.2,
+        2321.1
+      ],
+      "dist": 18.9,
+      "samples": 0
+    },
+    {
+      "point": "westBend",
+      "target": [
+        720,
+        2560
+      ],
+      "reached": [
+        719.8,
+        2559.3
+      ],
+      "dist": 0.7,
+      "samples": 0
+    },
+    {
+      "point": "fork",
+      "target": [
+        1100,
+        2740
+      ],
+      "reached": [
+        1094.4,
+        2737.4
+      ],
+      "dist": 6.2,
+      "samples": 0
+    },
+    {
+      "point": "gateOutside",
+      "target": [
+        1100,
+        2990
+      ],
+      "reached": [
+        1100.3,
+        2969.7
+      ],
+      "dist": 20.3,
+      "samples": 0
+    },
+    {
+      "point": "gateInside",
+      "target": [
+        1100,
+        3090
+      ],
+      "reached": [
+        1100.3,
+        3073.6
+      ],
+      "dist": 16.4,
+      "samples": 0
+    },
+    {
+      "point": "square",
+      "target": [
+        1100,
+        3350
+      ],
+      "reached": [
+        1100.3,
+        3331.6
+      ],
+      "dist": 18.4,
+      "samples": 0
+    }
+  ]
+}

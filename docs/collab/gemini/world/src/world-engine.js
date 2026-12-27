@@ -17,7 +17,8 @@ export const OVERWORLD_ANCHORS = {
   westCart: { x: 550, y: 2315, radius: 88, label: '查看西桥受困粮车', action: 'interact-cart' },
   windmillMira: { x: 1520, y: 2660, radius: 80, label: '与米拉交谈（风车溪村）', action: 'interact-mira' },
   riverpost: { x: 430, y: 1960, radius: 84, label: '河湾商驿（采购与马车）', action: 'interact-riverpost' },
-  mineEntrance: { x: 1690, y: 1960, radius: 82, label: '进入青石矿洞井口', action: 'enter-mine' },
+  mineEntrance: { x: 1690, y: 1960, radius: 74, label: '进入青石矿洞井口', action: 'enter-mine' },
+  mineOutcrop: { x: 1640, y: 2015, radius: 64, label: '开采露头精钢矿脉', action: 'mine-surface' },
   meadowDiscovery: { x: 850, y: 2790, radius: 66, label: '翻找麦田侧路旧木箱', action: 'interact-side-cache' },
   ashfortSupply: { x: 1100, y: 1130, radius: 84, label: '灰烬前哨补给篝火', action: 'interact-ashfort' },
 };
