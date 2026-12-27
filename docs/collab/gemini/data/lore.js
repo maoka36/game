@@ -67,11 +67,11 @@ export const GUILD_RANKS = {
 };
 
 export const MAP_NODES = [
-  { id: 'capital', name: '晨曦王都', sub: '铁匠街七号 · 公会大厅', x: 50, y: 84, kind: 'town' },
-  { id: 'northGate', name: '王都北门', sub: '石板路起点 · 城卫岗', x: 50, y: 71, kind: 'gate' },
-  { id: 'windmill', name: '风车溪村', sub: '米拉磨坊 · 首批精钢', x: 74, y: 63, kind: 'village' },
-  { id: 'westBridge', name: '西桥古道', sub: '粮车商路 · 马车返城', x: 26, y: 54, kind: 'bridge' },
-  { id: 'eastBridge', name: '东木桥', sub: '矿车木栈道', x: 75, y: 53, kind: 'bridge' },
-  { id: 'riverInn', name: '河湾商驿', sub: '罗兰驿长 · 卸货账簿', x: 24, y: 39, kind: 'inn' },
-  { id: 'mineCamp', name: '青石矿营', sub: '下条线索 · 停转绞盘', x: 76, y: 39, kind: 'mine' },
+  { id: 'capital', name: '晨曦王都', sub: '铁匠街七号 · 公会大厅', x: 50, y: 85, kind: 'town' },
+  { id: 'northGate', name: '王都北门', sub: '石板路起点 · 城卫岗', x: 48, y: 70, kind: 'gate' },
+  { id: 'windmill', name: '风车溪村', sub: '米拉磨坊 · 首批精钢', x: 78, y: 70, kind: 'village' },
+  { id: 'westBridge', name: '西桥古道', sub: '粮车商路 · 马车返城', x: 25, y: 54, kind: 'bridge' },
+  { id: 'eastBridge', name: '东木桥', sub: '矿车木栈道', x: 75, y: 52, kind: 'bridge' },
+  { id: 'riverInn', name: '河湾商驿', sub: '罗兰驿长 · 卸货账簿', x: 24, y: 36, kind: 'inn' },
+  { id: 'mineCamp', name: '青石矿营', sub: '下条线索 · 停转绞盘', x: 76, y: 36, kind: 'mine' },
 ];
