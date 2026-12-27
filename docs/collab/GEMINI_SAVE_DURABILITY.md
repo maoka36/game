@@ -58,4 +58,4 @@ node "$tests/run-forge-all.mjs"
 node "$tests/run-all.mjs"
 ```
 
-在 `docs/collab/gemini/world/SAVE_DURABILITY_PROGRESS.md` 写清原因、改动、关键实测数值、平台、命令、退出码、剩余问题与接口变化。回报分支、最终远端完整 SHA、受测代码 SHA 和最短试玩路线。仅收到离线源码包时可直接解压工作，无法推送就交可应用补丁和新增文件，说明限制，不虚报上线或验收。旧版 [试玩包](codex/save-durability/world-e301e74.zip) 仅供对照。构建说明见[包体说明](codex/save-durability/README.md)。
+在 `docs/collab/gemini/world/SAVE_DURABILITY_PROGRESS.md` 写清原因、改动、关键实测数值、平台、命令、退出码、剩余问题与接口变化。回报分支、最终远端完整 SHA、受测代码 SHA 和最短试玩路线。仅收到离线源码包时可直接解压工作，无法推送就交可应用补丁和新增文件，说明限制，不虚报上线或验收。旧版 [试玩包](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/collab/codex/save-durability/world-e301e74.zip) 仅供对照。构建说明见[包体说明](codex/save-durability/README.md)。

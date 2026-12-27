@@ -1,6 +1,6 @@
 # 炉印与远征 · 本轮协作入口
 
-**Gemini 当前任务**　[启动提示词](codex/continuity/START.md) · [王都的路与玩家的进度 C01–C16](GEMINI_WORLD_CONTINUITY.md) · [独立验收报告](codex/continuity/REVIEW.md) · [验收时的游戏包](codex/continuity/world-19f3178.zip)
+**Gemini 当前任务**　[启动提示词](codex/continuity/START.md) · [王都的路与玩家的进度 C01–C16](GEMINI_WORLD_CONTINUITY.md) · [独立验收报告](codex/continuity/REVIEW.md) · [验收时的游戏包](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/collab/codex/continuity/world-19f3178.zip)
 
 工作分支 `gemini/world-continuity` 从 19f3178 接续。修旧档和怪物冷却后，用可替换的场景素材跑通王都路线。Claude 在自己的分支独立制作建筑。以下为历史交接。
 

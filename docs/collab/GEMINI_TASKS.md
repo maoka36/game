@@ -27,7 +27,7 @@
 
 ## 第二批 G05–G08　让玩家在西桥认出同一把剑
 
-参考 [第 06 节](../IDEA.md#idea06)、[第 10 节](../IDEA.md#idea10)、[羽锋五品](../codex/羽锋五品.png)和[西桥交剑](../codex/西桥交剑.png)。插画仅作参考，人物和兵器应能独立绘制和移动。
+参考 [第 06 节](../IDEA.md#idea06)、[第 10 节](../IDEA.md#idea10)、[羽锋五品](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/codex/羽锋五品.png)和[西桥交剑](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/codex/西桥交剑.png)。插画仅作参考，人物和兵器应能独立绘制和移动。
 
 | 编号 | 要做的事 | 可检查的结果 |
 |---|---|---|
@@ -49,7 +49,7 @@
 
 ## 第四批 G13–G16　从开店走到第一位熟客
 
-参考[旧开局样例](../codex/铁匠街七号.html)、[第 17 节](../IDEA.md#idea17)和[双主角试绘](../codex/双主角三种画风.png)。沿用已有姓名和角色特征，试用二维赛璐珞，画风仍可评议。
+参考[旧开局样例](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/codex/铁匠街七号.html)、[第 17 节](../IDEA.md#idea17)和[双主角试绘](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/codex/双主角三种画风.png)。沿用已有姓名和角色特征，试用二维赛璐珞，画风仍可评议。
 
 | 编号 | 要做的事 | 可检查的结果 |
 |---|---|---|
@@ -60,7 +60,7 @@
 
 ## 第五批 G17–G20　把单手背包和商路做成能操作的界面
 
-参考 [第 04 节](../IDEA.md#idea04)、[第 11 节](../IDEA.md#idea11)和[北境古地图](../codex/北境古地图.png)。用演示物品在独立场景复现边界，记录对正式界面的建议。
+参考 [第 04 节](../IDEA.md#idea04)、[第 11 节](../IDEA.md#idea11)和[北境古地图](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/codex/北境古地图.png)。用演示物品在独立场景复现边界，记录对正式界面的建议。
 
 | 编号 | 要做的事 | 可检查的结果 |
 |---|---|---|

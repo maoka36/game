@@ -1,6 +1,6 @@
 # 大地图试玩包 · e301e74
 
-[下载 ZIP](world-e301e74.zip) · [Gemini 补修单](../../GEMINI_SAVE_DURABILITY.md) · [原始复现结果](baseline.json)
+[下载 ZIP](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/collab/codex/save-durability/world-e301e74.zip) · [Gemini 补修单](../../GEMINI_SAVE_DURABILITY.md) · [原始复现结果](baseline.json)
 
 这是补修前的摇杆大地图。保留已知的未知版本覆盖和野外耐久恢复，尚未接入 Claude 的精细像素 Demo。只用新浏览器配置或独立地址试玩，避免与已有进度共用同源存储。此包仅用于测试，未提交平台审核。
 

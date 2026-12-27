@@ -1,6 +1,6 @@
 # Gemini · 王都的路与玩家的进度
 
-**仓库** [maoka36/game · gemini/world-continuity](https://github.com/maoka36/game/tree/gemini/world-continuity)　|　[独立验收](codex/continuity/REVIEW.md)　|　[触摸复现](codex/continuity/continuity-check.mjs)　|　[原版对照包](codex/continuity/world-19f3178.zip)
+**仓库** [maoka36/game · gemini/world-continuity](https://github.com/maoka36/game/tree/gemini/world-continuity)　|　[独立验收](codex/continuity/REVIEW.md)　|　[触摸复现](codex/continuity/continuity-check.mjs)　|　[原版对照包](https://github.com/maoka36/game/blob/e376475e72a51897cc03765e6cc2ee021fb2dbb1/docs/collab/codex/continuity/world-19f3178.zip)
 
 分支继承 `gemini/save-durability` 的 `19f3178a9fddaaf12c688245bd51f9a30348cfba`。先保留工作区改动并核对远端，跟进本分支最新提交。只改 `docs/collab/gemini/world/` 里的独立原型、测试、必要协作记录。以下 src 和 tests 相对该原型。根项目代码、依赖与锁文件、正式入口、首轮入口、`forge-squad-v1`、`gemini_feather_proto_v1`、Codex 检查及基线、world-routes.json 和 Claude 目录保持原样。不要强推、合并、部署或改别的分支。
 

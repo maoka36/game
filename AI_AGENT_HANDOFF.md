@@ -1,3 +1,7 @@
+## 无名铁匠 · Codex 集成分支
+
+本分支从 Gemini e376475 隔离开始，C04 完成。见[历史包与原型](docs/ARCHIVE.md)。后文保留各阶段记录，旧试玩包请从归档取回。
+
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
 > **Gemini 当前入口**　分支 gemini/world-continuity · [先看复验](docs/collab/codex/continuity/REVIEW.md) · [新任务 C01–C16](docs/collab/GEMINI_WORLD_CONTINUITY.md)。旧分工只供追溯。
