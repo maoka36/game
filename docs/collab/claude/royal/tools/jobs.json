@@ -1,0 +1,119 @@
+[
+ {
+  "name": "g_C",
+  "w": 528,
+  "h": 1136,
+  "seed": 1,
+  "ref": [
+   "灰模/camC_ink.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. The grand royal adventurers' guild of a rich medieval capital, well kept but centuries old: beige-grey carved limestone blocks with rich surface texture, small chips, hairline cracks and rain stains, carved dentil cornices, acanthus capitals, carved leaf reliefs, fluted columns, blue-grey slate roofs, tall navy banners with one golden lion each, a big navy and gold shield with a golden lion's head under a gold crown above the arch, golden seated lion statues on the stair posts instead of the round balls, open oak doors and a tall hall with cold blue windows and a lit chandelier inside, amber light in the upper windows. Worn swept steps with hollowed treads, a narrow stone gutter with clear running water at the foot of the stairs, worn grey-violet flagstones with chipped edges, stains and tiny puddles. Muted dusk light in the same colour mood as image 2, soft warm light on the upper stone, gentle blue-violet shade below, no glare, no bloom, no overexposure. No moss, no ivy, no weeds, no people, no text, no letters."
+ },
+ {
+  "name": "square",
+  "w": 1472,
+  "h": 2048,
+  "seed": 1,
+  "ref": [
+   "灰模/square_ink.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. The grand royal adventurers' guild of a rich medieval capital, well kept but centuries old: beige-grey carved limestone blocks with rich surface texture, only a few small chips, carved dentil cornices, acanthus capitals, carved leaf reliefs, fluted columns, blue-grey slate roofs, tall navy banners with one golden lion each, a big navy and gold shield with a golden lion's head under a gold crown above the arch, golden seated lion statues on the stair posts instead of the round balls, open oak doors and a tall hall with cold blue windows and a lit chandelier inside, amber light in the upper windows. A tall bell tower with a green copper spire and a golden bell on the left. A smaller pale blue clock tower and hazy blue rooftops far behind across the river, light blue evening sky. A notice board with pinned papers, a round fountain with a golden seated lion, an iron lamp post, timber-framed houses with red-brown tile roofs on both sides. On the right an open archway leads through to the river, a small lantern with a teal cap glows behind it. Clean swept steps, a narrow stone gutter with clear running water at the foot of the stairs, worn grey-violet flagstones with a few tiny puddles. Muted dusk light in the same colour mood as image 2, soft warm light on the upper stone, gentle blue-violet shade below, no glare, no bloom, no overexposure. No moss, no ivy, no weeds, no people, no text, no letters."
+ },
+ {
+  "name": "kit",
+  "w": 1280,
+  "h": 1280,
+  "seed": 1,
+  "ref": [
+   "灰模/kit_ink.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game prop sheet in exactly the pixel art style, line quality, stone and shading of image 2. Keep the position, size, camera angle and outline of every object in image 1 exactly the same, on the same plain flat magenta background. Beige-grey carved limestone with a few small chips, no moss. Objects: an iron street lamp with cold white glass, an iron street lamp with warm glass, a notice board with pinned papers and slate roof, a stone post with a golden seated lion statue, a small stone bollard with a warm lantern and teal copper cap, a wooden signpost with a teal capped lantern, a bench, a carved pale limestone archway, a limestone window bay with a balustrade, twin limestone columns, a navy banner with a golden lion on a pole, a rough stone parapet, limestone steps, a barrel, a crate, a round limestone fountain with clear water and a golden seated lion statue on top instead of the round balls. No text."
+ },
+ {
+  "name": "quay",
+  "w": 1280,
+  "h": 1600,
+  "seed": 1,
+  "ref": [
+   "灰模/quay_ink.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. A riverside quay behind a royal guild in a medieval capital, late afternoon. A tall pale blue-grey stone clock tower with a golden clock face, arched belfry and green copper dome across the river, hazy blue houses with a few amber windows on the far bank, light blue evening sky, a cream stone arched bridge over calm blue river water with soft reflections. In front a cobbled quay with a rough stone parapet with smooth cap stones, iron lamp posts with warm glass, and a small stone bollard lantern with a teal copper cap. In the foreground a free-standing carved beige-grey limestone archway with a keystone, a narrow stone water gutter running through it, limestone stairs, a bench, worn grey-violet flagstones. The black flat areas stay plain flat black. Muted dusk light in the same colour mood as image 2, rich worn stone texture, no glare, no bloom. No moss, no ivy, no people, no text, no letters."
+ },
+ {
+  "name": "bakery",
+  "w": 1152,
+  "h": 1408,
+  "seed": 1,
+  "ref": [
+   "灰模/bakery_ink.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. A cosy back lane bakery in a medieval capital at late afternoon. A timber-framed bakery with cream plaster, rough grey stone base, red-brown tile roof, tall stone chimney, warm glowing windows, a teal striped awning over a shelf of golden round loaves. A small lean-to back room with its own low tiled roof, a worn wooden door with a warm little window, a doorstep, a hanging lantern with a teal copper cap beside the door and three small lanterns hung in a row under the eave. A wooden signpost with a teal capped lantern, a bench, a barrel, crates. Another timber-framed house on the right, a low stone river wall and blue river with hazy blue houses behind on the left, light blue evening sky. Blue-grey cobblestones with fine joints, warm light spilling from the door onto the ground, cool blue shade, muted dusk palette of image 2, rich worn textures, no bloom. The black flat areas stay plain flat black. No people, no text, no letters."
+ },
+ {
+  "name": "guard",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "bran.png"
+  ],
+  "p": "A different character: a royal guild guard, young clean-shaven man with a calm bored face looking straight ahead, polished steel open helmet with a small navy plume, steel shoulder plates, navy blue tabard with a golden lion head emblem on the chest and gold trim, short navy cape, steel greaves and dark boots, standing at attention in three-quarter front view holding one tall halberd upright in his hand, the halberd shaft touching the ground. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
+ },
+ {
+  "name": "nora",
+  "w": 512,
+  "h": 640,
+  "seed": 1,
+  "ref": [
+   "lea.png"
+  ],
+  "p": "A different character: Nora, a young adventurers guild clerk woman, fluffy orange-brown curly shoulder-length hair, round golden monocle on one eye, quick curious smile, cream high-collar blouse with rolled sleeves stained with black ink at the cuffs, dark teal waistcoat, long brown skirt with an apron pocket full of papers, brown ankle boots, a quill behind her ear, holding up one small sheet of paper in her hand and looking at it, standing, three-quarter front view. No hat, no cloak. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
+ },
+ {
+  "name": "clerk",
+  "w": 512,
+  "h": 640,
+  "seed": 2,
+  "ref": [
+   "ryan.png"
+  ],
+  "p": "A different character: a busy middle-aged office clerk man of a royal guild, neat short grey hair, thin moustache, navy long coat with gold buttons, white neckcloth, dark trousers and black shoes, carrying a tall stack of rolled documents and bound papers in both arms in front of his chest, hurried serious expression, walking, three-quarter front view. Same pixel art style, same scale, same chibi proportions and line quality as the reference image. Full body, plain flat magenta background, no text."
+ },
+ {
+  "name": "crest",
+  "w": 512,
+  "h": 512,
+  "seed": 1,
+  "ref": [
+   "style.png"
+  ],
+  "p": "A heraldic shield emblem for a royal guild in the same pixel art style and line quality as the reference image, front view, centred: navy blue enamel shield with a thick golden rim, a majestic golden lion's head with a full flowing mane facing the viewer, a small golden crown floating on top of the shield, two crossed golden quills under the lion. Bold simple readable shapes, dark outlines. Plain flat magenta background, no text, no letters."
+ },
+ {
+  "name": "g_A",
+  "w": 528,
+  "h": 1136,
+  "seed": 1,
+  "ref": [
+   "灰模/camA_ink.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. The grand royal adventurers' guild of a rich medieval capital, well kept but centuries old: beige-grey carved limestone blocks with rich surface texture, small chips, hairline cracks and rain stains, carved dentil cornices, acanthus capitals, carved leaf reliefs, fluted columns, blue-grey slate roofs, tall navy banners with one golden lion each, a big navy and gold shield with a golden lion's head under a gold crown above the arch, golden seated lion statues on the stair posts instead of the round balls, open oak doors and a tall hall with cold blue windows and a lit chandelier inside, amber light in the upper windows. Worn swept steps with hollowed treads, a narrow stone gutter with clear running water at the foot of the stairs, worn grey-violet flagstones with chipped edges, stains and tiny puddles. Muted dusk light in the same colour mood as image 2, soft warm light on the upper stone, gentle blue-violet shade below, no glare, no bloom, no overexposure. No moss, no ivy, no weeds, no people, no text, no letters."
+ },
+ {
+  "name": "g_B",
+  "w": 528,
+  "h": 1136,
+  "seed": 1,
+  "ref": [
+   "灰模/camB_ink.png",
+   "style.png"
+  ],
+  "p": "Repaint image 1 as a finished, richly detailed pixel art game background with the pixel art style, crisp dark outlines and stone detail of image 2. Keep the layout, camera angle, perspective, outlines, colours and position of every object in image 1 exactly the same. The grand royal adventurers' guild of a rich medieval capital, well kept but centuries old: beige-grey carved limestone blocks with rich surface texture, small chips, hairline cracks and rain stains, carved dentil cornices, acanthus capitals, carved leaf reliefs, fluted columns, blue-grey slate roofs, tall navy banners with one golden lion each, a big navy and gold shield with a golden lion's head under a gold crown above the arch, golden seated lion statues on the stair posts instead of the round balls, open oak doors and a tall hall with cold blue windows and a lit chandelier inside, amber light in the upper windows. Worn swept steps with hollowed treads, a narrow stone gutter with clear running water at the foot of the stairs, worn grey-violet flagstones with chipped edges, stains and tiny puddles. Muted dusk light in the same colour mood as image 2, soft warm light on the upper stone, gentle blue-violet shade below, no glare, no bloom, no overexposure. No moss, no ivy, no weeds, no people, no text, no letters."
+ }
+]

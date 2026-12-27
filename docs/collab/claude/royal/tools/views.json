@@ -1,0 +1,11 @@
+{
+ "all": {"x": 576, "y": -300, "w": 1560, "h": 1010, "k": 1},
+ "square": {"x": 576, "y": -320, "w": 736, "h": 1024, "on": ["square", "quay"]},
+ "quay": {"x": 960, "y": -352, "w": 640, "h": 800, "on": ["square", "quay", "bakery", "cut"], "hide": ["house-west", "notice", "fountain"]},
+ "bakery": {"x": 1536, "y": -256, "w": 576, "h": 704, "on": ["square", "quay", "bakery", "cut"]},
+ "camA": {"x": 894, "y": 117, "w": 264, "h": 568, "d": 0.85, "on": ["square", "quay"]},
+ "camB": {"x": 894, "y": 5, "w": 264, "h": 568, "d": 0.3, "on": ["square", "quay"]},
+ "camC": {"x": 894, "y": 46, "w": 264, "h": 568, "d": 0.5, "on": ["square", "quay"]},
+ "kit": {"x": 0, "y": 0, "w": 640, "h": 640, "on": ["kit"], "sky": "#ff00ff"},
+ "seam": {"x": 320, "y": 300, "w": 512, "h": 512, "on": ["square", "quay"]}
+}
