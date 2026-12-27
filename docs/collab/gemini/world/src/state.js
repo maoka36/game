@@ -47,13 +47,23 @@ export function createDefaultWorldState() {
       { id: 'init-0', seq: 0, delta: 0, balance: 80, kind: 'init', label: '接手铁匠街七号初始周转金（试玩数据）', refId: null },
     ],
     nextSeq: 1,
-    // Materials & Inventory (W31-W34): 8-per-page paged bag + pinned safe slot + warehouse
+    // Materials & Inventory (W31-W34, F13-F17): 8-per-page paged bag + pinned safe slot + warehouse
     materials: {
       iron: 18,
       steel: 4,
+      copper: 0,
+      silver: 0,
+      gold: 0,
       mithril: 0,
+      redCopperSteel: 0,
+      featherSteel: 0,
+      goldGleamSteel: 0,
       scrap: 0,
     },
+    materialSources: [
+      { matId: 'iron', qty: 18, source: 'init', detail: '铁匠街七号旧炉房库存' },
+      { matId: 'steel', qty: 4, source: 'init', detail: '铁匠街七号旧炉房库存' },
+    ],
     bag: {
       capacity: 12,
       page: 0,
@@ -188,6 +198,52 @@ export function createDefaultWorldState() {
       heard: ['westBridge', 'windmill'],
       targetLandmark: null,
     },
+    // Round-3 Forge Research, Notebook, Clues, Guilds & Progressive Unlocks (F01–F36)
+    // All new fields have safe defaults merged automatically when loading legacy Round-2 `gemini_world_v1` saves!
+    forge: {
+      firstIronDone: false, // F01: Beginner sees ONLY basic iron sword + repair before first iron craft or order slip!
+      activeOrderSlip: null, // F02: Foldable kraft-paper order slip carried from counter to anvil
+      slipCollapsed: false,
+      quenchUnlocked: false, // F10: Progressively unlocked after first forged blade
+      honeUnlocked: false,
+      armorUnlocked: false, // F28: Strictly hidden until City Guard bracer commission!
+      armorQuestDeferred: false,
+      draftSlots: null, // F34: Mid-forge 10-slot draft persisted cleanly across reload
+      lockedSlotIndices: [], // F16: Lock slots during experimentation
+      lastForgeSnapshot: null, // F16: Compare vs previous forge
+      savedPresets: [], // F16: Player personal saved 10-slot recipes
+      alloyUnlocked: [], // F17: Discovered craftable alloys
+      discoveredPatterns: [], // F20–F21: e.g., { patternId:'swallow_return', name:'燕返', ... }
+      clues: [], // F19: 'lea_guard_clue' | 'mine_ridge_clue'
+      forgeCount: 0,
+    },
+    notebook: {
+      known: ['basic_iron_sword'], // F15: Starts ONLY with basic iron sword (no locked recipe wall!)
+      recommended: [],
+      experimenting: [],
+      rumors: [],
+      trials: [], // F12, F24: Sparring comparisons
+      memories: [], // F25: Personal NPC memories (ZERO numeric affection scores!)
+      contributions: [], // F25: Traceable organization contributions
+    },
+    social: {
+      whiteFeatherReferred: false, // F26
+      sparringTrial: { invited: false, declined: false, attempts: 0, won: false, rewardClaimed: false, lastClue: null },
+      smallGuild: {
+        name: '铁炉互助会',
+        smallOrderAccepted: false,
+        smallOrderDone: false,
+        benchSlotUnlocked: false,
+        depositUnlocked: false,
+        bigGuildInvited: false,
+        growthTier: 0,
+      },
+      guardBracer: { offered: false, deferred: false, done: false }, // F28
+      guildConsignments: [], // F05, F29
+      pinnedGoal: null, // F30: { kind, title, detail, targetLandmark }
+      retroGrantsClaimed: [], // F14: One-time retroactive grants for legacy saves
+      armorItems: [], // F28: Only populated after armor unlocks (or kept if legacy save had armor)
+    },
   };
 }
 
@@ -229,6 +285,15 @@ export function loadWorldState() {
       return state;
     }
     state = deepMerge(createDefaultWorldState(), parsed);
+    // F14 & F34: Migrate legacy Round-2 saves safely without data loss!
+    if (state.forge.forgeCount === 0 && Object.keys(state.items || {}).some((id) => id.startsWith('sw-forged-'))) {
+      state.forge.firstIronDone = true;
+      state.forge.quenchUnlocked = true;
+      state.forge.honeUnlocked = true;
+    }
+    if (state.lea?.orderAccepted && !state.notebook.known.includes('standard_steel_sword')) {
+      state.notebook.known.push('standard_steel_sword');
+    }
     return state;
   } catch {
     // Handles both invalid JSON (corrupted data) and SecurityError (blocked storage)!

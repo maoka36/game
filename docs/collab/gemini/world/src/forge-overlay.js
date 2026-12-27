@@ -1,43 +1,102 @@
-// Batch 3 Forge Anvil Workbench Overlay (W14, W15, W16, W18):
-// - Pauses world input while active; closing returns player standing right next to anvil!
-// - 2-steel/8-iron (w12) & 6-steel/4-iron (w16) billets; tap (light) vs hold (heavy), cooling, help pause, reheat, correction, finish & stamp
-// - Immutable creatorId / creatorName / makerMark stamped at forge time (W16, fixes Round-1 #05!)
-// - Unformed shape (`fit < 65`) sets `formed: false` (W15, fixes Round-1 #07!)
-// - Five-grade showcase reel uses a PURE PREVIEW COPY — NEVER mutates the real item's grade or issues a fake receipt (W15)!
-// - Post-forge choices: keep in warehouse for counter, equip on Smith (W41), or assign directly to Bran (W18, fixes Round-1 #06)!
+// Round-3 Upgraded Forge Anvil Workbench Overlay (W14–W18, F01–F12, F16–F23, F32, F34).
+// - F01: Beginner mode hides armor, enchants & locked recipes — shows ONLY Basic Iron Sword (10 iron) & simple repair!
+// - F02: Foldable 4-line kraft-paper order slip carried from counter to anvil (crisp numerals + handwritten signature).
+// - F03/F04: Live 10-slot material composer (+/-/swap/lock/undo, zero preview deduction, hard/preference/comfort separation).
+// - F05: 4 post-forge single-owner destinations (self-equip, warehouse, Bran, guild consignment).
+// - F07–F10: Distinct Light vs Armor-Piercer silhouettes, tap vs hold force, contact sparks, quench & hone, ONE actionable tip!
+// - F16–F23: Alloy smelting lab, preset saving, previous-forge diff, principled hidden "燕返" discovery & preset-word naming!
 
-import { getWorldState, mutateWorld } from './state.js';
+import { getWorldState, mutateWorld, recordCash } from './state.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
-import { renderFeatherSwordSVG, SWORD_GRADES } from '../../art/weapons.js';
-import { BILLETS } from '../../scenes/forge-bench.js';
+import { SWORD_GRADES } from '../../art/weapons.js';
+import {
+  MATERIALS_TABLE,
+  PLAYABLE_MATERIAL_IDS,
+  ALLOY_RESEARCH_TABLE,
+  WEAPON_NAME_PREFIXES,
+  WEAPON_NAME_SUFFIXES,
+  expandRecipeToSlots,
+} from './forge-data.js';
+import {
+  FORGE_PROFILES,
+  computeBilletMetrics,
+  suggestOrderAdjustment,
+  evaluateCharacterComfort,
+  evaluateCraftOrder,
+  evaluateTechniqueOutcome,
+  checkHiddenPatternDiscovery,
+  smeltAlloyPure,
+} from './forge-rules.js';
+import { simulateSparringTrial } from './forge-combat.js';
+import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
 import { evaluateFeatherOrder, FEATHER_ORDER_DEFAULT, WORLD_REASON_TEXT } from './pricing.js';
 import { sfx } from '../../audio/sfx.js';
 
 const SEG_NAMES = ['剑根', '剑腹', '剑尖'];
 
 export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChanged }) {
+  const initState = getWorldState();
+  const isBeginnerInit = !initState.forge.firstIronDone && !initState.forge.activeOrderSlip && !initState.bran.repaired;
+
+  // Initialize 10-slot draft cleanly (restores mid-forge draft on reload for F34, else recommended recipe!)
+  let draftSlots = Array.isArray(initState.forge.draftSlots) && initState.forge.draftSlots.length === 10
+    ? [...initState.forge.draftSlots]
+    : isBeginnerInit
+      ? expandRecipeToSlots({ iron: 10 })
+      : initState.forge.activeOrderSlip?.orderId === 'order-heavy-breaker-01'
+        ? expandRecipeToSlots({ iron: 4, steel: 6 })
+        : initState.forge.activeOrderSlip?.orderId === 'order-gold-collector-01'
+          ? expandRecipeToSlots({ gold: 10 })
+          : expandRecipeToSlots({ iron: 8, steel: 2 });
+
+  let undoStack = [];
+  let lockedSlots = new Set(initState.forge.lockedSlotIndices || []);
   let phase = 'setup'; // 'setup' | 'anvil' | 'stamp' | 'reveal'
-  let billetKey = 'light';
+  let profileId = draftSlots.filter((x) => x === 'steel').length >= 5 ? 'armorPiercer' : 'light';
   let handleChoice = 'leather';
+  let keepRidge = false;
+  let guardFold = 'standard'; // 'standard' | 'inward'
+  let alloyLabOpen = false;
   let helpOpen = false;
   let rafId = 0;
-  let previewReelGrade = null; // Pure visual copy ONLY (NEVER mutates realItem.grade!)
+  let previewReelGrade = null;
   let forgedItemId = null;
+  let newlyDiscoveredPattern = null;
+  let namePrefix = '';
+  let nameSuffix = '';
+  let lastTrialReport = null;
 
   const sim = {
     t: 0,
-    w: [...BILLETS.light.initW],
-    len: BILLETS.light.initLen,
+    w: [...FORGE_PROFILES.light.initW],
+    len: FORGE_PROFILES.light.initLen,
     temp: 98,
     strikes: 0,
+    lightStrikes: 0,
+    heavyStrikes: 0,
     reheats: 0,
     corrections: 0,
+    quenchScore: 0,
+    honeScore: 0,
+    quenchCursor: 0.2,
+    honeCursor: 0.15,
     chargingSeg: -1,
     chargeStart: 0,
-    hammer: null,
     sparks: [],
-    lastInfo: '点按轻修 · 长按蓄力重锤延展',
+    lastInfo: '点按轻修轮廓 · 长按蓄力重锤延展（落锤接触才变形出火星）',
   };
+
+  function persistDraft() {
+    mutateWorld((st) => {
+      st.forge.draftSlots = [...draftSlots];
+      st.forge.lockedSlotIndices = [...lockedSlots];
+    });
+  }
+
+  function pushUndo() {
+    undoStack.push([...draftSlots]);
+    if (undoStack.length > 20) undoStack.shift();
+  }
 
   function stopAnim() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
@@ -50,108 +109,211 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     onClose?.();
   }
 
-  function getBillet() { return BILLETS[billetKey]; }
+  function getProfile() {
+    return FORGE_PROFILES[profileId] || FORGE_PROFILES.light;
+  }
 
-  function calcFit() {
-    const b = getBillet();
-    let err = 0;
-    for (let i = 0; i < 3; i++) err += Math.abs(sim.w[i] - b.targetW[i]);
-    const lenErr = Math.abs(sim.len - b.targetLen) / 14;
-    return Math.round(Math.max(25, Math.min(100, 100 - err * 3.4 - lenErr * 2.5)));
+  function getMetrics() {
+    return computeBilletMetrics(draftSlots);
+  }
+
+  function getLiveTechnique() {
+    return evaluateTechniqueOutcome({
+      metrics: getMetrics(),
+      profileId,
+      w: sim.w,
+      len: sim.len,
+      quenchScore: sim.quenchScore,
+      honeScore: sim.honeScore,
+      keepRidge,
+      guardFold,
+      handle: handleChoice,
+    });
   }
 
   function startAnvil() {
-    const b = getBillet();
-    sim.w = [...b.initW];
-    sim.len = b.initLen;
+    const p = getProfile();
+    sim.w = [...p.initW];
+    sim.len = p.initLen;
     sim.temp = 98;
     sim.strikes = 0;
+    sim.lightStrikes = 0;
+    sim.heavyStrikes = 0;
     sim.reheats = 0;
     sim.corrections = 0;
+    sim.quenchScore = 0;
+    sim.honeScore = 0;
     sim.chargingSeg = -1;
-    sim.hammer = null;
     sim.sparks = [];
-    sim.lastInfo = '短点轻修轮廓，按住蓄力松手重锤延展';
+    sim.lastInfo = '短点轻修轮廓 · 按住蓄力重锤延展（接触铁坯才出火星）';
     phase = 'anvil';
     render();
   }
 
   function applyStrike(seg, power) {
-    const b = getBillet();
+    const p = getProfile();
     const isHeavy = power === 'heavy';
     const heatF = sim.temp >= 55 ? 1 : sim.temp >= 35 ? 0.62 : 0.35;
-    const diff = sim.w[seg] - b.targetW[seg];
+    const diff = sim.w[seg] - p.targetW[seg];
+    // Distinct measurable deformation for light tap vs held heavy strike (F07)!
     const delta = isHeavy
-      ? -7.2 * heatF
-      : (diff >= 0 ? -Math.min(3.2 * heatF, Math.max(1.2, diff * 0.65)) : Math.min(2.2 * heatF, Math.abs(diff) * 0.55));
+      ? -6.8 * heatF
+      : (diff >= 0 ? -Math.min(2.6 * heatF, Math.max(1.0, diff * 0.55)) : Math.min(2.0 * heatF, Math.abs(diff) * 0.5));
     sim.w[seg] = Math.max(3.5, Math.min(34, sim.w[seg] + delta));
-    const bleed = (isHeavy ? -1.4 : -0.35) * heatF;
+    const bleed = (isHeavy ? -1.2 : -0.3) * heatF;
     if (seg - 1 >= 0) sim.w[seg - 1] = Math.max(3.5, Math.min(34, sim.w[seg - 1] + bleed));
     if (seg + 1 <= 2) sim.w[seg + 1] = Math.max(3.5, Math.min(34, sim.w[seg + 1] + bleed));
-    sim.len = Math.max(b.initLen, Math.min(b.targetLen + 14, sim.len + (isHeavy ? 14 : 4.5) * heatF));
+    sim.len = Math.max(p.initLen, Math.min(p.targetLen + 14, sim.len + (isHeavy ? 14 : 4.2) * heatF));
     sim.strikes += 1;
-    sfx.hammer(isHeavy ? 0.92 : 0.48);
-    sim.lastInfo = `${SEG_NAMES[seg]} · ${isHeavy ? '重锤延展' : '轻锤精修'}（贴合 ${calcFit()}%）`;
+    if (isHeavy) sim.heavyStrikes += 1;
+    else sim.lightStrikes += 1;
+    sfx.hammer(isHeavy ? 0.92 : 0.46);
+
+    const tech = getLiveTechnique();
+    sim.lastInfo = `${SEG_NAMES[seg]} · ${isHeavy ? '重锤延展' : '轻敲微调'}（贴合 ${tech.fit}%）`;
+    // Sparks fire strictly at hammer-contact moment (F07)!
     for (let i = 0; i < (isHeavy ? 16 : 8); i++) {
       const a = -Math.PI * (0.1 + Math.random() * 0.8);
       const sp = 55 + Math.random() * 90;
       sim.sparks.push({ x: 90 + seg * 72, y: 84, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 20, life: 0.4 });
     }
-    const fitEl = layerEl.querySelector('#wf-fit');
-    if (fitEl) fitEl.textContent = `${calcFit()}%`;
-    const infoEl = layerEl.querySelector('#wf-info');
-    if (infoEl) infoEl.textContent = sim.lastInfo;
+    syncAnvilReadouts();
   }
 
   function applyCorrect() {
-    const b = getBillet();
+    const p = getProfile();
     for (let i = 0; i < 3; i++) {
-      const d = sim.w[i] - b.targetW[i];
-      if (d < -1.5) sim.w[i] = Math.min(b.targetW[i], sim.w[i] + Math.max(3, Math.abs(d) * 0.72));
-      else if (d > 3.5) sim.w[i] = Math.max(b.targetW[i], sim.w[i] - 2.6);
+      const d = sim.w[i] - p.targetW[i];
+      if (d < -1.2) sim.w[i] = Math.min(p.targetW[i], sim.w[i] + Math.max(3.2, Math.abs(d) * 0.75));
+      else if (d > 3.2) sim.w[i] = Math.max(p.targetW[i], sim.w[i] - 2.6);
     }
     sim.corrections += 1;
     sfx.hammer(0.45);
-    sim.lastInfo = `已用厚处补形纠偏（贴合 ${calcFit()}%）`;
+    const tech = getLiveTechnique();
+    sim.lastInfo = `已纠偏补形（贴合 ${tech.fit}%）`;
+    syncAnvilReadouts();
     onToast?.('厚处补形纠偏完成');
+  }
+
+  function syncAnvilReadouts() {
+    const tech = getLiveTechnique();
+    const fitEl = layerEl.querySelector('#wf-fit');
+    if (fitEl) fitEl.textContent = `${tech.fit}%`;
+    const infoEl = layerEl.querySelector('#wf-info');
+    if (infoEl) infoEl.textContent = sim.lastInfo;
+    const tipEl = layerEl.querySelector('#wf-next-tip');
+    if (tipEl) tipEl.textContent = tech.nextHammerTip;
+    const geoEl = layerEl.querySelector('#wf-geo-line');
+    if (geoEl) geoEl.textContent = `${tech.balanceTag} · ${tech.thicknessTag} · ${tech.edgeTag}`;
   }
 
   function finalizeRealItem() {
     const s = getWorldState();
-    const b = getBillet();
-    const fit = calcFit();
-    const formed = fit >= 65;
-    const realGrade = !formed ? 0 : (fit >= 93 ? 2 : fit >= 78 ? 1 : 0);
-    const gm = GRADE_META[realGrade] || GRADE_META[0];
+    const metrics = getMetrics();
+    const tech = getLiveTechnique();
+    const discovered = checkHiddenPatternDiscovery({ metrics, technique: tech, keepRidge, guardFold });
+    const isFirstDiscovery = Boolean(discovered && !s.forge.discoveredPatterns.some((d) => d.patternId === discovered.patternId));
+
+    const gm = GRADE_META[tech.grade] || GRADE_META[0];
     const hTxt = HANDLE_LABELS[handleChoice] || '木柄';
     const itemId = `sw-forged-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
 
-    // W16: Freeze creatorId, creatorName, and makerMark immutably at forge time!
+    const chosenCustomName = (namePrefix && nameSuffix)
+      ? `${namePrefix}·${nameSuffix}`
+      : (discovered ? `燕返·${gm.name}` : null);
+
+    const primaryRecipeLabel = metrics.isPureGold
+      ? '十格纯金仪剑'
+      : discovered
+        ? `燕返（重${tech.finalWeight}）`
+        : `手打${metrics.pureSteel}钢${metrics.counts.iron || 0}铁`;
+
     const newItem = {
       itemId,
       kind: 'sword',
-      label: `手打${b.steel}钢${b.iron}铁 · ${gm.tier}${hTxt}剑`,
+      patternId: discovered ? discovered.patternId : 'standard',
+      patternName: discovered ? discovered.name : (profileId === 'armorPiercer' ? '破甲重剑' : '单手剑'),
+      customName: chosenCustomName,
+      label: `${primaryRecipeLabel} · ${gm.tier}${hTxt}剑`,
       creatorId: s.smith.smithId,
       creatorName: s.smith.name,
       makerMark: `${s.smith.name}·${s.smith.makerMark}`,
-      grade: realGrade,
+      grade: tech.grade,
       handle: handleChoice,
-      weight: b.weight,
-      steel: b.steel,
-      formed,
-      fit,
-      owner: 'warehouse', // Single owner in shop warehouse/rack
+      weight: tech.finalWeight,
+      steel: metrics.pureSteel,
+      pureSteel: metrics.pureSteel,
+      steelEquiv: metrics.steelEquiv,
+      sharpness: tech.finalSharpness,
+      toughness: tech.finalToughness,
+      materialCost: metrics.materialCost,
+      materialCounts: { ...metrics.counts },
+      isPureGold: metrics.isPureGold,
+      formed: tech.formed,
+      fit: tech.fit,
+      technique: { ...tech },
+      owner: 'warehouse',
+      firstWielder: s.smith.name,
     };
 
     mutateWorld((st) => {
       st.items[itemId] = newItem;
-      // Deduct materials only on real forge completion (canceling before stamp costs 0!)
-      st.materials.steel = Math.max(0, st.materials.steel - b.steel);
-      st.materials.iron = Math.max(0, st.materials.iron - b.iron);
+      // Deduct exact materials used on real forge stamp ONLY (preview never deducts!)
+      for (const [matId, qty] of Object.entries(metrics.counts)) {
+        st.materials[matId] = Math.max(0, (st.materials[matId] || 0) - qty);
+      }
+      st.forge.forgeCount += 1;
+      st.forge.firstIronDone = true;
+      // Progressive unlock of Quenching & Honing after first forge (F10)!
+      st.forge.quenchUnlocked = true;
+      st.forge.honeUnlocked = true;
+      st.forge.draftSlots = null;
+      st.forge.lastForgeSnapshot = {
+        itemId,
+        label: newItem.customName || newItem.label,
+        weight: newItem.weight,
+        sharpness: newItem.sharpness,
+        toughness: newItem.toughness,
+        fit: newItem.fit,
+        critRate: tech.craftCritRate,
+        critMult: tech.craftCritMult,
+        durability: tech.durability,
+        repairCost: tech.repairCost,
+        counts: { ...metrics.counts },
+      };
+
+      // Update Smith's Notebook cleanly without duplicates (F15, F21)
+      if (metrics.counts.iron === 10 && !st.notebook.known.includes('basic_iron_sword')) st.notebook.known.push('basic_iron_sword');
+      if (metrics.counts.steel === 2 && metrics.counts.iron === 8 && !st.notebook.known.includes('standard_steel_sword')) st.notebook.known.push('standard_steel_sword');
+      if (metrics.counts.steel === 6 && metrics.counts.iron === 4 && !st.notebook.known.includes('heavy_steel_sword')) st.notebook.known.push('heavy_steel_sword');
+      if (metrics.isPureGold && !st.notebook.known.includes('pure_gold_sword')) st.notebook.known.push('pure_gold_sword');
+
+      if (isFirstDiscovery && discovered) {
+        st.forge.discoveredPatterns.push({
+          patternId: discovered.patternId,
+          name: discovered.name,
+          materials: { ...metrics.counts },
+          craftRange: { weightMax: 11.5, sharpnessMin: 28, toughnessMin: 16, keepRidge: true, guardFold: 'inward' },
+          firstWielder: s.smith.name,
+          firstItemId: itemId,
+          discoveredBy: s.smith.name,
+        });
+        if (!st.notebook.known.includes('swallow_return_blank')) st.notebook.known.push('swallow_return_blank');
+      }
     });
+
     forgedItemId = itemId;
+    newlyDiscoveredPattern = isFirstDiscovery ? discovered : null;
     previewReelGrade = null;
+    lastTrialReport = null;
     sfx.stamp();
+    if (isFirstDiscovery && discovered) {
+      sfx.bell();
+      playPresentationBanner('firstDiscovery', {
+        name: discovered.name,
+        subtitle: `独有反向双翼内折护手轮廓已拓印入手记！`,
+      }, { reduceFlash: getWorldState().settings.reduceFlash, skipAnim: getWorldState().settings.skipAnim });
+    }
     phase = 'reveal';
     render();
   }
@@ -159,85 +321,412 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   function render() {
     stopAnim();
     const s = getWorldState();
-    const b = getBillet();
+    const metrics = getMetrics();
+    const activeSlip = s.forge.activeOrderSlip;
+    const isBeginnerMode = !s.forge.firstIronDone && !activeSlip && !s.bran.repaired;
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
 
     if (phase === 'setup') {
-      const canLight = s.materials.steel >= 2 && s.materials.iron >= 8;
-      const canHeavy = s.materials.steel >= 6 && s.materials.iron >= 4;
+      // ================================================================
+      // F01: STRICT BEGINNER VIEW (ONLY Basic Iron Sword + Simple Repair;
+      // ZERO armor, ZERO enchants, ZERO locked recipe wall!)
+      // ================================================================
+      if (isBeginnerMode) {
+        layerEl.innerHTML = `
+          <section class="parchment" role="dialog" aria-modal="true" aria-label="新手铁砧开炉" data-forge-mode="beginner">
+            <div class="sheet-head">
+              <h2>铁砧开炉 · 你的第一把铁剑</h2>
+              <button type="button" class="sheet-close" id="wf-close" aria-label="关闭">✕</button>
+            </div>
+            <p style="font-size:12.5px;line-height:1.55;margin:0 0 8px;color:#4a2b18">
+              炉膛已经烧红。新手先照着基础铁剑方子（<b>10 份轻铁 · 重 10</b>）亲手敲出第一把可佩带出门的铁剑，或替街坊做一次简易修补。
+            </p>
+            <div style="padding:8px 10px;border-radius:8px;background:#fff6de;border:1.5px solid #966435;margin-bottom:8px;font-size:12px">
+              <b>① 基础铁剑（固定初学方 · 10 轻铁）</b><br>
+              重量 <b>10</b> · 锋利度 <b>20</b> · 韧性 <b>20</b> ｜ 当前炉房轻铁：<b>${s.materials.iron}</b> 份
+            </div>
+            <div class="row" style="margin-bottom:8px">
+              <button type="button" class="btn btn-sm ${handleChoice === 'wood' ? 'btn-teal' : 'btn-wood'} grow" data-wh="wood">木柄（基础稳手）</button>
+              <button type="button" class="btn btn-sm ${handleChoice === 'leather' ? 'btn-teal' : 'btn-wood'} grow" data-wh="leather">皮缠柄（防滑顺手）</button>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn-gold grow" id="wf-start">🔥 点火上砧 · 打第一把铁剑</button>
+              <button type="button" class="btn btn-wood btn-sm" id="wf-beginner-repair">🔧 简易修理</button>
+            </div>
+          </section>
+        `;
+        layerEl.querySelector('#wf-close')?.addEventListener('click', closeAll);
+        layerEl.querySelectorAll('[data-wh]').forEach((el) => el.addEventListener('click', () => { sfx.select(); handleChoice = el.getAttribute('data-wh'); render(); }));
+        layerEl.querySelector('#wf-start')?.addEventListener('click', () => {
+          draftSlots = expandRecipeToSlots({ iron: 10 });
+          profileId = 'light';
+          sfx.hiss();
+          startAnvil();
+        });
+        layerEl.querySelector('#wf-beginner-repair')?.addEventListener('click', () => {
+          sfx.hammer(0.5);
+          onToast?.('旧刃已除锈磨平！铺内柜台旁布兰正等着修断剑，也可以先打第一把铁剑');
+        });
+        return;
+      }
+
+      // ================================================================
+      // F02–F04, F16–F17: FULL 10-SLOT COMPOSER + FOLDABLE KRAFT SLIP
+      // ================================================================
+      const slipOrder = activeSlip || FEATHER_ORDER_DEFAULT;
+      const adjustHints = suggestOrderAdjustment(draftSlots, slipOrder);
+      const comfort = evaluateCharacterComfort(slipOrder.wielderId || 'lea', metrics.weight);
+      const previewItem = {
+        kind: 'sword', status: 'free', formed: true,
+        weight: metrics.weight, steel: metrics.pureSteel, pureSteel: metrics.pureSteel,
+        steelEquiv: metrics.steelEquiv, handle: handleChoice, materialCounts: metrics.counts,
+      };
+      const slipPreviewEval = activeSlip && activeSlip.orderId !== 'order-white-feather-01'
+        ? evaluateCraftOrder(activeSlip, previewItem)
+        : evaluateFeatherOrder(FEATHER_ORDER_DEFAULT, previewItem);
+
+      const canSwapDown2Steel = slipOrder.maxWeight && metrics.weight > slipOrder.maxWeight && (metrics.counts.steel || 0) >= Math.max(2, (slipOrder.minSteel || 0) + 2);
+      const lastSnap = s.forge.lastForgeSnapshot;
+
+      // Missing materials check with known source hints (F16)
+      const missingSources = [];
+      for (const [mId, need] of Object.entries(metrics.counts)) {
+        const have = s.materials[mId] || 0;
+        if (have < need) {
+          const mat = MATERIALS_TABLE[mId];
+          missingSources.push(`${mat?.name || mId}缺 ${need - have} 份（来源：${mat?.sourceHint || '野外探索'}）`);
+        }
+      }
+
       layerEl.innerHTML = `
-        <section class="parchment" role="dialog" aria-modal="true" aria-label="铁砧工作台选坯">
+        <section class="parchment" role="dialog" aria-modal="true" aria-label="铁砧十格配料与研发" data-forge-mode="composer">
           <div class="sheet-head">
-            <h2>铁砧工作台 · 看票选坯</h2>
+            <h2>铁砧工作台 · 十格配料（预览不扣料）</h2>
             <button type="button" class="sheet-close" id="wf-close" aria-label="关闭">✕</button>
           </div>
-          <div style="font-size:11.5px;padding:6px 8px;border-radius:6px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.3);margin-bottom:8px;color:#114e47">
-            📌 白羽小票：单手剑 · 重量 ≤ 12 · 精钢 ≥ 2 · 偏好皮缠柄（+12金）<br>
-            当前库存：精钢 <b>${s.materials.steel}</b> 份 · 轻铁 <b>${s.materials.iron}</b> 份（取消不扣料）
+
+          <!-- F02: Foldable Kraft-Paper Slip carried from Counter -->
+          ${activeSlip ? `
+            <div class="kraft-slip" id="wf-kraft-slip" data-collapsed="${s.forge.slipCollapsed ? 'true' : 'false'}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <span style="font-size:12px;font-weight:800">📋 ${activeSlip.title} · <span class="slip-sig">${activeSlip.signature}</span></span>
+                <button type="button" class="btn btn-wood btn-sm" id="wf-toggle-slip" style="min-height:24px;padding:1px 7px;font-size:10.5px">${s.forge.slipCollapsed ? '展开票面' : '折叠收起'}</button>
+              </div>
+              ${s.forge.slipCollapsed ? '' : `
+                <div style="font-size:11px;line-height:1.45;margin-top:4px">
+                  ① 用途：${activeSlip.purpose}<br>
+                  ② 硬条件：${activeSlip.requirePureMaterial === 'gold' ? '十格纯黄金' : `${activeSlip.minWeight ? `重 <span class="slip-num">${activeSlip.minWeight}–${activeSlip.maxWeight}</span>` : `重 ≤ <span class="slip-num">${activeSlip.maxWeight}</span>`} · 精钢 ≥ <span class="slip-num">${activeSlip.minSteel}</span>`}<br>
+                  ③ 偏好：${HANDLE_LABELS[activeSlip.preferredHandle] || '皮缠柄'}（+<span class="slip-num">${activeSlip.tipGold} 金</span>） ｜ ④ 货款：<span class="slip-num">${activeSlip.baseGold} 金</span>
+                </div>
+              `}
+            </div>
+          ` : ''}
+
+          <!-- Quick Presets (keeps Round-2 [data-wb="light"] / [data-wb="heavy"] 100% compatible!) -->
+          <div class="row" style="gap:4px;margin-bottom:6px">
+            <button type="button" class="btn btn-sm ${metrics.counts.steel === 2 && metrics.counts.iron === 8 ? 'btn-teal' : 'btn-wood'}" data-wb="light" style="font-size:11px;min-height:30px;padding:2px 7px">2钢8铁(重12)</button>
+            <button type="button" class="btn btn-sm ${metrics.counts.steel === 4 && metrics.counts.iron === 6 ? 'btn-teal' : 'btn-wood'}" data-wb="steel4" style="font-size:11px;min-height:30px;padding:2px 7px">4钢6铁(重14)</button>
+            <button type="button" class="btn btn-sm ${metrics.counts.steel === 6 && metrics.counts.iron === 4 ? 'btn-teal' : 'btn-wood'}" data-wb="heavy" style="font-size:11px;min-height:30px;padding:2px 7px">6钢4铁(重16)</button>
+            <button type="button" class="btn btn-sm ${metrics.counts.iron === 10 ? 'btn-teal' : 'btn-wood'}" data-wb="iron" style="font-size:11px;min-height:30px;padding:2px 7px">10铁(重10)</button>
+            <button type="button" class="btn btn-sm btn-wood" id="wf-toggle-alloy" style="font-size:11px;min-height:30px;padding:2px 7px">⚗️ 炼合金</button>
           </div>
-          <div class="gender-grid" style="margin:6px 0">
-            <button type="button" class="gcard ${billetKey === 'light' ? 'on' : ''}" data-wb="light">
-              <strong>两钢八铁（重 12）</strong>
-              <small style="font-size:11px;color:#5a371e">符合莉雅单手上限</small>
-              <small style="font-size:10.5px;color:${canLight ? '#1c6b36' : '#a0261b'}">${canLight ? '料足可用' : '缺料（可试坯体验）'}</small>
-            </button>
-            <button type="button" class="gcard ${billetKey === 'heavy' ? 'on' : ''}" data-wb="heavy">
-              <strong>六钢四铁（重 16）</strong>
-              <small style="font-size:11px;color:#5a371e">超重，适合留给布兰</small>
-              <small style="font-size:10.5px;color:${canHeavy ? '#1c6b36' : '#80521a'}">${canHeavy ? '料足可用' : '库存钢不足（仍可试坯）'}</small>
-            </button>
+
+          ${alloyLabOpen ? `
+            <div id="wf-alloy-panel" style="padding:7px 8px;border-radius:7px;background:#f5e6cb;border:1.5px solid #966435;margin-bottom:7px;font-size:11px">
+              <b>⚗️ 炉旁合金试验台（等量守恒 · 一次扣料 · 留原料履历）</b>
+              ${ALLOY_RESEARCH_TABLE.filter((a) => a.craftable).map((a) => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:4px;padding-top:4px;border-top:1px dashed rgba(90,54,28,0.25)">
+                  <div><b>${a.name}</b>（${a.ratioText}）<br><small style="color:#654020">库存：${s.materials[a.id] || 0} 份 · ${a.purpose}</small></div>
+                  <button type="button" class="btn btn-gold btn-sm" data-smelt-alloy="${a.id}" style="min-height:28px;font-size:11px;padding:2px 8px">炼制</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- 10 Visual Material Slots (click any slot to lock/unlock during trial swaps, F16!) -->
+          <div id="wf-10slots" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px">
+            ${draftSlots.map((mId, idx) => {
+              const mat = MATERIALS_TABLE[mId] || MATERIALS_TABLE.iron;
+              const isLocked = lockedSlots.has(idx);
+              return `
+                <button type="button" data-slot-lock="${idx}" style="min-height:34px;padding:2px;border-radius:6px;border:1.8px solid ${isLocked ? '#b83224' : '#3a2214'};background:${mat.color};color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.65);font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                  <span>${isLocked ? '🔒' : ''}${mat.name}</span>
+                </button>
+              `;
+            }).join('')}
           </div>
-          <div class="row" style="margin:7px 0">
-            <button type="button" class="btn btn-sm ${handleChoice === 'leather' ? 'btn-teal' : 'btn-wood'} grow" data-wh="leather">皮缠柄（合意 +12金）</button>
-            <button type="button" class="btn btn-sm ${handleChoice === 'wood' ? 'btn-teal' : 'btn-wood'} grow" data-wh="wood">木柄（合格基础款）</button>
+
+          <!-- Playable Materials +/- Strip (F03, F13, F16) -->
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">
+            ${PLAYABLE_MATERIAL_IDS.map((mId) => {
+              const mat = MATERIALS_TABLE[mId];
+              const used = metrics.counts[mId] || 0;
+              const stock = s.materials[mId] || 0;
+              return `
+                <div style="display:inline-flex;align-items:center;gap:2px;padding:2px 4px;border-radius:6px;background:rgba(56,33,21,0.08);border:1px solid rgba(90,54,28,0.28);font-size:10.5px">
+                  <button type="button" data-mat-sub="${mId}" style="width:20px;height:20px;border-radius:4px;background:#6b4426;color:#fff;font-weight:800" aria-label="减少${mat.name}">-</button>
+                  <span><b>${mat.name}</b> ${used}<small style="opacity:0.75">/${stock}</small></span>
+                  <button type="button" data-mat-add="${mId}" style="width:20px;height:20px;border-radius:4px;background:#166a62;color:#fff;font-weight:800" aria-label="增加${mat.name}">+</button>
+                </div>
+              `;
+            }).join('')}
+            <button type="button" class="btn btn-wood btn-sm" id="wf-undo-slot" style="min-height:26px;font-size:10.5px;padding:2px 7px" ${undoStack.length === 0 ? 'disabled' : ''}>↩ 撤回</button>
+            <button type="button" class="btn btn-wood btn-sm" id="wf-save-preset" style="min-height:26px;font-size:10.5px;padding:2px 7px">💾 存方案</button>
           </div>
+
+          ${s.forge.savedPresets.length > 0 ? `
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+              ${s.forge.savedPresets.map((pr, pi) => `<button type="button" class="npill" data-load-preset="${pi}" style="min-height:24px;padding:1px 7px;font-size:10.5px">📌 ${pr.name}</button>`).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Real-Time Preview Metrics & F04 Three-Line Separation -->
+          <div style="padding:7px 8px;border-radius:7px;background:#fff7e2;border:1.5px solid #9e6b36;font-size:11.5px;line-height:1.45;margin-bottom:6px">
+            <div style="display:flex;justify-content:space-between;font-weight:800;color:#2f190c">
+              <span>重量 <b data-prev-weight="${metrics.weight}">${metrics.weight}</b></span>
+              <span>锋利 <b data-prev-sharp="${metrics.sharpness}">${metrics.sharpness}</b></span>
+              <span>韧性 <b data-prev-tough="${metrics.toughness}">${metrics.toughness}</b></span>
+              <span>估值 <b data-prev-cost="${metrics.materialCost}">${metrics.materialCost}金</b></span>
+            </div>
+            ${lastSnap ? `<div style="font-size:10.5px;color:#5e3d21">对比上一炉(${lastSnap.label})：重 ${metrics.weight - lastSnap.weight >= 0 ? '+' : ''}${Number((metrics.weight - lastSnap.weight).toFixed(1))} ｜ 锋利 ${metrics.sharpness - lastSnap.sharpness >= 0 ? '+' : ''}${Number((metrics.sharpness - lastSnap.sharpness).toFixed(1))}</div>` : ''}
+            <div style="margin-top:3px" data-hard-verdict="${slipPreviewEval.reason}">
+              <b>① 硬条件</b>：${slipPreviewEval.eligible ? `<span style="color:#186634">✅ 达标（预计 ${slipPreviewEval.total} 金）</span>` : `<span style="color:#a32519">❌ ${WORLD_REASON_TEXT[slipPreviewEval.reason] || slipPreviewEval.reason}</span>`}
+              ${adjustHints.length ? `<div id="wf-adjust-hint" style="color:#8f2b16;font-weight:700">💡 ${adjustHints[0]}</div>` : ''}
+              ${canSwapDown2Steel ? `<button type="button" class="btn btn-teal btn-sm" id="wf-swap-down-btn" style="min-height:26px;font-size:10.5px;margin-top:3px;padding:2px 8px">一键换下 2 份精钢 → 轻铁（重降为 12）</button>` : ''}
+            </div>
+            <div data-pref-verdict="${handleChoice}">
+              <b>② 偏好</b>：${handleChoice === (slipOrder.preferredHandle || 'leather') ? '✅ 符合皮缠柄偏好（+小费）' : '木柄基础款（无额外小费）'}
+            </div>
+            <div data-comfort-verdict="${comfort.status}">
+              <b>③ 舒适度</b>：${comfort.label}
+            </div>
+            ${metrics.compositeBonus ? `<div style="color:#145850;font-weight:700">⚙️ ${metrics.compositeBonus.label}</div>` : ''}
+            ${metrics.combatWeaknesses.length ? `<div style="color:#9e2a1b;font-weight:700" data-gold-weakness="true">⚠️ ${metrics.combatWeaknesses[0]}</div>` : ''}
+            ${missingSources.length ? `<div style="color:#804c18;font-size:10.5px" data-missing-source="true">📍 缺料去向：${missingSources[0]}（仍可先试坯体验）</div>` : ''}
+          </div>
+
+          <!-- Profile (Light vs Armor-Piercer, F07), Structure Techniques (F20) & Handle -->
+          <div class="row" style="gap:5px;margin-bottom:5px">
+            <button type="button" class="btn btn-sm ${profileId === 'light' ? 'btn-teal' : 'btn-wood'} grow" data-prof="light" style="font-size:11px;min-height:30px">轻剑轮廓(收尖)</button>
+            <button type="button" class="btn btn-sm ${profileId === 'armorPiercer' ? 'btn-teal' : 'btn-wood'} grow" data-prof="armorPiercer" style="font-size:11px;min-height:30px">破甲轮廓(厚脊)</button>
+          </div>
+          <div class="row" style="gap:5px;margin-bottom:5px">
+            <button type="button" class="btn btn-sm ${keepRidge ? 'btn-gold' : 'btn-wood'} grow" id="wf-keep-ridge" style="font-size:11px;min-height:30px">${keepRidge ? '✅ 受力处留脊' : '受力处留脊'}</button>
+            <button type="button" class="btn btn-sm ${guardFold === 'inward' ? 'btn-gold' : 'btn-wood'} grow" id="wf-inward-guard" style="font-size:11px;min-height:30px">${guardFold === 'inward' ? '✅ 护手内折避缰' : '护手内折避缰'}</button>
+          </div>
+          <div class="row" style="gap:5px;margin-bottom:7px">
+            <button type="button" class="btn btn-sm ${handleChoice === 'leather' ? 'btn-teal' : 'btn-wood'} grow" data-wh="leather" style="font-size:11px;min-height:30px">皮缠柄（合意 +小费）</button>
+            <button type="button" class="btn btn-sm ${handleChoice === 'wood' ? 'btn-teal' : 'btn-wood'} grow" data-wh="wood" style="font-size:11px;min-height:30px">木柄（基础款）</button>
+          </div>
+
           <div class="row">
-            <button type="button" class="btn btn-gold grow" id="wf-start">点火上砧 · 开始锻打</button>
+            <button type="button" class="btn btn-gold grow" id="wf-start">🔥 点火上砧 · 开始锻打</button>
             <button type="button" class="btn btn-wood btn-sm" id="wf-cancel">回铁砧旁</button>
           </div>
         </section>
       `;
+
       layerEl.querySelector('#wf-close')?.addEventListener('click', closeAll);
       layerEl.querySelector('#wf-cancel')?.addEventListener('click', closeAll);
-      layerEl.querySelectorAll('[data-wb]').forEach((el) => el.addEventListener('click', () => { sfx.select(); billetKey = el.getAttribute('data-wb'); render(); }));
+      layerEl.querySelector('#wf-toggle-slip')?.addEventListener('click', () => {
+        sfx.tap();
+        mutateWorld((st) => { st.forge.slipCollapsed = !st.forge.slipCollapsed; });
+        render();
+      });
+      layerEl.querySelector('#wf-toggle-alloy')?.addEventListener('click', () => {
+        sfx.tap();
+        alloyLabOpen = !alloyLabOpen;
+        render();
+      });
+      layerEl.querySelectorAll('[data-smelt-alloy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const alloyId = btn.getAttribute('data-smelt-alloy');
+          const res = smeltAlloyPure(getWorldState().materials, alloyId);
+          if (!res.ok) {
+            sfx.warn();
+            const lackTxt = res.missing.map((m) => `${m.name}缺${m.lack}`).join('、');
+            onToast?.(`炼制失败：${lackTxt}`);
+            return;
+          }
+          mutateWorld((st) => {
+            st.materials = res.nextStock;
+            if (!st.forge.alloyUnlocked.includes(alloyId)) st.forge.alloyUnlocked.push(alloyId);
+            st.materialSources.push({ matId: alloyId, qty: res.produced, source: 'alloy_smelt', detail: `${res.lineage} → ${res.alloyName}×${res.produced}` });
+          });
+          sfx.hiss();
+          onToast?.(`炼成 ${res.alloyName} ×${res.produced}（消耗 ${res.lineage}，等量守恒）！`);
+          render();
+        });
+      });
+
+      layerEl.querySelectorAll('[data-wb]').forEach((el) => {
+        el.addEventListener('click', () => {
+          sfx.select();
+          pushUndo();
+          const k = el.getAttribute('data-wb');
+          if (k === 'light') { draftSlots = expandRecipeToSlots({ iron: 8, steel: 2 }); profileId = 'light'; }
+          else if (k === 'steel4') { draftSlots = expandRecipeToSlots({ iron: 6, steel: 4 }); profileId = 'light'; }
+          else if (k === 'heavy') { draftSlots = expandRecipeToSlots({ iron: 4, steel: 6 }); profileId = 'armorPiercer'; }
+          else if (k === 'iron') { draftSlots = expandRecipeToSlots({ iron: 10 }); profileId = 'light'; }
+          persistDraft();
+          render();
+        });
+      });
+
+      layerEl.querySelectorAll('[data-slot-lock]').forEach((el) => {
+        el.addEventListener('click', () => {
+          sfx.tap();
+          const idx = Number(el.getAttribute('data-slot-lock'));
+          if (lockedSlots.has(idx)) lockedSlots.delete(idx);
+          else lockedSlots.add(idx);
+          persistDraft();
+          render();
+        });
+      });
+
+      layerEl.querySelectorAll('[data-mat-add]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const matId = el.getAttribute('data-mat-add');
+          // Replace the last unlocked slot that isn't already `matId`!
+          let replaceIdx = -1;
+          for (let i = 9; i >= 0; i--) {
+            if (!lockedSlots.has(i) && draftSlots[i] !== matId) { replaceIdx = i; break; }
+          }
+          if (replaceIdx < 0) {
+            onToast?.('所有未锁定格均已是该材料（可点击格子解锁）');
+            return;
+          }
+          sfx.select();
+          pushUndo();
+          draftSlots[replaceIdx] = matId;
+          persistDraft();
+          render();
+        });
+      });
+
+      layerEl.querySelectorAll('[data-mat-sub]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const matId = el.getAttribute('data-mat-sub');
+          let replaceIdx = -1;
+          for (let i = 9; i >= 0; i--) {
+            if (!lockedSlots.has(i) && draftSlots[i] === matId) { replaceIdx = i; break; }
+          }
+          if (replaceIdx < 0) return;
+          sfx.tap();
+          pushUndo();
+          draftSlots[replaceIdx] = matId === 'iron' ? 'steel' : 'iron';
+          persistDraft();
+          render();
+        });
+      });
+
+      layerEl.querySelector('#wf-swap-down-btn')?.addEventListener('click', () => {
+        sfx.select();
+        pushUndo();
+        let swapped = 0;
+        for (let i = 9; i >= 0 && swapped < 2; i--) {
+          if (!lockedSlots.has(i) && draftSlots[i] === 'steel') {
+            draftSlots[i] = 'iron';
+            swapped += 1;
+          }
+        }
+        persistDraft();
+        onToast?.(`已换下 ${swapped} 份精钢改为轻铁（重降为 ${getMetrics().weight}）`);
+        render();
+      });
+
+      layerEl.querySelector('#wf-undo-slot')?.addEventListener('click', () => {
+        if (undoStack.length === 0) return;
+        sfx.tap();
+        draftSlots = undoStack.pop();
+        persistDraft();
+        render();
+      });
+
+      layerEl.querySelector('#wf-save-preset')?.addEventListener('click', () => {
+        sfx.stamp();
+        const m = getMetrics();
+        const presetName = `方案#${s.forge.savedPresets.length + 1}(重${m.weight}锋${m.sharpness})`;
+        mutateWorld((st) => {
+          st.forge.savedPresets.push({ name: presetName, slots: [...draftSlots], profileId, keepRidge, guardFold });
+        });
+        onToast?.(`已保存个人配料方案「${presetName}」`);
+        render();
+      });
+
+      layerEl.querySelectorAll('[data-load-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const pr = getWorldState().forge.savedPresets[Number(b.getAttribute('data-load-preset'))];
+          if (!pr) return;
+          sfx.select();
+          pushUndo();
+          draftSlots = [...pr.slots];
+          profileId = pr.profileId || 'light';
+          keepRidge = !!pr.keepRidge;
+          guardFold = pr.guardFold || 'standard';
+          persistDraft();
+          render();
+        });
+      });
+
+      layerEl.querySelectorAll('[data-prof]').forEach((el) => el.addEventListener('click', () => { sfx.select(); profileId = el.getAttribute('data-prof'); render(); }));
       layerEl.querySelectorAll('[data-wh]').forEach((el) => el.addEventListener('click', () => { sfx.select(); handleChoice = el.getAttribute('data-wh'); render(); }));
-      layerEl.querySelector('#wf-start')?.addEventListener('click', () => { sfx.hiss(); startAnvil(); });
+      layerEl.querySelector('#wf-keep-ridge')?.addEventListener('click', () => { sfx.select(); keepRidge = !keepRidge; render(); });
+      layerEl.querySelector('#wf-inward-guard')?.addEventListener('click', () => { sfx.select(); guardFold = guardFold === 'inward' ? 'standard' : 'inward'; render(); });
+      layerEl.querySelector('#wf-start')?.addEventListener('click', () => { persistDraft(); sfx.hiss(); startAnvil(); });
       return;
     }
 
     if (phase === 'anvil') {
+      const prof = getProfile();
+      const tech = getLiveTechnique();
+      const showQuench = s.forge.quenchUnlocked;
+      const showHone = s.forge.honeUnlocked;
+
       layerEl.innerHTML = `
         <section class="parchment" role="dialog" aria-modal="true" aria-label="铁砧三段锻打">
           <div class="sheet-head">
-            <h2>锻打 · ${b.title}（重 ${b.weight}）</h2>
+            <h2>${prof.name}（重 ${metrics.weight}）</h2>
             <div class="row" style="gap:5px">
               <button type="button" class="btn btn-wood btn-sm" id="wf-help">? 帮助</button>
               <button type="button" class="sheet-close" id="wf-close" aria-label="退出锻打">✕</button>
             </div>
           </div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;color:#4a2b17">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;color:#4a2b17">
             <span>火温：<b id="wf-temp">${Math.round(sim.temp)}°</b></span>
-            <span>轮廓贴合：<b id="wf-fit">${calcFit()}%</b>（≥65% 成形）</span>
+            <span>轮廓贴合：<b id="wf-fit">${tech.fit}%</b>（≥65% 成形）</span>
+            <span>暴击：<b>${Math.round(tech.craftCritRate * 100)}% / ${tech.craftCritMult}×</b></span>
           </div>
-          <canvas id="wf-cv" width="380" height="156" style="width:100%;height:auto;display:block;border-radius:8px;border:2px solid #2b180e;background:#251712"></canvas>
-          <div id="wf-info" style="font-size:11.5px;color:#5a371e;margin:5px 0">${sim.lastInfo}</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:7px">
+          <canvas id="wf-cv" width="380" height="148" style="width:100%;height:auto;display:block;border-radius:8px;border:2px solid #2b180e;background:#251712"></canvas>
+          <div id="wf-geo-line" style="font-size:10.5px;color:#145850;font-weight:700;margin-top:4px">${tech.balanceTag} · ${tech.thicknessTag} · ${tech.edgeTag}</div>
+          <div id="wf-next-tip" style="font-size:11px;color:#7a3e14;background:#fff4d4;padding:4px 7px;border-radius:5px;margin:4px 0;border:1px solid #d4a04e">💡 ${tech.nextHammerTip}</div>
+          <div id="wf-info" style="font-size:11px;color:#5a371e;margin-bottom:5px">${sim.lastInfo}</div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px">
             ${[0, 1, 2].map((i) => `
-              <button type="button" class="btn btn-wood btn-sm wf-seg" data-seg="${i}" style="flex-direction:column;min-height:46px">
+              <button type="button" class="btn btn-wood btn-sm wf-seg" data-seg="${i}" style="flex-direction:column;min-height:44px">
                 <span>${SEG_NAMES[i]}</span>
                 <small style="font-size:10px;opacity:0.85">点按/蓄力</small>
               </button>
             `).join('')}
           </div>
+
+          ${showQuench || showHone ? `
+            <div class="row" style="gap:5px;margin-bottom:6px">
+              ${showQuench ? `<button type="button" class="btn btn-sm ${sim.quenchScore > 0 ? 'btn-teal' : 'btn-wood'} grow" id="wf-quench">💧 淬火控温${sim.quenchScore > 0 ? `(${sim.quenchScore}分)` : ''}</button>` : ''}
+              ${showHone ? `<button type="button" class="btn btn-sm ${sim.honeScore > 0 ? 'btn-teal' : 'btn-wood'} grow" id="wf-hone">✨ 精磨开刃${sim.honeScore > 0 ? `(${sim.honeScore}分)` : ''}</button>` : ''}
+            </div>
+          ` : ''}
+
           <div class="row">
             <button type="button" class="btn btn-wood btn-sm" id="wf-reheat">🔥 回炉</button>
             <button type="button" class="btn btn-wood btn-sm" id="wf-correct">🔧 纠偏</button>
-            <button type="button" class="btn btn-gold grow" id="wf-finish">收锤 → 压炉印</button>
+            <button type="button" class="btn btn-gold grow" id="wf-finish">收锤 → 起名压印</button>
           </div>
           ${helpOpen ? `
-            <div style="margin-top:8px;padding:8px;border-radius:7px;background:#fff4d8;border:1.5px solid #b4782e;font-size:12px">
-              <b>冷却已暂停</b>：短点精修、长按蓄力重锤延展；偏薄可点「纠偏」，火暗点「回炉」。
+            <div style="margin-top:8px;padding:8px;border-radius:7px;background:#fff4d8;border:1.5px solid #b4782e;font-size:11.5px">
+              <b>冷却已暂停</b>：短点微调、长按蓄力重锤延展；偏薄点「纠偏」，火暗点「回炉」；手法影响重心、刃角、暴击与耐久，但绝不会无损把重 16 变成 12。
               <button type="button" class="btn btn-teal btn-sm" id="wf-help-ok" style="margin-top:5px;width:100%">继续锻打</button>
             </div>
           ` : ''}
@@ -249,6 +738,21 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       layerEl.querySelector('#wf-help-ok')?.addEventListener('click', () => { helpOpen = false; render(); });
       layerEl.querySelector('#wf-reheat')?.addEventListener('click', () => { sfx.hiss(); sim.temp = 100; sim.reheats += 1; onToast?.('已回炉暖透 100°'); });
       layerEl.querySelector('#wf-correct')?.addEventListener('click', () => { applyCorrect(); });
+      layerEl.querySelector('#wf-quench')?.addEventListener('click', () => {
+        sfx.hiss();
+        // Best quench near bright-red 68–88 deg; gives reproducible score 70..98!
+        const distFromIdeal = Math.abs(sim.temp - 78);
+        sim.quenchScore = Math.max(55, Math.min(98, Math.round(98 - distFromIdeal * 0.85)));
+        onToast?.(`淬火控温完成（${sim.quenchScore} 分 · 实战耐久提升）`);
+        render();
+      });
+      layerEl.querySelector('#wf-hone')?.addEventListener('click', () => {
+        sfx.drawSword();
+        const techNow = getLiveTechnique();
+        sim.honeScore = Math.max(60, Math.min(98, Math.round(58 + techNow.fit * 0.4)));
+        onToast?.(`开刃精磨完成（${sim.honeScore} 分 · 暴击率与暴伤提升）`);
+        render();
+      });
       layerEl.querySelector('#wf-finish')?.addEventListener('click', () => { phase = 'stamp'; render(); });
 
       layerEl.querySelectorAll('.wf-seg').forEach((btn) => {
@@ -259,133 +763,186 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           sim.chargingSeg = seg;
           sim.chargeStart = performance.now();
         });
-        const finishHit = () => {
+        btn.addEventListener('pointerup', () => {
           if (sim.chargingSeg !== seg) return;
-          const held = performance.now() - sim.chargeStart;
+          const heldMs = performance.now() - sim.chargeStart;
           sim.chargingSeg = -1;
-          applyStrike(seg, held >= 220 ? 'heavy' : 'light');
-        };
-        btn.addEventListener('pointerup', finishHit);
-        btn.addEventListener('pointerleave', () => { sim.chargingSeg = -1; });
-        btn.addEventListener('pointercancel', () => { sim.chargingSeg = -1; });
-        // Also support click for keyboard/touch taps
-        btn.addEventListener('click', () => {
-          if (sim.strikes === 0 || sim.chargingSeg === -1) {
-            // touchstart/touchend taps without pointerdown fallback
-          }
+          applyStrike(seg, heldMs >= 220 ? 'heavy' : 'light');
         });
-      });
-
-      // Deterministic touch tap support on segment buttons
-      layerEl.querySelectorAll('.wf-seg').forEach((btn) => {
-        const seg = Number(btn.getAttribute('data-seg'));
-        let tStart = 0;
-        btn.addEventListener('touchstart', (e) => { e.preventDefault(); if (!helpOpen) tStart = performance.now(); }, { passive: false });
-        btn.addEventListener('touchend', (e) => {
-          e.preventDefault();
-          if (!tStart || helpOpen) return;
-          const held = performance.now() - tStart;
-          tStart = 0;
-          applyStrike(seg, held >= 220 ? 'heavy' : 'light');
-        }, { passive: false });
+        btn.addEventListener('pointercancel', () => { sim.chargingSeg = -1; });
+        btn.addEventListener('pointerleave', () => { sim.chargingSeg = -1; });
       });
 
       const cv = layerEl.querySelector('#wf-cv');
       const ctx = cv?.getContext('2d');
-      let last = performance.now();
-      const tick = (now) => {
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        sim.t += dt;
+      let lastT = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+        lastT = now;
         if (!helpOpen && !document.hidden) {
-          sim.temp = Math.max(20, sim.temp - 4.0 * dt);
+          sim.temp = Math.max(22, sim.temp - 3.6 * dt);
+          const tempEl = layerEl.querySelector('#wf-temp');
+          if (tempEl) tempEl.textContent = `${Math.round(sim.temp)}°`;
         }
-        const tempEl = layerEl.querySelector('#wf-temp');
-        if (tempEl) tempEl.textContent = `${Math.round(sim.temp)}°`;
-        for (let i = sim.sparks.length - 1; i >= 0; i--) {
-          const sp = sim.sparks[i];
-          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 240 * dt; sp.life -= dt;
-          if (sp.life <= 0) sim.sparks.splice(i, 1);
+        if (ctx) {
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          ctx.fillStyle = '#251712';
+          ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.fillStyle = '#535864';
+          ctx.fillRect(36, 46, 308, 66);
+
+          const p = getProfile();
+          const cx0 = 66;
+          const cy0 = 79;
+          const curHalf = sim.w.map((v) => v * 1.15);
+          const glowCol = sim.temp >= 70 ? '#ffbc48' : sim.temp >= 45 ? '#e0672b' : '#7a5244';
+          ctx.fillStyle = glowCol;
+          ctx.strokeStyle = '#1b0f0a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx0, cy0 - curHalf[0]);
+          ctx.lineTo(cx0 + sim.len * 0.45, cy0 - curHalf[1]);
+          ctx.lineTo(cx0 + sim.len * 0.82, cy0 - curHalf[2]);
+          ctx.lineTo(cx0 + sim.len, cy0);
+          ctx.lineTo(cx0 + sim.len * 0.82, cy0 + curHalf[2]);
+          ctx.lineTo(cx0 + sim.len * 0.45, cy0 + curHalf[1]);
+          ctx.lineTo(cx0, cy0 + curHalf[0]);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Target dashed silhouette (Light vs Armor-Piercer clearly distinct!)
+          const tHalf = p.targetW.map((v) => v * 1.15);
+          ctx.strokeStyle = 'rgba(255, 245, 200, 0.85)';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(cx0, cy0 - tHalf[0]);
+          ctx.lineTo(cx0 + p.targetLen * 0.45, cy0 - tHalf[1]);
+          ctx.lineTo(cx0 + p.targetLen * 0.82, cy0 - tHalf[2]);
+          ctx.lineTo(cx0 + p.targetLen, cy0);
+          ctx.lineTo(cx0 + p.targetLen * 0.82, cy0 + tHalf[2]);
+          ctx.lineTo(cx0 + p.targetLen * 0.45, cy0 + tHalf[1]);
+          ctx.lineTo(cx0, cy0 + tHalf[0]);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          for (let i = sim.sparks.length - 1; i >= 0; i--) {
+            const sp = sim.sparks[i];
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.vy += 220 * dt;
+            sp.life -= dt;
+            if (sp.life <= 0) { sim.sparks.splice(i, 1); continue; }
+            ctx.fillStyle = '#ffe570';
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
         }
-        if (ctx) drawMiniAnvil(ctx, cv.width, cv.height, sim, getBillet());
         rafId = requestAnimationFrame(tick);
-      };
+      }
       rafId = requestAnimationFrame(tick);
       return;
     }
 
     if (phase === 'stamp') {
-      const fit = calcFit();
+      const tech = getLiveTechnique();
+      const willDiscover = checkHiddenPatternDiscovery({ metrics, technique: tech, keepRidge, guardFold });
       layerEl.innerHTML = `
-        <section class="parchment" role="dialog" aria-modal="true" aria-label="压下炉印">
+        <section class="parchment" role="dialog" aria-modal="true" aria-label="起名与压下炉印">
           <div class="sheet-head">
-            <h2>收锤定形 · 压下不可更改的原始炉印</h2>
-            <button type="button" class="sheet-close" id="wf-close" aria-label="关闭">✕</button>
+            <h2>收锤起名 · 压下「${s.smith.name}·${s.smith.makerMark}」</h2>
+            <button type="button" class="sheet-close" id="wf-close">✕</button>
           </div>
-          <p style="font-size:12.5px;color:#4a2b17;margin:0 0 8px">
-            轮廓贴合 <b>${fit}%</b>（${fit >= 65 ? '✅ 已成形' : '⚠️ 未成形，交单将提示继续修形'}）<br>
-            打造人：<b>${s.smith.name}</b> ｜ 原始炉印：<b>${s.smith.name}·${s.smith.makerMark}</b>（永久写入此剑档案）
+          <p style="font-size:12px;line-height:1.5;color:#4a2b17;margin:0 0 7px">
+            贴合度 <b>${tech.fit}%</b>（${tech.formed ? '✅ 已成形' : '⚠️ 未成形，交单会单独提示修形，绝不误报超重'}）｜重 <b>${tech.finalWeight}</b> · 暴击 <b>${Math.round(tech.craftCritRate * 100)}% / ${tech.craftCritMult}×</b> · 耐久 <b>${tech.durability}</b><br>
+            ${willDiscover ? `<b style="color:#145e56">✨ 炉火微暗，刃脊浮现未知反向双翼轮廓……</b>` : '压印后此剑将永久冻结打造人原炉印，后续换人或返修绝不篡改。'}
           </p>
+
+          <!-- F23: Preset-Word Weapon Naming (independent of 24+24 smith names, zero free input!) -->
+          <div style="padding:6px 8px;border-radius:7px;background:rgba(56,33,21,0.07);margin-bottom:8px;font-size:11px">
+            <b>作品命名（可选预设词片，留空自动命名）</b>：<b>${namePrefix && nameSuffix ? `${namePrefix}·${nameSuffix}` : '自动按剑型命名'}</b>
+            <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">
+              ${WEAPON_NAME_PREFIXES.slice(0, 4).map((w) => `<button type="button" class="npill ${namePrefix === w ? 'on' : ''}" data-np="${w}" style="min-height:24px;padding:1px 6px;font-size:10.5px">${w}</button>`).join('')}
+              <span style="align-self:center">＋</span>
+              ${WEAPON_NAME_SUFFIXES.slice(0, 4).map((w) => `<button type="button" class="npill ${nameSuffix === w ? 'on' : ''}" data-ns="${w}" style="min-height:24px;padding:1px 6px;font-size:10.5px">${w}</button>`).join('')}
+            </div>
+          </div>
+
           <div class="row">
             <button type="button" class="btn btn-wood btn-sm" id="wf-back-anvil">再敲两锤</button>
-            <button type="button" class="btn btn-crimson grow" id="wf-do-stamp">🔨 压印出炉</button>
+            <button type="button" class="btn btn-crimson grow" id="wf-do-stamp">🔨 压下炉印 · 出炉成品</button>
           </div>
         </section>
       `;
       layerEl.querySelector('#wf-close')?.addEventListener('click', closeAll);
       layerEl.querySelector('#wf-back-anvil')?.addEventListener('click', () => { phase = 'anvil'; render(); });
-      layerEl.querySelector('#wf-do-stamp')?.addEventListener('click', finalizeRealItem);
+      layerEl.querySelectorAll('[data-np]').forEach((b) => b.addEventListener('click', () => { sfx.select(); namePrefix = b.getAttribute('data-np'); if (!nameSuffix) nameSuffix = WEAPON_NAME_SUFFIXES[0]; render(); }));
+      layerEl.querySelectorAll('[data-ns]').forEach((b) => b.addEventListener('click', () => { sfx.select(); nameSuffix = b.getAttribute('data-ns'); if (!namePrefix) namePrefix = WEAPON_NAME_PREFIXES[0]; render(); }));
+      layerEl.querySelector('#wf-do-stamp')?.addEventListener('click', () => finalizeRealItem());
       return;
     }
 
-    // phase === 'reveal'
-    const realItem = s.items[forgedItemId];
+    // Reveal Phase (F05, F12, F21–F23)
+    const realItem = getWorldState().items[forgedItemId];
     const shownGrade = previewReelGrade !== null ? previewReelGrade : realItem.grade;
-    const realGm = GRADE_META[realItem.grade] || GRADE_META[0];
     const shownGm = GRADE_META[shownGrade] || GRADE_META[0];
+    const realGm = GRADE_META[realItem.grade] || GRADE_META[0];
     const evalRes = evaluateFeatherOrder(FEATHER_ORDER_DEFAULT, realItem);
+    const consignPrice = Math.max(48, Math.round((realItem.materialCost || 80) * 1.15 + realItem.grade * 14));
 
     layerEl.innerHTML = `
       <section class="parchment" role="dialog" aria-modal="true" aria-label="出炉成品与五品试看片">
         <div class="sheet-head">
-          <h2>出炉 · ${realItem.label}</h2>
-          <button type="button" class="sheet-close" id="wf-close" aria-label="关闭">✕</button>
+          <h2>出炉 · ${realItem.customName || realItem.label}</h2>
+          <button type="button" class="sheet-close" id="wf-close">✕</button>
         </div>
 
-        <div style="background:#173631;border-radius:8px;padding:10px;border:2px solid #d9a441;margin-bottom:8px;text-align:center">
-          <div style="height:86px">${renderFeatherSwordSVG({
-            grade: shownGrade,
-            handle: realItem.handle,
-            weight: realItem.weight,
-            orientation: 'horizontal',
-            glow: !s.settings.reduceFlash,
-            scaleMode: 'closeup',
-            makerMark: true,
-          })}</div>
-          <div style="font-size:11.5px;color:#ffeab2;margin-top:4px" id="wf-reel-caption">
-            ${previewReelGrade !== null
-              ? `试看片副本：<b>${shownGm.tier}·${shownGm.name}</b>（仅预览外观，真实成品仍为 ${realGm.tier}·${realGm.name}）`
-              : `真实成品：<b>${realGm.tier}·${realGm.name}</b> ｜ 炉印：<b>${realItem.makerMark}</b>`}
+        ${newlyDiscoveredPattern ? `
+          <div id="wf-discovery-card" style="padding:7px 9px;border-radius:7px;background:#dff0ee;border:2px solid #166a62;font-size:11.5px;color:#0f4742;margin-bottom:7px">
+            ✨ <b>首次发现隐藏剑型「${newlyDiscoveredPattern.name}」</b>（${newlyDiscoveredPattern.subtitle}）！<br>
+            已拓印入铁匠手记（记录用料、工艺范围与首任使用者；复做不再刷唯一首发现奖励）。
           </div>
-          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px">
+        ` : ''}
+
+        <div style="background:#173934;border:2px solid #e2a944;border-radius:8px;padding:8px;text-align:center;margin-bottom:7px">
+          <div style="height:76px;display:flex;align-items:center;justify-content:center">${renderWeaponUnifiedSVG(
+            { ...realItem, grade: shownGrade },
+            { orientation: 'horizontal', glow: !s.settings.reduceFlash, scaleMode: 'closeup', makerMark: true }
+          )}</div>
+          <div style="font-size:11px;color:#ffeab2;margin-top:3px" id="wf-reel-caption">
+            ${previewReelGrade !== null
+              ? `试看片副本：<b>${shownGm.tier}·${shownGm.name}</b>（不改真品 ${realGm.tier}·${realGm.name}）`
+              : `剑型：<b>${realItem.patternName}</b> ｜ 制造品级：<b>${realGm.tier}·${realGm.name}</b> ｜ 原炉印：<b>${realItem.makerMark}</b>`}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:5px">
             ${SWORD_GRADES.map((g) => `
-              <button type="button" class="btn btn-sm ${shownGrade === g.grade ? 'btn-gold' : 'btn-wood'}" style="font-size:10px;min-height:28px;padding:2px" data-reel-g="${g.grade}">
+              <button type="button" class="btn btn-sm ${shownGrade === g.grade ? 'btn-gold' : 'btn-wood'}" style="font-size:10px;min-height:26px;padding:2px" data-reel-g="${g.grade}">
                 ${g.tier}·${g.name}
               </button>
             `).join('')}
           </div>
         </div>
 
-        <div style="font-size:12px;padding:7px 8px;border-radius:6px;background:rgba(56,33,21,0.08);margin-bottom:8px;color:#492a16">
-          白羽单预检（基于真实成品）：<b>${WORLD_REASON_TEXT[evalRes.reason]}</b>（模拟报价 <b>${evalRes.total} 金</b>，试看片不改成品、不发真收据）
+        <div style="font-size:11.5px;padding:6px 8px;border-radius:6px;background:rgba(56,33,21,0.08);margin-bottom:7px;color:#492a16;line-height:1.45">
+          重 <b>${realItem.weight}</b> · 锋 <b>${realItem.sharpness}</b> · 韧 <b>${realItem.toughness}</b> · 暴击 <b>${Math.round((realItem.technique?.craftCritRate || 0.03) * 100)}%/${realItem.technique?.craftCritMult || 1.5}×</b> · 耐久 <b>${realItem.technique?.durability || 60}</b>（修 ${realItem.technique?.repairCost || 8}金）<br>
+          白羽单预检：<b>${WORLD_REASON_TEXT[evalRes.reason]}</b>（模拟报价 <b>${evalRes.total} 金</b>）
         </div>
 
-        <div class="row">
-          <button type="button" class="btn btn-gold grow" id="wf-keep-rack">放入货架 / 去柜台交单</button>
+        ${lastTrialReport ? `
+          <div id="wf-trial-box" style="padding:6px 8px;border-radius:6px;background:#e4f2de;border:1px solid #2b703d;font-size:11px;color:#1b4726;margin-bottom:7px">
+            ⚔️ <b>木桩试刀（${lastTrialReport.wielderName} · 12秒固定序列）</b>：出手 <b>${lastTrialReport.hits}</b> 次（暴击 ${lastTrialReport.crits}）· 总伤 <b>${lastTrialReport.totalDamage}</b> · 余耐久 <b>${lastTrialReport.remainingDurability}/${lastTrialReport.maxDurability}</b> · 预估修费 <b>${lastTrialReport.estimatedRepairGold} 金</b>（已写入手记）
+          </div>
+        ` : ''}
+
+        <!-- F05: 4 Post-Forge Destinations + Quick Sparring Trial -->
+        <div class="row" style="gap:5px;margin-bottom:5px">
+          <button type="button" class="btn btn-gold btn-sm grow" id="wf-keep-rack">上架现货 / 去柜台交单</button>
+          <button type="button" class="btn btn-wood btn-sm" id="wf-quick-trial">⚔️ 试刀录手记</button>
         </div>
-        <div class="row" style="margin-top:6px">
-          <button type="button" class="btn btn-teal btn-sm grow" id="wf-equip-self">装备自用（掌柜）</button>
-          <button type="button" class="btn btn-wood btn-sm grow" id="wf-give-bran">留给布兰（含柄/炉印）</button>
+        <div class="row" style="gap:5px">
+          <button type="button" class="btn btn-teal btn-sm grow" id="wf-equip-self">佩剑自用</button>
+          <button type="button" class="btn btn-wood btn-sm grow" id="wf-give-bran">留给布兰</button>
+          <button type="button" class="btn btn-crimson btn-sm grow" id="wf-consign-guild">公会寄售(+${consignPrice}金)</button>
         </div>
       </section>
     `;
@@ -394,21 +951,30 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     layerEl.querySelectorAll('[data-reel-g]').forEach((el) => {
       el.addEventListener('click', () => {
         sfx.select();
-        // STRICT W15: Only changes local `previewReelGrade`, NEVER mutates `realItem.grade`!
         previewReelGrade = Number(el.getAttribute('data-reel-g'));
         render();
       });
     });
 
+    layerEl.querySelector('#wf-quick-trial')?.addEventListener('click', () => {
+      sfx.drawSword();
+      lastTrialReport = simulateSparringTrial('smith', realItem, { durationSec: 12, seed: 104729, targetArmor: 6 });
+      mutateWorld((st) => {
+        st.notebook.trials.unshift({ ...lastTrialReport, at: Date.now() });
+        if (st.notebook.trials.length > 16) st.notebook.trials.pop();
+      });
+      onToast?.('试刀数据已写入铁匠手记，可随时对比另一炉手法！');
+      render();
+    });
+
     layerEl.querySelector('#wf-keep-rack')?.addEventListener('click', () => {
-      onToast?.(`「${realItem.label}」已存入货架，走到柜台即可交剑给莉雅`);
+      onToast?.(`「${realItem.customName || realItem.label}」已存入货架`);
       closeAll();
     });
 
     layerEl.querySelector('#wf-equip-self')?.addEventListener('click', () => {
       sfx.select();
       mutateWorld((st) => {
-        // Strict single-owner swap (W34, W41): old equipped sword returns to warehouse!
         const prevId = st.smith.equippedWeaponId;
         if (prevId && st.items[prevId] && st.items[prevId].owner === 'equipped:smith') {
           st.items[prevId].owner = 'warehouse';
@@ -417,88 +983,53 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         st.smith.equippedWeaponId = forgedItemId;
       });
       onEquipChanged?.();
-      onToast?.(`掌柜已亲自佩上「${realItem.label}」（${realItem.makerMark}）！`);
+      onToast?.(`掌柜已亲自佩上「${realItem.customName || realItem.label}」出门！`);
       closeAll();
     });
 
     layerEl.querySelector('#wf-give-bran')?.addEventListener('click', () => {
       sfx.select();
       mutateWorld((st) => {
-        // Strict single-owner assignment to Bran (W18, fixes Round-1 #06!)
-        const oldBranId = st.bran.assignedWeaponId;
-        if (oldBranId && st.items[oldBranId] && st.items[oldBranId].owner === 'equipped:bran') {
-          st.items[oldBranId].owner = 'warehouse';
+        const prevBranId = st.bran.assignedWeaponId;
+        if (prevBranId && st.items[prevBranId] && st.items[prevBranId].owner === 'equipped:bran') {
+          st.items[prevBranId].owner = 'warehouse';
         }
         st.items[forgedItemId].owner = 'equipped:bran';
+        st.items[forgedItemId].firstWielder = '布兰';
         st.bran.assignedWeaponId = forgedItemId;
-        if (st.bran.state === 'inShop') {
-          st.bran.state = 'atBridge';
-          st.bran.x = 512;
-          st.bran.y = 2328;
-        }
       });
-      onToast?.(`已把「${realItem.label}（${realItem.makerMark}）」留给布兰！桥头外观与炉印将保持一致`);
+      onToast?.(`已把「${realItem.customName || realItem.label}」亲手留给布兰！`);
+      closeAll();
+    });
+
+    // F05 & F29: Guild consignment — strict single-owner lock (`consigned:guild`) + idempotent cash entry!
+    layerEl.querySelector('#wf-consign-guild')?.addEventListener('click', () => {
+      const itNow = getWorldState().items[forgedItemId];
+      if (!itNow || itNow.owner !== 'warehouse') return;
+      const entry = recordCash(
+        consignPrice,
+        'guild_consignment',
+        `公会寄售到账：${itNow.customName || itNow.label}（${itNow.makerMark}）`,
+        `consign-${forgedItemId}`
+      );
+      if (entry) {
+        mutateWorld((st) => {
+          st.items[forgedItemId].owner = 'consigned:guild';
+          st.social.guildConsignments.push({
+            id: `cg-${forgedItemId}`,
+            itemId: forgedItemId,
+            itemLabel: itNow.customName || itNow.label,
+            price: consignPrice,
+            status: 'settled',
+            ledgerId: entry.id,
+          });
+        });
+        sfx.coin();
+        onToast?.(`已送交公会寄售并到账 +${consignPrice} 金（原剑已锁定，不可重复交付）`);
+      }
       closeAll();
     });
   }
 
   render();
-}
-
-function drawMiniAnvil(ctx, w, h, sim, billet) {
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#332018';
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#535159';
-  ctx.fillRect(36, 48, 308, 62);
-
-  const sx = 64;
-  const cy = 79;
-  const scaleL = 0.92;
-  const x1 = sx + sim.len * 0.36 * scaleL;
-  const x2 = sx + sim.len * 0.72 * scaleL;
-  const xTip = sx + sim.len * scaleL;
-  const [w0, w1, w2] = sim.w;
-
-  ctx.fillStyle = sim.temp >= 65 ? '#ffb946' : sim.temp >= 40 ? '#cc572a' : '#706865';
-  ctx.strokeStyle = '#24120b';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(sx, cy - w0);
-  ctx.lineTo(x1, cy - w1);
-  ctx.lineTo(x2, cy - w2);
-  ctx.lineTo(xTip, cy);
-  ctx.lineTo(x2, cy + w2);
-  ctx.lineTo(x1, cy + w1);
-  ctx.lineTo(sx, cy + w0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // Golden target contour
-  const [tw0, tw1, tw2] = billet.targetW;
-  const tx1 = sx + billet.targetLen * 0.36 * scaleL;
-  const tx2 = sx + billet.targetLen * 0.72 * scaleL;
-  const txTip = sx + billet.targetLen * scaleL;
-  ctx.strokeStyle = '#ffe588';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([5, 4]);
-  ctx.beginPath();
-  ctx.moveTo(sx, cy - tw0);
-  ctx.lineTo(tx1, cy - tw1);
-  ctx.lineTo(tx2, cy - tw2);
-  ctx.lineTo(txTip, cy);
-  ctx.lineTo(tx2, cy + tw2);
-  ctx.lineTo(tx1, cy + tw1);
-  ctx.lineTo(sx, cy + tw0);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  for (const sp of sim.sparks) {
-    ctx.fillStyle = '#ffe278';
-    ctx.beginPath();
-    ctx.arc(sp.x, sp.y, 2.3, 0, Math.PI * 2);
-    ctx.fill();
-  }
 }

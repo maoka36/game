@@ -31,7 +31,10 @@ import { mountBagOverlay } from './bag-overlay.js';
 import { mountLedgerOverlay } from './ledger-overlay.js';
 import { mountApprenticeOverlay } from './apprentice-overlay.js';
 import { evaluateFeatherOrder } from './pricing.js';
+import { registerClaudeArtHooks } from './art-theme.js';
 import { sfx } from '../../audio/sfx.js';
+
+registerClaudeArtHooks();
 
 const params = new URLSearchParams(window.location.search);
 const noEnemies = params.get('noEnemies') === '1';
@@ -383,6 +386,10 @@ window.__WORLD_TEST__ = {
       mine: { ...s.mine },
       caravan: JSON.parse(JSON.stringify(s.caravan)),
       apprentice: JSON.parse(JSON.stringify(s.apprentice)),
+      forge: JSON.parse(JSON.stringify(s.forge)),
+      notebook: JSON.parse(JSON.stringify(s.notebook)),
+      social: JSON.parse(JSON.stringify(s.social)),
+      materialSources: [...(s.materialSources || [])],
       bag: JSON.parse(JSON.stringify(s.bag)),
       equippedWeaponId: s.smith.equippedWeaponId,
       hp: Math.round(engine.sim.leader?.hp ?? 0),

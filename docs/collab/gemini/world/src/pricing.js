@@ -18,12 +18,14 @@ export const FEATHER_ORDER_DEFAULT = {
 export const WORLD_REASON_TEXT = {
   ok: '达标可交付',
   worn: '不可交付：此剑正由队员穿戴中',
-  reserved: '不可交付：已为另一位客人预留',
+  reserved: '不可交付：已预留或正在公会寄售中',
   sold: '不可交付：此剑已售出，仅留档',
-  wrongKind: '种类不符：莉雅只收单手剑',
+  wrongKind: '种类不符：此单只收单手剑',
   unformed: '轮廓尚未修形合格（需回铁砧继续修形）',
-  tooHeavy: '超重拒收：成品重量超过单手拔剑上限（≤12）',
-  needSteel: '精钢不足：至少需要 2 份精钢',
+  tooHeavy: '超重拒收：成品重量超过此单上限',
+  tooLight: '太轻拒收：低于破壳重剑单所需最小重量冲量',
+  needSteel: '精钢不足：未达到此单最低精钢份数',
+  needPureGold: '非纯金仪剑：此收藏单要求十格全部使用黄金',
 };
 
 /**
@@ -42,7 +44,7 @@ export function evaluateFeatherOrder(order, item) {
   if (!status && item.owner) {
     if (item.owner === 'warehouse' || item.owner === 'bag' || item.owner === 'safe') status = 'free';
     else if (item.owner.startsWith('equipped:')) status = 'worn';
-    else if (item.owner === 'reserved') status = 'reserved';
+    else if (item.owner === 'reserved' || item.owner === 'consigned:guild') status = 'reserved';
     else if (item.owner.startsWith('sold:')) status = 'sold';
   }
   if (status === 'worn') return { eligible: false, reason: 'worn', base: 0, tip: 0, total: 0 };
@@ -65,8 +67,11 @@ export function evaluateFeatherOrder(order, item) {
     return { eligible: false, reason: 'tooHeavy', base: 0, tip: 0, total: 0 };
   }
 
-  // 5) Steel check
-  if (typeof item.steel !== 'number' || item.steel < ord.minSteel) {
+  // 5) Steel check (supports alloy steelEquiv when order allows, preserves 100% fixture behavior when steelEquiv absent)
+  const effSteel = (ord.acceptAlloySteelEquiv && typeof item.steelEquiv === 'number')
+    ? Math.max(Number(item.steel) || 0, item.steelEquiv)
+    : item.steel;
+  if (typeof effSteel !== 'number' || effSteel < ord.minSteel) {
     return { eligible: false, reason: 'needSteel', base: 0, tip: 0, total: 0 };
   }
 
