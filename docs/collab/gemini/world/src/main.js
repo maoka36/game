@@ -339,7 +339,10 @@ function openLicenseIfNeeded() {
   }
 }
 
-subscribeWorld(syncHudUI);
+subscribeWorld(() => {
+  engine.syncEquippedStats();
+  syncHudUI();
+});
 
 // Single managed RAF loop (no leaked duplicate loops, W46!)
 let rafId = 0;
@@ -430,6 +433,9 @@ window.__WORLD_TEST__ = {
         hp: Math.round(engine.sim.leader.hp),
         maxHp: Math.round(engine.sim.leader.maxHp),
       } : null,
+      combatProfile: engine.lastCombatProfile ? JSON.parse(JSON.stringify(engine.lastCombatProfile)) : null,
+      bridgeCombatLog: [...(engine.cartEvent.combatLog || [])],
+      renderedWeapons: [...(renderer.lastRenderedWeapons || [])],
       storageOk: isWorldStorageOk(),
       modalOpen,
     };

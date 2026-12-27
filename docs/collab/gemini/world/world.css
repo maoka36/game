@@ -307,8 +307,9 @@ button:focus-visible { outline: 2.5px solid var(--brass-hi); outline-offset: 2px
   width: 100%;
   max-height: 92%;
   overflow-y: auto;
-  background: radial-gradient(ellipse at 40% 25%, #fff6df 0%, var(--paper) 62%, var(--paper-d) 100%);
-  color: var(--ink);
+  background: radial-gradient(ellipse at 40% 25%, #fff6df 0%, var(--forge-paper-bg, var(--paper)) 62%, var(--paper-d) 100%);
+  background-color: var(--forge-paper-bg, var(--paper));
+  color: var(--forge-ink, var(--ink));
   border-radius: 10px;
   border: 2.5px solid #59331a;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(255, 250, 232, 0.72);
@@ -326,8 +327,8 @@ button:focus-visible { outline: 2.5px solid var(--brass-hi); outline-offset: 2px
 }
 .sheet-head h2 {
   margin: 0;
-  font: 800 16px/1.2 var(--serif);
-  color: #3b1f10;
+  font: 800 16px/1.2 var(--forge-font-display, var(--serif));
+  color: var(--forge-ink, #3b1f10);
 }
 .sheet-head > .row { flex-wrap: nowrap; flex-shrink: 0; }
 .sheet-close {
@@ -360,7 +361,8 @@ button:focus-visible { outline: 2.5px solid var(--brass-hi); outline-offset: 2px
 }
 .btn-teal {
   color: #ecfff9;
-  background: linear-gradient(180deg, #21857a, #125650);
+  background: linear-gradient(180deg, var(--forge-accent, #21857a), #125650);
+  background-color: var(--forge-accent, #166a62);
   border-color: #092c29;
 }
 .btn-wood {
@@ -369,7 +371,8 @@ button:focus-visible { outline: 2.5px solid var(--brass-hi); outline-offset: 2px
 }
 .btn-crimson {
   color: #fff2d6;
-  background: linear-gradient(180deg, #c34431, #8a261c);
+  background: linear-gradient(180deg, var(--forge-seal, #c34431), #8a261c);
+  background-color: var(--forge-seal, #a6281c);
   border-color: #4f140f;
 }
 .btn-sm { min-height: 34px; padding: 4px 10px; font-size: 12.5px; }
@@ -408,7 +411,7 @@ button:focus-visible { outline: 2.5px solid var(--brass-hi); outline-offset: 2px
   font-weight: 700;
   color: #3d2315;
 }
-.npill.on { background: var(--teal); border-color: #0d403c; color: #fff6cf; }
+.npill.on { background: var(--forge-accent, var(--teal)); border-color: #0d403c; color: #fff6cf; }
 
 .signed-row {
   display: flex;

@@ -20,6 +20,9 @@ export const COMBAT_COEFFS = {
   baseDurabilityDrainPerHit: 1.4,
   maxTotalCritRate: 0.30,
   maxTotalCritMult: 1.85,
+  // R13: Explicit traceable scaling factors mapping the single profile onto Overworld WorldSim & West Bridge wolves!
+  overworldAtkScale: 4.5,
+  bridgeDmgScale: 0.42,
 };
 
 /** Deterministic Mulberry32 PRNG for reproducible same-billet sparring comparisons (F12, F24). */
@@ -35,10 +38,11 @@ export function createSeededRng(seed = 104729) {
 }
 
 /**
- * Unified combat profile calculation from actual wielder + encumbrance + weapon + technique (F11).
+ * Unified combat profile calculation from actual wielder + encumbrance + weapon + technique + armor (F11, R13).
+ * Used identically across Sparring Dummy, Guild Trial, Overworld `WorldSim`, and West Bridge live wolves!
  * Tracks every crit source explicitly in `critBreakdown` to prevent double multiplication!
  */
-export function computeWielderCombatProfile(wielderId, weapon) {
+export function computeWielderCombatProfile(wielderId, weapon, { armorDef = 0 } = {}) {
   const ch = CHARACTER_COMFORT[wielderId] || CHARACTER_COMFORT.smith;
   const weight = weapon?.weight ?? 12;
   const sharpness = weapon?.sharpness ?? (weapon?.steel >= 6 ? 32 : 24);
@@ -49,11 +53,12 @@ export function computeWielderCombatProfile(wielderId, weapon) {
   const lightSpdBonus = weight < ch.comfortMin ? Math.min(0.12, (ch.comfortMin - weight) * 0.025) : 0;
   const leatherSpdBonus = weapon?.handle === 'leather' ? 0.05 : 0;
   const effectiveAtkSpeed = Number(Math.max(0.45, ch.baseSpd * (1 - comfort.speedPenalty + lightSpdBonus + leatherSpdBonus)).toFixed(3));
+  const effectiveInterval = Number((1 / Math.max(0.2, effectiveAtkSpeed)).toFixed(3));
 
-  // Single non-stacking crit aggregation (F11: craft drives crit rate & crit mult!)
+  // Single non-stacking crit aggregation (F11, R13: craft drives crit rate & crit mult — NEVER double-stacked!)
   const tech = weapon?.technique || {};
   const baseCraftCrit = tech.craftCritRate ?? 0.03;
-  const wielderSkillBonus = 0; // Explicitly 0 by default so character + weapon + craft NEVER stack hidden multipliers!
+  const wielderSkillBonus = 0; // Explicitly 0 so character + weapon + craft NEVER stack hidden multipliers!
   const totalCritRate = Number(Math.min(COMBAT_COEFFS.maxTotalCritRate, baseCraftCrit + wielderSkillBonus).toFixed(4));
   const totalCritMult = Number(Math.min(COMBAT_COEFFS.maxTotalCritMult, tech.craftCritMult ?? 1.50).toFixed(2));
   const avgCritGainPct = Number((totalCritRate * (totalCritMult - 1) * 100).toFixed(2));
@@ -61,13 +66,14 @@ export function computeWielderCombatProfile(wielderId, weapon) {
   // Base hit damage from wielder strength + material sharpness + momentum (pure gold severely penalized!)
   const isPureGold = Boolean(weapon?.isPureGold || (weapon?.materialCounts?.gold === 10));
   const goldDmgPenalty = isPureGold ? 0.42 : 1.0;
-  const balanceDmgBonus = (tech.balanceRatio ?? 0.25) <= 0.16 ? 1.08 : 1.0; // forward-weighted hits slightly harder
+  const balanceDmgBonus = (tech.balanceRatio ?? 0.25) <= 0.16 ? 1.08 : 1.0;
   const baseHitDamage = Number(
     ((ch.baseAtk * 0.28 + sharpness * COMBAT_COEFFS.sharpnessToRawDmg + weight * COMBAT_COEFFS.weightMomentumFactor) * balanceDmgBonus * goldDmgPenalty).toFixed(1)
   );
 
-  // Armor mitigation efficiency
+  // Armor mitigation efficiency & wielder defense
   const armorPen = weight >= COMBAT_COEFFS.armorPiercingWeightThreshold ? COMBAT_COEFFS.armorPiercingBonus : 0;
+  const armorDefense = Math.max(0, Number(armorDef) || 0);
 
   // Durability & maintenance
   const maxDurability = tech.durability ?? Math.max(15, Math.round(toughness * 3.4));
@@ -80,14 +86,20 @@ export function computeWielderCombatProfile(wielderId, weapon) {
 
   const sustainedBaseDps = Number((baseHitDamage * effectiveAtkSpeed).toFixed(2));
   const expectedDpsWithCrit = Number((sustainedBaseDps * (1 + totalCritRate * (totalCritMult - 1))).toFixed(2));
+  const overworldAtk = Math.round(baseHitDamage * COMBAT_COEFFS.overworldAtkScale);
 
   return {
     wielderId: ch.id,
     wielderName: ch.name,
+    weaponId: weapon?.itemId || null,
+    weaponLabel: weapon?.customName || weapon?.label || '无剑',
     comfort,
     effectiveAtkSpeed,
+    effectiveInterval,
     baseHitDamage,
+    overworldAtk,
     armorPen,
+    armorDefense,
     totalCritRate,
     totalCritMult,
     avgCritGainPct,
@@ -106,6 +118,18 @@ export function computeWielderCombatProfile(wielderId, weapon) {
       avgCritGainPct,
       note: '暴击率与暴伤倍率由单一工艺表统一结算，角色/武器/配件不重复相乘',
     },
+  };
+}
+
+/** R13: Single shared live strike resolver used by West Bridge wolves & live combat probes! */
+export function computeLiveStrikeDamage(profile, targetArmor = 4, rngFn = Math.random, scale = COMBAT_COEFFS.bridgeDmgScale) {
+  const isCrit = rngFn() < profile.totalCritRate;
+  const effArmor = Math.max(0, targetArmor * (1 - profile.armorPen));
+  const raw = Math.max(1, (profile.baseHitDamage - effArmor) * (isCrit ? profile.totalCritMult : 1));
+  return {
+    damage: Math.max(1, Math.round(raw * scale)),
+    isCrit,
+    effectiveArmor: Number(effArmor.toFixed(2)),
   };
 }
 

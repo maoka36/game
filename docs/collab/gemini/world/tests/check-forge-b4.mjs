@@ -77,6 +77,7 @@ try {
     raw.forge.quenchUnlocked = true;
     raw.forge.honeUnlocked = true;
     raw.forge.clues = [];
+    raw.warehouseMaterials = { ...(raw.warehouseMaterials || {}), iron: 12, steel: 10, mithril: 10 };
     raw.materials.iron = 12;
     raw.materials.steel = 10;
     raw.materials.mithril = 10;

@@ -11,9 +11,37 @@ import {
   getTerrainCanvas,
 } from '../../../../../src/ui/anime.ts';
 import { WORLD } from '../../../../../src/sim/data.ts';
-import { drawBranCanvas, drawFeatherSwordCanvas, drawLeaCanvas, getPoseRig } from '../../art/characters.js';
+import { drawBranCanvas, drawLeaCanvas, getPoseRig } from '../../art/characters.js';
+import { drawWeaponUnifiedCanvas } from './art-theme.js';
 import { getWorldState } from './state.js';
 import { INTERIORS } from './interiors.js';
+
+/** R15: Draws any character's weapon via `drawWeaponUnifiedCanvas` locked strictly to `getPoseRig` hand pivot! */
+function drawUnifiedActorWeaponOverlay(ctx, { x, y, scale, facing, pose, t, weapon, scaleMul = 0.92 }) {
+  if (!weapon) return;
+  const rig = getPoseRig(pose, t, facing);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.translate(0, rig.bobY);
+  ctx.save();
+  ctx.translate(rig.handX, rig.handY);
+  ctx.rotate(rig.handAngle);
+  drawWeaponUnifiedCanvas(ctx, weapon, {
+    scale: rig.sheathed ? 0.62 : scaleMul,
+    glow: weapon.glow !== false,
+  });
+  ctx.restore();
+  // Redraw gloved hand dot neatly over grip
+  ctx.fillStyle = '#6c3a23';
+  ctx.strokeStyle = '#2c1c16';
+  ctx.lineWidth = 1.7;
+  ctx.beginPath();
+  ctx.arc(rig.handX, rig.handY, 4.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
 
 /**
  * Draws the player's chosen cel-shaded blacksmith (Ryan deep-blue spiky hair / Ella copper ponytail,
@@ -194,15 +222,12 @@ export function drawSmithCanvas(ctx, opts = {}) {
   ctx.lineTo(rig.handX, rig.handY);
   ctx.stroke();
 
-  // Equipped weapon attached STRICTLY at animated hand pivot (zero residue when empty!)
+  // Equipped weapon attached STRICTLY at animated hand pivot via unified Canvas renderer (R15, zero residue when empty!)
   if (weapon) {
     ctx.save();
     ctx.translate(rig.handX, rig.handY);
     ctx.rotate(rig.handAngle);
-    drawFeatherSwordCanvas(ctx, {
-      grade: weapon.grade ?? 0,
-      handle: weapon.handle ?? 'wood',
-      weight: weapon.weight ?? 12,
+    drawWeaponUnifiedCanvas(ctx, weapon, {
       scale: rig.sheathed ? 0.6 : 0.88,
       glow: weapon.glow !== false,
     });
@@ -245,6 +270,7 @@ export class WorldRenderer {
     this.dpr = 1;
     this.viewW = 390;
     this.viewH = 680;
+    this.lastRenderedWeapons = [];
   }
 
   resize() {
@@ -266,6 +292,7 @@ export class WorldRenderer {
   render(joyMoving) {
     const ctx = this.ctx;
     const s = getWorldState();
+    this.lastRenderedWeapons = [];
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
     ctx.clearRect(0, 0, this.viewW, this.viewH);
@@ -343,18 +370,44 @@ export class WorldRenderer {
             ctx.textAlign = 'center';
             ctx.fillText(`${s.smith.name}铁匠铺`, p.x, p.y - 70);
           }
-          // W26/W42: Spinning windmill indicator when Mira's windmill is fixed!
-          if (p.kind === 'windmill' && s.village.windmillFixed) {
+          // W26/W42/R16: Distinct Windmill visuals BEFORE vs AFTER repair!
+          if (p.kind === 'windmill') {
             ctx.save();
             ctx.translate(p.x, p.y - 68);
-            ctx.rotate(this.engine.time * 2.1);
-            ctx.strokeStyle = '#fff5d8';
-            ctx.lineWidth = 3;
-            for (let i = 0; i < 4; i++) {
-              ctx.rotate(Math.PI / 2);
-              ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -24); ctx.stroke();
+            if (s.village.windmillFixed) {
+              ctx.rotate(this.engine.time * 2.1);
+              ctx.strokeStyle = '#fff5d8';
+              ctx.lineWidth = 3.2;
+              for (let i = 0; i < 4; i++) {
+                ctx.rotate(Math.PI / 2);
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -25); ctx.stroke();
+                ctx.fillStyle = 'rgba(248,236,204,0.85)';
+                ctx.fillRect(2, -23, 7, 15);
+              }
+              ctx.restore();
+              ctx.fillStyle = 'rgba(20, 74, 54, 0.88)';
+              ctx.beginPath(); ctx.roundRect(p.x - 36, p.y - 104, 72, 16, 4); ctx.fill();
+              ctx.fillStyle = '#c8ffe0';
+              ctx.font = '700 9.5px "PingFang SC", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('风车运转中', p.x, p.y - 93);
+            } else {
+              // Stalled cracked sails before repair
+              ctx.rotate(0.42);
+              ctx.strokeStyle = '#7b614b';
+              ctx.lineWidth = 2.6;
+              for (let i = 0; i < 4; i++) {
+                ctx.rotate(Math.PI / 2);
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, i === 1 ? -14 : -22); ctx.stroke();
+              }
+              ctx.restore();
+              ctx.fillStyle = 'rgba(138, 36, 26, 0.88)';
+              ctx.beginPath(); ctx.roundRect(p.x - 44, p.y - 104, 88, 16, 4); ctx.fill();
+              ctx.fillStyle = '#ffe5c8';
+              ctx.font = '700 9.5px "PingFang SC", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('⚠ 磨坊停转·待修', p.x, p.y - 93);
             }
-            ctx.restore();
           }
         },
       });
@@ -404,51 +457,87 @@ export class WorldRenderer {
       fn: () => this.drawVillagerNpc(ctx, 430, 1960, '驿长·罗兰', '#396070', '#c9a66b'),
     });
 
-    // Lea in Overworld when walking to bridge or stationed at bridge (W11, W12 — never in two places at once!)
+    // Lea in Overworld when walking to bridge or stationed at bridge (W11, W12, R15 — unified Canvas weapon renderer!)
     if (s.lea.state === 'walkingToBridge' || s.lea.state === 'atBridge') {
       const leaSword = s.lea.deliveredItemId ? s.items[s.lea.deliveredItemId] : null;
+      const leaWeapon = leaSword ? { ...leaSword, glow: !s.settings.reduceFlash } : null;
+      const leaFacing = s.lea.state === 'atBridge' ? 1 : -1;
+      const leaPose = s.lea.state === 'walkingToBridge' ? 'walk' : (s.westCart.ropeCut ? 'grip' : 'draw');
+      if (leaSword) this.lastRenderedWeapons.push({ actor: 'lea', itemId: leaSword.itemId, patternId: leaSword.patternId || 'standard', customName: leaSword.customName || null });
       drawables.push({
         y: s.lea.y,
-        fn: () => drawLeaCanvas(ctx, {
-          x: s.lea.x,
-          y: s.lea.y,
-          scale: 0.78,
-          facing: s.lea.state === 'atBridge' ? 1 : -1,
-          pose: s.lea.state === 'walkingToBridge' ? 'walk' : (s.westCart.ropeCut ? 'grip' : 'draw'),
-          t: this.engine.time,
-          weapon: leaSword ? { grade: leaSword.grade, handle: leaSword.handle, weight: leaSword.weight, glow: !s.settings.reduceFlash } : null,
-          label: '莉雅',
-        }),
+        fn: () => {
+          drawLeaCanvas(ctx, {
+            x: s.lea.x,
+            y: s.lea.y,
+            scale: 0.78,
+            facing: leaFacing,
+            pose: leaPose,
+            t: this.engine.time,
+            weapon: null,
+            label: '莉雅',
+          });
+          if (leaWeapon) {
+            drawUnifiedActorWeaponOverlay(ctx, {
+              x: s.lea.x,
+              y: s.lea.y,
+              scale: 0.78,
+              facing: leaFacing,
+              pose: leaPose,
+              t: this.engine.time,
+              weapon: leaWeapon,
+              scaleMul: 0.92,
+            });
+          }
+        },
       });
     }
 
-    // Bran in Overworld when at square, bridge, or following player (W10, W12, W18)
+    // Bran in Overworld when at square, bridge, or following player (W10, W12, W18, R15)
     if (s.bran.state === 'atSquare' || s.bran.state === 'atBridge' || s.bran.following) {
       const bx = s.bran.following ? s.bran.x : (s.bran.state === 'atBridge' ? 512 : 968);
       const by = s.bran.following ? s.bran.y : (s.bran.state === 'atBridge' ? 2328 : 3435);
       const branSword = s.bran.assignedWeaponId
         ? s.items[s.bran.assignedWeaponId]
-        : (s.bran.repaired ? { grade: 0, handle: 'wood', weight: 16, glow: false } : null);
+        : (s.bran.repaired ? { itemId: 'bran-default', patternId: 'standard', grade: 0, handle: 'wood', weight: 16, glow: false } : null);
+      const branWeapon = branSword ? { ...branSword, glow: !s.settings.reduceFlash && branSword.glow !== false } : null;
+      const branPose = s.bran.following && joyMoving ? 'walk' : 'idle';
+      if (branSword) this.lastRenderedWeapons.push({ actor: 'bran', itemId: branSword.itemId || 'bran-default', patternId: branSword.patternId || 'standard', customName: branSword.customName || null });
       drawables.push({
         y: by,
-        fn: () => drawBranCanvas(ctx, {
-          x: bx,
-          y: by,
-          scale: 0.78,
-          facing: 1,
-          pose: s.bran.following && joyMoving ? 'walk' : 'idle',
-          t: this.engine.time,
-          weapon: branSword ? { grade: branSword.grade, handle: branSword.handle, weight: branSword.weight, glow: !s.settings.reduceFlash } : null,
-          label: '布兰',
-        }),
+        fn: () => {
+          drawBranCanvas(ctx, {
+            x: bx,
+            y: by,
+            scale: 0.78,
+            facing: 1,
+            pose: branPose,
+            t: this.engine.time,
+            weapon: null,
+            label: '布兰',
+          });
+          if (branWeapon) {
+            drawUnifiedActorWeaponOverlay(ctx, {
+              x: bx,
+              y: by,
+              scale: 0.78,
+              facing: 1,
+              pose: branPose,
+              t: this.engine.time,
+              weapon: branWeapon,
+              scaleMul: 0.96,
+            });
+          }
+        },
       });
     }
 
-    // Player Blacksmith (W02, W12, W41)
+    // Player Blacksmith (W02, W12, W41, R15)
     const eqItem = s.items[s.smith.equippedWeaponId];
     const smithWeapon = eqItem && eqItem.owner === 'equipped:smith'
-      ? { grade: eqItem.grade, handle: eqItem.handle, weight: eqItem.weight, glow: !s.settings.reduceFlash }
+      ? { ...eqItem, glow: !s.settings.reduceFlash }
       : null;
+    if (smithWeapon) this.lastRenderedWeapons.push({ actor: 'smith', itemId: eqItem.itemId, patternId: eqItem.patternId || 'standard', customName: eqItem.customName || null });
     const smithPose = L.swingT > 0 ? 'slash' : joyMoving ? 'walk' : (this.engine.smithDrawn ? 'draw' : 'sheathe');
     drawables.push({
       y: L.y,
@@ -639,15 +728,26 @@ export class WorldRenderer {
       }
       if (s.lea.state === 'atShopCounter' || s.lea.state === 'atShopRepair') {
         const leaSword = s.lea.deliveredItemId ? s.items[s.lea.deliveredItemId] : null;
+        const leaWeapon = leaSword ? { ...leaSword, glow: !s.settings.reduceFlash } : null;
+        const leaPose = s.lea.state === 'atShopRepair' ? 'grip' : 'idle';
+        if (leaSword) this.lastRenderedWeapons.push({ actor: 'lea', itemId: leaSword.itemId, patternId: leaSword.patternId || 'standard', customName: leaSword.customName || null });
         actors.push({
           y: 174,
-          fn: () => drawLeaCanvas(ctx, {
-            x: 314, y: 174, scale: 0.82, facing: -1,
-            pose: s.lea.state === 'atShopRepair' ? 'grip' : 'idle',
-            t: this.engine.time,
-            weapon: leaSword ? { grade: leaSword.grade, handle: leaSword.handle, weight: leaSword.weight, glow: !s.settings.reduceFlash } : null,
-            label: s.lea.state === 'atShopRepair' ? '莉雅(回访)' : '莉雅',
-          }),
+          fn: () => {
+            drawLeaCanvas(ctx, {
+              x: 314, y: 174, scale: 0.82, facing: -1,
+              pose: leaPose,
+              t: this.engine.time,
+              weapon: null,
+              label: s.lea.state === 'atShopRepair' ? '莉雅(回访)' : '莉雅',
+            });
+            if (leaWeapon) {
+              drawUnifiedActorWeaponOverlay(ctx, {
+                x: 314, y: 174, scale: 0.82, facing: -1,
+                pose: leaPose, t: this.engine.time, weapon: leaWeapon, scaleMul: 0.92,
+              });
+            }
+          },
         });
       }
       // Apprentice Finn at apprentice bench (W40, W42)
@@ -668,8 +768,9 @@ export class WorldRenderer {
 
     const eqItem = s.items[s.smith.equippedWeaponId];
     const smithWeapon = eqItem && eqItem.owner === 'equipped:smith'
-      ? { grade: eqItem.grade, handle: eqItem.handle, weight: eqItem.weight, glow: !s.settings.reduceFlash }
+      ? { ...eqItem, glow: !s.settings.reduceFlash }
       : null;
+    if (smithWeapon) this.lastRenderedWeapons.push({ actor: 'smith', itemId: eqItem.itemId, patternId: eqItem.patternId || 'standard', customName: eqItem.customName || null });
 
     actors.push({
       y: s.location.y,
@@ -899,12 +1000,34 @@ export class WorldRenderer {
     ctx.textAlign = 'center';
     ctx.fillText('侧路旧箱', 850, 2810);
 
-    // Wolf pennant near West Bridge road (W25 landmark)
+    // R16 / W25: Directional Wolf Warning Banner pointing clearly WEST toward West Bridge (550, 2315) before clear,
+    // switching to a calm teal White-Feather open-road banner after bridge clears!
     ctx.strokeStyle = '#472a18';
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(670, 2545); ctx.lineTo(670, 2495); ctx.stroke();
-    ctx.fillStyle = '#2d4659';
-    ctx.beginPath(); ctx.moveTo(670, 2497); ctx.lineTo(698, 2507); ctx.lineTo(670, 2518); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(670, 2545); ctx.lineTo(670, 2492); ctx.stroke();
+    ctx.fillStyle = s.westCart.cleared ? '#186b62' : '#9c251c';
+    ctx.strokeStyle = '#24140d';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(670, 2494);
+    ctx.lineTo(638, 2505); // Clearly points WEST toward West Bridge!
+    ctx.lineTo(670, 2517);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(28, 16, 11, 0.84)';
+    ctx.beginPath(); ctx.roundRect(622, 2472, 92, 16, 4); ctx.fill();
+    ctx.fillStyle = s.westCart.cleared ? '#a8f7d0' : '#ffcf96';
+    ctx.font = '700 9.5px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(s.westCart.cleared ? '◀ 西桥已通车' : '◀ 西桥狼患', 668, 2483.5);
+
+    // West Bridge south status marker (clearly contrasts pre-clear blocked vs post-clear open road!)
+    ctx.fillStyle = s.westCart.cleared ? 'rgba(21, 78, 56, 0.85)' : 'rgba(130, 38, 26, 0.85)';
+    ctx.beginPath(); ctx.roundRect(500, 2354, 100, 16, 4); ctx.fill();
+    ctx.fillStyle = s.westCart.cleared ? '#c5ffe0' : '#ffe4c4';
+    ctx.font = '700 9.5px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(s.westCart.cleared ? `西桥通车·第${s.westCart.tripNo}车已过` : '西桥受阻·卡绳待解', 550, 2365);
 
     // East Mine-Cart Tracks from Windmill -> East Bridge -> Mine Camp (W25 landmark!)
     ctx.save();

@@ -42,7 +42,7 @@ export function mountBranOverlay(layerEl, { onToast, onClose }) {
             <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
           </div>
           <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px">
-            “${s.smith.name}掌柜，招牌「${s.smith.name}铁匠铺」挂得结结实实！当前我手里拿的是：<b>${assigned ? `${assigned.label}（${assigned.makerMark}）` : '修好的默认旧重剑'}</b>。”
+            “${s.smith.name}掌柜，招牌「${s.smith.name}铁匠铺」挂得结结实实！当前我手里拿的是：<b>${assigned ? `${assigned.customName ? `${assigned.customName}（${assigned.label}）` : assigned.label}（${assigned.makerMark}）` : '修好的默认旧重剑'}</b>。”
           </p>
           <p style="font-size:11.5px;color:#744b2a;margin:0 0 10px">
             修剑工钱（15 金）已结清一次，不会重复付款。可以邀我同行护路，或让我先去西桥盯麦车。
@@ -362,7 +362,7 @@ export function mountLeaWorldOverlay(layerEl, { onToast, onClose }) {
         <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
       </div>
       <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px">
-        “${s.smith.name}掌柜！我正带着你交的「<b>${sword ? sword.label : '佩剑'}</b>」（炉印：${sword ? sword.makerMark : '—'}）往西桥赶路。要一起同行吗？”
+        “${s.smith.name}掌柜！我正带着你交的「<b>${sword ? (sword.customName ? `${sword.customName}（${sword.label}）` : sword.label) : '佩剑'}</b>」（炉印：${sword ? sword.makerMark : '—'}）往西桥赶路。要一起同行吗？”
       </p>
       <div class="row">
         ${s.lea.state === 'walkingToBridge' ? `

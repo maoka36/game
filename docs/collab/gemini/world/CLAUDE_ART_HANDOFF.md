@@ -83,8 +83,9 @@ flowchart LR
 
 | 替换目标 | 精确入口 / CSS 变量 / 文件位置 | 调用示例 |
 |---|---|---|
-| **纸张纹理、牛皮纸票、色板与字体** | `world.css` `:root` 变量（`--forge-paper-bg`, `--forge-kraft-bg`, `--forge-ink`, `--forge-accent`, `--forge-seal`, `--forge-font-display`, `--forge-font-hand`）及 `window.__CLAUDE_ART_HOOKS__.applyArtTheme(overrides)` | `window.__CLAUDE_ART_HOOKS__.applyArtTheme({ kraftSlipBg: 'url(...)', fontHandwriting: '"LXGW WenKai", cursive' })` |
+| **纸张纹理、牛皮纸票、色板与字体（v1.1 已实接消费）** | `world.css` `:root` 变量（`--forge-paper-bg`, `--forge-kraft-bg`, `--forge-ink`, `--forge-accent`, `--forge-seal`, `--forge-font-display`, `--forge-font-hand`）已直接消费于 `.parchment` / `.sheet-head h2` / `.btn-teal` / `.btn-crimson` / `.npill.on`，且 `applyArtTheme(overrides)` 同步更新旧别名 | `window.__CLAUDE_ART_HOOKS__.applyArtTheme({ paperBg: '#ebe3c6', accentTeal: '#0d5952', sealCrimson: '#8c1c18' })` |
 | **武器剑型贴图 / SVG 图层（含「燕返」）** | `window.__CLAUDE_ART_HOOKS__.registerPatternRenderer(patternId, renderFn)`（全局统一经 `renderWeaponUnifiedSVG(item, opts)` 输出至出炉/行囊/柜台/手记/返修） | `window.__CLAUDE_ART_HOOKS__.registerPatternRenderer('swallow_return', (opts) => '<svg ...>')` |
+| **大世界与室内地图 Canvas 武器渲染（v1.1 新增）** | `window.__CLAUDE_ART_HOOKS__.registerCanvasWeaponRenderer(patternId, drawFn)`（大地图与室内掌柜/莉雅/布兰全部经 `drawWeaponUnifiedCanvas(ctx, item, opts)` 绑定 `getPoseRig` 手部锚点，原点在握柄、刀尖朝 `-Y`，已内置 `swallow_return` 反双翼轮廓） | `window.__CLAUDE_ART_HOOKS__.registerCanvasWeaponRenderer('swallow_return', (ctx, opts) => { ... })` |
 | **基础五品羽锋剑矢量源文件** | `docs/collab/gemini/art/weapons.js` 与 9 份可编辑 `.svg` (`docs/collab/gemini/art/svg/`) | 直接替换 SVG 或覆盖 `renderFeatherSwordSVG` |
 | **人物与手持姿态** | `docs/collab/gemini/art/characters.js` (`drawLeaCanvas`, `drawBranCanvas`, `getPoseRig`) 与 `world/src/renderer.js` (`drawSmithCanvas`) | 保持 `rig.handX / rig.handY / rig.handAngle` 锚点不变即可无损换绘 |
 | **署名与预设词库 / 公会文案** | `world/src/forge-data.js` (`WEAPON_NAME_PREFIXES`, `WEAPON_NAME_SUFFIXES`, `ORDER_SLIPS`) 与 `state.social.smallGuild.name` | 直接修改词库数组或公会名，无需改业务逻辑 |

@@ -7,9 +7,65 @@ import { WorldSim } from '../../../../../src/sim/world.ts';
 import { WORLD, OUTPOSTS } from '../../../../../src/sim/data.ts';
 import { getWorldState, mutateWorld, recordCash, saveWorldState } from './state.js';
 import { addMaterialToBagMut, MATERIAL_NAMES } from './inventory.js';
+import { computeWielderCombatProfile, computeLiveStrikeDamage } from './forge-combat.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { sfx } from '../../audio/sfx.js';
-import { INTERIORS, clampInteriorPos } from './interiors.js';
+import { INTERIORS, clampInteriorPos, isInteriorSightBlocked } from './interiors.js';
+
+/** R16: Same overworld solid-terrain clamping as `WorldSim` so followers (Bran/Lea) NEVER clip walls, rivers, or mountain ridges! */
+function clampOverworldActorPos(oldX, oldY, nx, ny) {
+  let x = Math.max(70, Math.min(WORLD.width - 70, nx));
+  let y = Math.max(110, Math.min(WORLD.height - 90, ny));
+  // 1) Dawn Capital North Wall (y: 3032..3068), North Gate opening x: 950..1250
+  const inGate = x >= 950 && x <= 1250;
+  if (!inGate && ((oldY >= 3068 && y < 3068) || (oldY <= 3032 && y > 3032) || (y > 3032 && y < 3068))) {
+    y = oldY >= 3050 ? Math.max(3068, y) : Math.min(3032, y);
+  }
+  // 2) Silvermoon Stream (y: 2180..2255), West Stone Bridge x: 430..670, East Mine Bridge x: 1510..1760
+  const onBridge = (x >= 430 && x <= 670) || (x >= 1510 && x <= 1760);
+  if (!onBridge && ((oldY >= 2255 && y < 2255) || (oldY <= 2180 && y > 2180) || (y > 2180 && y < 2255))) {
+    y = oldY >= 2218 ? Math.max(2255, y) : Math.min(2180, y);
+  }
+  // 3) Central Mountain Ridge (x: 1055..1145, y: 1330..2180)
+  if (y > 1330 && y < 2180 && x > 1055 && x < 1145) {
+    x = oldX <= 1100 ? 1055 : 1145;
+  }
+  return [x, y];
+}
+
+/** R16: Compute guided next waypoint toward target (tx, ty) through gates/bridges without clipping walls or rivers! */
+function moveFollowerStep(actor, tx, ty, maxStep) {
+  let goalX = tx;
+  let goalY = ty;
+  // Guide through North Gate if wall separates actor & target
+  if ((actor.y >= 3068 && ty <= 3032) || (actor.y <= 3032 && ty >= 3068)) {
+    if (actor.x < 970 || actor.x > 1230) {
+      goalX = 1100;
+      goalY = actor.y >= 3050 ? 3090 : 3010;
+    }
+  }
+  // Guide through nearest bridge (West 550 or East 1635) if Silvermoon Stream separates actor & target
+  if ((actor.y >= 2255 && ty <= 2180) || (actor.y <= 2180 && ty >= 2255)) {
+    const onW = actor.x >= 450 && actor.x <= 650;
+    const onE = actor.x >= 1530 && actor.x <= 1740;
+    if (!onW && !onE) {
+      goalX = Math.abs(actor.x - 550) <= Math.abs(actor.x - 1635) ? 550 : 1635;
+      goalY = actor.y >= 2218 ? 2275 : 2160;
+    }
+  }
+  const dx = goalX - actor.x;
+  const dy = goalY - actor.y;
+  const d = Math.hypot(dx, dy);
+  if (d <= 0.5) return;
+  const step = Math.min(d, maxStep);
+  const [nx, ny] = clampOverworldActorPos(actor.x, actor.y, actor.x + (dx / d) * step, actor.y + (dy / d) * step);
+  actor.x = nx;
+  actor.y = ny;
+}
+
+function getSmithArmorDef(s) {
+  return (s.social?.armorItems || []).reduce((acc, a) => acc + Math.max(0, Number(a?.def) || 0), 0);
+}
 
 // Exterior doorway & world landmark anchors (matched directly to src/ui/anime.ts & world-routes.json!)
 export const OVERWORLD_ANCHORS = {
@@ -31,7 +87,7 @@ const LEA_TO_BRIDGE_PATH = [
   [1100, 3050],
   [1100, 2740],
   [720, 2560],
-  [550, 2345],
+  [515, 2325],
 ];
 
 export class WorldEngine {
@@ -47,6 +103,16 @@ export class WorldEngine {
     this.sim = new WorldSim(this.forge);
     this.lastSimGold = this.forge.s.gold;
     this.wildLootCounter = 0;
+    this.lastCombatProfile = null;
+
+    // R13/W02: Wrap `sim.syncSquad` permanently so NO internal WorldSim reset (enter overworld, wild defeat, etc.)
+    // can ever overwrite the player's smith identity, sword stats, attack speed, crit, or armor defense back to "大石 / 40 / 1.0s"!
+    const origSyncSquad = this.sim.syncSquad.bind(this.sim);
+    this.sim.syncSquad = (...args) => {
+      const res = origSyncSquad(...args);
+      this.syncEquippedStats();
+      return res;
+    };
 
     // Optional enemy-free flag strictly for automated route calibration tests if passed via URL ?noEnemies=1
     if (opts.noEnemies) {
@@ -67,12 +133,13 @@ export class WorldEngine {
     this.cartEvent = {
       active: false,
       escortCandidate: null, // 'lea' | 'bran' | 'smith'
-      wolves: [], // Live bridge encounter wolves [{ id, x, y, hp, maxHp, atkCd, facing }]
+      wolves: [], // Live bridge encounter wolves [{ id, x, y, hp, maxHp, armor, atkCd, facing }]
       wolvesCleared: false,
       wheelAngle: 0,
       smithAtkCd: 0,
       escortAtkCd: 0,
-      retreatCount: 0,
+      retreatCount: s.westCart?.retreatCount || 0,
+      combatLog: [], // R13/R14: Traceable live strike records driven by `computeWielderCombatProfile`
     };
     this.passingCaravan = { x: 550, y: 2480, dir: -1 };
     this.nearby = null; // Currently focused proximity interactable
@@ -91,21 +158,40 @@ export class WorldEngine {
     return { x: s.location.x, y: s.location.y, facing: s.location.facing };
   }
 
-  /** Maps the player's equipped sword in `gemini_world_v1` onto `WorldSim` leader stats (W41). */
+  /**
+   * R13 / W41: Unified combat sync mapping the player's equipped sword & armor in `gemini_world_v1`
+   * onto `WorldSim.leader` via the SINGLE `computeWielderCombatProfile` pipeline!
+   */
   syncEquippedStats() {
     const s = getWorldState();
-    const eq = s.items[s.smith.equippedWeaponId];
+    const rawEq = s.items[s.smith.equippedWeaponId];
+    const eq = rawEq && rawEq.owner === 'equipped:smith' && rawEq.formed !== false ? rawEq : null;
+    const armorDef = getSmithArmorDef(s);
     const L = this.sim.leader;
     if (!L) return;
-    if (eq && eq.owner === 'equipped:smith') {
-      const gradeMult = [1, 1.12, 1.25, 1.42, 1.65][eq.grade] || 1;
-      const baseAtk = eq.weight >= 15 ? 420 : 280;
-      L.atk = Math.round(baseAtk * gradeMult);
-      L.interval = eq.handle === 'leather' ? 0.56 : 0.68;
-      L.crit = 0.12 + eq.grade * 0.06;
+
+    if (eq) {
+      const prof = computeWielderCombatProfile('smith', eq, { armorDef });
+      this.lastCombatProfile = prof;
+      L.atk = prof.overworldAtk;
+      L.interval = prof.effectiveInterval;
+      L.crit = prof.totalCritRate;
+      L.critDmg = prof.totalCritMult;
+      L.defense = prof.armorDefense;
+      L.wmax = prof.maxDurability;
+      L.wdur = Math.min(prof.maxDurability, Math.max(0, Number(eq.currentDurability ?? prof.maxDurability)));
     } else {
-      L.atk = 120;
-      L.interval = 0.72;
+      const unarmedProf = computeWielderCombatProfile(
+        'smith',
+        { itemId: null, label: '空手', weight: 6, sharpness: 10, toughness: 10, handle: 'wood', technique: { craftCritRate: 0.02, craftCritMult: 1.5, durability: 40 } },
+        { armorDef }
+      );
+      this.lastCombatProfile = unarmedProf;
+      L.atk = unarmedProf.overworldAtk;
+      L.interval = unarmedProf.effectiveInterval;
+      L.crit = unarmedProf.totalCritRate;
+      L.critDmg = unarmedProf.totalCritMult;
+      L.defense = unarmedProf.armorDefense;
     }
     L.name = s.smith.name;
   }
@@ -363,35 +449,36 @@ export class WorldEngine {
     // Advance West Bridge Event: live wolf combat, autonomous escort, blade-contact rope cut, wheel rolling & post-clear caravan (W19–W24)
     this.stepWestBridgeEvent(dt, s);
 
-    // Update Bran following position when accompanying player (W12)
+    // Update Bran following position when accompanying player — strictly obstacle-clamped, never clips walls/rivers! (W12, R16)
     if (s.bran.following && !(this.cartEvent.active && this.cartEvent.escortCandidate === 'bran')) {
       const tx = L.x - L.facing * 40;
       const ty = L.y + 28;
       const d = Math.hypot(tx - s.bran.x, ty - s.bran.y);
       if (d > 10) {
-        const step = Math.min(d, 225 * dt);
-        s.bran.x += ((tx - s.bran.x) / d) * step;
-        s.bran.y += ((ty - s.bran.y) / d) * step;
+        moveFollowerStep(s.bran, tx, ty, Math.min(d, 225 * dt));
       }
     }
   }
 
-  /** Determines which escorts are physically standing at West Bridge right now (W20, W22). */
+  /** Determines which escorts are physically standing at West Bridge right now (W20, W22, R16 — no 280px teleport!). */
   getPresentEscorts(s = getWorldState()) {
+    const cartX = s.westCart.cartX;
+    const cartY = s.westCart.cartY;
+    const leaNearBridge = Math.hypot(s.lea.x - cartX, s.lea.y - cartY) <= 105 && s.lea.y >= 2240;
     const leaPresent = Boolean(
       s.lea.deliveredItemId &&
-      (s.lea.state === 'atBridge' ||
-        (s.lea.state === 'walkingToBridge' && Math.hypot(s.lea.x - s.westCart.cartX, s.lea.y - s.westCart.cartY) < 280))
+      (s.lea.state === 'atBridge' || (s.lea.state === 'walkingToBridge' && leaNearBridge))
     );
+    const branNearBridge = Math.hypot(s.bran.x - cartX, s.bran.y - cartY) <= 135 && s.bran.y >= 2240;
     const branPresent = Boolean(
-      s.bran.following ||
       s.bran.state === 'atBridge' ||
-      (s.bran.state === 'atSquare' && Math.hypot(s.bran.x - s.westCart.cartX, s.bran.y - s.westCart.cartY) < 220)
+      (s.bran.following && branNearBridge) ||
+      (s.bran.state === 'atSquare' && branNearBridge)
     );
     return { leaPresent, branPresent };
   }
 
-  /** Starts live overworld wolf battle at West Bridge without locking camera or joystick (W21). */
+  /** Starts live overworld wolf battle at West Bridge without locking camera, joystick, or teleporting NPCs (W21, R13, R16). */
   startWestBridgeEncounter(preferredRole = 'smith') {
     const s = getWorldState();
     if (s.westCart.cleared || s.westCart.ropeCut) return;
@@ -400,11 +487,10 @@ export class WorldEngine {
     if (chosen === 'lea' && !leaPresent) chosen = branPresent ? 'bran' : 'smith';
     if (chosen === 'bran' && !branPresent) chosen = leaPresent ? 'lea' : 'smith';
 
+    // R16: NEVER teleport Lea across the map — only switch state in place if already physically at the bridge!
     if (chosen === 'lea' && s.lea.state === 'walkingToBridge') {
       s.lea.state = 'atBridge';
       s.lea.followingPlayer = false;
-      s.lea.x = s.westCart.cartX - 38;
-      s.lea.y = s.westCart.cartY + 6;
     }
 
     this.smithDrawn = true;
@@ -413,17 +499,33 @@ export class WorldEngine {
     this.cartEvent.wolvesCleared = false;
     this.cartEvent.smithAtkCd = 0.12;
     this.cartEvent.escortAtkCd = 0.25;
+    this.cartEvent.combatLog = [];
     this.cartEvent.wolves = [
-      { id: 'bridge-wolf-1', x: s.westCart.cartX - 68, y: s.westCart.cartY - 56, hp: 95, maxHp: 95, atkCd: 0.9, facing: 1 },
-      { id: 'bridge-wolf-2', x: s.westCart.cartX + 68, y: s.westCart.cartY - 52, hp: 95, maxHp: 95, atkCd: 1.15, facing: -1 },
+      { id: 'bridge-wolf-1', x: s.westCart.cartX - 68, y: s.westCart.cartY - 56, hp: 95, maxHp: 95, armor: 4, atkCd: 0.9, facing: 1 },
+      { id: 'bridge-wolf-2', x: s.westCart.cartX + 68, y: s.westCart.cartY - 52, hp: 95, maxHp: 95, armor: 4, atkCd: 1.15, facing: -1 },
     ];
+    mutateWorld((st) => {
+      st.westCart.phase = 'fighting';
+    });
   }
 
-  /** Performs blade-contact rope cut -> snaps rope -> triggers wheel spin & bridge crossing (W21, W22). */
-  cutCartRope(escortRole) {
+  /** Performs blade-contact rope cut -> snaps rope -> triggers wheel spin & bridge crossing (W21, W22, R16). */
+  cutCartRope(escortRole, { requireProximity = true } = {}) {
     const s = getWorldState();
-    if (s.westCart.ropeCut || s.westCart.cleared) return;
+    if (s.westCart.ropeCut || s.westCart.cleared) return false;
     const role = escortRole || this.cartEvent.escortCandidate || 'smith';
+    const ax = s.westCart.cartX - 24;
+    const ay = s.westCart.cartY + 6;
+    if (requireProximity) {
+      const actorPos = role === 'lea'
+        ? { x: s.lea.x, y: s.lea.y }
+        : role === 'bran'
+          ? { x: s.bran.x, y: s.bran.y }
+          : { x: this.sim.leader.x, y: this.sim.leader.y };
+      if (Math.hypot(actorPos.x - ax, actorPos.y - ay) > 66) {
+        return false;
+      }
+    }
     const weaponId = role === 'lea'
       ? s.lea.deliveredItemId
       : role === 'bran'
@@ -437,18 +539,22 @@ export class WorldEngine {
       st.westCart.escortActual = role;
       st.westCart.escortWeaponId = weaponId;
       st.westCart.ropeCut = true;
+      st.westCart.phase = 'ropeCut';
     });
     this.cartEvent.active = false;
     this.cartEvent.wolves = [];
+    return true;
   }
 
-  /** Finalizes cart reaching north bank / Riverbend Inn once (idempotent bounty + strict Lea repair gate W22–W24). */
+  /** Finalizes cart reaching north bank / Riverbend Inn once (idempotent bounty + strict Lea repair gate W22–W24, R15–R16). */
   completeWestCartClear(s) {
     const role = s.westCart.escortActual || 'smith';
     const wId = s.westCart.escortWeaponId;
     const item = wId && s.items[wId] ? s.items[wId] : null;
     const escortName = role === 'lea' ? '莉雅' : role === 'bran' ? '布兰' : s.smith.name;
-    const weaponLabel = item ? item.label : (role === 'bran' ? '修好的旧重剑（默认）' : '随身短刃');
+    const weaponLabel = item
+      ? (item.customName ? `${item.customName}（${item.label}）` : item.label)
+      : (role === 'bran' ? '修好的旧重剑（默认）' : '随身短刃');
     const makerMark = item ? item.makerMark : (role === 'bran' ? '旧铺修补' : `${s.smith.name}·${s.smith.makerMark}`);
     const handleTxt = item ? (HANDLE_LABELS[item.handle] || item.handle) : '木柄';
 
@@ -462,12 +568,14 @@ export class WorldEngine {
     mutateWorld((st) => {
       st.westCart.cartY = 2030;
       st.westCart.cleared = true;
+      st.westCart.phase = 'cleared';
       if (rewardEntry) st.westCart.firstRewardLedgerId = rewardEntry.id;
       st.westCart.tradeRecord = {
         tripNo: st.westCart.tripNo,
         escortActual: role,
         escortName,
         escortWeaponId: wId,
+        customName: item?.customName || null,
         weaponLabel,
         handle: handleTxt,
         weight: item ? item.weight : (role === 'bran' ? 16 : 12),
@@ -477,7 +585,8 @@ export class WorldEngine {
         restockValuationAfter: 84,
       };
       if (!st.map.visited.includes('westBridge')) st.map.visited.push('westBridge');
-      if (!st.map.visited.includes('riverInn')) st.map.visited.push('riverInn');
+      // R16: Clearing West Bridge unlocks the route (heard) — NEVER falsely stamps Riverbend Inn as physically visited!
+      if (!st.map.heard.includes('riverInn')) st.map.heard.push('riverInn');
 
       // STRICT W23 & Round-1 #04 GATE: ONLY Lea clearing with her delivered original sword triggers shop guard repair!
       if (role === 'lea' && st.lea.deliveredItemId && wId === st.lea.deliveredItemId) {
@@ -522,10 +631,9 @@ export class WorldEngine {
     if (Math.hypot(L.x - s.westCart.cartX, L.y - s.westCart.cartY) > 290) {
       this.cartEvent.active = false;
       this.cartEvent.wolves = [];
-      if (s.lea.state === 'atBridge') {
-        s.lea.x = 502;
-        s.lea.y = 2320;
-      }
+      s.westCart.phase = 'leftMidFight';
+      s.westCart.leaveCount = (s.westCart.leaveCount || 0) + 1;
+      saveWorldState();
       this.onToast?.('已暂离西桥战场，粮车仍在桥南等待返场');
       return;
     }
@@ -533,8 +641,9 @@ export class WorldEngine {
     const liveWolves = this.cartEvent.wolves.filter((w) => w.hp > 0);
     this.cartEvent.smithAtkCd = Math.max(0, this.cartEvent.smithAtkCd - dt);
     this.cartEvent.escortAtkCd = Math.max(0, this.cartEvent.escortAtkCd - dt);
+    const smithArmorDef = getSmithArmorDef(s);
 
-    // Move live wolves & handle enemy bites + defeat retreat (W21, W24)
+    // Move live wolves & handle enemy bites + defeat retreat (W21, W24, R13)
     for (const w of liveWolves) {
       const dx = L.x - w.x;
       const dy = L.y - w.y;
@@ -547,7 +656,7 @@ export class WorldEngine {
       w.atkCd -= dt;
       if (d <= 44 && w.atkCd <= 0) {
         w.atkCd = 1.1;
-        const dmg = Math.max(12, Math.round(L.maxHp * 0.08));
+        const dmg = Math.max(6, Math.round(L.maxHp * 0.08) - Math.round(smithArmorDef * 0.4));
         L.hp = Math.max(0, L.hp - dmg);
         this.sim.floats.push({ x: L.x, y: L.y - 44, text: `-${dmg}`, color: '#ff7060', life: 0.7, big: false });
         if (L.hp <= 0) {
@@ -556,8 +665,9 @@ export class WorldEngine {
           this.cartEvent.active = false;
           this.cartEvent.wolves = [];
           this.cartEvent.retreatCount += 1;
+          s.westCart.retreatCount = this.cartEvent.retreatCount;
+          s.westCart.phase = 'retreated';
           this.sim.syncSquad(1100, 3350, false);
-          this.syncEquippedStats();
           s.smith.hp = Math.round(this.sim.leader.hp);
           s.location.x = 1100;
           s.location.y = 3350;
@@ -569,87 +679,133 @@ export class WorldEngine {
       }
     }
 
-    // Player proximity auto-combat with equipped sword feedback (W21, W41)
+    // R13/R14: Unified player proximity auto-combat via `computeWielderCombatProfile` + `computeLiveStrikeDamage`!
     if (liveWolves.length > 0 && this.cartEvent.smithAtkCd <= 0) {
       const nearest = liveWolves.reduce((a, b) => (Math.hypot(a.x - L.x, a.y - L.y) < Math.hypot(b.x - L.x, b.y - L.y) ? a : b));
       if (Math.hypot(nearest.x - L.x, nearest.y - L.y) <= 84) {
-        const eq = s.items[s.smith.equippedWeaponId];
-        const dmg = eq && eq.weight >= 15 ? 26 : 19;
-        nearest.hp = Math.max(0, nearest.hp - dmg);
-        this.cartEvent.smithAtkCd = eq && eq.handle === 'leather' ? 0.48 : 0.6;
+        const rawEq = s.items[s.smith.equippedWeaponId];
+        const eq = rawEq && rawEq.owner === 'equipped:smith' && rawEq.formed !== false ? rawEq : null;
+        const prof = computeWielderCombatProfile('smith', eq, { armorDef: smithArmorDef });
+        const strike = computeLiveStrikeDamage(prof, nearest.armor ?? 4);
+        nearest.hp = Math.max(0, nearest.hp - strike.damage);
+        this.cartEvent.smithAtkCd = prof.effectiveInterval;
+        if (eq) {
+          const curDur = Number(eq.currentDurability ?? prof.maxDurability);
+          eq.currentDurability = Math.max(0, Number((curDur - prof.drainPerHit).toFixed(1)));
+          eq.combatHits = (eq.combatHits || 0) + 1;
+        }
+        this.cartEvent.combatLog.push({
+          actor: 'smith',
+          weaponId: eq?.itemId || null,
+          damage: strike.damage,
+          isCrit: strike.isCrit,
+          interval: prof.effectiveInterval,
+          baseHitDamage: prof.baseHitDamage,
+          targetArmor: nearest.armor ?? 4,
+        });
         L.swingT = 0.25;
-        this.spawnSlashSparks(nearest.x, nearest.y - 10, eq && eq.weight >= 15 ? 16 : 10);
-        this.sim.floats.push({ x: nearest.x, y: nearest.y - 34, text: `-${dmg}`, color: eq && eq.weight >= 15 ? '#ffd468' : '#fff2c2', life: 0.7, big: eq && eq.weight >= 15 });
+        this.spawnSlashSparks(nearest.x, nearest.y - 10, strike.isCrit || (eq && eq.weight >= 15) ? 16 : 10);
+        this.sim.floats.push({
+          x: nearest.x,
+          y: nearest.y - 34,
+          text: `${strike.isCrit ? '暴击 ' : ''}-${strike.damage}`,
+          color: strike.isCrit ? '#ffd468' : '#fff2c2',
+          life: 0.7,
+          big: strike.isCrit || (eq && eq.weight >= 15),
+        });
         sfx.hammer(0.55);
       }
     }
 
-    // Autonomous escort (Lea or Bran) moves independently toward wolves, then toward axle rope! (W21)
+    // R13/R16: Autonomous escort (Lea or Bran) fights with THEIR OWN REAL weapon via `computeWielderCombatProfile` (NEVER hardcoded by name!)
     const role = this.cartEvent.escortCandidate;
     if (role === 'lea' || role === 'bran') {
       const actor = role === 'lea' ? s.lea : s.bran;
+      const escortWeapon = role === 'lea'
+        ? (s.lea.deliveredItemId ? s.items[s.lea.deliveredItemId] : null)
+        : (s.bran.assignedWeaponId && s.items[s.bran.assignedWeaponId]
+          ? s.items[s.bran.assignedWeaponId]
+          : { itemId: 'bran-default', label: '修好的旧重剑', weight: 16, sharpness: 24, toughness: 24, handle: 'wood', technique: { craftCritRate: 0.04, craftCritMult: 1.5, durability: 75 } });
       if (liveWolves.length > 0) {
         const target = liveWolves[0];
         const dx = target.x - actor.x;
         const dy = target.y - actor.y;
         const d = Math.hypot(dx, dy);
         if (d > 38) {
-          actor.x += (dx / d) * 105 * dt;
-          actor.y += (dy / d) * 105 * dt;
+          moveFollowerStep(actor, target.x, target.y, Math.min(d, 105 * dt));
         } else if (this.cartEvent.escortAtkCd <= 0) {
-          const escortDmg = role === 'bran' ? 18 : 16;
-          target.hp = Math.max(0, target.hp - escortDmg);
-          this.cartEvent.escortAtkCd = 0.72;
-          this.spawnSlashSparks(target.x, target.y - 10, 10);
-          this.sim.floats.push({ x: target.x, y: target.y - 32, text: `${role === 'bran' ? '布兰' : '莉雅'} -${escortDmg}`, color: '#9cf5d6', life: 0.7, big: false });
+          const escortProf = computeWielderCombatProfile(role, escortWeapon, { armorDef: role === 'bran' ? 4 : 2 });
+          const strike = computeLiveStrikeDamage(escortProf, target.armor ?? 4);
+          target.hp = Math.max(0, target.hp - strike.damage);
+          this.cartEvent.escortAtkCd = escortProf.effectiveInterval;
+          // R16: ONLY apply wear to the ACTUAL escort's real item (NEVER Lea's sword when Bran escorts!)
+          if (escortWeapon?.itemId && s.items[escortWeapon.itemId]) {
+            const realItem = s.items[escortWeapon.itemId];
+            const curDur = Number(realItem.currentDurability ?? escortProf.maxDurability);
+            realItem.currentDurability = Math.max(0, Number((curDur - escortProf.drainPerHit).toFixed(1)));
+            realItem.combatHits = (realItem.combatHits || 0) + 1;
+          }
+          this.cartEvent.combatLog.push({
+            actor: role,
+            weaponId: escortWeapon?.itemId || null,
+            damage: strike.damage,
+            isCrit: strike.isCrit,
+            interval: escortProf.effectiveInterval,
+            baseHitDamage: escortProf.baseHitDamage,
+            targetArmor: target.armor ?? 4,
+          });
+          this.spawnSlashSparks(target.x, target.y - 10, strike.isCrit ? 15 : 10);
+          this.sim.floats.push({
+            x: target.x,
+            y: target.y - 32,
+            text: `${role === 'bran' ? '布兰' : '莉雅'}${strike.isCrit ? '暴击' : ''} -${strike.damage}`,
+            color: '#9cf5d6',
+            life: 0.7,
+            big: strike.isCrit,
+          });
         }
       } else {
         // Wolves driven off -> autonomous escort moves to axle rope and slashes it on blade contact!
         this.cartEvent.wolvesCleared = true;
+        s.westCart.phase = 'wolvesCleared';
         const ax = s.westCart.cartX - 28;
         const ay = s.westCart.cartY + 6;
-        const dx = ax - actor.x;
-        const dy = ay - actor.y;
-        const d = Math.hypot(dx, dy);
-        if (d > 18) {
-          actor.x += (dx / d) * 115 * dt;
-          actor.y += (dy / d) * 115 * dt;
+        const d = Math.hypot(ax - actor.x, ay - actor.y);
+        if (d > 20) {
+          moveFollowerStep(actor, ax, ay, Math.min(d, 115 * dt));
         } else {
-          this.cutCartRope(role);
-          this.onToast?.(`${role === 'lea' ? '莉雅' : '布兰'}一剑斩断车轴粗绳！车轮转动，第 1 车麦正驶过西桥！`);
+          this.cutCartRope(role, { requireProximity: true });
+          this.onToast?.(`${role === 'lea' ? '莉雅' : '布兰'}一剑斩断车轴粗绳！车轮转动，第 ${s.westCart.tripNo} 车麦正驶过西桥！`);
         }
       }
     } else if (liveWolves.length === 0) {
       this.cartEvent.wolvesCleared = true;
+      s.westCart.phase = 'wolvesCleared';
       this.cartEvent.wolves = [];
-      // If smith fought solo, allow walking right up to the snagged axle to slash rope automatically or via cart prompt!
+      // If smith fought solo, allow walking right up to the snagged axle to slash rope on physical blade contact!
       if (Math.hypot(L.x - (s.westCart.cartX - 24), L.y - (s.westCart.cartY + 6)) < 58) {
-        this.cutCartRope('smith');
-        this.onToast?.('你挥剑斩断车轴粗绳！车轮转动，第 1 车麦开始越过西桥！');
+        this.cutCartRope('smith', { requireProximity: true });
+        this.onToast?.(`你挥剑斩断车轴粗绳！车轮转动，第 ${s.westCart.tripNo} 车麦开始越过西桥！`);
       }
     }
   }
 
-  /** Smooth non-teleporting pathing for Lea along Dawn Capital -> North Gate -> West Bridge (W11). */
+  /** Smooth non-teleporting, obstacle-respecting pathing for Lea along Dawn Capital -> North Gate -> West Bridge (W11, R16). */
   stepLeaRoute(dt, s) {
     if (s.lea.state !== 'walkingToBridge') return;
     if (s.lea.followingPlayer && s.location.area === 'overworld') {
-      // Follow smoothly behind player while accompanying
+      // Follow smoothly behind player while accompanying — strictly obstacle-clamped!
       const L = this.sim.leader;
       const tx = L.x - L.facing * 42;
       const ty = L.y - 18;
       const d = Math.hypot(tx - s.lea.x, ty - s.lea.y);
       if (d > 14) {
-        const spd = 205;
-        s.lea.x += ((tx - s.lea.x) / d) * Math.min(d, spd * dt);
-        s.lea.y += ((ty - s.lea.y) / d) * Math.min(d, spd * dt);
+        moveFollowerStep(s.lea, tx, ty, Math.min(d, 205 * dt));
       }
-      // If player walks Lea all the way to West Bridge cart, she posts up at the bridge!
-      if (Math.hypot(s.lea.x - 550, s.lea.y - 2340) < 95) {
+      // If player walks Lea all the way to West Bridge cart, she posts up at the bridge naturally (no jump!)
+      if (Math.hypot(s.lea.x - 550, s.lea.y - 2340) < 95 && s.lea.y >= 2240) {
         s.lea.state = 'atBridge';
         s.lea.followingPlayer = false;
-        s.lea.x = 515;
-        s.lea.y = 2325;
       }
       return;
     }
@@ -662,17 +818,13 @@ export class WorldEngine {
         s.lea.pathIndex = idx + 1;
       } else {
         s.lea.state = 'atBridge';
-        s.lea.x = 515;
-        s.lea.y = 2325;
       }
     } else {
-      const spd = 110;
-      s.lea.x += ((tx - s.lea.x) / d) * Math.min(d, spd * dt);
-      s.lea.y += ((ty - s.lea.y) / d) * Math.min(d, spd * dt);
+      moveFollowerStep(s.lea, tx, ty, Math.min(d, 110 * dt));
     }
   }
 
-  /** Proximity + facing + reachability selector (W08): never interacts through walls! */
+  /** Proximity + facing + reachability + interior line-of-sight selector (W08, R16): never interacts through walls or interior obstacles! */
   findNearestInteractable(s) {
     const area = s.location.area;
     if (area !== 'overworld') {
@@ -686,6 +838,8 @@ export class WorldEngine {
         const dy = it.y - s.location.y;
         const d = Math.hypot(dx, dy);
         if (d > it.radius) continue;
+        // R16: Block interacting through any solid interior obstacle (counter, anvil, hearth, cave pillar, rocks)!
+        if (isInteriorSightBlocked(area, s.location.x, s.location.y, it.x, it.y)) continue;
         // Slight facing preference (W08)
         const facingBonus = (dx * s.location.facing >= -6) ? -6 : 6;
         const score = d + facingBonus;
@@ -694,11 +848,11 @@ export class WorldEngine {
           bestScore = score;
         }
       }
-      // R06: Also detect persistent ground drops inside interiors (e.g. Mine Cave overflow steel/mithril!)
+      // R06 & R16: Also detect persistent ground drops inside interiors (respecting interior LOS!)
       for (const drop of s.bag.groundDrops || []) {
         if (drop.area !== area) continue;
         const d = Math.hypot(s.location.x - drop.x, s.location.y - drop.y);
-        if (d <= 62 && (d - 16) < bestScore) {
+        if (d <= 62 && !isInteriorSightBlocked(area, s.location.x, s.location.y, drop.x, drop.y) && (d - 16) < bestScore) {
           best = {
             id: `drop-${drop.uid}`,
             x: drop.x,

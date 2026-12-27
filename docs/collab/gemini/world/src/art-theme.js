@@ -3,6 +3,7 @@
 // wax seal & paper overrides, and 3 skippable non-blocking presentation hooks (`orderAccept`, `firstDiscovery`, `chapterSignoff`)!
 
 import { renderFeatherSwordSVG } from '../../art/weapons.js';
+import { drawFeatherSwordCanvas } from '../../art/characters.js';
 
 export const DEFAULT_ART_THEME = {
   paperBg: '#f6ebd0',
@@ -16,7 +17,88 @@ export const DEFAULT_ART_THEME = {
 };
 
 const patternRenderers = new Map();
+const canvasWeaponRenderers = new Map();
 const presentationHooks = new Map();
+
+/**
+ * R15: Default cel-shaded Canvas renderer for hidden sword "燕返" (Swallow Return) on overworld & interior maps!
+ * Anchored at grip center (0, 0), pointing UP along -Y (matching `drawFeatherSwordCanvas` & `getPoseRig`).
+ * Draws unmistakable reverse twin-wing inward-fold guard + dorsal ridge + swallow-tail notch (works with glow OFF too).
+ */
+export function drawSwallowReturnCanvas(ctx, opts = {}) {
+  const { grade = 0, handle = 'leather', scale = 0.85, glow = true } = opts;
+  const bladeColors = ['#aeb8c2', '#c8dce8', '#dff0fa', '#e8f6ff', '#fff6d6'];
+  const ridgeColors = ['#586675', '#557d96', '#328296', '#266b8e', '#c98821'];
+  const bc = bladeColors[grade] || bladeColors[0];
+  const rc = ridgeColors[grade] || ridgeColors[0];
+  const gripCol = handle === 'leather' ? '#16756e' : '#8d5b34';
+
+  ctx.save();
+  ctx.scale(scale, scale);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  if (glow) {
+    ctx.shadowColor = 'rgba(102, 224, 232, 0.72)';
+    ctx.shadowBlur = 7;
+  }
+  ctx.strokeStyle = '#24150d';
+  ctx.lineWidth = 1.8;
+  // Hilt & golden pommel (pointing along +Y below grip)
+  ctx.fillStyle = gripCol;
+  ctx.beginPath();
+  ctx.roundRect(-2.8, -11, 5.6, 24, 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#d9a13b';
+  ctx.beginPath(); ctx.arc(0, 15, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Signature reverse twin-wing inward-fold guard at y = -12
+  ctx.fillStyle = '#186d67';
+  ctx.beginPath();
+  ctx.moveTo(0, -10);
+  ctx.quadraticCurveTo(-13, -15, -10, -23);
+  ctx.lineTo(-3, -16);
+  ctx.lineTo(3, -16);
+  ctx.quadraticCurveTo(9, -19, 11, -13);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Swallow-Return agile curved blade pointing UP along -Y + raised dorsal ridge + swallow-tail notch
+  ctx.fillStyle = bc;
+  ctx.beginPath();
+  ctx.moveTo(-4, -15);
+  ctx.lineTo(-5.2, -47);
+  ctx.quadraticCurveTo(-4, -55, 0.8, -60);
+  ctx.quadraticCurveTo(5.2, -54, 4.4, -46);
+  ctx.lineTo(4, -15);
+  ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = rc;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, -17); ctx.lineTo(-0.8, -51); ctx.stroke();
+  // Swallow-tail notch near tip (distinguishable even with glow OFF)
+  ctx.strokeStyle = '#24150d';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(-4.8, -46); ctx.lineTo(-1.2, -42); ctx.lineTo(-4.4, -40); ctx.stroke();
+  ctx.restore();
+}
+
+canvasWeaponRenderers.set('swallow_return', drawSwallowReturnCanvas);
+
+/** R15: Unified map/character Canvas weapon renderer keyed by `item.patternId` (replaces direct drawFeatherSwordCanvas!) */
+export function drawWeaponUnifiedCanvas(ctx, item, opts = {}) {
+  const patternId = item?.patternId || 'standard';
+  const merged = {
+    grade: item?.grade ?? opts.grade ?? 0,
+    handle: item?.handle || opts.handle || 'wood',
+    weight: item?.weight ?? opts.weight ?? 12,
+    scale: opts.scale ?? 0.85,
+    glow: opts.glow !== false,
+    damagedGuard: !!(opts.damagedGuard ?? item?.damagedGuard),
+    item,
+  };
+  if (canvasWeaponRenderers.has(patternId)) {
+    return canvasWeaponRenderers.get(patternId)(ctx, merged);
+  }
+  return drawFeatherSwordCanvas(ctx, merged);
+}
 
 /**
  * Default cel-shaded SVG renderer for hidden pattern "燕返" (Swallow Return, F21):
@@ -99,6 +181,12 @@ export function applyArtTheme(overrides = {}) {
     root.style.setProperty('--forge-seal', merged.sealCrimson);
     root.style.setProperty('--forge-font-display', merged.fontDisplay);
     root.style.setProperty('--forge-font-hand', merged.fontHandwriting);
+    // R15: Keep legacy aliases synchronized so every sheet/button/seal visibly reacts to Claude theme swaps!
+    root.style.setProperty('--paper', merged.paperBg);
+    root.style.setProperty('--ink', merged.inkColor);
+    root.style.setProperty('--teal', merged.accentTeal);
+    root.style.setProperty('--crimson', merged.sealCrimson);
+    root.style.setProperty('--serif', merged.fontDisplay);
   }
   return merged;
 }
@@ -150,16 +238,19 @@ export function playPresentationBanner(type, payload = {}, { reduceFlash = false
   return { dismiss: () => { clearTimeout(timer); el.remove(); } };
 }
 
-/** Expose single clean Claude Art Upgrade entry on window (F31, F32). */
+/** Expose single clean Claude Art Upgrade entry on window (F31, F32, R15). */
 export function registerClaudeArtHooks() {
   if (typeof window === 'undefined') return;
   applyArtTheme();
   window.__CLAUDE_ART_HOOKS__ = {
-    version: '1.0',
+    version: '1.1',
     themeTokens: { ...DEFAULT_ART_THEME },
     applyArtTheme,
     registerPatternRenderer: (patternId, fn) => patternRenderers.set(patternId, fn),
     listPatternRenderers: () => [...patternRenderers.keys()],
+    registerCanvasWeaponRenderer: (patternId, fn) => canvasWeaponRenderers.set(patternId, fn),
+    listCanvasWeaponRenderers: () => [...canvasWeaponRenderers.keys()],
+    drawWeaponUnifiedCanvas,
     registerPresentationHook: (type, fn) => presentationHooks.set(type, fn),
     playPresentationBanner,
     renderWeaponUnifiedSVG,

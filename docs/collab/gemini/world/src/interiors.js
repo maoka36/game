@@ -109,3 +109,54 @@ export function clampInteriorPos(areaId, oldX, oldY, nx, ny) {
   }
   return [x, y];
 }
+
+/**
+ * R16: Exact 2D line-segment vs interior AABB obstacle check so players CANNOT interact
+ * across a solid intervening obstacle (counter, pillar, wall, anvil)!
+ */
+function segmentIntersectsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  let tMin = 0;
+  let tMax = 1;
+  const checks = [
+    [-dx, x1 - rx],
+    [dx, rx + rw - x1],
+    [-dy, y1 - ry],
+    [dy, ry + rh - y1],
+  ];
+  for (const [p, q] of checks) {
+    if (Math.abs(p) < 1e-6) {
+      if (q < 0) return false;
+    } else {
+      const t = q / p;
+      if (p < 0) {
+        if (t > tMax) return false;
+        if (t > tMin) tMin = t;
+      } else {
+        if (t < tMin) return false;
+        if (t < tMax) tMax = t;
+      }
+    }
+  }
+  return tMin <= tMax;
+}
+
+export function isInteriorSightBlocked(areaId, x1, y1, x2, y2, ignoreObstacleIds = []) {
+  const room = INTERIORS[areaId];
+  if (!room) return false;
+  const ignoreSet = new Set(ignoreObstacleIds);
+  // Shrink test segment slightly near target so interacting with a station placed on its own front edge works smoothly
+  const sx = x1 + (x2 - x1) * 0.05;
+  const sy = y1 + (y2 - y1) * 0.05;
+  const ex = x1 + (x2 - x1) * 0.92;
+  const ey = y1 + (y2 - y1) * 0.92;
+  for (const ob of room.obstacles) {
+    if (ignoreSet.has(ob.id)) continue;
+    // Slight inset (2px) prevents grazing edge false positives while strictly blocking crossing through the solid box!
+    if (segmentIntersectsRect(sx, sy, ex, ey, ob.x + 2, ob.y + 2, Math.max(1, ob.w - 4), Math.max(1, ob.h - 4))) {
+      return true;
+    }
+  }
+  return false;
+}

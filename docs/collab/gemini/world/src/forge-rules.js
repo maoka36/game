@@ -282,9 +282,9 @@ export function evaluateTechniqueOutcome({
     : bellyThick <= 10.5 ? '薄刃轻锐（锋利↑，耐久↓）'
     : '标准截面（均衡）';
 
-  // 3) Edge Angle (derived from tip taper + honing): narrower angle -> higher crit chance & crit damage, slightly higher maintenance
+  // 3) Edge Angle (derived from tip taper + honing): narrower angle -> higher crit chance & crit damage, higher maintenance
   const tipThinBonus = Math.max(0, 12 - w[2]) * 0.45;
-  const edgeAngleDeg = Math.round(Math.max(14, Math.min(34, 28 - tipThinBonus - (honeScore / 100) * 6.5)));
+  const edgeAngleDeg = Math.round(Math.max(14, Math.min(34, 28 - tipThinBonus - (honeScore / 100) * 8.2)));
   const edgeTag = edgeAngleDeg <= 18 ? `薄锋锐角 ${edgeAngleDeg}°（高暴击）`
     : edgeAngleDeg >= 25 ? `厚实钝角 ${edgeAngleDeg}°（耐崩口）`
     : `标准刃角 ${edgeAngleDeg}°`;

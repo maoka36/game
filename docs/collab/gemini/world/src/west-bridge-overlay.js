@@ -12,7 +12,7 @@ function getWeaponSummary(s, escortRole) {
     const it = s.lea.deliveredItemId ? s.items[s.lea.deliveredItemId] : null;
     if (!it) return { label: '无剑', detail: '尚未交付单手剑', makerMark: '—', itemId: null };
     return {
-      label: it.label,
+      label: it.customName ? `${it.customName}（${it.label}）` : it.label,
       detail: `重${it.weight} · 钢${it.steel} · ${HANDLE_LABELS[it.handle] || it.handle}`,
       makerMark: it.makerMark,
       itemId: it.itemId,
@@ -22,7 +22,7 @@ function getWeaponSummary(s, escortRole) {
     const it = s.bran.assignedWeaponId ? s.items[s.bran.assignedWeaponId] : null;
     if (it) {
       return {
-        label: it.label,
+        label: it.customName ? `${it.customName}（${it.label}）` : it.label,
         detail: `重${it.weight} · 钢${it.steel} · ${HANDLE_LABELS[it.handle] || it.handle}（掌柜亲赠原剑）`,
         makerMark: it.makerMark,
         itemId: it.itemId,
@@ -37,7 +37,7 @@ function getWeaponSummary(s, escortRole) {
   }
   const eq = s.items[s.smith.equippedWeaponId];
   return eq
-    ? { label: eq.label, detail: `重${eq.weight} · ${HANDLE_LABELS[eq.handle] || eq.handle}`, makerMark: eq.makerMark, itemId: eq.itemId }
+    ? { label: eq.customName ? `${eq.customName}（${eq.label}）` : eq.label, detail: `重${eq.weight} · ${HANDLE_LABELS[eq.handle] || eq.handle}`, makerMark: eq.makerMark, itemId: eq.itemId }
     : { label: '随身短刃', detail: '掌柜自持', makerMark: `${s.smith.name}·${s.smith.makerMark}`, itemId: 'smith-default' };
 }
 
@@ -210,8 +210,23 @@ export function mountWestBridgeOverlay(layerEl, engine, { onToast, onClose }) {
 
     layerEl.querySelector('#wb-cut-rope')?.addEventListener('click', (e) => {
       const role = e.currentTarget.getAttribute('data-role');
-      engine.cutCartRope(role);
-      onToast?.('刀锋划断车轴粗绳！车轮转动，第 1 车麦开始越过西石桥！');
+      // R16: Panel MUST NOT bypass physical blade contact for Smith OR escort!
+      const stNow = getWorldState();
+      const ax = stNow.westCart.cartX - 24;
+      const ay = stNow.westCart.cartY + 6;
+      const actorPos = role === 'lea'
+        ? { x: stNow.lea.x, y: stNow.lea.y }
+        : role === 'bran'
+          ? { x: stNow.bran.x, y: stNow.bran.y }
+          : engine.playerPos;
+      const distToAxle = Math.hypot(actorPos.x - ax, actorPos.y - ay);
+      if (distToAxle > 64 || !engine.cutCartRope(role, { requireProximity: true })) {
+        sfx.warn();
+        onToast?.(`刀锋尚未触及车轴绳结（距绳结约 ${Math.round(distToAxle)} 步）！请关闭面板靠近左轮车轴由现场刀锋斩断`);
+        close();
+        return;
+      }
+      onToast?.(`刀锋划断车轴粗绳！车轮转动，第 ${stNow.westCart.tripNo} 车麦开始越过西石桥！`);
       layerEl.hidden = true;
       layerEl.innerHTML = '';
       onClose?.();
