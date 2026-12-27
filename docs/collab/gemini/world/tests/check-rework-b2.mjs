@@ -59,9 +59,12 @@ try {
     await browser.walkByTouchTo(tx, ty, { tol: 28, maxMs: 9000, label: 'r05WildHunt' });
     await sleep(650);
     snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
-    if (snap.gold > 80 || snap.enemiesAlive < startEnemies) {
-      // Linger slightly to let magnetic pickup collect any spawned gold/ore!
+    if (snap.enemiesAlive < startEnemies && snap.gold <= 80) {
+      // Linger slightly so any freshly scattered gold coin settles into pickup range
       await sleep(900);
+      snap = await browser.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
+    }
+    if (snap.gold > 80 && snap.enemiesAlive < startEnemies) {
       break;
     }
   }
