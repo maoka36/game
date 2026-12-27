@@ -1,0 +1,1021 @@
+{
+  "n": 400,
+  "seeds": {
+    "primary": 104729,
+    "altA": 130363,
+    "altB": 155921,
+    "holdout": 196613
+  },
+  "comparisons": [
+    {
+      "seed": 104729,
+      "role": "lea",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 906.66,
+        "swallow": 995.37,
+        "patrol": 877.87,
+        "heavy": 697.95
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 904.17,
+          "hi": 909.16
+        },
+        "swallow": {
+          "lo": 991.95,
+          "hi": 998.79
+        },
+        "patrol": {
+          "lo": 875.46,
+          "hi": 880.28
+        },
+        "heavy": {
+          "lo": 696.4,
+          "hi": 699.5
+        }
+      },
+      "rank": [
+        "swallow",
+        "mithril_light",
+        "patrol",
+        "heavy"
+      ],
+      "swallowMinusLight": 88.71,
+      "tailSwallowP10": 953
+    },
+    {
+      "seed": 104729,
+      "role": "lea",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 6323.7,
+        "swallow": 6892.15,
+        "patrol": 6251.67,
+        "heavy": 6434.79
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 6318.08,
+          "hi": 6329.32
+        },
+        "swallow": {
+          "lo": 6884.05,
+          "hi": 6900.25
+        },
+        "patrol": {
+          "lo": 6246.08,
+          "hi": 6257.27
+        },
+        "heavy": {
+          "lo": 6429.56,
+          "hi": 6440.02
+        }
+      },
+      "rank": [
+        "swallow",
+        "heavy",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 568.45,
+      "tailSwallowP10": 6788
+    },
+    {
+      "seed": 104729,
+      "role": "bran",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 787,
+        "swallow": 859.73,
+        "patrol": 698.43,
+        "heavy": 823.9
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 784.56,
+          "hi": 789.44
+        },
+        "swallow": {
+          "lo": 856.34,
+          "hi": 863.12
+        },
+        "patrol": {
+          "lo": 696.32,
+          "hi": 700.54
+        },
+        "heavy": {
+          "lo": 822.13,
+          "hi": 825.66
+        }
+      },
+      "rank": [
+        "swallow",
+        "heavy",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 72.73,
+      "tailSwallowP10": 822
+    },
+    {
+      "seed": 104729,
+      "role": "bran",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 5847.57,
+        "swallow": 6327.65,
+        "patrol": 5712.52,
+        "heavy": 7272.92
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 5841.9,
+          "hi": 5853.25
+        },
+        "swallow": {
+          "lo": 6319.43,
+          "hi": 6335.87
+        },
+        "patrol": {
+          "lo": 5706.87,
+          "hi": 5718.16
+        },
+        "heavy": {
+          "lo": 7267.25,
+          "hi": 7278.59
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 480.07,
+      "tailSwallowP10": 6223
+    },
+    {
+      "seed": 104729,
+      "role": "smith",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 815.16,
+        "swallow": 893.18,
+        "patrol": 790.1,
+        "heavy": 938.38
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 812.7,
+          "hi": 817.62
+        },
+        "swallow": {
+          "lo": 889.77,
+          "hi": 896.6
+        },
+        "patrol": {
+          "lo": 787.74,
+          "hi": 792.45
+        },
+        "heavy": {
+          "lo": 936.37,
+          "hi": 940.39
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 78.02,
+      "tailSwallowP10": 854
+    },
+    {
+      "seed": 104729,
+      "role": "smith",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 6006.4,
+        "swallow": 6524.08,
+        "patrol": 5956.74,
+        "heavy": 7792.54
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 6000.73,
+          "hi": 6012.07
+        },
+        "swallow": {
+          "lo": 6515.95,
+          "hi": 6532.21
+        },
+        "patrol": {
+          "lo": 5951.09,
+          "hi": 5962.4
+        },
+        "heavy": {
+          "lo": 7786.86,
+          "hi": 7798.22
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 517.68,
+      "tailSwallowP10": 6424
+    },
+    {
+      "seed": 130363,
+      "role": "lea",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 906.96,
+        "swallow": 997.91,
+        "patrol": 878.15,
+        "heavy": 699.69
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 904.53,
+          "hi": 909.38
+        },
+        "swallow": {
+          "lo": 994.32,
+          "hi": 1001.5
+        },
+        "patrol": {
+          "lo": 875.81,
+          "hi": 880.49
+        },
+        "heavy": {
+          "lo": 697.91,
+          "hi": 701.46
+        }
+      },
+      "rank": [
+        "swallow",
+        "mithril_light",
+        "patrol",
+        "heavy"
+      ],
+      "swallowMinusLight": 90.95,
+      "tailSwallowP10": 953
+    },
+    {
+      "seed": 130363,
+      "role": "lea",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 6322.81,
+        "swallow": 6891.45,
+        "patrol": 6250.78,
+        "heavy": 6442.3
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 6317.44,
+          "hi": 6328.19
+        },
+        "swallow": {
+          "lo": 6883.42,
+          "hi": 6899.49
+        },
+        "patrol": {
+          "lo": 6245.44,
+          "hi": 6256.13
+        },
+        "heavy": {
+          "lo": 6437.1,
+          "hi": 6447.49
+        }
+      },
+      "rank": [
+        "swallow",
+        "heavy",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 568.64,
+      "tailSwallowP10": 6793
+    },
+    {
+      "seed": 130363,
+      "role": "bran",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 788.2,
+        "swallow": 862.12,
+        "patrol": 701.53,
+        "heavy": 825.56
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 785.74,
+          "hi": 790.66
+        },
+        "swallow": {
+          "lo": 858.55,
+          "hi": 865.68
+        },
+        "patrol": {
+          "lo": 699.2,
+          "hi": 703.86
+        },
+        "heavy": {
+          "lo": 823.57,
+          "hi": 827.55
+        }
+      },
+      "rank": [
+        "swallow",
+        "heavy",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 73.92,
+      "tailSwallowP10": 822
+    },
+    {
+      "seed": 130363,
+      "role": "bran",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 5849.94,
+        "swallow": 6329.39,
+        "patrol": 5714.71,
+        "heavy": 7281.31
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 5844.34,
+          "hi": 5855.54
+        },
+        "swallow": {
+          "lo": 6321.11,
+          "hi": 6337.66
+        },
+        "patrol": {
+          "lo": 5709.22,
+          "hi": 5720.21
+        },
+        "heavy": {
+          "lo": 7275.56,
+          "hi": 7287.07
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 479.45,
+      "tailSwallowP10": 6227
+    },
+    {
+      "seed": 130363,
+      "role": "smith",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 815.85,
+        "swallow": 895.33,
+        "patrol": 790.75,
+        "heavy": 938.64
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 813.41,
+          "hi": 818.28
+        },
+        "swallow": {
+          "lo": 891.73,
+          "hi": 898.92
+        },
+        "patrol": {
+          "lo": 788.42,
+          "hi": 793.09
+        },
+        "heavy": {
+          "lo": 936.63,
+          "hi": 940.66
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 79.48,
+      "tailSwallowP10": 854
+    },
+    {
+      "seed": 130363,
+      "role": "smith",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 6007.6,
+        "swallow": 6525.4,
+        "patrol": 5957.81,
+        "heavy": 7799.77
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 6002.16,
+          "hi": 6013.03
+        },
+        "swallow": {
+          "lo": 6517.24,
+          "hi": 6533.55
+        },
+        "patrol": {
+          "lo": 5952.4,
+          "hi": 5963.22
+        },
+        "heavy": {
+          "lo": 7794.11,
+          "hi": 7805.42
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 517.8,
+      "tailSwallowP10": 6424
+    },
+    {
+      "seed": 155921,
+      "role": "lea",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 906.43,
+        "swallow": 997.48,
+        "patrol": 877.64,
+        "heavy": 699.77
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 904.05,
+          "hi": 908.81
+        },
+        "swallow": {
+          "lo": 994.07,
+          "hi": 1000.89
+        },
+        "patrol": {
+          "lo": 875.34,
+          "hi": 879.95
+        },
+        "heavy": {
+          "lo": 697.96,
+          "hi": 701.58
+        }
+      },
+      "rank": [
+        "swallow",
+        "mithril_light",
+        "patrol",
+        "heavy"
+      ],
+      "swallowMinusLight": 91.05,
+      "tailSwallowP10": 953
+    },
+    {
+      "seed": 155921,
+      "role": "lea",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 6328.33,
+        "swallow": 6895.49,
+        "patrol": 6255.45,
+        "heavy": 6437.28
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 6322.6,
+          "hi": 6334.07
+        },
+        "swallow": {
+          "lo": 6887.31,
+          "hi": 6903.67
+        },
+        "patrol": {
+          "lo": 6249.81,
+          "hi": 6261.1
+        },
+        "heavy": {
+          "lo": 6431.84,
+          "hi": 6442.73
+        }
+      },
+      "rank": [
+        "swallow",
+        "heavy",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 567.16,
+      "tailSwallowP10": 6788
+    },
+    {
+      "seed": 155921,
+      "role": "bran",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 786.92,
+        "swallow": 860.55,
+        "patrol": 699.44,
+        "heavy": 825.28
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 784.56,
+          "hi": 789.28
+        },
+        "swallow": {
+          "lo": 857.22,
+          "hi": 863.88
+        },
+        "patrol": {
+          "lo": 697.25,
+          "hi": 701.62
+        },
+        "heavy": {
+          "lo": 823.16,
+          "hi": 827.41
+        }
+      },
+      "rank": [
+        "swallow",
+        "heavy",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 73.63,
+      "tailSwallowP10": 822
+    },
+    {
+      "seed": 155921,
+      "role": "bran",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 5855.12,
+        "swallow": 6334.37,
+        "patrol": 5718.79,
+        "heavy": 7275.65
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 5849.19,
+          "hi": 5861.05
+        },
+        "swallow": {
+          "lo": 6326.11,
+          "hi": 6342.63
+        },
+        "patrol": {
+          "lo": 5713,
+          "hi": 5724.58
+        },
+        "heavy": {
+          "lo": 7269.85,
+          "hi": 7281.45
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 479.25,
+      "tailSwallowP10": 6227
+    },
+    {
+      "seed": 155921,
+      "role": "smith",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 815.25,
+        "swallow": 894.67,
+        "patrol": 790.16,
+        "heavy": 938.91
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 812.9,
+          "hi": 817.59
+        },
+        "swallow": {
+          "lo": 891.35,
+          "hi": 897.99
+        },
+        "patrol": {
+          "lo": 787.91,
+          "hi": 792.41
+        },
+        "heavy": {
+          "lo": 936.77,
+          "hi": 941.05
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 79.42,
+      "tailSwallowP10": 854
+    },
+    {
+      "seed": 155921,
+      "role": "smith",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 6013.05,
+        "swallow": 6529.69,
+        "patrol": 5962.47,
+        "heavy": 7796.49
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 6007.2,
+          "hi": 6018.89
+        },
+        "swallow": {
+          "lo": 6521.53,
+          "hi": 6537.84
+        },
+        "patrol": {
+          "lo": 5956.71,
+          "hi": 5968.22
+        },
+        "heavy": {
+          "lo": 7790.64,
+          "hi": 7802.34
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 516.64,
+      "tailSwallowP10": 6421
+    },
+    {
+      "seed": 196613,
+      "role": "lea",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 908.44,
+        "swallow": 999.32,
+        "patrol": 879.59,
+        "heavy": 699.86
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 905.87,
+          "hi": 911.01
+        },
+        "swallow": {
+          "lo": 995.86,
+          "hi": 1002.78
+        },
+        "patrol": {
+          "lo": 877.1,
+          "hi": 882.07
+        },
+        "heavy": {
+          "lo": 698.09,
+          "hi": 701.63
+        }
+      },
+      "rank": [
+        "swallow",
+        "mithril_light",
+        "patrol",
+        "heavy"
+      ],
+      "swallowMinusLight": 90.88,
+      "tailSwallowP10": 953
+    },
+    {
+      "seed": 196613,
+      "role": "lea",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 6326.33,
+        "swallow": 6890.61,
+        "patrol": 6254.08,
+        "heavy": 6437.76
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 6320.74,
+          "hi": 6331.92
+        },
+        "swallow": {
+          "lo": 6882.44,
+          "hi": 6898.78
+        },
+        "patrol": {
+          "lo": 6248.49,
+          "hi": 6259.67
+        },
+        "heavy": {
+          "lo": 6432.29,
+          "hi": 6443.23
+        }
+      },
+      "rank": [
+        "swallow",
+        "heavy",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 564.28,
+      "tailSwallowP10": 6774
+    },
+    {
+      "seed": 196613,
+      "role": "bran",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 788.92,
+        "swallow": 861.77,
+        "patrol": 701.22,
+        "heavy": 825.47
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 786.52,
+          "hi": 791.32
+        },
+        "swallow": {
+          "lo": 858.54,
+          "hi": 865.01
+        },
+        "patrol": {
+          "lo": 698.99,
+          "hi": 703.45
+        },
+        "heavy": {
+          "lo": 823.5,
+          "hi": 827.44
+        }
+      },
+      "rank": [
+        "swallow",
+        "heavy",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 72.86,
+      "tailSwallowP10": 822
+    },
+    {
+      "seed": 196613,
+      "role": "bran",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 5852.53,
+        "swallow": 6328.95,
+        "patrol": 5717.03,
+        "heavy": 7275.5
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 5846.61,
+          "hi": 5858.46
+        },
+        "swallow": {
+          "lo": 6320.58,
+          "hi": 6337.32
+        },
+        "patrol": {
+          "lo": 5711.07,
+          "hi": 5723
+        },
+        "heavy": {
+          "lo": 7269.57,
+          "hi": 7281.44
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 476.41,
+      "tailSwallowP10": 6223
+    },
+    {
+      "seed": 196613,
+      "role": "smith",
+      "scene": "short12",
+      "n": 400,
+      "means": {
+        "mithril_light": 816.77,
+        "swallow": 895.74,
+        "patrol": 791.63,
+        "heavy": 938.38
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 814.28,
+          "hi": 819.27
+        },
+        "swallow": {
+          "lo": 892.42,
+          "hi": 899.06
+        },
+        "patrol": {
+          "lo": 789.24,
+          "hi": 794.02
+        },
+        "heavy": {
+          "lo": 936.37,
+          "hi": 940.39
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 78.97,
+      "tailSwallowP10": 854
+    },
+    {
+      "seed": 196613,
+      "role": "smith",
+      "scene": "escort120",
+      "n": 400,
+      "means": {
+        "mithril_light": 6010.63,
+        "swallow": 6524.73,
+        "patrol": 5960.65,
+        "heavy": 7795.9
+      },
+      "ci": {
+        "mithril_light": {
+          "lo": 6004.79,
+          "hi": 6016.47
+        },
+        "swallow": {
+          "lo": 6516.4,
+          "hi": 6533.05
+        },
+        "patrol": {
+          "lo": 5954.79,
+          "hi": 5966.5
+        },
+        "heavy": {
+          "lo": 7789.98,
+          "hi": 7801.83
+        }
+      },
+      "rank": [
+        "heavy",
+        "swallow",
+        "mithril_light",
+        "patrol"
+      ],
+      "swallowMinusLight": 514.1,
+      "tailSwallowP10": 6406
+    }
+  ],
+  "converge": [
+    {
+      "n": 40,
+      "mean": 992.225,
+      "lo": 982.5913822076424,
+      "hi": 1001.8586177923577,
+      "width": 19.26723558471531
+    },
+    {
+      "n": 120,
+      "mean": 998.1,
+      "lo": 991.3711997165244,
+      "hi": 1004.8288002834756,
+      "width": 13.457600566951214
+    },
+    {
+      "n": 400,
+      "mean": 995.37,
+      "lo": 991.9540489822322,
+      "hi": 998.7859510177678,
+      "width": 6.831902035535677
+    }
+  ],
+  "rankFlips": [
+    {
+      "scene": "lea:short12",
+      "uniqueWinners": [
+        "swallow"
+      ],
+      "flipped": false
+    },
+    {
+      "scene": "lea:escort120",
+      "uniqueWinners": [
+        "swallow"
+      ],
+      "flipped": false
+    },
+    {
+      "scene": "bran:short12",
+      "uniqueWinners": [
+        "swallow"
+      ],
+      "flipped": false
+    },
+    {
+      "scene": "bran:escort120",
+      "uniqueWinners": [
+        "heavy"
+      ],
+      "flipped": false
+    },
+    {
+      "scene": "smith:short12",
+      "uniqueWinners": [
+        "heavy"
+      ],
+      "flipped": false
+    },
+    {
+      "scene": "smith:escort120",
+      "uniqueWinners": [
+        "heavy"
+      ],
+      "flipped": false
+    }
+  ],
+  "craftGap": [
+    {
+      "role": "lea",
+      "skilledLight": 1110,
+      "masterSwallow": 1344,
+      "note": "精工燕返同时打开留脊内折，熟练轻剑没有，差额含手法与材料两部分。"
+    },
+    {
+      "role": "bran",
+      "skilledLight": 914,
+      "masterSwallow": 1086,
+      "note": "精工燕返同时打开留脊内折，熟练轻剑没有，差额含手法与材料两部分。"
+    },
+    {
+      "role": "smith",
+      "skilledLight": 1091,
+      "masterSwallow": 1274,
+      "note": "精工燕返同时打开留脊内折，熟练轻剑没有，差额含手法与材料两部分。"
+    }
+  ],
+  "fairNote": "comparisons 使用同一参考工艺；燕返额外打开留脊与内折，因为这是该剑型的发现条件。",
+  "masterSwallow": {
+    "crit": 0.2342,
+    "mult": 1.77,
+    "sharp": 30
+  },
+  "skilledLight": {
+    "crit": 0.1956,
+    "sharp": 26
+  },
+  "elapsedMs": 482
+}

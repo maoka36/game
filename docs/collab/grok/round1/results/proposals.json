@@ -1,0 +1,56 @@
+{
+  "baseline": {
+    "id": "keep",
+    "change": "不改当前战斗系数",
+    "why": "同重燕返相对秘银轻剑有锋利度优势，但成本 224 对 148，韧性 19 对 20。短战领先、护送维修更贵，尚未出现全场景唯一最优。",
+    "rollback": "无需回退"
+  },
+  "minimal": {
+    "id": "repair_visibility",
+    "changes": [
+      {
+        "param": "technique.repairCost 展示",
+        "from": "仅成品页/试刀",
+        "to": "交货前同时显示长途预估修费",
+        "unit": "金",
+        "affect": "追求薄刃高暴击的玩家",
+        "ordersHurt": "无直接拒收变化",
+        "rollback": "只改展示"
+      },
+      {
+        "param": "featherSteel 表列小数",
+        "from": "3.67/2.33/24.67",
+        "to": "按原料均值精确分数入炉",
+        "unit": "份",
+        "affect": "羽钢配方",
+        "ordersHurt": "白羽当量仍按十二分之一，不受影响",
+        "rollback": "恢复表列四舍五入"
+      }
+    ]
+  },
+  "styleSplit": {
+    "id": "escort_maintenance",
+    "changes": [
+      {
+        "param": "thinEdgeDurabilityDrainMult",
+        "from": 1.25,
+        "to": 1.4,
+        "unit": "倍率",
+        "affect": "刃角≤18 的高暴击剑",
+        "ordersHurt": "不改变订单硬条件，但护送净收益下降",
+        "rollback": "恢复 1.25"
+      },
+      {
+        "param": "燕返发现与 S 级评价",
+        "from": "发现即命名燕返·品级",
+        "to": "发现只解锁剑型，S 级另看贴合/开刃/淬火",
+        "unit": "规则",
+        "affect": "首次发现者",
+        "ordersHurt": "无",
+        "rollback": "恢复发现时按 technique.grade 命名"
+      }
+    ]
+  },
+  "holdoutSeed": 196613,
+  "note": "若主创认为基线已够好，允许采用 keep。所有候选只在实验室复算。"
+}
