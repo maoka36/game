@@ -248,6 +248,13 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
           </div>
         `}
 
+        <!-- F14: Retroactive copper grant for legacy saves that already fixed windmill -->
+        ${vv.windmillFixed && !cur.social.retroGrantsClaimed.includes('village_copper') ? `
+          <button type="button" class="btn btn-teal btn-sm" style="width:100%;margin-bottom:8px" id="mira-retro-copper">
+            🎁 补领老档铜套试料（铜 ×4 · 记入手记铜纹剑，仅限一次）
+          </button>
+        ` : ''}
+
         <div class="row">
           <button type="button" class="btn btn-wood grow" id="mira-ok">离开磨坊</button>
         </div>
@@ -268,10 +275,40 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
           st.village.windmillFixed = true;
           st.village.steelClaimed = true;
           st.village.miraLedgerId = cash.id;
+          // F14 & F15 & F25: Village awards Copper ×4 (copper sleeve), directly teaches copper_etched_sword, hints copper_steel_sword, records Mira memory!
+          st.materials.copper = (st.materials.copper || 0) + 4;
+          st.social.retroGrantsClaimed.push('village_copper');
+          st.materialSources.push(
+            { matId: 'steel', qty: 6, source: 'reward', detail: '风车溪村修好水槽首批精钢试料' },
+            { matId: 'copper', qty: 4, source: 'reward', detail: '风车溪村米拉授铜套与防磨试料' }
+          );
+          if (!st.notebook.known.includes('copper_etched_sword')) st.notebook.known.push('copper_etched_sword');
+          if (!st.notebook.experimenting.includes('copper_steel_sword')) st.notebook.experimenting.push('copper_steel_sword');
+          if (!st.notebook.memories.some((m) => m.id === 'mem-mira-windmill')) {
+            st.notebook.memories.push({ id: 'mem-mira-windmill', who: '米拉', text: '风车水槽修好后叶片重新转动，赠予 4 份铜套试料并讲起铁芯铜套的复合做法。' });
+          }
+          if (!st.notebook.contributions.some((c) => c.id === 'contrib-village-01')) {
+            st.notebook.contributions.push({ id: 'contrib-village-01', org: '风车溪村', text: '修复磨坊水槽并恢复风车运转' });
+          }
         });
         sfx.bell();
-        onToast?.('风车叶片重新转动！获得 +65 金与首批精钢 ×6！');
+        onToast?.('风车叶片重新转动！获得 +65 金、精钢 ×6 与铜套试料（铜 ×4），手记学会铜纹剑！');
       }
+      render();
+    });
+
+    // F14: Retroactive one-time copper grant for legacy saves!
+    layerEl.querySelector('#mira-retro-copper')?.addEventListener('click', () => {
+      if (getWorldState().social.retroGrantsClaimed.includes('village_copper')) return;
+      mutateWorld((st) => {
+        st.materials.copper = (st.materials.copper || 0) + 4;
+        st.social.retroGrantsClaimed.push('village_copper');
+        st.materialSources.push({ matId: 'copper', qty: 4, source: 'retro_reward', detail: '老档风车任务补领铜套试料（仅一次）' });
+        if (!st.notebook.known.includes('copper_etched_sword')) st.notebook.known.push('copper_etched_sword');
+        if (!st.notebook.experimenting.includes('copper_steel_sword')) st.notebook.experimenting.push('copper_steel_sword');
+      });
+      sfx.coin();
+      onToast?.('老档补领成功！获得铜 ×4，手记学会铜纹剑并记下铜钢复合研究提示');
       render();
     });
 
@@ -337,14 +374,56 @@ export function mountMineNodeOverlay(layerEl, engine, nodeId, { onToast, onClose
           <button type="button" class="sheet-close" id="mn-close">✕</button>
         </div>
         <p style="font-size:12.5px;line-height:1.6;margin:0 0 10px">${mined ? '这处矿脉已经开采完毕，背着矿石推摇杆回铺打剑吧！' : desc}</p>
+        ${!s.forge.clues.includes('mine_ridge_clue') ? `
+          <div style="padding:6px 8px;border-radius:6px;background:rgba(22,106,98,0.1);border:1px dashed #166a62;font-size:11.5px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <span>⛏️ 井下测绘员蒂娅在岩壁旁留了一句「受力处留脊」工艺提示…</span>
+            <button type="button" class="btn btn-teal btn-sm" id="mn-tia-clue" style="min-height:26px;font-size:11px;padding:2px 8px">记入手记</button>
+          </div>
+        ` : ''}
+        ${isRisk && mined && !s.social.retroGrantsClaimed.includes('mine_mithril_retro') && (s.materials.mithril || 0) < 4 ? `
+          <button type="button" class="btn btn-teal btn-sm" style="width:100%;margin-bottom:8px" id="mn-retro-mithril">
+            🎁 补领老档深层秘银补样（秘银 ×3 · 仅限一次）
+          </button>
+        ` : ''}
         <div class="row">
-          ${mined ? '' : `<button type="button" class="btn ${isRisk ? 'btn-crimson' : 'btn-gold'} grow" id="mn-mine">${isRisk ? '⚠️ 冒险开采（精钢×4 + 秘银×1）' : (isSurface ? '⛏️ 开采露头（精钢×3 + 轻铁×3）' : '⛏️ 稳妥采矿（精钢×3）')}</button>`}
+          ${mined ? '' : `<button type="button" class="btn ${isRisk ? 'btn-crimson' : 'btn-gold'} grow" id="mn-mine">${isRisk ? '⚠️ 冒险开采（精钢×4 + 秘银×4）' : (isSurface ? '⛏️ 开采露头（精钢×3 + 轻铁×3）' : '⛏️ 稳妥采矿（精钢×3）')}</button>`}
           <button type="button" class="btn btn-wood ${mined ? 'grow' : 'btn-sm'}" id="mn-ok">收镐离开</button>
         </div>
       </section>
     `;
     layerEl.querySelector('#mn-close')?.addEventListener('click', close);
     layerEl.querySelector('#mn-ok')?.addEventListener('click', close);
+    // F19: Skippable Mine Camp / Tia ridge clue (also retroactively credits if player already discovered Swallow Return!)
+    layerEl.querySelector('#mn-tia-clue')?.addEventListener('click', () => {
+      sfx.select();
+      mutateWorld((st) => {
+        if (!st.forge.clues.includes('mine_ridge_clue')) st.forge.clues.push('mine_ridge_clue');
+        if (!st.notebook.rumors.includes('swallow_return_clue')) st.notebook.rumors.push('swallow_return_clue');
+        const alreadySwallow = st.forge.discoveredPatterns.some((p) => p.patternId === 'swallow_return');
+        if (!st.notebook.memories.some((m) => m.id === 'mem-tia-ridge')) {
+          st.notebook.memories.push({
+            id: 'mem-tia-ridge',
+            who: '蒂娅',
+            text: alreadySwallow
+              ? '惊叹你竟已自行悟出「燕返」的留脊原理，顺手帮你在手记补记了受力参数。'
+              : '指点轻剑想保住寿命，须在受力处留脊，并用秘银或羽钢减轻前段重量。',
+          });
+        }
+      });
+      onToast?.('手记记下蒂娅线索：「受力处留脊」配合轻坯可兼顾锋利与寿命！');
+      render();
+    });
+    layerEl.querySelector('#mn-retro-mithril')?.addEventListener('click', () => {
+      if (getWorldState().social.retroGrantsClaimed.includes('mine_mithril_retro')) return;
+      mutateWorld((st) => {
+        st.materials.mithril = (st.materials.mithril || 0) + 3;
+        st.social.retroGrantsClaimed.push('mine_mithril_retro');
+        st.materialSources.push({ matId: 'mithril', qty: 3, source: 'retro_mine', detail: '老档青石矿洞右巷补领秘银样（仅一次）' });
+      });
+      sfx.coin();
+      onToast?.('老档补领秘银 ×3 成功！');
+      render();
+    });
     layerEl.querySelector('#mn-mine')?.addEventListener('click', () => {
       if (getWorldState().mine.nodesMined.includes(nodeId)) return;
       sfx.hammer(0.8);
@@ -360,22 +439,36 @@ export function mountMineNodeOverlay(layerEl, engine, nodeId, { onToast, onClose
         mutateWorld((st) => {
           st.mine.nodesMined.push('right');
           st.mine.riskOreClaimed = true;
-          st.materials.mithril = (st.materials.mithril || 0) + 1;
+          st.materials.mithril = (st.materials.mithril || 0) + 4;
+          st.social.retroGrantsClaimed.push('mine_mithril_retro');
+          st.materialSources.push(
+            { matId: 'steel', qty: r1.added, source: 'mining', detail: '青石矿洞右巷深层开采' },
+            { matId: 'mithril', qty: 4, source: 'mining', detail: '青石矿洞右巷深层秘银脉' }
+          );
           // Put mithril into bag slot if free (W31)
           const emptyIdx = st.bag.slots.findIndex((x) => !x);
           if (emptyIdx >= 0) {
-            st.bag.slots[emptyIdx] = { uid: 'mat-mithril-deep', type: 'mat', matId: 'mithril', name: '深层秘银', count: 1, maxStack: 5 };
+            st.bag.slots[emptyIdx] = { uid: 'mat-mithril-deep', type: 'mat', matId: 'mithril', name: '深层秘银', count: 4, maxStack: 5 };
           }
         });
-        onToast?.(`顶板落石 -${dmg} HP！成功采得精钢 ×${r1.added}（留地${r1.overflow}）与深层秘银 ×1！`);
+        onToast?.(`顶板落石 -${dmg} HP！成功采得精钢 ×${r1.added}（留地${r1.overflow}）与深层秘银 ×4！`);
       } else if (isSurface) {
         const r1 = addMaterialWithOverflow('steel', '精钢', 3, { area, x: pos.x + 14, y: pos.y + 12 });
         const r2 = addMaterialWithOverflow('iron', '轻铁', 3, { area, x: pos.x - 14, y: pos.y + 12 });
-        mutateWorld((st) => { st.mine.nodesMined.push('surface'); });
+        mutateWorld((st) => {
+          st.mine.nodesMined.push('surface');
+          st.materialSources.push(
+            { matId: 'steel', qty: r1.added, source: 'mining', detail: '萤火矿营露头钢矿' },
+            { matId: 'iron', qty: r2.added, source: 'mining', detail: '萤火矿营露头轻铁' }
+          );
+        });
         onToast?.(`露头采矿成功！精钢 +${r1.added}、轻铁 +${r2.added}${r1.overflow + r2.overflow > 0 ? '（余量留地）' : ''}`);
       } else {
         const r1 = addMaterialWithOverflow('steel', '精钢', 3, { area, x: pos.x + 16, y: pos.y + 14 });
-        mutateWorld((st) => { st.mine.nodesMined.push('left'); });
+        mutateWorld((st) => {
+          st.mine.nodesMined.push('left');
+          st.materialSources.push({ matId: 'steel', qty: r1.added, source: 'mining', detail: '青石矿洞左巷稳定精钢脉' });
+        });
         onToast?.(`左巷采矿成功！入袋精钢 ×${r1.added}${r1.overflow ? `（满包留地 ${r1.overflow}）` : ''}`);
       }
       render();
@@ -474,6 +567,20 @@ export function mountRiverpostOverlay(layerEl, engine, { onToast, onClose }) {
           </div>
 
           <div style="padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08);font-size:12px;margin-bottom:8px">
+            <b>✨ 商驿金银特货（F14 · 实付记账并记录原料来源）</b><br>
+            库存：银 <b>${s.materials.silver || 0}</b> · 黄金 <b>${s.materials.gold || 0}</b>
+            <div class="row" style="gap:5px;margin-top:5px">
+              <button type="button" class="btn btn-wood btn-sm grow" id="rp-buy-silver" ${s.gold >= 26 ? '' : 'disabled'}>买银 ×2 (-26金)</button>
+              <button type="button" class="btn btn-gold btn-sm grow" id="rp-buy-gold" ${s.gold >= 45 ? '' : 'disabled'}>买黄金 ×2 (-45金)</button>
+            </div>
+            ${!s.social.retroGrantsClaimed.includes('river_silver_gold_sample') ? `
+              <button type="button" class="btn btn-teal btn-sm" style="width:100%;margin-top:5px" id="rp-claim-sample">
+                🎁 领取通车商驿金银试样（银×2 + 黄金×2 · 仅限一次）
+              </button>
+            ` : ''}
+          </div>
+
+          <div style="padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08);font-size:12px;margin-bottom:8px">
             <b>🐴 河湾驿站马车（须亲自到站乘坐 · 走路仍自由）</b><br>
             <button type="button" class="btn btn-teal btn-sm" style="width:100%;margin-top:5px" id="rp-ride-carriage">
               乘坐驿站马车前往晨曦王都广场（免费班车）
@@ -505,6 +612,7 @@ export function mountRiverpostOverlay(layerEl, engine, { onToast, onClose }) {
         addMaterialWithOverflow('steel', '精钢', 4, { area: 'overworld', x: pos.x + 16, y: pos.y + 12 });
         mutateWorld((st) => {
           st.caravan.tripCount += 1;
+          st.materialSources.push({ matId: 'steel', qty: 4, source: 'purchase', detail: `河湾商驿采购批次 ${batchId} (-${batchCost}金)` });
           st.caravan.orders.push({
             batchId,
             qtySteel: 4,
@@ -519,6 +627,55 @@ export function mountRiverpostOverlay(layerEl, engine, { onToast, onClose }) {
         sfx.coin();
         onToast?.(`商队采购成功！实付 -${batchCost} 金，带回精钢 ×4，路网商队增至第 ${getWorldState().caravan.tripCount} 趟！`);
       }
+      render();
+    });
+
+    layerEl.querySelector('#rp-buy-silver')?.addEventListener('click', () => {
+      if (getWorldState().gold < 26) return;
+      const bid = `SILVER-${Date.now().toString(36)}`;
+      const c = recordCash(-26, 'inn_material_buy', `河湾商驿购入银 ×2（${bid}）`, bid);
+      if (c) {
+        mutateWorld((st) => {
+          st.materials.silver = (st.materials.silver || 0) + 2;
+          st.materialSources.push({ matId: 'silver', qty: 2, source: 'purchase', detail: `河湾商驿实付采购 (-26金)` });
+        });
+        sfx.coin();
+        onToast?.('已购入银 ×2（实付 -26 金）');
+      }
+      render();
+    });
+
+    layerEl.querySelector('#rp-buy-gold')?.addEventListener('click', () => {
+      if (getWorldState().gold < 45) return;
+      const bid = `GOLD-${Date.now().toString(36)}`;
+      const c = recordCash(-45, 'inn_material_buy', `河湾商驿购入黄金 ×2（${bid}）`, bid);
+      if (c) {
+        mutateWorld((st) => {
+          st.materials.gold = (st.materials.gold || 0) + 2;
+          st.materialSources.push({ matId: 'gold', qty: 2, source: 'purchase', detail: `河湾商驿实付采购 (-45金)` });
+        });
+        sfx.coin();
+        onToast?.('已购入黄金 ×2（实付 -45 金）');
+      }
+      render();
+    });
+
+    layerEl.querySelector('#rp-claim-sample')?.addEventListener('click', () => {
+      if (getWorldState().social.retroGrantsClaimed.includes('river_silver_gold_sample')) return;
+      mutateWorld((st) => {
+        st.materials.silver = (st.materials.silver || 0) + 2;
+        st.materials.gold = (st.materials.gold || 0) + 2;
+        st.social.retroGrantsClaimed.push('river_silver_gold_sample');
+        st.materialSources.push(
+          { matId: 'silver', qty: 2, source: 'reward', detail: '河湾商驿通车首赠银锭试样' },
+          { matId: 'gold', qty: 2, source: 'reward', detail: '河湾商驿通车首赠金锭试样' }
+        );
+        if (!st.notebook.memories.some((m) => m.id === 'mem-roland-sample')) {
+          st.notebook.memories.push({ id: 'mem-roland-sample', who: '罗兰', text: '西桥通车后送来金银试样，记下商驿恢复供货的日期。' });
+        }
+      });
+      sfx.bell();
+      onToast?.('已领取罗兰赠予的金银试样（银 ×2、黄金 ×2，仅一次）！');
       render();
     });
 
