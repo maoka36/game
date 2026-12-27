@@ -1,6 +1,7 @@
 // 精细像素铁匠铺。替换 WorldRenderer.renderInterior('shop') 和铺内走动；互动、订单、存档仍是游戏原来的。
 //   installPixelShop({ WorldRenderer, WorldEngine, INTERIORS, mutateWorld }, { shop, people, meta })
 // 画面先画在低分辨率画布上，再按整数倍放大，所以每个像素都一样大。
+import { createGait, walkTracks } from './motion.js';
 import { inkText } from './pixel-text.js';
 import { BEAM, FIRE, INTERACT, LIGHTS, POINTS, PROPS, ROOM, SPOT, baseAt, slide, walkable } from './shop-scene.js';
 const X = Math.round, Y = Math.round;
@@ -11,23 +12,25 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
   Object.assign(room, { width: ROOM.width, height: ROOM.height, entrySpawn: ROOM.entrySpawn, obstacles: [] }); Object.assign(room.exitPoint, { x: SPOT.door[0], y: SPOT.door[1] + 8, radius: 24 });
   for (const it of room.interactables) if (INTERACT[it.id]) [it.x, it.y, it.radius] = INTERACT[it.id];
   mutateWorld((s) => { if (s.location.area === 'shop' && !walkable(s.location.x, s.location.y)) { s.location.x = ROOM.entrySpawn.x; s.location.y = ROOM.entrySpawn.y; } }, false);
+  const gait = createGait(), frameAt = walkTracks(P);
   const stepOld = Engine.prototype.stepInterior;
   Engine.prototype.stepInterior = function (dt, v, s, area) {
     if (area !== 'shop') return stepOld.call(this, dt, v, s, area);
-    const n = Math.hypot(v.x, v.y); if (n < 0.04) return; [ix, iy] = [v.x / n, v.y / n]; const k = (150 * Math.min(1, n) * dt) / n;
-    [s.location.x, s.location.y] = slide(s.location.x, s.location.y, v.x * k, v.y * k * 0.86); if (Math.abs(v.x / n) > 0.08) s.location.facing = v.x >= 0 ? 1 : -1;
+    const n = Math.hypot(v.x, v.y); if (n < 0.04) { gait.stop(); return; }
+    const { x, y } = s.location;
+    const k = (150 * Math.min(1, n) * dt) / n;
+    [s.location.x, s.location.y] = slide(s.location.x, s.location.y, v.x * k, v.y * k * 0.86);
+    gait.move(s.location.x - x, (s.location.y - y) / 0.86);
+    if (Math.abs(v.x / n) > 0.08) s.location.facing = v.x >= 0 ? 1 : -1;
     const ep = room.exitPoint; if (this.doorCooldown <= 0 && v.y > 0.3 && Math.hypot(s.location.x - ep.x, s.location.y - ep.y) < ep.radius) { this.doorCooldown = 0.6; this.enterArea(ep.targetArea, ep.targetX, ep.targetY); }
   };
   // 家具前景：从背景里按轮廓抠出来，盖在后面的角色身上
   let props = null; const cutProps = () => PROPS.map(({ base, poly }) => { const all = poly.flat(), x = Math.min(...all.map((p) => p[0])), y = Math.min(...all.map((p) => p[1])), c = document.createElement('canvas'); c.width = Math.max(...all.map((p) => p[0])) - x + 1; c.height = Math.max(...all.map((p) => p[1])) - y + 1; const q = c.getContext('2d'); q.translate(-x, -y); q.beginPath(); for (const L of poly) { L.forEach((p, i) => (i ? q.lineTo(...p) : q.moveTo(...p))); q.closePath(); } q.clip(); q.drawImage(bg, 0, 0); return { base, x, y, c }; });
   const buf = document.createElement('canvas'), g = buf.getContext('2d');
   const fire = makeFire(FIRE), motes = Array.from({ length: 26 }, (_, i) => ({ u: (i * 0.618) % 1, v: (i * 0.377) % 1, s: 0.3 + ((i * 0.73) % 1) }));
-  const sparks = []; let hitWas = 0, bran = null, cam = null, last = 0, step = 0, dir = 'down', face = 1, ix = 0, iy = 0;
-  const old = Renderer.prototype.renderInterior, oldResize = Renderer.prototype.resize;
-
-  Renderer.prototype.resize = function () {
-    oldResize.call(this); this.dpr = window.devicePixelRatio || 1; this.cv.width = Math.round(this.viewW * this.dpr); this.cv.height = Math.round(this.viewH * this.dpr);
-  };
+  const sparks = []; let hitWas = 0, bran = null, cam = null, last = 0;
+  const old = Renderer.prototype.renderInterior;
+  // 沿用引擎的 DPR 上限，避免在高密度屏上重复分配全屏画布。
 
   // 一帧角色：脚底对齐 (x,y)，flip 为左右翻转
   const blit = (name, x, y, flip) => {
@@ -52,13 +55,13 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
     if (buf.width !== vw || buf.height !== vh) { buf.width = vw; buf.height = vh; }
     g.imageSmoothingEnabled = false;
 
-    const lx = s.location.x, ly = s.location.y, mx = ix, my = iy;
-    if (moving && Math.hypot(mx, my) > 0.05) { dir = Math.abs(mx) > Math.abs(my) * 0.8 ? 'side' : my < 0 ? 'up' : 'down'; step += dt * 8.2; } else step = 0;
-    if (Math.abs(mx) > 0.05) face = mx > 0 ? 1 : -1;
+    const lx = s.location.x, ly = s.location.y;
+    if (!moving) gait.stop();
+    const { dir, face } = gait.pose;
 
     // 镜头：跟随掌柜，房间比屏幕小就居中
-    const tx = bg.width <= vw ? (bg.width - vw) / 2 : Math.max(0, Math.min(bg.width - vw, X(lx) - vw / 2));
-    const ty = bg.height <= vh ? bg.height - vh : Math.max(0, Math.min(bg.height - vh, Y(ly) - Math.max(vh * 0.56, Math.min(vh - 14, 150))));
+    const tx = bg.width <= vw ? (bg.width - vw) / 2 : Math.max(0, Math.min(bg.width - vw, lx - vw / 2));
+    const ty = bg.height <= vh ? bg.height - vh : Math.max(0, Math.min(bg.height - vh, ly - Math.max(vh * 0.56, Math.min(vh - 14, 150))));
     if (!cam || Math.abs(cam.x - tx) > 400) cam = { x: tx, y: ty }; const e = 1 - Math.exp(-dt * 7); cam.x += (tx - cam.x) * e; cam.y += (ty - cam.y) * e;
     const cx = Math.round(cam.x), cy = Math.round(cam.y);
 
@@ -74,8 +77,10 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
     const hit = (t * 0.75) % 1; if (!calm && hit >= 0.42 && hitWas < 0.42) for (let i = 0; i < 7; i++) sparks.push({ x: 106, y: 322, vx: (Math.random() - 0.5) * 70, vy: -20 - Math.random() * 45, l: 0.75 }); hitWas = hit; actor('finn', '芬恩', ...SPOT.finn, true, 2.6, { r: 17, draw: P.finn_hit ? (x, y) => (hit < 0.42 ? blit('finn_hit', x, y, true) : idle('finn', x, y, true, t, 2.6)) : undefined });
     const who = s.smith.gender === 1 && P.ella ? 'ella' : 'ryan', flip = dir === 'side' && face * (P[who].face || 1) < 0;
     actor(who, '', lx, ly, false, 0, { draw: (x, y) => {
-      const base = dir === 'side' ? who : `${who}_${dir}`; if (!moving) return idle(P[base] ? base : who, x, y, flip, t, 0);
-      const n = P[`${who}_${dir}0`] ? 4 : 0; const f = `${who}_${dir}${Math.floor(step) % n}`; if (n) blit(f, x, y, dir === 'side' && face * (P[f].face || 1) < 0); else idle(who, x, y, flip, t * 3, 0);
+      const frame = frameAt(who, gait.pose);
+      if (frame) return blit(frame, x, y, dir === 'side' && face * (P[frame].face || 1) < 0);
+      const base = dir === 'side' ? who : who + '_' + dir;
+      idle(P[base] ? base : who, x, y, flip, t, 0);
     } });
     Q.sort((a, b) => a.y - b.y); for (const q of Q) shadow(q.x, q.y, q.r);
     for (const q of Q) { q.fn(q.x, q.y); for (const p of props) if (q.y < baseAt(p.base, q.x) && q.x + 45 > p.x && q.x - 45 < p.x + p.c.width) g.drawImage(p.c, p.x, p.y); }

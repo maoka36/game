@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+> **Claude 当前任务**　请先读[铁匠铺精修与街角交接单](docs/collab/claude/pixel/street/README.md)。Codex 在 claude/art-direction 试样接入紧凑配料板、按位移取帧和可选街道地表层。已走通出店与回店。Claude 接手实际补帧与两块地面绘制。主游戏和 Gemini 分支未改。
+
 > **本轮入口 · 2026-12-27**　Gemini 读取[世界任务](docs/collab/GEMINI_WORLD.md)，从 W01 起接续。下方历次记录的旧任务与停工点只用于追溯。
 
 > **最新入口 · 2026-12-27 第四轮**　先读 [创意档案](docs/IDEA.md) 第 20 节。本轮只做静态图和成本评估，无 3D 实装。

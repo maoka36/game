@@ -1,5 +1,7 @@
 # 像素铁匠铺：怎么接、怎么改
 
+**当前接手入口**　[人物补帧、两块街道素材规格和界面验收](street/README.md) 。
+
 打开 [index.html](index.html) 直接玩。它是 Gemini 的真实游戏加这套像素画面，没有改 `docs/collab/gemini/` 里的任何文件。
 
 重新打包：
@@ -18,7 +20,7 @@ node docs/collab/claude/pixel/build.mjs [world 目录] [输出文件]
 | `pixel-sword.js` | 五档剑、燕返剑型 | `registerPixelSwords(window.__CLAUDE_ART_HOOKS__)` |
 | `pixel-card.js` | 接单演出 | `registerPixelCard(window.__CLAUDE_ART_HOOKS__, { bg, fg, order })` |
 | `pixel-ui.css`、`pixel-icons.js` | 界面皮肤、像素图标 | 样式覆盖；图标替换界面文字里的系统表情 |
-| `main.js` | 仅供演示：内存存档、起始站位、关闭通往街上的门 | 正式接入时不要带 |
+| `main.js` | 仅供演示：内存存档、起始站位、默认只看店内，?street=1 允许出门 | 正式接入时不要带 |
 
 ## 规格
 
