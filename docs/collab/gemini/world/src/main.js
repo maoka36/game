@@ -18,6 +18,18 @@ import { mountBranOverlay, mountNoraOverlay, mountGrevenOverlay, mountLeaWorldOv
 import { mountWorldForgeOverlay } from './forge-overlay.js';
 import { mountCounterOverlay } from './counter-overlay.js';
 import { mountWestBridgeOverlay } from './west-bridge-overlay.js';
+import {
+  mountSideCacheOverlay,
+  mountMiraOverlay,
+  mountMineNodeOverlay,
+  mountAshFortOverlay,
+  mountRiverpostOverlay,
+  pickupGroundDropByUid,
+} from './explore-overlays.js';
+import { mountParchmentMapOverlay } from './map-overlay.js';
+import { mountBagOverlay } from './bag-overlay.js';
+import { mountLedgerOverlay } from './ledger-overlay.js';
+import { mountApprenticeOverlay } from './apprentice-overlay.js';
 import { evaluateFeatherOrder } from './pricing.js';
 import { sfx } from '../../audio/sfx.js';
 
@@ -109,6 +121,18 @@ function handleInteract(target) {
     return;
   }
 
+  if (target.action === 'pickup-ground') {
+    const r = pickupGroundDropByUid(target.dropUid);
+    if (r.added > 0) sfx.coin();
+    else sfx.warn();
+    showToast(
+      r.remaining > 0
+        ? `装入 ${r.name} ×${r.added}，行囊已满，地面仍保留 ${r.remaining} 份！`
+        : `已拾取 ${r.name} ×${r.added} 放入行囊`
+    );
+    return;
+  }
+
   // Contextual close-up sheets (expanded fully across Batches 2–7!)
   setModalOpen(true);
   if (target.action === 'open-forge') {
@@ -143,8 +167,37 @@ function handleInteract(target) {
     mountLeaWorldOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
     return;
   }
+  if (target.action === 'open-apprentice' || target.action === 'talk-apprentice') {
+    mountApprenticeOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'open-ledger') {
+    mountLedgerOverlay(overlayLayer, { onClose: closeOverlay });
+    return;
+  }
   if (target.action === 'interact-cart') {
     mountWestBridgeOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-side-cache') {
+    mountSideCacheOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-mira') {
+    mountMiraOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'mine-surface' || target.action === 'mine-vein-left' || target.action === 'mine-vein-right') {
+    const nodeId = target.action === 'mine-surface' ? 'surface' : target.action === 'mine-vein-left' ? 'left' : 'right';
+    mountMineNodeOverlay(overlayLayer, engine, nodeId, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-ashfort') {
+    mountAshFortOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'interact-riverpost') {
+    mountRiverpostOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
     return;
   }
 
@@ -198,28 +251,27 @@ document.getElementById('btn-stance')?.addEventListener('click', () => {
   if (b) b.textContent = engine.smithDrawn ? '🗡️收剑' : '⚔️拔剑';
 });
 
-// Dock buttons (Bag / Map / Ledger / Settings — closeable, never teleport!)
-document.getElementById('btn-dock-bag')?.addEventListener('click', () => {
+// Dock buttons (Bag / Safe / Map / Settings — closeable, never teleport!)
+function openBag() {
   sfx.tap();
   setModalOpen(true);
-  const s = getWorldState();
-  const used = s.bag.slots.filter(Boolean).length;
-  mountSimpleInfoSheet(overlayLayer, {
-    title: `随身行囊（${used}/${s.bag.capacity} 格）`,
-    bodyHTML: `精钢 ${s.materials.steel} 份 · 轻铁 ${s.materials.iron} 份。完整 8 格分页拖拽与安全格交互将在第六批接入。关闭后仍留在原处。`,
+  mountBagOverlay(overlayLayer, {
+    onToast: showToast,
     onClose: closeOverlay,
+    onEquipChanged: () => engine.syncEquippedStats(),
+    onOpenLedger: () => {
+      mountLedgerOverlay(overlayLayer, { onClose: closeOverlay });
+    },
   });
-});
+}
+
+document.getElementById('btn-dock-bag')?.addEventListener('click', openBag);
+document.getElementById('btn-dock-safe')?.addEventListener('click', openBag);
 
 document.getElementById('btn-dock-map')?.addEventListener('click', () => {
   sfx.tap();
   setModalOpen(true);
-  const s = getWorldState();
-  mountSimpleInfoSheet(overlayLayer, {
-    title: '北境羊皮地图（只看路标与当前位置，不传送）',
-    bodyHTML: `你当前在 <b>${engine.getZoneTitle()}</b>（${Math.round(engine.playerPos.x)}, ${Math.round(engine.playerPos.y)}）。已到访：${s.map.visited.join('、')}。`,
-    onClose: closeOverlay,
-  });
+  mountParchmentMapOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
 });
 
 document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
@@ -235,6 +287,14 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
         cls: 'btn-wood btn-sm',
         onClick: (close) => {
           mutateWorld((st) => { st.settings.reduceFlash = !st.settings.reduceFlash; });
+          close();
+        },
+      },
+      {
+        label: s.settings.skipAnim ? '跳过动画：开' : '跳过动画：关',
+        cls: 'btn-wood btn-sm',
+        onClick: (close) => {
+          mutateWorld((st) => { st.settings.skipAnim = !st.settings.skipAnim; });
           close();
         },
       },
@@ -316,7 +376,18 @@ window.__WORLD_TEST__ = {
       gold: s.gold,
       cashCheck: verifyCashInvariant(),
       visited: [...s.map.visited],
+      heard: [...s.map.heard],
+      targetLandmark: s.map.targetLandmark ? { ...s.map.targetLandmark } : null,
       westCart: { ...s.westCart },
+      village: { ...s.village },
+      mine: { ...s.mine },
+      caravan: JSON.parse(JSON.stringify(s.caravan)),
+      apprentice: JSON.parse(JSON.stringify(s.apprentice)),
+      bag: JSON.parse(JSON.stringify(s.bag)),
+      equippedWeaponId: s.smith.equippedWeaponId,
+      hp: Math.round(engine.sim.leader?.hp ?? 0),
+      maxHp: Math.round(engine.sim.leader?.maxHp ?? 0),
+      enemiesAlive: engine.sim.ents.filter((e) => !e.dead).length,
       cartEvent: {
         active: engine.cartEvent.active,
         wolvesAlive: engine.cartEvent.wolves.filter((w) => w.hp > 0).length,
