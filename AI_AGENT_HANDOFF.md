@@ -1282,3 +1282,7 @@ Claude 第七轮出单 256d937，Gemini 下轮出单 964b20d。上轮最新工�
 ## P00 接续 · Gemini 上轮交付
 
 用户确认上轮完工，额度 19%。GitHub 核对 24d58a8 和报告受测 0cdfac7，补齐新任务分支缺少的两次提交，在 gemini/p00-city-life 生成 1bb2a2d 并回读校验。未改游戏源码、main 或原交付分支。原包在本机 HTTP 子路径经 Chromium 模拟触摸盖章、刷新通过，直接打开文件受环境限制。完整回归待做。见[实时交接](docs/management/NEXT_SESSION.md)和[任务板](docs/management/TASK_BOARD.md)。历史“上轮进行中”只描述首次派工时的情况。
+
+## Claude 第八轮预排
+
+第七轮进度快照 49f8118 已有两室正式底图与格雷文、梅芙首帧。剩余动作、陈设特写和最终整圈复测以 A07 最终交付为准。Gemini cb41ffb 已提交 L01–08 的显示、巡逻与回访代码。以上均未由 Codex 完整验收。 通过 GitHub 查询第七轮进度、已有过门代码说明和 Gemini 的场景显示、巡逻与人物绘制参数。在独立分支 `claude/a08-market-street` 发布 [A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md)，比对与回读只新增一份任务文档。A07 先收尾再交接，整合时核实祖先关系。未改两位协作者的当前分支或游戏逻辑。本轮仅做远端核对与任务安排。

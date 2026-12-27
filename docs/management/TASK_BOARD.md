@@ -4,18 +4,23 @@
 
 | 负责人 | 范围 | 状态 | 出单版本 |
 |---|---|---|---|
-| Claude | A07.01–12，两座公会室内、过门、人物动作、陈设 | 可立即独立开始，尚无执行回执 | [256d937](https://github.com/maoka36/game/blob/256d937e6759aa5dbe2fea3bbf37433cf2e7022f/docs/collab/p00/CLAUDE.md) |
+| Claude | A07.01–12，两座公会室内、过门、人物动作、陈设 | 制作中，49f8118 为过程快照 | [256d937](https://github.com/maoka36/game/blob/256d937e6759aa5dbe2fea3bbf37433cf2e7022f/docs/collab/p00/CLAUDE.md) |
+| Claude | A08.01–16，面包房前店、商业街、酒馆与艾琳 | 排队，A07 推送最终版后接续 | [A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md) |
 | Gemini | 上轮 C01–C16，王都与存档 | 已交付 24d58a8，待 Codex 完整验收 | [原分支](https://github.com/maoka36/game/tree/gemini/world-continuity) |
-| Gemini | 下轮 L01–16，玩家的剑在巡防队手里 | 已继承上轮，可立即开工，未确认执行 | [1bb2a2d](https://github.com/maoka36/game/blob/1bb2a2db0cbc1278978dc884b80ed8d5d9b23859/docs/collab/p00/GEMINI.md) |
+| Gemini | 下轮 L01–16，玩家的剑在巡防队手里 | 进行中，cb41ffb 已提交 L01–08 | [1bb2a2d](https://github.com/maoka36/game/blob/1bb2a2db0cbc1278978dc884b80ed8d5d9b23859/docs/collab/p00/GEMINI.md) |
 | Codex | P00 任务发布与接续档案 | 已发布两份任务并读回核对，下一段从 C01 接续 | 本分支 |
 
 发布到 GitHub 只表示外部工作区可读，不代表模型自动收到消息、开始执行或验收通过。两位协作者使用各自的云端会话。发出后核对回报的工作分支。
 
-## Claude · 现在发
+## Claude · 现在可发的接力词
+
+> 请继续完成第七轮，先别切分支或中断绘制。收齐动作和陈设特写、修好粮袋，正式图跑完三种屏幕测试，单独交付并推送 A07，记下最终 SHA。之后无需等我回复，在 maoka36/game 取回 claude/a08-market-street，读 docs/collab/p00/CLAUDE_A08.md，按接力步骤把 A07 最终提交合入第八轮分支并验证，再连续做 A08.01–16。让面包房前店、商业街和酒馆能走通，给巡逻的艾琳做可复用的人物与佩剑动作。美术细节你发挥。分批推送，最后交可玩样片、录屏、素材和测试记录。
+
+## Claude · 历史 A07 启动词
 
 > 请在 maoka36/game 的 claude/p00-guild-halls 分支工作并推回该分支。先读 docs/collab/p00/CLAUDE.md 和同目录 ROOMS.md，按第七轮 A07.01–12 连续完成。继承第六轮精细像素王都，优先做两座能自由进出的公会和自然过门，再做人物表演与陈设变化。具体美术你发挥。分批提交，交可玩入口、连帧、点位数据、测试结果和最终 SHA。无需等待 Gemini。
 
-## Gemini · 可立即启动 L01–L16
+## Gemini · 历史 L01–L16 启动词
 
 > 请在 maoka36/game 同步并切到 gemini/p00-city-life。Codex 已接入上轮最终提交 24d58a8de96c93366249ab941bce0687c528e125。确认当前分支包含 1bb2a2db0cbc1278978dc884b80ed8d5d9b23859，保留已有工作，无需重新合并。先读 docs/collab/p00/GEMINI.md 和同目录 ROOMS.md，连续完成 L01–L16。先让玩家交剑后在街上遇到持剑的艾琳，再回后屋核对同一件作品、炉印和收据。复用哈克签收和原账本，不重复发钱。按批测试、提交并推送本分支，交试玩入口、证据和最终 SHA。无需等待 Claude。
 
