@@ -1,20 +1,20 @@
 # 三方协作试单 · 莉雅要一把单手剑
 
-**状态**　分工建议，待各自会话接单。当前只准备了任务说明和[共用样例](feather.json)。主游戏规则保持原样。项目所有者决定是否实施、采用哪版和何时合并。
+**当前顺序**　先由 Gemini 连续完成[六批 24 项任务](GEMINI_TASKS.md)，第一批使用[共用样例](feather.json)。Claude 的任务保留，Gemini 可以独立推进。主游戏规则保持原样，项目所有者决定何时接入。
 
 这次试一笔具体的生意。莉雅左手要拉缰，想用右手拔剑。玩家手里有两把同样精良的剑，应该能看出她愿意买哪把、差在哪里、交货会收到多少钱。
 
 | 负责人 | 本轮交付 | 独立目录 | 谁来验 |
 |---|---|---|---|
 | Codex | 核对现状、准备样例、比较两边结果、列出接入改动和风险 | 本目录下的 README、feather.json 和 codex/ | Claude 复核样例，用户看试玩效果 |
-| Gemini | 手机可操作的选剑、看小票与交付预览 | gemini/ | Claude 对照金额，Codex 复测手机操作 |
+| Gemini | 从白羽小票到西桥回访的独立试玩、可复用美术与交互 | gemini/ | Codex 复测手机操作，Claude 后续核对规则 |
 | Claude | 独立的验收函数、自动测试和经济核对 | claude/ | Gemini 对照拒收提示，Codex 复跑测试 |
 
 ## 可复制的开工指令
 
 **给 Gemini**
 
-> 请从 maoka36/game 的 codex/ai-collab 分支读取 docs/collab/README.md，在独立分支 gemini/feather-ui 完成 Gemini 任务。用共用的 8 个样例做可点选的小票原型，交回手机截图、分支和提交号。不要修改主游戏或合并到 main。
+> 请在 maoka36/game 的 gemini/feather-ui 分支读取 docs/collab/GEMINI_TASKS.md。从第一项未完成的任务开始，连续实现到 G24，每批验收、记录并推送本分支后继续。不等 Claude，不改主游戏，不合并 main。
 
 **给 Claude**
 
@@ -28,7 +28,7 @@
 
 白羽订单共用[起点提交 9e19e73](https://github.com/maoka36/game/commit/9e19e7398597a0a9aaaa3737c56f7539607d26c4)。它在主线 `aca926a` 上增加了任务单和八个样例。后续说明可以继续更新，验收仍以这份样例为准。
 
-- **开工**　各自获取协作分支，在独立工作区从起点提交创建自己的分支。已有工作可继续沿用，先用 `git merge-base --is-ancestor 9e19e73 HEAD` 检查是否包含起点。保留未提交的工作。
+- **开工**　各自获取协作分支。Gemini 使用已含任务单的 `gemini/feather-ui`。如分支尚未创建，从最新 `codex/ai-collab` 创建。其他已有工作可继续沿用，先用 `git merge-base --is-ancestor 9e19e73 HEAD` 检查是否包含起点。保留未提交的工作。
 - **交付**　每次提交只做一件事。将分支推送到仓库后，附上分支名、`git rev-parse HEAD` 输出和测试结果。用 `git diff --stat 9e19e73...HEAD` 自查改动范围。修订追加提交，便于对照两次结果。
 - **验收**　Codex 按交回的两个提交号在独立分支验证，记录输入提交、整合提交和测试结果。由用户决定是否合入 `main`。
 - **发布与撤回**　正式版本用带注释的 Git 标签标记通过验收的提交，版本号与发布包一致。撤回共享改动时用 `git revert` 创建反向提交，保留历史。游戏存档另行备份。
