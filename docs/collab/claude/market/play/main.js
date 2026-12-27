@@ -19,7 +19,7 @@ const SAY = { plain: ['市场这一圈归我走。', '腰上空着？新剑还�
 let pending = false, spoke = 0, card = null; const me = () => { const L = D.engine?.sim.leader; return L ? [L.x - WORLD[0], L.y - WORLD[1]] : null; }, inTown = () => D.engine?.area === 'overworld', busy = () => !!D.state().speech;
 // 佩剑只有一个归属：后屋剑架是「已交」，她腰上才有剑；换状态只换图，不动人和路
 const sync = (rack = H.rooms.look.rack) => sword.set(rack === 'delivered' ? order : null); let order = SAMPLE;
-const setSword = (on) => { H.rooms.toggle('rack', swordView(on ? order : null).rack); sync(); paint(true); };
+const setSword = (on) => { spoke = 0; H.rooms.toggle('rack', swordView(on ? order : null).rack); sync(); paint(true); };
 const step = WorldEngine.prototype.step; WorldEngine.prototype.step = function (dt, ...a) {
   const r = step.call(this, dt, ...a), calm = !!getWorldState().settings.reduceFlash; patrol.calm = calm; if (sword.view.delivered !== (H.rooms.look.rack === 'delivered')) sync();
   if (!card && this.area !== 'shop') { patrol.step(dt, inTown() ? me() : null, (x, y) => onFloor('front', x, y)); her.at[0] = patrol.x; her.at[1] = patrol.y; }
@@ -59,4 +59,4 @@ let shown = ''; function paint(force) { const p = inTown() && me(), near = p && 
 if (query.get('sword') === 'broken') order = { ...SAMPLE, wielderId: undefined }; if (['delivered', 'broken'].includes(query.get('sword'))) setSword(true); else sync();
 const spot = (id) => M.spots.find((q) => q.id === id).at, GO = { market: [2300, 200], front: spot('mk-bakery'), tavern: spot('mk-tavern'), 'shop-in': spot('mk-bakery'), 'tavern-in': spot('mk-tavern') }[query.get('at')];
 if (GO) (function go() { const e = D.engine; if (!e) return setTimeout(go, 60); e.enterArea('overworld', GO[0] + WORLD[0], GO[1] + WORLD[1]); const id = { 'shop-in': 'bakery-front', 'tavern-in': 'kettle-tavern' }[query.get('at')]; if (id) setTimeout(function f() { if (!shops.enter(e, id)) setTimeout(f, 120); }, 250); })();
-window.__MARKET__ = { M, shops, patrol, sword, swordView, SAMPLE, setSword, drawEileenPatrolCanvas, eileenReady, hasSword, EILEEN, MORE, cost, FOLK, onFloor, get card() { return !!card; }, engineOf: () => D.engine };
+window.__MARKET__ = { M, shops, patrol, sword, swordView, SAMPLE, setSword, drawEileenPatrolCanvas, eileenReady, hasSword, EILEEN, MORE, cost, front5, folkMeta, FOLK, onFloor, get card() { return !!card; }, engineOf: () => D.engine };

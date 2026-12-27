@@ -108,7 +108,7 @@ export function build(scene, on = () => true, o = {}) {
     put('p-tree', 182, 322, (e, n) => { box(e - 15, e + 15, n - 13, n + 13, 0, 26, 'wood'); cyl(e, n, 26, 60, 3, 2.5, 'timber', 8); ball(e, n, 84, 27, 'leaf'); for (const [a, b, c] of [[-14, -20, 80], [6, -26, 72], [16, -18, 92], [-4, -22, 98], [-18, -12, 96]]) ball(e + a, n + b, c, 4.5, 'fruitO'); });
     put('p-bench', 246, 236, (e, n) => { box(e - 30, e + 30, n - 8, n + 8, 16, 21, 'wood'); for (const k of [-26, 19]) box(e + k, e + k + 7, n - 6, n + 6, 0, 16, 'lime'); });
     put('p-barrel', 230, 330, (e, n) => cyl(e, n, 0, 40, 16, 16, 'wood', 20)); put('p-crate', 278, 336, (e, n) => { box(e - 20, e + 20, n - 14, n + 14, 0, 26, 'wood'); for (let i = 0; i < 6; i++) ball(e - 13 + (i % 3) * 13, n - 7 + Math.floor(i / 3) * 13, 27, 7, 'fruitG'); });
-    put('p-sign', 320, 300, (e, n) => { box(e - 3, e + 3, n - 2, n + 4, 0, 104, 'timber'); box(e - 4, e + 32, n - 5, n - 2, 80, 96, 'plaster'); box(e - 4, e + 30, n - 5, n - 2, 60, 75, 'wood'); box(e - 32, e + 4, n - 5, n - 2, 40, 55, 'tealD'); });
+    put('p-sign', 314, 300, (e, n) => { box(e - 3, e + 3, n - 2, n + 4, 0, 104, 'timber'); box(e - 4, e + 32, n - 5, n - 2, 80, 96, 'plaster'); box(e - 4, e + 30, n - 5, n - 2, 60, 75, 'wood'); box(e - 32, e + 4, n - 5, n - 2, 40, 55, 'tealD'); });
   }
   // ── 面包房前店，剖开在原楼的位置 ────────────────────────
   if (on('shop')) {
