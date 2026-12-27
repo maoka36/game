@@ -70,7 +70,11 @@ Image.fromarray(Z_).save(ART+'props.png',optimize=True); json.dump(J,open(ART+'p
 SOOT=[(16,13,28),(34,28,50),(54,46,72),(78,70,98)]; cutmeta={}
 def ramp(a,m,stops): L=lab(a)[...,0]; v=L[m]; p,q=np.percentile(v,4),np.percentile(v,96); t=np.clip((v-p)/(q-p+1e-3),0,1); k=np.linspace(0,1,len(stops)); c=np.array(stops,'float32'); a[m]=np.stack([np.interp(t,k,c[:,i]) for i in range(3)],-1)
 for rid,(n,src) in {'bakery-front':('shop','mk_shop'),'kettle-tavern':('tavern','mk_tavern')}.items():
-    r=M['rooms'][rid]; W,Hh=r['size']; p=SRC+src+'.png'; pt=os.path.exists(p); a=half(rd(p if pt else B+n+'_ink.png'),W,Hh); V=idm(n,W,Hh); shape=cv2.morphologyEx((V>0).astype('uint8'),cv2.MORPH_CLOSE,np.ones((5,5)))>0; pre=n[:2] if n=='shop' else 'tv'
+    r=M['rooms'][rid]; W,Hh=r['size']; p=SRC+src+'.png'; pt=os.path.exists(p); a=rd(p if pt else B+n+'_ink.png')
+    if pt and n=='shop': m=np.zeros(a.shape[:2],'uint8'); z=a[536:584,260:410]; m[536:584,260:410]=cv2.dilate(((z.mean(-1)<46)&(np.arange(48)[:,None]<np.interp(np.arange(150),[0,150],[46,8]))).astype('uint8'),np.ones((3,3))); a=cv2.inpaint(a.astype('uint8'),m,4,cv2.INPAINT_TELEA).astype('float32')   # 门槛里多画的一道黑框
+    if pt and n=='tavern':   # 炉膛里那块黄方块改成柴
+        z=a[318:372,198:264]; m=cv2.morphologyEx(((z[...,0]>225)&(z[...,1]>195)).astype('uint8'),cv2.MORPH_CLOSE,np.ones((7,7))); m[:4]=0; y,x=np.mgrid[:54,:66]; u=(y+x*.16)%14; t=np.where((u<2)[...,None],(44,20,18),np.where((u<5)[...,None],(236,128,44),np.where((u<9)[...,None],(150,72,34),(96,44,28)))).astype('float32'); a[318:372,198:264]=np.where(m[...,None]>0,t,z)
+    a=half(a,W,Hh); V=idm(n,W,Hh); shape=cv2.morphologyEx((V>0).astype('uint8'),cv2.MORPH_CLOSE,np.ones((5,5)))>0; pre=n[:2] if n=='shop' else 'tv'
     if pt: ramp(a,V==ids[pre+'-cut'],SOOT)
     q=pal(a); rim=shape&~(cv2.erode(shape.astype('uint8'),np.ones((3,3)))>0); q[rim]=(18,14,26); Image.fromarray(np.dstack([q,shape*255]).astype('uint8')).save(ART+rid+'.png',optimize=True); occ=[]; pc=[]
     for o in r['occluders']:
