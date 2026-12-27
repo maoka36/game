@@ -29,6 +29,11 @@ export const DEFAULT_ART_THEME = {
 const patternRenderers = new Map();
 const canvasWeaponRenderers = new Map();
 const presentationHooks = new Map();
+let cityLifeNpcAnchorProvider = null;
+
+export function setCityLifeNpcAnchorProvider(fn) {
+  cityLifeNpcAnchorProvider = typeof fn === 'function' ? fn : null;
+}
 
 /**
  * R15: Default cel-shaded Canvas renderer for hidden sword "燕返" (Swallow Return) on overworld & interior maps!
@@ -286,5 +291,6 @@ export function registerClaudeArtHooks() {
     getPatrolSwordFacts: () => queryCityLifeSummary(getWorldState()),
     getRoomDisplayFieldSpec: () => ROOM_DISPLAY_FIELD_SPEC,
     getRoomDisplaySamples: () => ROOM_DISPLAY_SAMPLES,
+    getCityLifeNpcAnchors: () => (cityLifeNpcAnchorProvider ? cityLifeNpcAnchorProvider() : {}),
   };
 }

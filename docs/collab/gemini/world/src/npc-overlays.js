@@ -3,6 +3,7 @@ import { getWorldState, mutateWorld, recordCash } from './state.js';
 import { GUILD_RANKS } from '../../data/lore.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { playPresentationBanner } from './art-theme.js';
+import { queryAcquaintanceDialogues } from './city-life-facts.js';
 import { sfx } from '../../audio/sfx.js';
 
 export function mountBranOverlay(layerEl, { onToast, onClose }) {
@@ -144,6 +145,7 @@ export function mountNoraOverlay(layerEl, { onToast, onClose }) {
     const gb = s.social.guardBracer;
     const sg = s.social.smallGuild;
     const canOfferBracer = !gb.done && (s.forge.firstIronDone || s.bran.repaired || s.guild.rank !== 'D');
+    const noraDlg = queryAcquaintanceDialogues(s).nora;
 
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
@@ -155,6 +157,7 @@ export function mountNoraOverlay(layerEl, { onToast, onClose }) {
         </div>
         <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="nora-world-speech">
           “欢迎来到冒险者公会，<b>${s.smith.name}</b>掌柜！你的营业执照「<b>${shopName}</b>」已经登记在案（当前原型评级：<b>${rank.title}</b>）。”
+          ${noraDlg.line ? `<br><span id="nora-citylife-line" style="color:#145850">“${noraDlg.line}”</span>` : ''}
         </p>
         <div style="padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08);border:1px solid rgba(90,54,28,0.24);font-size:11.5px;color:#4b2b16;margin-bottom:8px">
           <b>近期实绩与去向（可随时自由改道）：</b><br>
@@ -284,6 +287,7 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
     const trial = s.social.sparringTrial;
     const canTrial = s.social.whiteFeatherReferred || s.westCart.cleared || s.forge.forgeCount >= 1;
     const eqSword = s.items[s.smith.equippedWeaponId];
+    const grevenDlg = queryAcquaintanceDialogues(s).greven;
 
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
@@ -299,6 +303,11 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
         <p style="font-size:11.5px;color:#6c482b;margin:0 0 8px">
           动作反应（${rank.inkStyle}）：${rank.grevenAction}
         </p>
+        ${grevenDlg.hasWorkMemory ? `
+          <p id="greven-work-memory" style="font-size:12px;color:#114a44;padding:6px 8px;border-radius:6px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.35);margin:0 0 8px;line-height:1.45">
+            “${grevenDlg.line}”
+          </p>
+        ` : ''}
         <div style="font-size:11.5px;color:#4a2b17;margin-bottom:8px;padding:7px 8px;border-radius:6px;background:rgba(56,33,21,0.08)" id="greven-event-summary">
           实绩核对（角色评级与制造品级、小公会成长分开记录）：<br>
           • 风车溪村米拉签收：<b>${s.village.miraSigned ? '✅ 已完成' : '未完成'}</b> ｜ 西桥第 ${s.westCart.tripNo} 车通车：<b>${s.westCart.cleared ? `✅ 已通车（实际护车：${s.westCart.escortActual === 'lea' ? '莉雅' : s.westCart.escortActual === 'bran' ? '布兰' : s.smith.name}）` : '未完成'}</b><br>

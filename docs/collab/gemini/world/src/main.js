@@ -41,9 +41,10 @@ import {
   mountMaeveBakeryOverlay,
   mountCanalArcadeOverlay,
   mountLanternAlleyGateOverlay,
+  mountEileenPatrolOverlay,
 } from './chapter1-overlays.js';
 import { evaluateFeatherOrder } from './pricing.js';
-import { registerClaudeArtHooks } from './art-theme.js';
+import { registerClaudeArtHooks, setCityLifeNpcAnchorProvider } from './art-theme.js';
 import { defaultSceneManager } from './scene-registry.js';
 import { queryGuildRoomDisplays, queryCityLifeSummary } from './city-life-facts.js';
 import { sfx } from '../../audio/sfx.js';
@@ -84,6 +85,7 @@ onWorldSaveError(() => {
 });
 
 const engine = new WorldEngine({ noEnemies, onToast: showToast });
+setCityLifeNpcAnchorProvider(() => engine.cityPatrol.getSnapshot());
 const renderer = new WorldRenderer(cv, engine);
 renderer.resize();
 window.addEventListener('resize', () => renderer.resize());
@@ -240,6 +242,17 @@ function handleInteract(target) {
   }
   if (target.action === 'interact-lantern-alley') {
     mountLanternAlleyGateOverlay(overlayLayer, { onClose: closeOverlay });
+    return;
+  }
+  if (target.action === 'talk-eileen') {
+    engine.cityPatrol.setPaused('eileen', true, engine.playerPos.x);
+    mountEileenPatrolOverlay(overlayLayer, {
+      onToast: showToast,
+      onClose: () => {
+        engine.cityPatrol.setPaused('eileen', false);
+        closeOverlay();
+      },
+    });
     return;
   }
 
@@ -504,6 +517,7 @@ window.__WORLD_TEST__ = {
       },
       chapter1: JSON.parse(JSON.stringify(s.chapter1 || {})),
       cityLife: JSON.parse(JSON.stringify(s.cityLife || {})),
+      cityPatrol: engine.cityPatrol.getSnapshot(),
       roomDisplays: queryGuildRoomDisplays(s),
       cityLifeSummary: queryCityLifeSummary(s),
       sceneStats: defaultSceneManager.getStats(),

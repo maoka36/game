@@ -12,6 +12,8 @@ import { HANDLE_LABELS } from '../../data/preview.js';
 import { sfx } from '../../audio/sfx.js';
 import { INTERIORS, clampInteriorPos, isInteriorSightBlocked } from './interiors.js';
 import { defaultSceneManager } from './scene-registry.js';
+import { CityPatrolManager } from './city-patrol.js';
+import { verifyOrderDelivery } from './city-life-facts.js';
 
 /** R16: Same overworld solid-terrain clamping as `WorldSim` so followers (Bran/Lea) NEVER clip walls, rivers, or mountain ridges! */
 function clampOverworldActorPos(oldX, oldY, nx, ny) {
@@ -146,6 +148,7 @@ export class WorldEngine {
     this.time = 0;
     this.saveAccum = 0;
     this.motionDirty = false;
+    this.cityPatrol = new CityPatrolManager({ eileen: s.cityLife?.patrolPhaseSec || 0 });
     this.doorCooldown = 0; // Prevents immediate bounce-back after crossing a door (W03)
     this.doorGestureSeq = -1; // C04/C09: Distinguish held doorway-exit finger from a brand-new input gesture!
     this.lastGestureSeq = 0;
@@ -471,6 +474,12 @@ export class WorldEngine {
 
     // Advance Lea smoothly along overworld road even when player is off-camera / indoors (W11)!
     this.stepLeaRoute(dt, s);
+
+    // L05/L08: Advance Dawn Capital city patrol smoothly by simulation dt (mirror phase in memory ONLY — zero idle writes!)
+    this.cityPatrol.step(dt);
+    if (s.cityLife) {
+      s.cityLife.patrolPhaseSec = Number(this.cityPatrol.getPhase('eileen').toFixed(2));
+    }
 
     // Update combat/slash sparks
     if (this.combatFx.slashT > 0) this.combatFx.slashT = Math.max(0, this.combatFx.slashT - dt);
@@ -1209,6 +1218,19 @@ export class WorldEngine {
         radius: 50,
         label: '阶边沟里的退单（诺拉在旁）',
         action: 'interact-royal-gutter-nora',
+      });
+    }
+    // L05/L06/L08: City Guard Patrol NPC Eileen in Dawn Capital (strictly subject to wall LOS & proximity priority!)
+    const eileenActor = this.cityPatrol.getActor('eileen');
+    if (eileenActor && eileenActor.area === 'overworld') {
+      const patrolFact = verifyOrderDelivery(s, 'order-small-guild-01');
+      candidates.push({
+        id: 'npc-eileen-patrol',
+        x: eileenActor.x,
+        y: eileenActor.y,
+        radius: eileenActor.interactRadius,
+        label: patrolFact.verified ? '与佩剑巡哨艾琳交谈（巡防佩剑）' : '与城防巡哨艾琳打招呼',
+        action: 'talk-eileen',
       });
     }
 

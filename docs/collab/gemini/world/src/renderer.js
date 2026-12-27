@@ -16,7 +16,7 @@ import { drawWeaponUnifiedCanvas } from './art-theme.js';
 import { getWorldState } from './state.js';
 import { INTERIORS } from './interiors.js';
 import { defaultSceneManager } from './scene-registry.js';
-import { queryGuildRoomDisplays } from './city-life-facts.js';
+import { queryGuildRoomDisplays, verifyOrderDelivery } from './city-life-facts.js';
 
 /** R15: Draws any character's weapon via `drawWeaponUnifiedCanvas` locked strictly to `getPoseRig` hand pivot! */
 function drawUnifiedActorWeaponOverlay(ctx, { x, y, scale, facing, pose, t, weapon, scaleMul = 0.92 }) {
@@ -491,6 +491,34 @@ export class WorldRenderer {
       drawables.push({
         y: 3392,
         fn: () => this.drawVillagerNpc(ctx, 1202, 3392, '诺拉(阶旁)', '#21635a', '#e07a3c'),
+      });
+    }
+
+    // L05/L06/L08: Dawn Capital City Patrol Guard Eileen (Y-sorted, carries REAL delivered patrol sword once verified!)
+    const eileenActor = this.engine.cityPatrol?.getActor('eileen');
+    if (eileenActor && eileenActor.area === 'overworld') {
+      const patrolFact = verifyOrderDelivery(s, 'order-small-guild-01');
+      const patrolSword = patrolFact.verified ? s.items[patrolFact.itemId] : null;
+      const eileenWeapon = patrolSword ? { ...patrolSword, glow: !s.settings.reduceFlash } : null;
+      if (patrolSword) {
+        this.lastRenderedWeapons.push({
+          actor: 'eileen',
+          itemId: patrolSword.itemId,
+          patternId: patrolSword.patternId || 'standard',
+          customName: patrolSword.customName || null,
+        });
+      }
+      drawables.push({
+        y: eileenActor.y,
+        fn: () => this.drawEileenPatrolCanvas(ctx, {
+          x: eileenActor.x,
+          y: eileenActor.y,
+          facing: eileenActor.facing,
+          pose: eileenActor.moving ? 'walk' : 'idle',
+          t: this.engine.time,
+          weapon: eileenWeapon,
+          hasDeliveredSword: Boolean(patrolSword),
+        }),
       });
     }
 
@@ -1153,6 +1181,140 @@ export class WorldRenderer {
     ctx.font = '700 9.5px "PingFang SC", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(label, 0, 17);
+    ctx.restore();
+  }
+
+  /**
+   * L05/L06/L08: Placeholder cel-shaded Dawn Capital City Guard patrol knight (Eileen).
+   * Draws unified player-forged weapon via `drawWeaponUnifiedCanvas` + subtle teal-gold patrol tag ONLY once verified!
+   * Keeps map screen clean (no baked player name, orderId, or long dialogue!).
+   */
+  drawEileenPatrolCanvas(ctx, { x, y, facing = 1, pose = 'idle', t = 0, weapon = null, hasDeliveredSword = false }) {
+    const scale = 0.78;
+    const rig = getPoseRig(pose, t, facing);
+    const ink = '#241712';
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // Contact shadow
+    ctx.fillStyle = 'rgba(20, 12, 8, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 16, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(0, rig.bobY);
+
+    // Armored greaves & boots
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.fillStyle = '#485568';
+    ctx.beginPath();
+    ctx.roundRect(-7.5 + rig.legL * 0.45, -14, 6, 11, 2.5);
+    ctx.roundRect(1.5 + rig.legR * 0.45, -14, 6, 11, 2.5);
+    ctx.fill(); ctx.stroke();
+
+    // City Guard steel-blue surcoat & brass trim
+    ctx.fillStyle = '#2d5370';
+    ctx.beginPath();
+    ctx.roundRect(-10.5, -37, 21, 24, 5);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d9b056';
+    ctx.fillRect(-10, -22, 20, 3);
+
+    // Off-hand City Guard kite shield
+    const shX = -11 * facing;
+    ctx.fillStyle = '#9db1c4';
+    ctx.beginPath();
+    ctx.moveTo(shX - 5, -34);
+    ctx.lineTo(shX + 5, -34);
+    ctx.lineTo(shX + 4, -22);
+    ctx.lineTo(shX, -15);
+    ctx.lineTo(shX - 4, -22);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Patrol sword tag / teal-gold ribbon cue ONLY when carrying verified delivered sword (L06!)
+    if (hasDeliveredSword) {
+      ctx.fillStyle = '#18756b';
+      ctx.strokeStyle = '#f2c864';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(3 * facing - 4, -21, 8, 10, 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Head & silver-ash hair braid
+    ctx.fillStyle = '#ffe0be';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -50, 12.2, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7e8fa3';
+    ctx.beginPath();
+    ctx.arc(0, -53, 12.8, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Eyes
+    ctx.fillStyle = '#1f364d';
+    ctx.beginPath();
+    ctx.arc(3.8 * facing, -49, 1.9, 0, Math.PI * 2);
+    ctx.arc(-3.2 * facing, -49, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sword hand
+    ctx.strokeStyle = '#c5d2de';
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.moveTo(7 * facing, -32);
+    ctx.lineTo(rig.handX, rig.handY);
+    ctx.stroke();
+
+    if (weapon && hasDeliveredSword) {
+      ctx.save();
+      ctx.translate(rig.handX, rig.handY);
+      ctx.rotate(rig.handAngle);
+      drawWeaponUnifiedCanvas(ctx, weapon, {
+        scale: 0.78,
+        glow: weapon.glow !== false,
+      });
+      ctx.restore();
+    } else {
+      // Standard plain guard issue baton/shortblade before delivery
+      ctx.save();
+      ctx.translate(rig.handX, rig.handY);
+      ctx.rotate(rig.handAngle);
+      ctx.fillStyle = '#8b95a0';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(-1.8, -28, 3.6, 22);
+      ctx.strokeRect(-1.8, -28, 3.6, 22);
+      ctx.fillStyle = '#5e4430';
+      ctx.fillRect(-4.5, -7, 9, 3);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = '#5c402c';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(rig.handX, rig.handY, 3.6, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.restore();
+
+    // Compact ground label (no player name or orderId!)
+    ctx.fillStyle = hasDeliveredSword ? 'rgba(18, 74, 66, 0.90)' : 'rgba(24, 14, 10, 0.82)';
+    ctx.beginPath();
+    ctx.roundRect(-38, 7, 76, 16, 5);
+    ctx.fill();
+    ctx.fillStyle = hasDeliveredSword ? '#ffeaa0' : '#dbe9f5';
+    ctx.font = '700 9.5px "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(hasDeliveredSword ? '艾琳·巡防剑' : '艾琳·巡哨', 0, 18);
     ctx.restore();
   }
 
