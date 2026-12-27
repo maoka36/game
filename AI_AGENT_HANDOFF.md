@@ -1221,3 +1221,11 @@ Codex 使用云环境状态、插件目录、Git 和 shell 核对可用渠道、
 ## Codex · 第三轮后分工（2026-12-27）
 
 按主创授权，以 Git 核对 maoka36/game 的远端分支和 455f6a219867e6d5d0e34f91062645ccc7dbb1d3。读项目规则、玩法、创意、剧情讨论与第二三轮验收，使用独立工作树、Shell 和 Python 整理[协作入口](docs/collab/README.md)、玩家旅程与交接边界。Gemini 返工、Claude 美术分支各自推进。美术方向由主创与 Claude 商定，Codex 复核整合。以前的指派、试算和全绿自报仅作历史参考。本次没有改动游戏行为、正式数值、主线和 main。
+
+### Gemini · 返工资料
+
+Codex 在 gemini/forge-rework 放入 [R01–R24](https://github.com/maoka36/game/blob/gemini/forge-rework/docs/collab/GEMINI_REWORK.md)、二三轮原始评审、六张原型实测截图、独立订单诊断。用 Node 在未改玩法的 455f6a2 基线上复现唯一差异 counter/featherSteel，钢当量票应收 138，柜台误拒。脚本修复前按设计失败。任务覆盖物品与现金守恒、订单、旧档、战斗、人物与公会、反例回归。尚未实施这些修复。
+
+### Claude · 开放美术委托
+
+Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.com/maoka36/game/blob/claude/art-direction/docs/collab/CLAUDE_ART.md)，从剧情联编草案摘取人物、势力和章节供创作参考，用 Python 按同一 itemId 核对新档的出炉、售后、护车和返修，附六张未改动截图和精简作品数据。美术方向未定。请与主创讨论后展开，保留创作判断与可复用资产，Codex 负责最终整合。此单取代旧的 Claude 经济核对分工。
