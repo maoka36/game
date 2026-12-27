@@ -1238,3 +1238,12 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **工具**：Git、Shell、Python（Pillow 拼图、fontTools 字体子集）、Vite、Playwright Chromium；字体取自 google/fonts 仓库；试样另发布为仅主创可见的 claude.ai 页面。
 - **验证**：五种视口走完全程，无脚本错误；4 倍 CPU 降速测过耗时，数据见 `ART_PROGRESS.md`。未做真机测试，未跑主工程测试（主工程未改）。
 - **请玩法侧考虑**：在成品上保存 `technique.strikes`（落点、左右、力度、顺序）。现有 `applyStrike` 只累加次数，收锤后信息丢失。仅用于外观。
+
+## Claude · 美术第二轮：异世界冒险动漫风概念图（2026-12-27，分支 `claude/art-direction`）
+
+- **主创意见**：方向可以，剑的模型不错；画风要更动漫，像异世界冒险动漫；世界观跟随 `docs/IDEA.md`，不自创；接入游戏以后再做；本轮只要一张代码画的图。
+- **做了什么**：读 `IDEA.md` 的世界、人物、剑和美术章节，搜索了两次异世界动画背景与赛璐珞画法。新增 `docs/collab/claude/keyart/`：成图 `铁匠街七号-交剑-概念图.png`（1800×2400）和 5 个可编辑脚本加 1 个页面。更新 `ART_PROGRESS.md` 与 `IDEA.md`。首轮莉雅的红斗篷、深蓝帽不合设定，改为绿帽白羽、青斗篷、金辫。
+- **画面**：艾拉举「归燕」，莉雅持白羽单，背景为王都、空钟楼、麦田风车、双桥、断钟楼。概念图，不是新剧情。
+- **待确认**：招牌暂写「铁匠街七号」，设定里是玩家名字；莉雅的蓝眼和束腰皮甲为补充。
+- **工具**：WebSearch、Shell、Python（Pillow）、Vite、Playwright Chromium、Git。
+- **验证**：在无头 Chromium 中生成并逐版看图。未改主工程、玩法、数值、存档，未跑主工程测试。
