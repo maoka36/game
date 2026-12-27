@@ -1768,6 +1768,255 @@ button:focus-visible {
   color: #6b4528;
 }
 
+/* Batch 5: Paged Backpack, Parchment Map & Ledger */
+.cap-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.bag-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pg-chip {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(90, 54, 28, 0.14);
+  border: 1px solid rgba(90, 54, 28, 0.35);
+  color: #4f2e19;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.pg-chip.on {
+  background: var(--teal);
+  border-color: #0b3d38;
+  color: #fff8da;
+}
+
+.bag-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 7px;
+}
+
+.bag-cell {
+  position: relative;
+  min-height: 66px;
+  padding: 4px 3px 3px;
+  border-radius: 7px;
+  background: rgba(58, 35, 20, 0.12);
+  border: 1.5px solid rgba(92, 56, 28, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  touch-action: none;
+}
+
+.bag-cell.filled {
+  background: linear-gradient(180deg, #fff6df, #e9d1a0);
+}
+
+.bag-cell.sel {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px var(--teal-hi);
+  background: #dff4ec;
+}
+
+.bc-num {
+  position: absolute;
+  left: 3px;
+  top: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #7c5634;
+}
+
+.bc-ico {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+}
+
+.bc-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bc-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: #361d0f;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bc-cnt {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #7a4213;
+}
+
+.bc-empty {
+  font-size: 10.5px;
+  color: #93704d;
+}
+
+.safe-row {
+  margin-top: 7px;
+}
+
+.safe-slot {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #275e56, #18413c);
+  border: 2px solid var(--brass);
+  color: #fff6dc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.safe-slot.sel {
+  box-shadow: 0 0 0 2.5px #ffe58c;
+}
+
+.safe-lock {
+  font-size: 11px;
+  color: #a9f4e4;
+  font-weight: 700;
+}
+
+.safe-slot strong {
+  font-size: 12.5px;
+  color: #ffe8a3;
+}
+
+.bag-actions {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(110, 75, 50, 0.38);
+  font-size: 11.5px;
+  color: #55351f;
+}
+
+.ground-box, .equip-box, .ledger-block {
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: rgba(56, 33, 21, 0.08);
+  border: 1px solid rgba(90, 54, 28, 0.24);
+}
+
+.pickup-log {
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7a3e10;
+}
+
+.eq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.sold-row {
+  font-size: 11px;
+  color: #7a261a;
+  background: var(--bad-bg);
+  padding: 3px 6px;
+  border-radius: 5px;
+  margin-top: 4px;
+}
+
+.drag-ghost {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  z-index: 90;
+  pointer-events: none;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(22, 106, 98, 0.92);
+  border: 1.5px solid #ffe490;
+  color: #fff8de;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.map-card {
+  padding: 9px 10px;
+}
+
+.map-canvas-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 7px;
+}
+
+.map-legend {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+  margin: 6px 0;
+  font-size: 11px;
+  color: #5e3c20;
+  font-weight: 700;
+}
+
+.map-detail {
+  padding: 8px 9px;
+  border-radius: 7px;
+  background: rgba(56, 33, 21, 0.08);
+  border: 1px solid rgba(90, 54, 28, 0.25);
+  font-size: 12px;
+  color: #462815;
+  line-height: 1.5;
+}
+
+.md-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.ledger-block h4 {
+  margin: 0 0 5px;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  color: #3d2112;
+}
+
+.ledger-sword-trace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: #173631;
+  border: 1px solid rgba(227, 172, 75, 0.45);
+}
+
 /* Responsive tightening for 320x568 and low-height landscape 844x390 */
 @media (max-width: 350px) {
   .scene-pad { padding: 7px 7px 14px; gap: 7px; }
