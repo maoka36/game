@@ -1,0 +1,121 @@
+[
+  {
+    "id": "missing",
+    "pass": true,
+    "notice": false,
+    "temporary": false,
+    "licensed": true,
+    "unchanged": false,
+    "reloaded": true,
+    "otherOK": true
+  },
+  {
+    "id": "empty",
+    "pass": false,
+    "notice": false,
+    "temporary": false,
+    "licensed": true,
+    "unchanged": false,
+    "reloaded": true,
+    "otherOK": true
+  },
+  {
+    "id": "space",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "future",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "truncated",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "null-bag.slots",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-settings",
+    "pass": false,
+    "error": "Cannot resume a repairable licensed save",
+    "pageError": "Uncaught TypeError: Cannot read properties of null (reading 'reduceFlash')"
+  },
+  {
+    "id": "null-westCart",
+    "pass": false,
+    "moved": false,
+    "persisted": false,
+    "preserved": true,
+    "pageError": "Uncaught TypeError: Cannot read properties of null (reading 'ropeCut')"
+  },
+  {
+    "id": "null-bran",
+    "pass": false,
+    "moved": false,
+    "persisted": false,
+    "preserved": true,
+    "pageError": "Uncaught TypeError: Cannot read properties of null (reading 'state')"
+  },
+  {
+    "id": "null-lea",
+    "pass": false,
+    "moved": false,
+    "persisted": false,
+    "preserved": true,
+    "pageError": "Uncaught TypeError: Cannot read properties of null (reading 'state')"
+  },
+  {
+    "id": "meadow-reload",
+    "pass": false,
+    "initial": 31,
+    "pre": {
+      "alive": 30,
+      "x": 960.6,
+      "y": 2860.4,
+      "gold": 90,
+      "dur": 65,
+      "id": "sw-shelf-pref"
+    },
+    "post": {
+      "alive": 31,
+      "x": 961,
+      "y": 2860,
+      "gold": 90,
+      "dur": 64,
+      "id": "sw-shelf-pref"
+    },
+    "stayed": {
+      "alive": 30,
+      "x": 961,
+      "y": 2860,
+      "gold": 105,
+      "dur": 62,
+      "id": "sw-shelf-pref"
+    },
+    "elapsed": 3213,
+    "stayedDead": false,
+    "sameSword": false
+  }
+]

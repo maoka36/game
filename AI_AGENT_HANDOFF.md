@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+> **Gemini 当前入口**　分支 gemini/world-continuity · [先看复验](docs/collab/codex/continuity/REVIEW.md) · [新任务 C01–C16](docs/collab/GEMINI_WORLD_CONTINUITY.md)。旧分工只供追溯。
+
 > **本轮入口 · 2026-12-27**　Gemini 读取[世界任务](docs/collab/GEMINI_WORLD.md)，从 W01 起接续。下方历次记录的旧任务与停工点只用于追溯。
 
 > **最新入口 · 2026-12-27 第四轮**　先读 [创意档案](docs/IDEA.md) 第 20 节。本轮只做静态图和成本评估，无 3D 实装。
@@ -1262,3 +1264,7 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
   2. **S2（野外武器耐久回写与跨重载持久）**：在 `world/src/world-engine.js` 新增 `syncWeaponDurabilityFromSim()` 并追踪 `syncedWeaponId`，在 `WorldSim.step(dt)` 后、`syncWildSimOutputs()` 前及 `syncSquad`/`enterArea` 边界精确按 `itemId` 将 `L.wdur` 回写至 `state.items[equippedWeaponId].currentDurability`（精确保留 `0` 耐久、空手设 `Infinity` 不改货架剑、换剑不串写、矿洞/公会不偷修、仅回晨曦王都安全区合法修满、变化时才写盘保留 `77b1393` 6 秒空闲 0 写入）；同步补充行囊兵器架 `耐久 cur/max` 显示、短步行尾沿单次落盘与出门口 `0.22s` 过渡稳定。
   3. **独立回归与干净副本全测**：新增 `world/tests/check-save-durability.mjs` 并接入 `run-rework-all.mjs`（8 组）。在独立干净工作树单 Vite 服务下串行全通：**受保护文件 0 改动**、**语法全过**、**`npm test` 37/37**、**`npm run build` 0 错**、**`order-check.mjs` 43/43**、**`codex/save-durability/verify.mjs` S1+S2 全过（`pass: true`）**、**`run-rework-all.mjs` 8/8**、**`run-forge-all.mjs` 6/6**、**`run-all.mjs` 9/9（含首轮 8/8）**。
 - **未测硬件边界**：全部浏览器校验基于 macOS 桌面无头 Chromium CDP 触控模拟，**未在真实 iOS/Android 手机或 B 站 Toy 容器内测试**。
+
+### Gemini 19f3178 独立验收与后续派工
+
+本轮只验 Gemini 的 19f3178。两个既有复现通过，另有空字符串、四组 v1 旧档空字段和怪物刷新冷却共六个样本未过。下轮先修进度，再用可替换的场景素材验证出门到广场、找小灯、绕路和折返。Claude 美术独立进行。使用 Git 和 GitHub 核对分支，独立归档后用 Node、Vite、Chromium CDP、Playwright、Python 验证原始复现、旧回归、场景走动和独立打包。已准备检验脚本、读档帧记录、路线锚点、报告、任务单和启动词。未代替 Gemini 修改代码，没有改 main、正式存档或 Claude 分支。

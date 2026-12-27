@@ -1,5 +1,7 @@
 # 炉印与远征 · 游戏创意档案
 
+> **Gemini 新一轮**　[复验记录](collab/codex/continuity/REVIEW.md) · [王都街区任务](collab/GEMINI_WORLD_CONTINUITY.md)。本轮只验 Gemini 的 19f3178。两个既有复现通过，另有空字符串、四组 v1 旧档空字段和怪物刷新冷却共六个样本未过。下轮先修进度，再用可替换的场景素材验证出门到广场、找小灯、绕路和折返。Claude 美术独立进行。
+
 > **本轮交接 · 2026-12-27**　[当前分工](collab/README.md)和[玩家旅程](collab/ROUND4_CONTEXT.md)优先。Gemini 修复已验出的玩法问题。主创和 Claude 已确定精细像素风。Claude 制作 Demo，暂不验收。Gemini 本次只处理[不兼容存档与野外耐久](collab/GEMINI_SAVE_DURABILITY.md)。Codex 负责最终衔接。以下各轮保留当时的讨论背景。
 
 > **最新方向 · 2026-12-27**　[掌柜带队走世界](#world-brief)。用户选择铁匠本人冒险，逐步发展经营。当前交给 Gemini 的是[第二轮独立试玩](collab/GEMINI_WORLD.md)。
@@ -737,3 +739,9 @@ Show both full length from head to soles, including complete tools, large in fra
 ## 本轮评议 · 第三轮返工和美术创作
 
 主创同意将两条任务分别交接。保留可以自由走路、随进度发现工艺、作品跟着人回店、小公会随经营变化的方向。上一轮新档走通燕返和莉雅回访，也发现缺料卖剑、钢当量拒收与实战脱节。先修行为，再由 Codex 与美术对接。主创希望 Claude 有充足的生活、角色和玩法背景，视觉风格由两人另聊。暂不决定最终画法、正式数值或后续主线。
+
+<a id="gemini-continuity"></a>
+
+### 暂时离开后，还是刚才的那条路
+
+本轮按主创要求先验收 Gemini、再发下一批工作，Claude 继续制作重要建筑。角色走到另一条街、返回店里或刷新时，道路方向、手里的剑、做过的事和取得的收入要能对上。拟用第一章《没有人签字》的一小段试走，玩家可先见格雷文，亦可自行找灯，拒绝或暂缓不锁经营。街灯公会与现有铁炉互助会的正式关系、建筑造型、最终视角和正式接入顺序仍待主创确认。目前仅是独立原型任务。

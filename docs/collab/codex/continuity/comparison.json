@@ -1,0 +1,81 @@
+{
+  "before": "1ffe890ab6bd17e4a3f7969ffac665f3048fc6d6",
+  "candidate": "19f3178a9fddaaf12c688245bd51f9a30348cfba",
+  "check": "docs/collab/codex/save-durability/verify.mjs",
+  "beforeCases": [
+    {
+      "id": "S1",
+      "played": true,
+      "preserved": {
+        "boot": true,
+        "firstAction": false,
+        "reload": false
+      },
+      "pass": false
+    },
+    {
+      "id": "S2",
+      "pre": {
+        "area": "overworld",
+        "x": 960,
+        "y": 2860,
+        "id": "sw-shelf-pref",
+        "dur": 68
+      },
+      "worn": {
+        "area": "overworld",
+        "x": 960,
+        "y": 2860,
+        "id": "sw-shelf-pref",
+        "dur": 67
+      },
+      "saved": true,
+      "loaded": {
+        "area": "overworld",
+        "x": 960,
+        "y": 2860,
+        "id": "sw-shelf-pref",
+        "dur": 68
+      },
+      "pass": false
+    }
+  ],
+  "candidateCases": [
+    {
+      "id": "S1",
+      "played": true,
+      "preserved": {
+        "boot": true,
+        "firstAction": true,
+        "reload": true
+      },
+      "pass": true
+    },
+    {
+      "id": "S2",
+      "pre": {
+        "area": "overworld",
+        "x": 960,
+        "y": 2860,
+        "id": "sw-shelf-pref",
+        "dur": 68
+      },
+      "worn": {
+        "area": "overworld",
+        "x": 960,
+        "y": 2860,
+        "id": "sw-shelf-pref",
+        "dur": 67
+      },
+      "saved": true,
+      "loaded": {
+        "area": "overworld",
+        "x": 960,
+        "y": 2860,
+        "id": "sw-shelf-pref",
+        "dur": 67
+      },
+      "pass": true
+    }
+  ]
+}

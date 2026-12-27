@@ -1,0 +1,91 @@
+{
+  "source": "19f3178a9fddaaf12c688245bd51f9a30348cfba",
+  "usage": "核对既有锚点和坐标转换。玩家只能用摇杆实际走动。新地标和路线由 Gemini 选取，不改变老门点。",
+  "size": [
+    2200,
+    3800
+  ],
+  "north": "-y",
+  "points": {
+    "shopDoor": [
+      895,
+      3430
+    ],
+    "square": [
+      1100,
+      3350
+    ],
+    "guildDoor": [
+      1310,
+      3430
+    ],
+    "gateInside": [
+      1100,
+      3090
+    ],
+    "gateOutside": [
+      1100,
+      2990
+    ],
+    "fork": [
+      1100,
+      2740
+    ],
+    "windmill": [
+      1520,
+      2660
+    ],
+    "minecamp": [
+      1690,
+      1960
+    ]
+  },
+  "testSpot": {
+    "id": "sp_m1",
+    "world": [
+      960,
+      2860
+    ],
+    "mob": "meadow_slime",
+    "respawnSeconds": 14
+  },
+  "alignmentSample": {
+    "source": "第五轮街角，非整张世界",
+    "imageSize": [
+      576,
+      576
+    ],
+    "localDoor": [
+      160,
+      356
+    ],
+    "worldDoor": [
+      895,
+      3430
+    ],
+    "localUnitsPerWorldUnit": 1,
+    "examples": [
+      {
+        "local": [
+          160,
+          356
+        ],
+        "world": [
+          895,
+          3430
+        ]
+      },
+      {
+        "local": [
+          170,
+          370
+        ],
+        "world": [
+          905,
+          3444
+        ]
+      }
+    ]
+  },
+  "note": "walk 路线中的 westCart (550,2340) 是靠近点，互动判定中心仍为引擎的 (550,2315)。王都河岸不是西桥。"
+}

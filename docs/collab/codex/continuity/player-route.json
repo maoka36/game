@@ -1,0 +1,207 @@
+{
+  "source": "Playwright Chromium, 390×844, fresh save, real touch input, live enemies, RAF observer only",
+  "sword": "sw-shelf-pref",
+  "samples": [
+    {
+      "name": "01-start",
+      "id": "sw-shelf-pref",
+      "area": "shop",
+      "x": 220,
+      "y": 230,
+      "dur": 68,
+      "item": null,
+      "stored": null,
+      "enemyCount": 31,
+      "gold": 80
+    },
+    {
+      "name": "02-worn",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 966.1,
+      "y": 2866.1,
+      "dur": 66,
+      "item": 66,
+      "stored": 66,
+      "enemyCount": 31,
+      "gold": 80
+    },
+    {
+      "name": "before-reload-0",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 966.1,
+      "y": 2866.1,
+      "dur": 66,
+      "item": 66,
+      "stored": 66,
+      "enemyCount": 31,
+      "gold": 80
+    },
+    {
+      "name": "first-frame-0",
+      "beforeSimulation": {
+        "frame": 324.1,
+        "id": "sw-shelf-pref",
+        "leader": 66,
+        "item": 66,
+        "stored": 66,
+        "enemies": 31,
+        "gold": 80,
+        "hp": 1460
+      },
+      "nextFrame": {
+        "frame": 440.7,
+        "id": "sw-shelf-pref",
+        "leader": 65,
+        "item": 65,
+        "stored": 65,
+        "enemies": 31,
+        "gold": 80,
+        "hp": 1460
+      }
+    },
+    {
+      "name": "03-repeat-0",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 966,
+      "y": 2866,
+      "dur": 64,
+      "item": 64,
+      "stored": 64,
+      "enemyCount": 30,
+      "gold": 90
+    },
+    {
+      "name": "before-reload-1",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 966,
+      "y": 2866,
+      "dur": 64,
+      "item": 64,
+      "stored": 64,
+      "enemyCount": 30,
+      "gold": 90
+    },
+    {
+      "name": "first-frame-1",
+      "beforeSimulation": {
+        "frame": 158.5,
+        "id": "sw-shelf-pref",
+        "leader": 64,
+        "item": 64,
+        "stored": 64,
+        "enemies": 31,
+        "gold": 90,
+        "hp": 1422
+      },
+      "nextFrame": {
+        "frame": 291.8,
+        "id": "sw-shelf-pref",
+        "leader": 63,
+        "item": 63,
+        "stored": 63,
+        "enemies": 31,
+        "gold": 90,
+        "hp": 1422
+      }
+    },
+    {
+      "name": "03-repeat-1",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 966,
+      "y": 2866,
+      "dur": 62,
+      "item": 62,
+      "stored": 62,
+      "enemyCount": 30,
+      "gold": 104
+    },
+    {
+      "name": "before-reload-2",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 966,
+      "y": 2866,
+      "dur": 62,
+      "item": 62,
+      "stored": 62,
+      "enemyCount": 30,
+      "gold": 104
+    },
+    {
+      "name": "first-frame-2",
+      "beforeSimulation": {
+        "frame": 130,
+        "id": "sw-shelf-pref",
+        "leader": 62,
+        "item": 62,
+        "stored": 62,
+        "enemies": 31,
+        "gold": 104,
+        "hp": 1385
+      },
+      "nextFrame": {
+        "frame": 296.7,
+        "id": "sw-shelf-pref",
+        "leader": 61,
+        "item": 61,
+        "stored": 61,
+        "enemies": 31,
+        "gold": 104,
+        "hp": 1385
+      }
+    },
+    {
+      "name": "03-repeat-2",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 966,
+      "y": 2866,
+      "dur": 60,
+      "item": 60,
+      "stored": 60,
+      "enemyCount": 30,
+      "gold": 119
+    },
+    {
+      "name": "04-bag",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 966,
+      "y": 2866,
+      "dur": 60,
+      "item": 60,
+      "stored": 60,
+      "enemyCount": 30,
+      "gold": 119
+    },
+    {
+      "name": "05-repaired",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 1100,
+      "y": 3341.1,
+      "dur": 68,
+      "item": 68,
+      "stored": 68,
+      "enemyCount": 30,
+      "gold": 119
+    },
+    {
+      "name": "06-restored",
+      "id": "sw-shelf-pref",
+      "area": "overworld",
+      "x": 1100,
+      "y": 3341,
+      "dur": 68,
+      "item": 68,
+      "stored": 68,
+      "enemyCount": 31,
+      "gold": 119
+    }
+  ]
+}
