@@ -159,8 +159,8 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
   }
 
-  function closeAll() {
-    if (phase === 'anvil' || phase === 'stamp') persistDraft();
+  function closeAll({ skipPersist = false } = {}) {
+    if (!skipPersist && (phase === 'anvil' || phase === 'stamp')) persistDraft();
     window.removeEventListener('blur', onForgeInterrupt);
     document.removeEventListener('visibilitychange', onForgeInterrupt);
     stopAnim();
@@ -859,10 +859,10 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       layerEl.querySelector('#wf-correct')?.addEventListener('click', () => { applyCorrect(); });
       layerEl.querySelector('#wf-anvil-abandon')?.addEventListener('click', () => {
         sfx.tap();
-        mutateWorld((st) => { st.forge.draftSlots = null; st.forge.draftState = null; });
         phase = 'setup';
+        mutateWorld((st) => { st.forge.draftSlots = null; st.forge.draftState = null; });
         onToast?.('已主动放弃本炉（未扣材料，可重新配料）');
-        closeAll();
+        closeAll({ skipPersist: true });
       });
       layerEl.querySelector('#wf-quench')?.addEventListener('click', () => {
         sfx.hiss();
@@ -1033,9 +1033,10 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       layerEl.querySelector('#wf-back-setup')?.addEventListener('click', () => { phase = 'setup'; persistDraft(); render(); });
       layerEl.querySelector('#wf-abandon-blank')?.addEventListener('click', () => {
         sfx.tap();
+        phase = 'setup';
         mutateWorld((st) => { st.forge.draftSlots = null; st.forge.draftState = null; });
         onToast?.('已放弃本炉试坯（未扣材料、未生成实物）');
-        closeAll();
+        closeAll({ skipPersist: true });
       });
       layerEl.querySelectorAll('[data-np]').forEach((b) => b.addEventListener('click', () => { sfx.select(); namePrefix = b.getAttribute('data-np'); if (!nameSuffix) nameSuffix = WEAPON_NAME_SUFFIXES[0]; persistDraft(); render(); }));
       layerEl.querySelectorAll('[data-ns]').forEach((b) => b.addEventListener('click', () => { sfx.select(); nameSuffix = b.getAttribute('data-ns'); if (!namePrefix) namePrefix = WEAPON_NAME_PREFIXES[0]; persistDraft(); render(); }));

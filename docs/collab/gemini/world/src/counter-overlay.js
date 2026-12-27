@@ -268,6 +268,11 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged 
         st.forge.orderStates[slipMeta.orderId] = 'carried';
         st.forge.activeOrderSlip = { ...slipMeta, slipKey: activeSlipKey, accepted: true };
         st.forge.slipCollapsed = false;
+        // Clear stale setup-phase draft slots so taking a new order slip preloads its matching recipe at the anvil
+        if (!st.forge.draftState || st.forge.draftState.phase === 'setup') {
+          st.forge.draftSlots = null;
+          st.forge.draftState = null;
+        }
         if (slipMeta.recommendedRecipeId && !st.notebook.recommended.includes(slipMeta.recommendedRecipeId)) {
           st.notebook.recommended.push(slipMeta.recommendedRecipeId);
         }
