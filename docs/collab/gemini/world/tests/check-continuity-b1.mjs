@@ -179,11 +179,19 @@ async function testC03AndC04() {
       await b.walkByTouchTo(x, y, { tol: 20, maxMs: 9000, label: `c03-wp-${x}-${y}` });
     }
 
-    // Kill sp_m1 and wait for gold pickup (Kill #1)
+    // Kill sp_m1 and walk over any dropped coin to pick it up (Kill #1)
     const t0 = Date.now();
     while (Date.now() - t0 < 9000) {
       const s = await b.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
       if (s.enemiesAlive < initAlive && s.gold > 80) break;
+      if (s.enemiesAlive < initAlive && s.gold <= 80 && s.worldRuntime.pendingDrops?.length > 0) {
+        const drop = s.worldRuntime.pendingDrops.find((d) => d.kind === 'gold') || s.worldRuntime.pendingDrops[0];
+        if (drop) {
+          await b.walkByTouchTo(drop.x, drop.y, { tol: 18, maxMs: 4000, label: 'c03-pickup-gold' });
+          await sleep(160);
+          continue;
+        }
+      }
       await sleep(100);
     }
     const afterKill1 = await b.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
@@ -235,8 +243,13 @@ async function testC03AndC04() {
       e.enterArea('shop');
       e.enterArea('overworld', 1210, 2820);
       const sp2RemAfterInterior = e.sim.ents.find((x) => x.spawnId === 'sp_m2')?.respawnT;
-      // Step 30 frames to pick up restored drop ONCE
-      for (let i = 0; i < 30; i++) e.step(1/60, { x: 0, y: 0 });
+      // Step until restored drops are collected ONCE (nudge toward drop if scatter > pickupRange)
+      for (let i = 0; i < 120; i++) {
+        const d0 = e.sim.drops[0];
+        if (!d0 && i >= 20) break;
+        const dir = d0 ? { x: Math.sign(d0.x - e.sim.leader.x), y: Math.sign(d0.y - e.sim.leader.y) } : { x: 0, y: 0 };
+        e.step(1/60, dir);
+      }
       const goldAfterPickup = getWorldState().gold;
       const pendingAfterPickup = getWorldState().worldRuntime.pendingDrops.length;
       // Reload AFTER pickup -> gold MUST NOT duplicate!
