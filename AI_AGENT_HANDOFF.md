@@ -1249,3 +1249,16 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 ## 2026-12-27 · Gemini 两项补修交接
 
 Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability。用 Git 独立工作树、Shell、Node、Vite、Python 与 Chromium 整理[补修单](docs/collab/GEMINI_SAVE_DURABILITY.md)、[启动提示词](docs/collab/codex/save-durability/START.md)和基线检查。同步主创已确认的精细像素方向，未查看 Claude 工作。原型实测不兼容存档盖章后被覆盖，佩剑 68→67→68。两个检查的失败是派工依据。另从摇杆大地图入口构建旧版对照 ZIP，解压后按 HTTP 子路径验证开店、背包和读档。环境不允许浏览器直开本地文件。此次只交接，未修改游戏实现、完成修复、合并或发布上线。
+
+---
+
+## 19. Gemini S1/S2 补修交付 · 临时试玩护原档与野外佩剑耐久同步（分支 `gemini/save-durability`）
+
+> **边界与数据声明**：本节记录 Gemini 在分支 `gemini/save-durability`（派工基线 `1ffe890`）上完成的 S1 与 S2 补修及全量回归。改动仅限 `docs/collab/gemini/world/` 与本文件；未改动主工程 `src/`、`tests/`、`package.json`、`package-lock.json`、`index.html`、第一轮入口、`docs/collab/feather.json`、`docs/collab/world-routes.json`、`docs/collab/codex/` 与正式存档 `forge-squad-v1`，保留 `window.__CLAUDE_ART_HOOKS__` v1.1 精细像素风对接接口，不代 Codex 签最终验收。
+
+- **被测代码 SHA**：远端 `ecfb3bc57fae198dfec313742d57ebc9bcef3c0f`（本地一致树 `3ea3300b05ba72e24a58bcfab22c3403adda1346`）；详细根因、修复前后对比、最短试玩路径与命令结果见 `docs/collab/gemini/world/SAVE_DURABILITY_PROGRESS.md`。
+- **核心修复**：
+  1. **S1（异常/损坏存档临时试玩保护）**：在 `world/src/state.js` 引入统一写保护锁 `persistBlockedReason` 与 `isTempMemorySession()` / `getWorldPersistenceStatus()`；异常版本（如 `{"version":123,...}`）与损坏 JSON 进入纯内存临时试玩，`saveWorldState()` 顶部直接拦截写入，直至玩家主动点击设置内「重开新进度」才清键重建；执照页、Toast 与设置页均明确告知本次进度不会保存；正常新档、正常 v1 与可修复 `bag.slots:null` 保持正常保存。
+  2. **S2（野外武器耐久回写与跨重载持久）**：在 `world/src/world-engine.js` 新增 `syncWeaponDurabilityFromSim()` 并追踪 `syncedWeaponId`，在 `WorldSim.step(dt)` 后、`syncWildSimOutputs()` 前及 `syncSquad`/`enterArea` 边界精确按 `itemId` 将 `L.wdur` 回写至 `state.items[equippedWeaponId].currentDurability`（精确保留 `0` 耐久、空手设 `Infinity` 不改货架剑、换剑不串写、矿洞/公会不偷修、仅回晨曦王都安全区合法修满、变化时才写盘保留 `77b1393` 6 秒空闲 0 写入）；同步补充行囊兵器架 `耐久 cur/max` 显示、短步行尾沿单次落盘与出门口 `0.22s` 过渡稳定。
+  3. **独立回归与干净副本全测**：新增 `world/tests/check-save-durability.mjs` 并接入 `run-rework-all.mjs`（8 组）。在独立干净工作树单 Vite 服务下串行全通：**受保护文件 0 改动**、**语法全过**、**`npm test` 37/37**、**`npm run build` 0 错**、**`order-check.mjs` 43/43**、**`codex/save-durability/verify.mjs` S1+S2 全过（`pass: true`）**、**`run-rework-all.mjs` 8/8**、**`run-forge-all.mjs` 6/6**、**`run-all.mjs` 9/9（含首轮 8/8）**。
+- **未测硬件边界**：全部浏览器校验基于 macOS 桌面无头 Chromium CDP 触控模拟，**未在真实 iOS/Android 手机或 B 站 Toy 容器内测试**。

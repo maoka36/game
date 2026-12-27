@@ -8,14 +8,21 @@
 npx vite --host --port 5181 --strictPort
 ```
 
-### 1.0 第四轮返工总入口（R01–R24，7 组一键复测，含普通开敌无参数入口）
+### 1.0 第四轮返工与 S1/S2 补修总入口（R01–R24 + S1–S2，8 组一键复测，含普通开敌无参数入口）
 
 ```bash
 WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
 node docs/collab/gemini/world/tests/run-rework-all.mjs
 ```
 
-（内部按序执行 `docs/collab/codex/rework/order-check.mjs` 43/43 + `check-rework-b1..b6.mjs`，其中 B2/B4/B5/B6 均使用**不带 `?noEnemies=1`** 的默认开真敌入口，结果写入 `evidence/rework-summary-report.json` 与 `evidence/rework-b6-report.json`，任一失败返回非零退出码。）
+（内部按序执行 `docs/collab/codex/rework/order-check.mjs` 43/43 + `check-rework-b1..b6.mjs` + `check-save-durability.mjs`，其中 B2/B4/B5/B6 与 S1/S2 均使用**不带 `?noEnemies=1`** 的默认开真敌入口，结果写入 `evidence/rework-summary-report.json` 与 `evidence/rework-b6-report.json`，任一失败返回非零退出码。）
+
+另可单独运行 Codex S1/S2 验收脚本：
+
+```bash
+WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
+node docs/collab/codex/save-durability/verify.mjs
+```
 
 ### 1.1 第三轮锻造研究与配方发现套件（F01–F36，6 组一键复测）
 
@@ -52,7 +59,8 @@ node docs/collab/gemini/art/export-svgs.mjs
 
 | 脚本 | 覆盖编号 | 实测内容 |
 |---|---|---|
-| `run-rework-all.mjs` | R01–R24 | 返工总入口：串行运行 `order-check.mjs`（43/43）与 `check-rework-b1..b6.mjs`（含普通开敌实测） |
+| `run-rework-all.mjs` | R01–R24, S1–S2 | 返工与补修总入口：串行运行 `order-check.mjs`（43/43）、`check-rework-b1..b6.mjs` 与 `check-save-durability.mjs`（含普通开敌实测） |
+| `check-save-durability.mjs` | S1–S2 | 异常版本/损坏 JSON 临时试玩逐字护档、`SecurityError`/`QuotaExceededError` 降级、普通新档/可修复 `bag.slots:null` 正常写档；普通开真敌实走磨损跨重载保留与王都安全区修复、两剑切换不串写、0 耐久钝剑不自动回满、空手 `Infinity`、火山双倍损耗、布兰护车 0 莉雅磨损及 6.2 秒空闲 0 写档保护 |
 | `check-rework-b1.mjs` | R01–R04 | 零黄金与零锤压印拦截、原子压印与两步寄售确认、精确有理数羽钢 138 金柜台实收、商驿买够 10 金交付塞文 `sold:savin`（580 金）与结清票撤离炉前 |
 | `check-rework-b2.mjs` | R05–R08 | 开真敌野外击敌拾钱/矿/剑同步入账、仓库+行囊互斥消耗（矿洞 4 秘银造燕返归 0）、双满包铜扣待领与洞内溢出拾取/血量重载保留、商驿满包拒扣与两批 84 金 FIFO 单笔 42 金成本、芬恩熟方门槛与防连点 |
 | `check-rework-b3.mjs` | R09–R12 | 半炉 55% 全状态（柄/留脊/内折/淬火/开刃）重载续打、失焦取消蓄力不离线降温、`bag.slots:null` 错型档零崩溃保资产、锁格冲突三选与撤回、新档四页零泄题、简易校刃实改旧剑、淬火→开刃两段式教学 |
