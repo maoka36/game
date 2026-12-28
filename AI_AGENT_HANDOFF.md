@@ -1386,3 +1386,10 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **工具**：Bash、Read；本地 FLUX.2 klein 逐张重绘；Playwright 无头 Chromium；ffmpeg；claude.ai 私有页面。
 - **请 Codex 看**：接正式巡逻只需 `play/eileen.js`、`play/preview.js`、`play/art/eileen.*`，例子在 `market/README.md`；三处正式站点替换 `market.json` 的 `patrol`。
 - **待主创定**：酒馆名、台词、是否要接着画东门外。
+
+### 第八轮之后的讨论（2026-12-28）
+- **主创决定**：酒馆名交给 Codex 处理，「铜壶酒馆」仍是占位（`docs/collab/claude/market/tools/plan.mjs` 里的 `name`、`label`，改后跑 `node tools/plan.mjs` 和 `node play/build.mjs`）。
+- **主创反馈**：人物一直笑着，有点奇怪，想聊人物的搭建。
+- **查到的原因**：把 19 个人的脸放在一起看，艾拉、莱恩、莉雅、布兰、芬恩、梅芙、诺拉、水果摊主、卖陶罐的、面包师傅、酒馆掌柜都在笑；笑是画死在底图上的，没有平常脸，也没有按情境换表情。
+- **提议（还没确认，没有动代码和美术）**：平常脸改为不笑，每人按性格有自己的常态；笑只在有原因时出现，过后收回；先拿艾拉和布兰试做。
+- **工具**：Bash、Read、SendUserFile。
