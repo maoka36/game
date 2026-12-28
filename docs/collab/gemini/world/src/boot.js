@@ -6,6 +6,7 @@ import {
   clearWorldLoadNotice,
   mutateWorld,
   resetWorldOnly,
+  hasExternalStorageMutation,
   saveWorldState,
   subscribeWorld,
   isWorldStorageOk,
@@ -82,11 +83,6 @@ function showToast(msg, durationMs = 2200) {
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, durationMs);
 }
 
-// C01: Always surface localStorage write failures (e.g., QuotaExceededError) so players know progress is unsaved!
-onWorldSaveError(() => {
-  showToast('⚠️ 本地存档写入失败（空间不足或存储受限），本次进度尚未保存！', 4200);
-});
-
 const Engine = class extends WorldEngine {};
 const Renderer = class extends WorldRenderer {};
 const scenery = profile.install?.({ WorldEngine: Engine, WorldRenderer: Renderer, showToast }) ?? {};
@@ -97,8 +93,9 @@ renderer.resize();
 window.addEventListener('resize', () => renderer.resize());
 
 let modalOpen = false;
+let stale = false;
 function setModalOpen(flag) {
-  modalOpen = !!flag;
+  modalOpen = stale || !!flag;
   joystick.setPaused(modalOpen);
 }
 
@@ -106,6 +103,39 @@ const joystick = createJoystickController(cv, joyRing, joyKnob, {
   onInteractKey: () => {
     if (!modalOpen && !scenery.tap?.(engine)) handleInteract(engine.nearby);
   },
+});
+
+// Keep the original UI intact under a blocking notice. A stale page may
+// still have a confirmation sheet or a hot billet open when another tab saves.
+function pauseStalePage() {
+  if (stale) return;
+  stale = true;
+  setModalOpen(true);
+  const notice = document.createElement('dialog');
+  notice.className = 'parchment save-conflict';
+  notice.setAttribute('role', 'alertdialog');
+  notice.setAttribute('aria-labelledby', 'save-heading');
+  notice.setAttribute('aria-describedby', 'save-detail');
+  notice.innerHTML = `
+    <div class="sheet-head"><h2 id="save-heading">本机进度已变更</h2></div>
+    <p id="save-detail">另一页可能已保存或重开游戏。此页已暂停，不会覆盖本机进度。请在原来的页面继续，或在这里重新读取。</p>
+    <button type="button" class="btn btn-gold">重新读取进度</button>`;
+  notice.querySelector('button').onclick = () => location.reload();
+  notice.addEventListener('cancel', event => event.preventDefault());
+  document.body.append(notice);
+  notice.showModal();
+}
+onWorldSaveError(reason => {
+  if (reason === 'ExternalChange') pauseStalePage();
+  else showToast('进度尚未保存。请检查浏览器权限和剩余空间，再到设置中重试。', 4200);
+});
+window.addEventListener('storage', event => {
+  if (event.key === WORLD_STORAGE_KEY || event.key === null) hasExternalStorageMutation();
+});
+window.addEventListener('pageshow', hasExternalStorageMutation);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) engine.flushPendingSave();
+  else hasExternalStorageMutation();
 });
 
 function closeOverlay() {
@@ -367,6 +397,15 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
     title: '设置与进度（试玩数据）',
     bodyHTML: `存储键：<code>${WORLD_STORAGE_KEY}</code>（<span id="settings-save-status">${saveStatusText}</span>）<br>余额校验：${verifyCashInvariant().ok ? '✅ 账实一致' : '⚠️ 异常'}（${s.gold} 金）`,
     actions: [
+      ...(ps.lastSaveFailed && !ps.tempSession ? [{
+        label: '重试保存',
+        cls: 'btn-gold',
+        onClick: close => {
+          if (!saveWorldState()) return;
+          close();
+          showToast('进度已保存在本机');
+        },
+      }] : []),
       {
         label: s.settings.reduceFlash ? '减弱闪光：开' : '减弱闪光：关',
         cls: 'btn-wood btn-sm',
@@ -388,7 +427,7 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
         cls: 'btn-crimson btn-sm',
         onClick: (close) => {
           if (profile.confirmReset && !profile.confirmReset()) return;
-          resetWorldOnly();
+          if (!resetWorldOnly()) return;
           if (profile.afterReset) { profile.afterReset(); return; }
           engine.enterArea('shop');
           close();
@@ -425,6 +464,7 @@ subscribeWorld(() => {
 let rafId = 0;
 let lastTs = performance.now();
 function frame(now) {
+  if (stale) return;
   const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
   lastTs = now;
 

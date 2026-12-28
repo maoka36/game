@@ -316,6 +316,16 @@ button:focus-visible { outline: 2.5px solid var(--brass-hi); outline-offset: 2px
   padding: 12px 12px 12px;
 }
 
+dialog.save-conflict {
+  width: min(340px, calc(100% - 32px));
+  margin: auto;
+  padding: 18px;
+  border-radius: 2px;
+  line-height: 1.65;
+}
+.save-conflict::backdrop { background: rgba(24, 12, 13, .72); }
+.save-conflict button { width: 100%; min-height: 44px; border-radius: 2px; }
+
 .sheet-head {
   display: flex;
   align-items: center;

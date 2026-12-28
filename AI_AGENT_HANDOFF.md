@@ -1,5 +1,7 @@
 # 无名铁匠 · V0.1 接续
 
+**多页进度保护**　世界层 state.js 在写入与删除前比较上次读写的原始值，boot.js 负责暂停过时页面和重试。存档键与版本不变。67 项单测、横屏坏档、双页面盖章、重开和模拟写入失败后重试通过。静态页复验用 capital/tests/save-tabs.py。
+
 **[main 可玩 Demo](index.html)**　根页是离线成品。改源码请从 capital/main.js 开始，构建运行 npm run demo:refresh。旧闯关界面、独立按钮样片与配套资源已经[归档](docs/ARCHIVE.md)。保留 src/sim、野外地形和世界测试。现场存档用 forge_world_v01，请勿导入旧原型的存档。
 
 **镜头修正**　室内取景见 capital/pixel/shop-camera.js。门口不再叠加偏移，过门只做整帧淡化。复查用 capital/tests/camera.py 加本地试玩地址、屏幕尺寸和输出目录。保留竖屏小范围移动时的固定取景。

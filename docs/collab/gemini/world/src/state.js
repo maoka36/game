@@ -312,11 +312,12 @@ export function createDefaultWorldState() {
 
 let state = createDefaultWorldState();
 let storageOk = true;
-let persistBlockedReason = null; // null | 'incompatible_version' | 'corrupted_json' | 'storage_unavailable' | 'unrecoverable_conflict'
+let persistBlockedReason = null; // null | 'incompatible_version' | 'corrupted_json' | 'storage_unavailable' | 'unrecoverable_conflict' | 'external_change'
 let lastSaveFailed = false;
 let lastSaveError = null;
 let loadNotice = null;
-let lastPersistedRaw = null;
+// undefined = this document never successfully read storage, null = it read an empty slot.
+let lastPersistedRaw;
 const listeners = new Set();
 const saveErrorListeners = new Set();
 
@@ -778,6 +779,7 @@ export function onWorldSaveError(cb) {
 }
 
 export function loadWorldState() {
+  lastPersistedRaw = undefined;
   loadNotice = null;
   persistBlockedReason = null;
   lastSaveFailed = false;
@@ -853,21 +855,38 @@ export function loadWorldState() {
   }
 }
 
-export function saveWorldState() {
-  // S1/C01: Never overwrite or delete an incompatible/corrupted/empty/conflicting original save during temporary in-memory play!
-  if (persistBlockedReason !== null) {
-    return false;
+function reportSaveError(err) {
+  lastSaveFailed = true;
+  lastSaveError = err?.name || 'WriteError';
+  saveErrorListeners.forEach(cb => {
+    try { cb(lastSaveError, err); } catch {}
+  });
+  return false;
+}
+
+// A stale page must not overwrite a newer stamp, settlement or deliberate reset.
+// Compare the live bytes even if a storage event is still queued or the tab was frozen.
+function checkRevision(storage) {
+  if (persistBlockedReason === 'external_change') return false;
+  if (lastPersistedRaw === undefined || storage.getItem(WORLD_STORAGE_KEY) !== lastPersistedRaw) {
+    persistBlockedReason = 'external_change';
+    return reportSaveError({name: 'ExternalChange'});
   }
+  return true;
+}
+
+export function saveWorldState() {
+  if (persistBlockedReason !== null) return false;
   try {
-    if (typeof window === 'undefined' || !window.localStorage) {
+    const storage = typeof window !== 'undefined' && window.localStorage;
+    if (!storage) {
       storageOk = false;
       persistBlockedReason = 'storage_unavailable';
-      lastSaveFailed = true;
-      lastSaveError = 'StorageUnavailable';
-      return false;
+      return reportSaveError({name:'StorageUnavailable'});
     }
     const serialized = JSON.stringify(state);
-    window.localStorage.setItem(WORLD_STORAGE_KEY, serialized);
+    if (!checkRevision(storage)) return false;
+    storage.setItem(WORLD_STORAGE_KEY, serialized);
     lastPersistedRaw = serialized;
     storageOk = true;
     lastSaveFailed = false;
@@ -875,12 +894,7 @@ export function saveWorldState() {
     return true;
   } catch (err) {
     storageOk = false;
-    lastSaveFailed = true;
-    lastSaveError = err?.name || 'WriteError';
-    saveErrorListeners.forEach((cb) => {
-      try { cb(lastSaveError, err); } catch {}
-    });
-    return false;
+    return reportSaveError(err);
   }
 }
 
@@ -889,10 +903,12 @@ export function getWorldState() {
 }
 
 export function hasExternalStorageMutation() {
+  if (persistBlockedReason === 'external_change') return true;
+  if (lastPersistedRaw === undefined) return false;
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return false;
-    return window.localStorage.getItem(WORLD_STORAGE_KEY) !== lastPersistedRaw;
+    return !checkRevision(window.localStorage);
   } catch {
+    // The next attempted write handles a blocked storage API as a write error.
     return false;
   }
 }
@@ -926,24 +942,23 @@ export function mutateWorld(fn, persist = true) {
 }
 
 export function resetWorldOnly() {
+  // Only discard the live session once removal of the exact original succeeded.
+  try {
+    if (lastPersistedRaw === undefined) return reportSaveError({name:'StorageUnavailable'});
+    const storage = window.localStorage;
+    if (!checkRevision(storage)) return false;
+    storage.removeItem(WORLD_STORAGE_KEY);
+  } catch (err) {
+    storageOk = false;
+    return reportSaveError(err);
+  }
+  lastPersistedRaw = null;
+  storageOk = true;
   state = createDefaultWorldState();
   persistBlockedReason = null;
   lastSaveFailed = false;
   lastSaveError = null;
   loadNotice = null;
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.removeItem(WORLD_STORAGE_KEY);
-      lastPersistedRaw = null;
-      storageOk = true;
-    } else {
-      storageOk = false;
-      persistBlockedReason = 'storage_unavailable';
-    }
-  } catch {
-    storageOk = false;
-    persistBlockedReason = 'storage_unavailable';
-  }
   listeners.forEach((cb) => cb(state));
   return state;
 }
