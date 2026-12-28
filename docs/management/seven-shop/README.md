@@ -27,3 +27,11 @@ GitHub 选择 Download raw file 下载单页。浏览器以同一来源存档。
 ## 人物版本
 
 [Claude A08 的艾琳](https://github.com/maoka36/game/tree/f211ceba992fadcd75e5e093df2395648ba798fc/docs/collab/claude/eileen) 已选二号短发，四视图、站姿和 11 张表情随 e518119 带入 A09。主创还要看整套效果并陆续修整其他人物。main 继续用现有巡哨人物与佩剑，待补走路、转身、扶剑、街上小人表情及遮挡验证。不要把整条 A08 分支合入游戏。
+
+### [独立对话试装 15598ef](https://github.com/maoka36/game/tree/15598efcb4113488333a9ad6e9bb0e5bcc38be8e)
+
+[单页](https://github.com/maoka36/game/blob/15598efcb4113488333a9ad6e9bb0e5bcc38be8e/index.html) · [验证方法](https://github.com/maoka36/game/blob/15598efcb4113488333a9ad6e9bb0e5bcc38be8e/capital/README.md#人物试装) · [横屏初遇](portrait-844x390.png)
+
+只在 codex/eileen-portrait-preview。首次巡哨用平静表情，第一次认出已交付的巡防剑微笑，之后再见恢复平静并改口招呼。只打包这两张原图，沿用原始回访记录。未给其他人物换图。69 项单测通过。320×568 和 844×390 模拟窗口从新档出门看初遇，390×844 跑全程交付、后屋挂签、两次见艾琳和刷新，三次余额都是 178，手记只记一条。使用独立端口或独立浏览器配置试玩，以隔离正式包存档。
+
+<img src="portrait-320x568.png" width="200" alt="交剑前"> <img src="eileen.png" width="200" alt="认出炉印"> <img src="eileen-return.png" width="200" alt="再次见面">
