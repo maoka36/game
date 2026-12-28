@@ -19,8 +19,17 @@ import meta from './pixel/art/people.json';
 import bg from './pixel/art/card-bg.png?inline';
 import fg from './pixel/art/card-lea.png?inline';
 import { installPixelDistrict } from './royal/play/pixel-district.js';
-import f0 from './royal/play/art/front0.png?inline'; import f1 from './royal/play/art/front1.png?inline'; import f2 from './royal/play/art/front2.png?inline'; import f3 from './royal/play/art/front3.png?inline'; import f4 from './royal/play/art/front4.png?inline'; import f5 from './royal/play/art/front5.png?inline';
-import back from './royal/play/art/back.png?inline'; import occ from './royal/play/art/occ.png?inline'; import scene from './royal/play/art/scene.json'; import folk from './royal/play/art/folk.png?inline'; import folkMeta from './royal/play/art/folk.json';
+import f0 from './royal/play/art/front0.png?inline'; import f1 from './royal/play/art/front1.png?inline'; import f2 from './royal/play/art/front2.png?inline'; import f3 from './royal/play/art/front3.png?inline'; import f4 from './royal/play/art/front4.png?inline';
+import back from './royal/play/art/back.png?inline';
+import { composeMarket } from './market/play/compose.js';
+import market from './market/market.json';
+import marketFont from './market/play/font.css?inline';
+import bakery from './market/play/art/bakery-front.png?inline';
+import bakeryCut from './market/play/art/bakery-front-occ.png?inline';
+import tavern from './market/play/art/kettle-tavern.png?inline';
+import tavernCut from './market/play/art/kettle-tavern-occ.png?inline';
+import cuts from './market/play/art/cut.json';
+import { marketLines } from './market/lines.js';
 import hall from './halls/play/art/royal-hall.png?inline'; import hallOcc from './halls/play/art/royal-hall-occ.png?inline'; import lamp from './halls/play/art/lamp-backroom.png?inline'; import lampOcc from './halls/play/art/lamp-backroom-occ.png?inline'; import cutMeta from './halls/play/art/cut.json';
 import crew from './halls/play/art/people.png?inline'; import crewMeta from './halls/play/art/people.json'; import overlays from './halls/play/art/overlays.png?inline'; import over from './halls/play/art/overlays.json';
 import data from './halls/rooms.json'; import hallsCss from './halls/play/halls.css?inline'; import fontCss from './halls/play/font.css?inline';
@@ -31,32 +40,45 @@ import { configureWorldProfile, subscribeWorld } from '../docs/collab/gemini/wor
 import { queryGuildRoomDisplays } from '../docs/collab/gemini/world/src/city-life-facts.js';
 import { northGate, restoreScene, streetStops } from './space.js';
 
-const front = [f0, f1, f2, f3, f4, f5];
-const streetArt = { front, back, occ, scene, people, meta, folk, folkMeta };
-const roomArt = {
-  ...streetArt, rooms: data.rooms,
-  base: { 'royal-hall': hall, 'lamp-backroom': lamp },
-  cut: { 'royal-hall': hallOcc, 'lamp-backroom': lampOcc },
-  cutMeta, crew, crewMeta, overlays, overMeta: over.states, cardMeta: over.cards, propMeta: over.props,
+const bakeryRoom = market.rooms['bakery-front'];
+// Keep the bread basket reachable beside the baker, independent of the talk target.
+const allRooms = {
+  ...data.rooms, ...market.rooms,
+  'bakery-front': {
+    ...bakeryRoom, points: {
+      ...bakeryRoom.points, counter: { ...bakeryRoom.points.counter, at: [216, 251] },
+    },
+  },
 };
+function createArt({ front5, occ, scene, folk, folkMeta }) {
+  const front = [f0, f1, f2, f3, f4, front5];
+  const streetArt = { front, back, occ, scene, people, meta, folk, folkMeta };
+  const roomArt = {
+    ...streetArt, rooms: allRooms, marketLines,
+    base: { 'royal-hall': hall, 'lamp-backroom': lamp, 'bakery-front': bakery, 'kettle-tavern': tavern },
+    cut: { 'royal-hall': hallOcc, 'lamp-backroom': lampOcc, 'bakery-front': bakeryCut, 'kettle-tavern': tavernCut },
+    cutMeta: { ...cutMeta, ...cuts }, crew, crewMeta, overlays, overMeta: over.states, cardMeta: over.cards, propMeta: over.props,
+  };
+  return { roomArt, streetArt };
+}
 const splash = document.getElementById('load');
 function prepare() {
-  configureWorldProfile({ storageKey: 'forge_world_v01', areas: ['capital', ...Object.keys(data.rooms)], shopSpawn: { x: 236, y: 462 } });
+  configureWorldProfile({ storageKey: 'forge_world_v01', areas: ['capital', ...Object.keys(allRooms)], shopSpawn: { x: 236, y: 462 } });
 }
 
-function install({ WorldEngine, WorldRenderer, showToast }) {
+function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast }) {
   const core = { WorldEngine, WorldRenderer, INTERIORS, getWorldState, mutateWorld };
   INTERIORS.capital = { id: 'capital', name: '晨曦王都', entrySpawn: { x: 160, y: 356 }, obstacles: [], interactables: [] };
   const s = getWorldState();
-  restoreScene(s, data.rooms);
+  restoreScene(s, allRooms);
   installPixelShop(core, { shop, people, meta });
   const district = installPixelDistrict(core, streetArt, { onEdge: showToast });
-  const doors = installDoors(core, { district, front: f0, origin: scene.origin });
+  const doors = installDoors(core, { district, front: f0, origin: streetArt.scene.origin });
   const rooms = installPixelRooms(core, roomArt, { district, pop: showToast });
   installOutdoorSmith(core, { people, meta });
   rooms.sync(queryGuildRoomDisplays(s));
   subscribeWorld(st => rooms.sync(queryGuildRoomDisplays(st), true));
-  WorldEngine.prototype.holdCompanion = area => area === 'capital' || !!data.rooms[area];
+  WorldEngine.prototype.holdCompanion = area => area === 'capital' || !!allRooms[area];
   installForgeBoard(document.getElementById('overlay-layer'), getWorldState);
   installPixelIcons(document.getElementById('world-app'));
   registerPixelSwords(window.__CLAUDE_ART_HOOKS__);
@@ -68,7 +90,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
     ...installInterface({ people, meta, hooks: window.__CLAUDE_ART_HOOKS__ }),
     tap(engine) {
       if (engine.area === 'capital') return district.tap();
-      return data.rooms[engine.area] && rooms.tap();
+      return allRooms[engine.area] && rooms.tap();
     },
     interact(q, engine) {
       if (q.action === 'exit-shop') { engine.enterArea('capital', ...streetStops.shop); return true; }
@@ -76,7 +98,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
       if (q.action === 'say') { district.say(q); return true; }
       if (q.action === 'hall-look' && q.key === 'rack' && engine.area === 'lamp-backroom') inspectPatrolRack();
       if (q.action.startsWith('hall-')) { rooms.use(engine, q); return true; }
-      if (data.rooms[engine.area]) rooms.greet(q.id);
+      if (allRooms[engine.area]) rooms.greet(q.id);
       return false;
     },
     inspect(st) {
@@ -86,6 +108,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
         decor: { ...rooms.look },
         door: rooms.state().cross?.kind || doors.state().trans?.to || null,
         closeup: rooms.state().card,
+        speech: rooms.state().speech,
       };
     },
   };
@@ -93,16 +116,18 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
 
 async function start() {
   document.head.append(Object.assign(document.createElement('style'), {
-    textContent: [css, boardCss, skinCss, hallsCss, fontCss, polish].join('\n'),
+    textContent: [css, boardCss, skinCss, hallsCss, fontCss, marketFont, polish].join('\n'),
   }));
-  const assets = [shop, people, folk, ...front, back, occ, hall, hallOcc, lamp, lampOcc, crew, overlays];
+  const art = createArt(await composeMarket());
+  const assets = [shop, people, f0, f1, f2, f3, f4, back, crew, overlays,
+    ...Object.values(art.roomArt.base), ...Object.values(art.roomArt.cut)];
   await Promise.all(assets.map(async url => {
     const image = new Image();
     image.src = url;
     await image.decode();
   }));
   bootWorld({
-    prepare, install,
+    prepare, install: (core) => install(art, core),
     confirmReset: () => window.confirm('清除本机的「无名铁匠」进度并从头开始？'),
     afterReset: () => location.reload(),
   });

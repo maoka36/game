@@ -5,10 +5,10 @@ import { createCast, createHero, sidestep } from '../../pixel/pixel-actors.js';
 import { inkText } from '../../pixel/pixel-text.js';
 import { baseAt } from '../../pixel/shop-scene.js';
 import { arrow, glow, viewScale } from '../../pixel/pixel-shop.js';
-import { FOLK, LIGHTS, SPOTS, camLimit, lookAt, sideOf } from '../../royal/play/scene.js';
+import { FOLK, LIGHTS, SPOTS, camLimit, lookAt, sideOf } from '../../market/play/scene.js';
 import { doorPath, inside, metric, onRoom, slideRoom } from './walk.js';
 import { ACTS, createActor } from './acting.js';
-const load = (src) => { const i = new Image(); i.src = src; return i; }, ready = (i) => i.complete && i.naturalWidth > 0, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (t) => t * t * (3 - 2 * t);
+const load = (src) => { if (src instanceof HTMLCanvasElement) return src; const i = new Image(); i.src = src; return i; }, ready = (i) => i instanceof HTMLCanvasElement || i.complete && i.naturalWidth > 0, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (t) => t * t * (3 - 2 * t);
 const SPEED = 168, OPEN = 0.42;   // 走路速度和街上一样；墙剖开用时
 export const streetAim = (x, y, vw, vh) => { const side = sideOf(sideOf('front', x, y), x, y); return camLimit(side, x, y - Math.max(vh * lookAt(side, x), Math.min(vh - 14, 150)), vw, vh); };
 
@@ -20,7 +20,8 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
   let rackTicket;
   const look = { register: 'plain', rack: 'empty' }; let actor = {}, met = {}, cross = null, open = 0, cam = null, last = 0, speech = null, card = null, crowd = [], clutter = 0, colFade = 1, lost = false, quiet = 0, pencil = 0, renderer = null, visits = 0;
   const loaded = (k) => [base[k], cut[k], sheet, ...front].every(ready), here = (s) => ROOMS[s.location.area];
-  const seat = (id) => { actor = id === 'royal-hall' ? { greven: createActor(ACTS.greven, 'write') } : { maeve: createActor(ACTS.maeve, 'busy') }; met = {}; clutter = 0; speech = null; card = null; quiet = 0; };
+  let seatedRoom;
+  const seat = (id) => { seatedRoom = id; actor = id === 'royal-hall' ? { greven: createActor(ACTS.greven, 'write') } : id === 'lamp-backroom' ? { maeve: createActor(ACTS.maeve, 'busy') } : {}; met = {}; clutter = 0; speech = null; card = null; quiet = 0; };
   const spot = (r) => SPOTS.find((q) => q.id === r.spotKey);
   Object.assign(spot(ROOMS['royal-hall']), { action: 'hall-enter', text: '推门进金狮公会', room: 'royal-hall' }); Object.assign(spot(ROOMS['lamp-backroom']), { action: 'hall-enter', text: '推门进后屋', room: 'lamp-backroom', say: undefined });
 
@@ -47,7 +48,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
   const stepOld = Engine.prototype.stepInterior;
   Engine.prototype.stepInterior = function (dt, v, s, area) {
     const r = ROOMS[area]; if (!r) return stepOld.call(this, dt, v, s, area); const pose = hero.gait.pose;
-    if (Object.keys(actor).length === 0) { seat(area); open = 1; }
+    if (seatedRoom !== area) { seat(area); open = 1; }
     if (cross) {
       const c = cross, back = c.kind === 'in' ? v.y > 0.5 : v.y < -0.5; if (back && c.dir > 0 && c.d < c.path.len * 0.75 && !c.calm) { c.dir = -1; }   // 走到一半想回头，就真的回头
       const calm = c.calm ? 3 : 1, d0 = c.d; c.d = clamp(c.d + c.dir * SPEED * calm * dt, 0, c.path.len); const p = c.path.at(c.d), q = [s.location.x, s.location.y]; hero.gait.tick(dt);
@@ -87,7 +88,13 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
       }
       if (k === 'maeve') { test(k, p.at, p.r, '梅芙 · 街灯委托', 'interact-maeve-bakery'); continue; }
       test(k, p.at, p.r, p.text, 'hall-look', { key: k }); }
-    for (const q of r.people) if (q.say) test(q.key, q.at, q.lift ? 44 : 58, q.label ? `与${q.label}搭话` : '看看猫', 'hall-look', { key: q.key }); return best;
+    for (const q of r.people) if (q.say) {
+      // Talking across a counter takes priority directly in front of the merchant.
+      // A short step sideways selects the merchandise again. Never override the exit.
+      if (q.reach && best?.action !== 'hall-exit' && Math.abs(x-q.at[0]) < 14 && Math.abs(y-q.at[1])*1.5 < q.reach) score = Infinity;
+      test(q.key, q.at, q.reach || (q.lift ? 44 : 58), q.label ? `与${q.label}搭话` : '看看猫', 'hall-look', { key: q.key });
+    }
+    return best;
   };
   const LINES = {
     greven: ['七号。排到你了。', '账上没有你的货，我不先写好话。', '想记名，去看那本簿子。'], maeve: ['先坐，桌上我挪一挪。', '这根轴销断在旧口子上。', '能不能先做一根？就一根。'],
@@ -100,7 +107,14 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     if (q.action === 'hall-exit') { leave(s, r); return; }
     const k = q.key, p = r.points[k]; hero.gait.pose.dir = p?.face === 'side' ? 'side' : p?.face || 'up'; if (p?.object && p.face === 'side') s.location.facing = hero.gait.pose.face = p.object[0] > s.location.x ? 1 : -1;
     if (k === 'register' || k === 'rack') { card = { key: k, t: 0, born: last }; return; }
-    const man = r.people.find((a) => a.key === k); if (k === 'greven') { say(p.npc, LINES.greven, 118, 'greven'); actor.greven.go('notice'); } else if (k === 'maeve') { met.maeve = true; say(p.npc, LINES.maeve, 116, 'maeve'); if (actor.maeve.state === 'busy') actor.maeve.go('notice'); } else if (man) say(man.at, man.say, (CM[k]?.ay || 108) + 6 + (man.lift || 0)); else say(p.object, LINES[k], 46);
+    const man = r.people.find((a) => a.key === k);
+    const lines = art.marketLines?.(r.roomId, k, s);
+    if (lines) {
+      const speaker = man || (k === 'counter' ? r.people.find(a => a.key === 'baker') : null);
+      say(speaker?.at || p.object, lines, speaker ? 114 : 46);
+      return;
+    }
+    if (k === 'greven') { say(p.npc, LINES.greven, 118, 'greven'); actor.greven.go('notice'); } else if (k === 'maeve') { met.maeve = true; say(p.npc, LINES.maeve, 116, 'maeve'); if (actor.maeve.state === 'busy') actor.maeve.go('notice'); } else if (man) say(man.at, man.say, (CM[k]?.ay || 108) + 6 + (man.lift || 0)); else say(p.object, LINES[k], 46);
   }
   const tap = () => { if (card) { if (last - card.born > 0.25) card = null; return true; } return next(); };
 

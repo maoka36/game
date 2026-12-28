@@ -8,7 +8,7 @@ args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
-args.add_argument("--route", choices=["story","field","trade","escort","wander","saves"], default="story")
+args.add_argument("--route", choices=["story","market","field","trade","escort","wander","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
 opt = args.parse_args()
 width,height = map(int,opt.size.split("x"))
@@ -30,7 +30,7 @@ def snap():
 
 def record(name):
     s = snap()
-    log = {k:s[k] for k in ("area","x","y","nearby","decor","gold","door","closeup","cashCheck")}
+    log = {k:s[k] for k in ("area","x","y","nearby","decor","gold","door","closeup","speech","cashCheck")}
     print(json.dumps([name,log],ensure_ascii=False),flush=True)
     page.screenshot(path=out/(name+".png"),scale="css")
     assert log["cashCheck"]["ok"] and not errors, errors
@@ -39,9 +39,12 @@ def record(name):
 def drives():
     def js(file): return (src/file).read_text().replace("export ","")
     page.evaluate("""() => {
-      const rooms = ("""+js("halls/rooms.json")+""").rooms;
-    """+js("royal/play/scene.js")+"""
-    { const onRoom = (room,x,y)=>room.floor.some(q=>inside(q,x,y))&&!room.block.some(q=>inside(q,x,y));
+      const market = ("""+js("market/market.json")+""");
+      const rooms = {...("""+js("halls/rooms.json")+""").rooms,...market.rooms};
+    """+js("royal/play/scene.js")+js("market/play/extend.js")+"""
+    const extended = extend({FLOOR,BLOCK,SPOTS,FOLK,LIGHTS,EDGE,SMOKE,sideOf,camLimit,zone},market);
+    { const sideOf = extended.sideOf;
+      const onRoom = (room,x,y)=>room.floor.some(q=>inside(q,x,y))&&!room.block.some(q=>inside(q,x,y));
     """+js("tests/drive.js")+"\n}}")
 
 def ready():
@@ -110,6 +113,61 @@ def counter():
     point(256,446)
     act("open-counter")
 
+def book():
+    tap("#btn-dock-notebook")
+    tap('[data-nb-tab="materials"]')
+    record("book")
+    ui=page.locator("#overlay-layer").inner_text()
+    assert all(w in ui for w in ("轻铁","精钢","锋利度","韧性","料值")),ui
+    assert "星鸣钢" not in ui and "秘银" not in ui,ui
+    tap("#nb-close")
+
+def market(delivered=False):
+    gold=snap()["gold"]
+    if not delivered:
+        book()
+        exit_shop()
+    walk([2257,179],"bread-door")
+    act("hall-enter")
+    wait(310)
+    assert snap()["area"]=="bakery-front"
+    reload()
+    point(191,257,4)
+    assert record("baker")["nearby"]["id"]=="baker"
+    act("hall-look")
+    assert ("七号铺" if delivered else "梅芙") in record("welcome")["speech"]
+    page.keyboard.press("e")
+    page.keyboard.press("e")
+    point(218,251,5)
+    assert record("bakery-counter")["nearby"]["id"]=="counter"
+    act("hall-look")
+    s=record("bread")
+    assert s["speech"] and ("小麦" if delivered else "甜") in s["speech"],s["speech"]
+    page.keyboard.press("e")
+    if delivered: assert "铁匠街七号" in record("reserved")["speech"]
+    page.keyboard.press("e")
+    walk("out","bakery-out")
+    walk([2721,107],"tavern-door")
+    act("hall-enter")
+    wait(310)
+    assert snap()["area"]=="kettle-tavern"
+    reload()
+    point(241,221,4)
+    assert record("barkeep")["nearby"]["id"]=="barkeep"
+    act("hall-look")
+    assert ("艾琳" if delivered else "火边") in record("news")["speech"]
+    page.keyboard.press("e")
+    page.keyboard.press("e")
+    walk("hearth","hearth")
+    act("hall-look")
+    assert "苹果" in record("warm")["speech"]
+    page.keyboard.press("e")
+    walk("out","tavern-out")
+    reload()
+    walk([160,370],"market-home")
+    act("enter-shop")
+    assert record("market-return")["area"]=="shop" and snap()["gold"]==gold
+
 def trade():
     counter()
     tab='[data-slip-tab="smallGuildBatch"]'
@@ -155,6 +213,10 @@ def trade():
     assert rack["itemId"]==sid and rack["ledgerId"] and rack["receiptNo"]
     assert paid["decor"]["rack"]=="delivered" and paid["gold"]>s["gold"]
     print("receipt",sid,rack["receiptNo"],rack["ledgerId"],flush=True)
+    tap("#btn-dock-notebook")
+    record("recipes")
+    assert page.locator('#overlay-layer [style*="repeat(10"] > i').count()>=10
+    tap("#nb-close")
     return sid,paid["gold"]
 
 def story():
@@ -251,6 +313,7 @@ def wander():
     point(216,474)
     exit_shop()
     visit_both(sid,gold,first="guard")
+    market(True)
 
 def savedata():
     # Only in an ephemeral, isolated browser context. Never import another user's data.
@@ -326,6 +389,7 @@ try:
             field(True)
         else: trade()
     elif opt.route=="story": story()
+    elif opt.route=="market": market()
     elif opt.route=="field": field()
     elif opt.route=="wander": wander()
     elif opt.route=="saves": savedata()

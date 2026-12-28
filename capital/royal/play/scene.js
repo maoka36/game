@@ -46,11 +46,11 @@ export const zone = (side, x, y) => (x > 1545 ? '面包房后巷' : side === 'ba
 // 走到画面尽头时的提示
 export const EDGE = [
   { over: (s, x, y) => s === 'front' && y < 292 && x < 500 && x > 360, dir: [0, -1], text: '再往北就是城门' },
-  { over: (s, x, y) => (s === 'front' && (y > 640 || x > 640 && x < 1560 && north(x, y) < -530)) || (x > 1560 && north(x, y) < -228), dir: [0, 1], text: '南街正在修路，沿广场向北走' },
+  { over: (s, x, y) => (s === 'front' && (y > 640 || x > 640 && x < 1560 && north(x, y) < -530)) || (x > 1560 && north(x, y) < -228), dir: [0, 1], id: 'south', text: '南街正在修路，沿广场向北走' },
   { over: (s, x, y) => s === 'front' && x > 1300 && north(x, y) < -262 && east(x, y) > 672, dir: [1, 0], text: '绕过墙角就能进巷子' },
   { over: (s, x) => s === 'back' && x < 1030, dir: [-1, 0], text: '上游不通，顺河走到面包房' },
   { over: (s, x, y) => s === 'back' && y < 222 && x > 1440 && x < 1580, dir: [0, -1], text: '桥在检修，往东走有家面包房' },
-  { over: (s, x) => x > 2050, dir: [1, 0], text: '这是条死巷，找绿灯就回到面包房了' }
+
 ];
 // 站在街上的人。side 表示哪一面看得见
 export const FOLK = [

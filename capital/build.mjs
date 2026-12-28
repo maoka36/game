@@ -18,7 +18,8 @@ const entry = result.output.find(f => f.type === 'chunk' && f.isEntry);
 if (!entry || result.output.length !== 1) throw new Error('Unexpected split assets in the offline game');
 const source = await readFile(path.join(dir, 'index.html'), 'utf8');
 const css = await readFile(path.join(dir, '../docs/collab/gemini/world/world.css'), 'utf8');
-const html = source.replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
+const license = await readFile(path.join(dir, 'pixel/art/FusionPixel-OFL.txt'), 'utf8');
+const html = source.replace('</html>', () => '<!--\n' + license.replaceAll('-->', '-- >') + '\n-->\n</html>').replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script type="module".*?<\/script>/, () => '<script type="module">' + entry.code.replace(/<\/script/gi, '<\\/script') + '</script>');
 await mkdir(outDir, { recursive: true });
 await writeFile(path.join(outDir, 'index.html'), html);

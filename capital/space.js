@@ -1,5 +1,5 @@
 // A coordinate is meaningful only within its own scene. Never pass art pixels to WorldSim.
-import { DOOR, onFloor, P } from './royal/play/scene.js';
+import { DOOR, onFloor, P } from './market/play/scene.js';
 import { onRoom } from './halls/play/walk.js';
 import { walkable, ROOM } from './pixel/shop-scene.js';
 

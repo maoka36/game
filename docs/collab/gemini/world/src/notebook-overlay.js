@@ -49,6 +49,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
     const knownSet = new Set(s.notebook.known || []);
     const recSet = new Set(s.notebook.recommended || []);
     const expSet = new Set(s.notebook.experimenting || []);
+    const experiments = TEN_SLOT_SAMPLES.filter(r => expSet.has(r.id) && !knownSet.has(r.id));
     const knownRecipes = TEN_SLOT_SAMPLES.filter(r => knownSet.has(r.id)).map(r => describeRecipe(r, s.materials));
     const learned = discoveredMaterials(s);
     const recommendedRecipes = TEN_SLOT_SAMPLES.filter((r) => recSet.has(r.id));
@@ -58,15 +59,15 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
     layerEl.innerHTML = `
       <section class="parchment" role="dialog" aria-modal="true" aria-label="铁匠手记与试刀台">
         <div class="sheet-head">
-          <h2>📖 铁匠手记 · 配方、试刀与见闻</h2>
+          <h2>铁匠手记</h2>
           <button type="button" class="sheet-close" id="nb-close">✕</button>
         </div>
 
         <div class="row" style="gap:4px;margin-bottom:7px">
-          <button type="button" class="btn btn-sm ${tab === 'recipes' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="recipes" style="font-size:11px;min-height:30px;padding:2px 4px">配方/图鉴</button>
-          <button type="button" class="btn btn-sm ${tab === 'trials' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="trials" style="font-size:11px;min-height:30px;padding:2px 4px">⚔️ 试刀对照</button>
-          <button type="button" class="btn btn-sm ${tab === 'materials' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="materials" style="font-size:11px;min-height:30px;padding:2px 4px">材/合金</button>
-          <button type="button" class="btn btn-sm ${tab === 'journal' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="journal" style="font-size:11px;min-height:30px;padding:2px 4px">见闻/目标</button>
+          <button type="button" class="btn btn-sm ${tab === 'recipes' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="recipes" style="font-size:11px;min-height:30px;padding:2px 4px">配方</button>
+          <button type="button" class="btn btn-sm ${tab === 'trials' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="trials" style="font-size:11px;min-height:30px;padding:2px 4px">试刀</button>
+          <button type="button" class="btn btn-sm ${tab === 'materials' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="materials" style="font-size:11px;min-height:30px;padding:2px 4px">材料</button>
+          <button type="button" class="btn btn-sm ${tab === 'journal' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="journal" style="font-size:11px;min-height:30px;padding:2px 4px">见闻</button>
         </div>
 
         ${tab === 'recipes' ? `
@@ -100,10 +101,11 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
             ` : ''}
 
             <div style="margin-bottom:6px">
-              <b>① 已会配方（${knownRecipes.length}）</b>
+              <b>已会配方（${knownRecipes.length}）</b>
               ${knownRecipes.map((r) => `
                 <div style="padding:5px 7px;border-radius:6px;background:#fff7e2;border:1px solid #b5844c;margin-top:4px">
-                  <b>${r.name}</b>　重 ${r.weight} · 锋利度 ${r.sharpness} · 韧性 ${r.toughness}
+                  <b>${r.name}</b> ${recSet.has(r.id) ? ' · 推荐' : ''}
+                  <div>重量 ${r.weight}　锋利度 ${r.sharpness}　韧性 ${r.toughness}</div>
                   <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:6px 0">
                     ${r.slots.map(id => `<i style="background:${MATERIALS_TABLE[id].color};height:13px;border:1px solid #583624;box-shadow:inset 0 2px #fff7,inset 0 -2px #3118"></i>`).join('')}
                   </div>
@@ -116,16 +118,16 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
 
             ${recommendedRecipes.length > 0 ? `
               <div style="margin-bottom:6px">
-                <b>② 当前推荐（${recommendedRecipes.length}）</b>
+                <b>当前推荐（${recommendedRecipes.length}）</b>
                 ${recommendedRecipes.map((r) => `<div style="padding:4px 7px;border-radius:5px;background:#e4f2de;margin-top:3px">⭐ <b>${r.name}</b> — ${r.who}</div>`).join('')}
               </div>
             ` : ''}
 
+            ${(s.forge.clues || []).length + experiments.length > 0 ? `
             <div style="margin-bottom:6px">
-              <b>③ 试验与线索（${(s.forge.clues || []).length + expSet.size}）</b>
-              ${(s.forge.clues || []).length === 0
-                ? `<div style="color:#6d4a2b">暂无工艺线索（多与各地熟客和同行聊聊用剑经历，或在铁砧上自行试配新结构）。</div>`
-                : (s.forge.clues || []).map((c) => `
+              <b>试验与线索（${(s.forge.clues || []).length + experiments.length}）</b>
+              ${experiments.map(r => `<div>${r.name} · ${r.who}，还要在铁砧上试试。</div>`).join('')}
+              ${(s.forge.clues || []).map((c) => `
                   <div style="padding:4px 7px;border-radius:5px;background:#f5e6cb;border:1px dashed #8f5c2d;margin-top:3px">
                     🔍 ${c === 'lea_guard_clue'
                       ? '莉雅的用剑经验：单手拉缰拔剑时，普通护手容易刮到缰绳，可将靠缰一侧护手「向内折」。'
@@ -133,10 +135,11 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
                   </div>
                 `).join('')}
             </div>
+            ` : ''}
 
             ${(s.notebook.rumors || []).length > 0 ? `
               <div>
-                <b>④ 听闻笔记（${s.notebook.rumors.length}）</b>
+                <b>听闻笔记（${s.notebook.rumors.length}）</b>
                 ${s.notebook.rumors.map((rm) => `
                   <div style="font-size:11px;color:#654427">• ${rm === 'lea_guard_rumor'
                     ? '柜台随记：游侠单手出鞘最怕护手刮住马缰。'
@@ -212,7 +215,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
                 return `
                   <div style="padding:4px 6px;border-radius:5px;background:${m.playable ? '#fff8e4' : 'rgba(56,33,21,0.06)'};border:1px solid ${m.playable ? '#b88a52' : 'rgba(90,54,28,0.2)'}">
                     <b>${m.name}</b> ${m.playable ? `(库 ${stock})` : '<small>(备表)</small>'}<br>
-                    <small>重 ${m.weight} · 锋利度 ${m.sharpness} · 韧性 ${m.toughness}<br>料值 ${m.unitCost} 金</small>
+                    <small>重量 ${m.weight}　锋利度 ${m.sharpness}<br>韧性 ${m.toughness}　料值 ${m.unitCost} 金</small>
                   </div>
                 `;
               }).join('')}
@@ -227,7 +230,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
 
             <b style="display:block;margin-top:7px">最近收到的原料</b>
             ${(s.materialSources || []).slice(-6).reverse().map((src) => `
-              <div style="font-size:10.5px;color:#5a371e">• ${MATERIALS_TABLE[src.matId]?.name || src.matId} ×${src.qty}（${src.source} · ${src.detail}）</div>
+              <div style="font-size:10.5px;color:#5a371e">• ${MATERIALS_TABLE[src.matId]?.name || src.matId} ×${src.qty}（${src.detail || '入库'}）</div>
             `).join('')}
           </div>
         ` : ''}
@@ -238,7 +241,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
             <div style="padding:7px 9px;border-radius:7px;background:#f5e4be;border:1.5px solid #966435;margin-bottom:8px" id="nb-pinned-goal">
               <b>📌 出门前钉一件下次想做的事（无倒计时 · 无离线惩罚）</b><br>
               ${s.social.pinnedGoal
-                ? `<div style="margin:4px 0;color:#2e180c">当前已钉：[${s.social.pinnedGoal.kind}] <b>${s.social.pinnedGoal.title}</b> — ${s.social.pinnedGoal.detail}</div>
+                ? `<div style="margin:4px 0;color:#2e180c">当前已钉： <b>${s.social.pinnedGoal.title}</b> — ${s.social.pinnedGoal.detail}</div>
                    <button type="button" class="btn btn-wood btn-sm" id="nb-clear-pin" style="min-height:26px;font-size:10.5px">取下书签（自由闲逛）</button>`
                 : `<div style="color:#694524;margin:3px 0" id="nb-pin-empty">当前未钉目标，可以随时自由闲逛；也可钉一张自存配料草图、熟人约定或已知路线：</div>`}
               <div class="row" style="gap:4px;margin-top:5px">

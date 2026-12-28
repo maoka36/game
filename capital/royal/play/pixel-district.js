@@ -7,8 +7,8 @@ import { createGait } from '../../pixel/motion.js';
 import { inkText } from '../../pixel/pixel-text.js';
 import { baseAt } from '../../pixel/shop-scene.js';
 import { arrow, glow, viewScale } from '../../pixel/pixel-shop.js';
-import { DOOR, EDGE, FOLK, LIGHTS, P as at, SMOKE, SPOTS, WATER, camLimit, lookAt, onFloor, sideOf, slide, zone } from './scene.js';
-const load = (src) => { const i = new Image(); i.src = src; return i; }, ready = (i) => i.complete && i.naturalWidth > 0;
+import { DOOR, EDGE, FOLK, LIGHTS, P as at, SMOKE, SPOTS, WATER, camLimit, lookAt, onFloor, sideOf, slide, zone } from '../../market/play/scene.js';
+const load = (src) => { if (src instanceof HTMLCanvasElement) return src; const i = new Image(); i.src = src; return i; }, ready = (i) => i instanceof HTMLCanvasElement || i.complete && i.naturalWidth > 0;
 import { northGate, placeStreet, patrolPoint, square } from '../../space.js';
 import { verifyOrderDelivery } from '../../../docs/collab/gemini/world/src/city-life-facts.js';
 const LEA_ROAD = [[168, 360], [250, 392], [350, 384], [410, 344], [434, 300], [440, 262], [441, 244]];
@@ -122,7 +122,8 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
   const nextLine = () => { if (++speech.i >= speech.lines.length) speech = null; else speech.t = 1.4 + speech.lines[speech.i].length * 0.12; };
   const api = { say(q) { const { x, y } = q; speech = { x, y, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
 
-  let guardOffset = 0;
+  let guardOffset = 0, guardStep = 0, lastGuard;
+  // Advance the walk cycle by distance on the projected street, even on slow frames.
   const roomRender = Renderer.prototype.renderInterior;
   Renderer.prototype.renderInterior = function (ctx, s, area, moving) {
     if (area !== 'capital') return roomRender.call(this, ctx, s, area, moving);
@@ -150,15 +151,22 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
       const offset = guard.x - lx;
       // Leave room for both silhouettes when stopping to talk. Both actors stay
       // at the same simulation coordinates and the interaction radius stays fixed.
-      const space = Math.max(0, 1 - Math.abs(guard.y - ly) / 60);
-      const near = Math.max(0, 41 - Math.abs(offset)) * space;
+      const space = Math.max(0, Math.min(1, (77 - Math.abs(guard.y - ly)) / 42));
+      const near = Math.max(0, 55 - Math.abs(offset)) * space;
       const shift = (offset >= 0 ? 1 : -1) * near;
       guardOffset += (shift - guardOffset) * (1 - Math.exp(-dt * 8));
       const gx = guard.x + guardOffset;
+      if (lastGuard && guard.moving) {
+        const distance = Math.hypot(guard.x-lastGuard.x, (guard.y-lastGuard.y)*1.5);
+        if (distance < 12) guardStep = (guardStep + distance / 60) % 1;
+      }
+      lastGuard = guard;
       const face = guard.paused ? (gx > lx ? -1 : 1) : guard.facing;
       Q.push({ C: town, label: '艾琳', x: gx, y: guard.y, top: 112, r: 20, solid: false,
         fn: (x, y) => {
           const opts = { x, y, t, facing: face, pose: guard.moving ? 'walk' : 'idle', calm,
+            phase: guard.moving ? guardStep : undefined,
+            gesture: guard.paused && weapon ? 'hilt' : null,
             weapon: weapon && { ...weapon, glow: !calm }, hasDeliveredSword: !!weapon };
           if (!drawEileenPatrolCanvas(g, opts)) this.drawEileenPatrolCanvas(g, opts);
         }

@@ -18,7 +18,14 @@ export function direction(s) {
   }
   if (area === 'royal-hall') return c.grevenAsked ? '右边看簿，往下出门' : '往左上找格雷文';
   if (area === 'lamp-backroom') return guild.smallOrderAccepted ? '门在下方' : '往左，梅芙在桌边';
+  if (area === 'bakery-front') return '梅芙在临河后屋，出门往左';
+  if (area === 'kettle-tavern') return '出门往左，穿过市场回广场';
   if (area !== 'capital') return '';
+  if (x > 1990) {
+    if (target) return '向左穿过市场，沿后巷回城';
+    return x > 2610 ? '铜壶酒馆就在坡上' : '左边面包房，右边酒馆';
+  }
+  if (x > 1710 && !target) return '绿灯下是后屋，往右有集市';
   const home = !guild.smallOrderDone && target?.id === 'capital' && target?.x === 895;
   const route = home ? 'shop' : target?.id;
   if (route === 'shop') {
