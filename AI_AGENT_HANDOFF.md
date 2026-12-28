@@ -1,12 +1,13 @@
 # 无名铁匠 · V0.1 接续
 
-**唯一集成分支**　`codex/v01-integration`。游戏源代码固定在 `2e4bfc84e66a7d0b33500c54eba8221695b7817a`。先看 [试玩路线](README.md)、[运行分层与复验](capital/README.md)、[本轮决定](docs/IDEA.md) 和 [管理进度](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/NEXT_SESSION.md)。工程根首页仍是旧原型，当前热更新入口是 /capital/。
+**唯一集成分支**　`codex/v01-integration`。当前可玩的修订版源码为 `9ab0700f353209b3c75ddde767c9eaf93bd92a96`，初版源码 2e4bfc8。先看 [试玩路线](README.md)、[运行分层与复验](capital/README.md)、[本轮决定](docs/IDEA.md) 和 [管理进度](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/NEXT_SESSION.md)。工程根首页仍是旧原型，当前热更新入口是 /capital/。
 
 - **C01–C05**　核对 C16、L01–12、A06、A07 和 Grok 首轮。用 e376475 作集成起点。清理旧演示与旧包，保留[固定提交恢复方式](docs/ARCHIVE.md)。保持各组分支和 main 独立。
 - **C06–C07**　把美术接到同一引擎。门口、落点、碰撞、遮挡、同行、存档和市场扩展均由 capital 目录负责。候补簿、剑架按凭据显示。北门进入野外。街区坐标绝不能直接交给野外模拟。
 - **C08–C10**　修正羽钢整批舍入误差，检查 43,758 个配比。初始手记只露出已知原料。打铁草稿、印记、入架、交付、库存和收据均使用世界逻辑。首单可以追到持剑人和剑架。不要把演示订单、假巡逻和测试数据接入正式存档。
 - **C11–C13**　[剧情档案](docs/剧情档案.md) 是主创原有讨论稿。试演采用格雷文、诺拉、梅芙、艾琳的短线。铜壶酒馆与面包房的回响是 Codex 试演台词。继续保留绕行、暂缓与无需领任务的日常交流。
-- **C14–C15**　[试玩包](releases/forge-v01-2e4bfc8.zip) 可用 `python3 capital/package.py` 重建。独立版本存档键为 `forge_world_v01`。遇到损坏或未来版本时仅临时游玩。旧地图按 `gemini_world_v1` 测，不能用它替代集成版验证。复测详情与未完成事项见管理分支。
+- **C14–C15**　[初版试玩包](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/releases/forge-v01-2e4bfc8.zip) 可用 `python3 capital/package.py` 重建。独立版本存档键为 `forge_world_v01`。遇到损坏或未来版本时仅临时游玩。旧地图按 `gemini_world_v1` 测，不能用它替代集成版验证。复测详情与未完成事项见管理分支。
+- **首单复核**　[当前试玩包](releases/forge-v01-9ab0700.zip) 修正握柄小费、价差、订金余额和快速开炉时接单提示遮挡。未调价，沿用当前存档。核对六单、四种巡防配方、两把剑和大公会引荐，见[经营测算](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/v01/ECONOMY.md)。后续复验在 capital/tests/journey.py 加 --followup 参数。
 
 下一次先核对 Gemini L13–16 的实际提交和本版差异，然后优先检查玩家找路、铸剑成本和真机触控。尚无平台发布或真机结论。以下文档是历史上下文，其中的旧状态不代表最新任务。
 

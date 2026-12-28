@@ -63,3 +63,13 @@ python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route story --
 ```
 
 --standalone 只用于构建后的单页，额外 HTTP 请求或 WebSocket 连接会让检查失败。它检查本机静态服务上的页面，不保证每种浏览器允许直接打开本地文件。
+
+## 复查第二把剑
+
+在全新存档内从布兰的断剑开始，打一把 1 钢 9 铁木柄剑，再预收、退款、重接续单。回到铁砧做一把 2 钢 8 铁皮缠柄剑。脚本会核对两次中途重载、订金引用、首剑挂签、第二笔货款和推辞引荐。可把 URL 改成解压包所在的静态网页地址。
+
+```sh
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route tip --size 390x844 --steel 1 --followup --standalone
+```
+
+[锻造页](../docs/collab/gemini/world/src/forge-overlay.js) 将当前携带订单传给 [握柄和价差说明](../docs/collab/gemini/world/src/forge-quote.js)。[像素面板](pixel/forge-board.js) 读取同一份结果，避免把纸面订单、按钮和收据写成三套报价。账本仍由原交易逻辑负责。详情中的订金和剩余应收分开列示，比较料值时用整单货款。全部数字和复算前提见[经营测算](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/v01/ECONOMY.md)。
