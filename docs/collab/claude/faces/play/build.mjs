@@ -10,5 +10,5 @@ const r = await build({ configFile: false, root: here, logLevel: 'warn', plugins
 for (const k of ['faces', ...Object.keys(SWAP)]) if (!hit[k]) throw new Error('没有接上：' + k);
 const js = (Array.isArray(r) ? r[0] : r).output.find((o) => o.type === 'chunk').code.replace(/<\/script/g, '<\\/script');
 const css = fs.readFileSync(path.join(world, 'world.css'), 'utf8');
-fs.writeFileSync(out, fs.readFileSync(path.join(world, 'index.html'), 'utf8').replace(/<title>.*?<\/title>/, '<title>艾拉和布兰的表情 · 可玩样片</title><meta name="claude:search" content="炉印与远征 可玩样片：艾拉和布兰平常不笑，打出好剑、剑打坏、被夸、剑太重时才换表情。左上角「表情」可直接切换，也能看旧脸对比。">').replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`).replace(/<script type="module"[^>]*><\/script>/, () => `<script type="module">${js}</script>`));
+fs.writeFileSync(out, fs.readFileSync(path.join(world, 'index.html'), 'utf8').replace(/<title>.*?<\/title>/, '<title>人物表情 · 可玩样片</title><meta name="claude:search" content="炉印与远征 可玩样片：平常都不笑，打出好剑、剑打坏、收到剑、派活、搭话时才换表情。左上角「表情」可直接切换，也能看旧脸对比。">').replace(/<link rel="stylesheet"[^>]*>/, () => `<style>${css}</style>`).replace(/<script type="module"[^>]*><\/script>/, () => `<script type="module">${js}</script>`));
 console.log(out, Math.round(fs.statSync(out).size / 1024) + ' KB');
