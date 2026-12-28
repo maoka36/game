@@ -1,12 +1,14 @@
 # 炉印与远征 · 无名铁匠
 
-**[下载七号铺试玩包 · db5df24](releases/forge-v01-db5df24.zip)**　·　[整合说明](capital/README.md)　·　[剧情评议稿](docs/剧情档案.md)　·　[接续工作](AI_AGENT_HANDOFF.md)
+**[七号铺 · 单页 Demo](index.html)**　·　[整合说明](capital/README.md)　·　[剧情评议稿](docs/剧情档案.md)　·　[接续工作](AI_AGENT_HANDOFF.md)
 
 你在铁匠街七号开了家小铺。去金狮公会申请接单，看看格雷文会把店名写在哪儿。也可以沿河走，自己找到面包房后屋的小灯。那里的巡防队缺一把剑。
 
 ## 试玩
 
-解压后在这个文件夹运行 `python3 -m http.server 5180 --bind 127.0.0.1`，打开 [七号铺](http://127.0.0.1:5180/)。页面和素材都在 index.html 里，不需要登录或访问外网。存档跟随浏览器和地址，直接打开文件时能否存档取决于浏览器。
+下载仓库根目录的 [index.html](index.html) 即可得到完整游戏。GitHub 上打开文件后选择 Download raw file。页面内含像素素材、字体和代码，不需要登录。浏览器允许时可以直接打开文件。
+
+想保留进度，建议在游戏所在文件夹运行 `python3 -m http.server 5180 --bind 127.0.0.1`，打开 [七号铺](http://127.0.0.1:5180/)。请一直用同一浏览器、地址和端口。直接打开文件时能否存档取决于浏览器。
 
 电脑用方向键或 WASD 走，靠近后按 E 或点金色按钮。手机在地面按住拖动，松手停步。按下屏幕上的订单、材料和铁砧进行制作。
 
@@ -28,19 +30,19 @@
 
 [首单用料与经营测算](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/v01/ECONOMY.md) · [初版留档](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/releases/forge-v01-2e4bfc8.zip)
 
-[上版备份](https://github.com/maoka36/game/blob/0fd0a2ace28295a6819444343bb4d97ab1853bf3/releases/forge-v01-9ab0700.zip) · [三线任务与分段验收](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md)
+[首单修订版](https://github.com/maoka36/game/blob/0fd0a2ace28295a6819444343bb4d97ab1853bf3/releases/forge-v01-9ab0700.zip) · [三线任务与分段验收](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md)
+
+[镜头修正前的版本](https://github.com/maoka36/game/blob/cf418793c90bdbed80d60e7f5eabc25568f6954e/releases/forge-v01-db5df24.zip) · [旧原型归档](docs/ARCHIVE.md)
 
 ## 开发与复验
 
-使用 Node 24 和 npm，仓库根目录运行以下命令。
+根目录的 index.html 是自动生成的离线成品。编辑 [capital/index.html](capital/index.html) 和 [capital/main.js](capital/main.js) 中的源码。使用 Node 24 和 npm，在仓库根目录运行以下命令。
 
 ```sh
 npm ci
 npm test
-npm run build:capital
-python3 -m http.server 5180 --directory dist --bind 127.0.0.1
+npm run build
+npm run preview -- --host 127.0.0.1 --port 5180
 ```
 
-在浏览器打开 [本机王都](http://127.0.0.1:5180/capital/)。热更新可用 `npm run dev -- --host 127.0.0.1`，地址末尾加 `/capital/`。用 `python3 capital/package.py` 重新构建并输出 `dist/forge-v01.zip`。
-
-仓库根页面和 `npm run build` 保留旧原型，后者会清理 dist。需要两个版本时，最后再跑 `npm run build:capital`。[归档说明](docs/ARCHIVE.md)给出了旧原型的固定版本下载位置。
+开发时运行 `npm run dev -- --host 127.0.0.1`，根路径会转到可热更新的 /capital/。构建后 dist/index.html 与 dist/capital/index.html 相同。发布前运行 `npm run demo:refresh` 同步根目录成品，运行 `python3 capital/package.py` 可另存 dist/forge-v01.zip，里面只有游戏单页和字体许可。

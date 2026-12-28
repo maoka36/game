@@ -7,7 +7,8 @@
 - 和用户用中文沟通，简洁、讲清逻辑链。
 
 ## 代码
-- `src/sim/`：规则和数值，不依赖画面。**所有数值只在 `src/sim/data.ts`**，改了要同步设计文档。
-- `src/ui/`：画面。`games/` 是 9 个打造小游戏，`app.ts` 是界面流程。
-- `src/platform.ts`：存档等平台能力的唯一出口，接 Toy SDK 时只改这里。
-- `npm run dev` 开发，`npm test` 测试（含掉落概率统计和难度模拟），`npm run build` 输出到 `dist/`。
+
+- 编辑 capital 下的场景与入口。仓库根目录 index.html 是打包成品，勿逐行读取或手改。
+- src/sim 保留模拟、战斗和城外数据，src/ui/anime.ts 仍绘制野外地形。旧闯关页面见 [归档](docs/ARCHIVE.md)。
+- docs/collab/gemini/world/src 中包含实际的王都状态、存档、锻造和订单。调整参数前检查对应数据表、设计文档和测试。
+- npm run dev 开发，npm test 测试，npm run build 构建到 dist。要更新已发布的单页时运行 npm run demo:refresh。

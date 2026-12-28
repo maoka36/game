@@ -2,7 +2,12 @@
 import { GRADES, MAT, OUTPOSTS, QUALITY, WORLD } from '../sim/data';
 import type { Gear } from '../sim/craft';
 import type { AmbientNpc, SquadUnit, WorldDrop, WorldEntity } from '../sim/world';
-import { shade } from './art';
+
+function shade(hex: string, k: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v: number) => Math.round(Math.max(0, Math.min(255, k > 0 ? v + (255 - v) * k : v * (1 + k))));
+  return `#${[n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join('')}`;
+}
 
 const INK = '#2b1e1a';
 

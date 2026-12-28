@@ -42,13 +42,12 @@ WORLD_URL="http://127.0.0.1:5181/docs/collab/gemini/world/index.html?noEnemies=1
 node docs/collab/gemini/world/tests/run-forge-all.mjs
 ```
 
-### 1.3 第二轮大世界 + 首轮差异 01–08 回归套件（W01–W48，9 组一键复测）
+### 1.3 大世界测试入口的 8 组回归
 
 （`check-batch5.mjs` 与 `check-batch8.mjs` 已取消 `5180` 端口写死，自动从 `WORLD_URL` 保留 `origin + pathname` 并仅剥离 `noEnemies` 参数，支持任意空闲端口单服务复测；`cdp-touch.mjs` 已区分 `[URL_UNREACHABLE]`、`[APP_ERROR]`、`[ELEMENT_MISSING]` 诊断错误。）
 
 ```bash
 WORLD_URL="http://127.0.0.1:5181/docs/collab/gemini/world/index.html?noEnemies=1" \
-PROTO_URL="http://127.0.0.1:5181/docs/collab/gemini/index.html" \
 node docs/collab/gemini/world/tests/run-all.mjs
 ```
 
@@ -96,7 +95,6 @@ node docs/collab/gemini/art/export-svgs.mjs
 | `check-batch6.mjs` | W31–W36 | 8 格分页与缩容防丢物、拖出/取消/双指中断后连续重拖不走人、4/5+3 满包地面留 2 持久不增殖、统一流水账本 +72 |
 | `check-batch7.mjs` | W37–W42 | 公会 D→C→B 乱序补记、河湾商驿商队实付采购 -42 金、溪村复购 +110 金、学徒芬恩缺料/取消/重载/须出城代班、第二把剑自佩与四处世界变化 |
 | `check-batch8.mjs` | W43–W47 | 专用存档续玩/坏数据降级/禁用存储纯内存试玩（比对其余键未改）、四视口实坐标触控与减弱闪光/跳过动画、12 次切场景与切后台帧耗时/泄漏审计 |
-| `../../tests/run-all.mjs` | W36 | 首轮独立入口全 8 组回归（含开店批次与首轮差异 01–08 逐项断言） |
 
 ## 4. 平台与未验项声明
 

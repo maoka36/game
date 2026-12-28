@@ -2,7 +2,7 @@
 
 - **分支**：`gemini/feather-ui`
 - **基线起点**：`da0147c`（包含共用起点 `9e19e73`）
-- **开发入口**：仓库根目录运行 `npm run dev`，浏览器访问 `/docs/collab/gemini/index.html`
+- 本页仅保留旧独立样片的开发记录。旧入口与截图见[归档](../../ARCHIVE.md)，当前游戏见[根目录](../../../README.md)。
 - **主游戏边界**：未改动 `src/`、`tests/`、`package.json`、`docs/collab/feather.json` 及正式存档键；仅读写原型专用键 `gemini_feather_proto_v1`。所有金额、材料与收据均标明为**试玩数据**。
 
 ---

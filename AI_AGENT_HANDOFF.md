@@ -1,12 +1,14 @@
 # 无名铁匠 · V0.1 接续
 
+**[main 可玩 Demo](index.html)**　根页是离线成品。改源码请从 capital/main.js 开始，构建运行 npm run demo:refresh。旧闯关界面、独立按钮样片与配套资源已经[归档](docs/ARCHIVE.md)。保留 src/sim、野外地形和世界测试。现场存档用 forge_world_v01，请勿导入旧原型的存档。
+
 **镜头修正**　室内取景见 capital/pixel/shop-camera.js。门口不再叠加偏移，过门只做整帧淡化。复查用 capital/tests/camera.py 加本地试玩地址、屏幕尺寸和输出目录。保留竖屏小范围移动时的固定取景。
 
-**[七号铺试玩包](releases/forge-v01-db5df24.zip)**　源码 db5df24a39f7a21e641b67ebbbe6833cb1b93106。[本轮记录与分工](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md)
+**[上次试玩包](https://github.com/maoka36/game/blob/cf418793c90bdbed80d60e7f5eabc25568f6954e/releases/forge-v01-db5df24.zip)**　源码 db5df24a39f7a21e641b67ebbbe6833cb1b93106。[本轮记录与分工](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md)
 
 **P01 进度**　P1 见 ccc0a7a。巡哨可在广场南侧接近，先交剑再见格雷文有不同台词。P2 见 capital/faces，已用 Claude 3d7b762 的脸部素材。表情在当前页面计时，不读写存档。P3 已实现开张提示、引导、首炉简化和横屏锻打。首炉回归用 journey.py --route first，真实交付需另跑 story 和 tip。
 
-**唯一集成分支**　`codex/v01-integration`。上一轮可玩的修订版源码为 `9ab0700f353209b3c75ddde767c9eaf93bd92a96`，初版源码 2e4bfc8。先看 [试玩路线](README.md)、[运行分层与复验](capital/README.md)、[本轮决定](docs/IDEA.md) 和 [管理进度](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/NEXT_SESSION.md)。工程根首页仍是旧原型，当前热更新入口是 /capital/。
+**唯一集成分支**　`codex/v01-integration`。上一轮可玩的修订版源码为 `9ab0700f353209b3c75ddde767c9eaf93bd92a96`，初版源码 2e4bfc8。先看 [试玩路线](README.md)、[运行分层与复验](capital/README.md)、[本轮决定](docs/IDEA.md) 和 [管理进度](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/NEXT_SESSION.md)。主线 main 提供已生成的单页，热更新入口为 /capital/。
 
 - **C01–C05**　核对 C16、L01–12、A06、A07 和 Grok 首轮。用 e376475 作集成起点。清理旧演示与旧包，保留[固定提交恢复方式](docs/ARCHIVE.md)。保持各组分支和 main 独立。
 - **C06–C07**　把美术接到同一引擎。门口、落点、碰撞、遮挡、同行、存档和市场扩展均由 capital 目录负责。候补簿、剑架按凭据显示。北门进入野外。街区坐标绝不能直接交给野外模拟。

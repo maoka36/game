@@ -1,15 +1,18 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig } from 'vite';
 
-// Toy 从子目录打开作品，而且部分客户端对 module 脚本的跨域检查更严，
-// 所以统一用相对路径，并把打包结果改成普通 <script defer>。
-const classicScript = (): Plugin => ({
-  name: 'classic-script',
-  apply: 'build',
-  transformIndexHtml: { order: 'post', handler: html => html.replace(/<script type="module"( crossorigin)?/g, '<script defer') },
-});
-
+// Develop the editable source instead of the last standalone release.
 export default defineConfig({
   base: './',
-  plugins: [classicScript()],
-  build: { chunkSizeWarningLimit: 2000, rollupOptions: { output: { format: 'iife' } } },
+  optimizeDeps: { entries: ['capital/index.html'] },
+  plugins: [{
+    name: 'capital-entry',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const { pathname, search } = new URL(req.url || '/', 'http://localhost');
+        if (pathname !== '/' && pathname !== '/index.html') return next();
+        res.writeHead(302, { Location: '/capital/' + search });
+        res.end();
+      });
+    },
+  }],
 });

@@ -1,9 +1,8 @@
-// Unified Repeatable End-to-End Verification Runner (W45) for `/docs/collab/gemini/world/index.html` + Round-1 `/docs/collab/gemini/index.html`.
+// Unified Repeatable End-to-End Verification Runner (W45) for `/docs/collab/gemini/world/index.html`.
 // Runs EVERY test group sequentially with clear per-group pass/fail output, writes `evidence/summary-report.json`, and exits nonzero on ANY failure!
 //
 // Usage (after starting `npm run dev` or Vite on port 5180):
 //   WORLD_URL=http://127.0.0.1:5180/docs/collab/gemini/world/index.html?noEnemies=1 \
-//   PROTO_URL=http://127.0.0.1:5180/docs/collab/gemini/index.html \
 //   node docs/collab/gemini/world/tests/run-all.mjs
 
 import { spawn } from 'node:child_process';
@@ -15,7 +14,6 @@ import { fileURLToPath } from 'node:url';
 const __dir = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dir, '..', '..', '..', '..', '..');
 const WORLD_URL = process.env.WORLD_URL || 'http://127.0.0.1:5180/docs/collab/gemini/world/index.html?noEnemies=1';
-const PROTO_URL = process.env.PROTO_URL || 'http://127.0.0.1:5180/docs/collab/gemini/index.html';
 
 const SUITES = [
   { id: 'Batch1-W01-W06', label: 'Movement, License, Walkable Shop, B1-B3 Collisions & Real-Touch J1', file: 'docs/collab/gemini/world/tests/check-batch1.mjs' },
@@ -26,7 +24,6 @@ const SUITES = [
   { id: 'Batch6-W31-W36', label: 'Paged 8-Slot Bag Safe Shrink, Multi-Cancel Re-Drag, Full-Bag Ground Drop & Unified Ledger', file: 'docs/collab/gemini/world/tests/check-batch6.mjs' },
   { id: 'Batch7-W37-W42', label: 'Guild D->C->B, Caravan Purchase, Mira Reorder, Apprentice Shift & Full World-Change Loop', file: 'docs/collab/gemini/world/tests/check-batch7.mjs' },
   { id: 'Batch8-W43-W47', label: 'Storage Resilience, 4 Mobile Viewports Touch Audit & Live-Enemy Stress/Perf/Leak Check', file: 'docs/collab/gemini/world/tests/check-batch8.mjs' },
-  { id: 'Round1-G01-G24-W36', label: 'Round-1 Standalone Entry Full Suite + Batch 4 Opening + All 8 Findings (#01-#08) Regression', file: 'docs/collab/gemini/tests/run-all.mjs' },
 ];
 
 function runScript(relPath) {
@@ -34,7 +31,7 @@ function runScript(relPath) {
     const t0 = Date.now();
     const child = spawn(process.execPath, [join(ROOT, relPath)], {
       cwd: ROOT,
-      env: { ...process.env, WORLD_URL, PROTO_URL },
+      env: { ...process.env, WORLD_URL },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
@@ -52,7 +49,6 @@ console.log(`\n=================================================================
 console.log(`Gemini World Exploration Unified Verification Suite (W01–W48)`);
 console.log(`Platform: ${envLabel}`);
 console.log(`WORLD_URL: ${WORLD_URL}`);
-console.log(`PROTO_URL: ${PROTO_URL}`);
 console.log(`NOTE: Desktop headless Chromium CDP touch simulation; NOT tested on real phones or Bilibili Toy.`);
 console.log(`====================================================================\n`);
 

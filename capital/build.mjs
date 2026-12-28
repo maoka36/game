@@ -23,5 +23,7 @@ const html = source.replace('</html>', () => '<!--\n' + license.replaceAll('-->'
   .replace(/<script type="module".*?<\/script>/, () => '<script type="module">' + entry.code.replace(/<\/script/gi, '<\\/script') + '</script>');
 await mkdir(outDir, { recursive: true });
 await writeFile(path.join(outDir, 'index.html'), html);
+// Static hosts and npm run preview start at the same standalone game.
+await copyFile(path.join(outDir, 'index.html'), path.join(outDir, '..', 'index.html'));
 await copyFile(path.join(dir, 'pixel/art/FusionPixel-OFL.txt'), path.join(outDir, 'FusionPixel-OFL.txt'));
 console.log('Offline game', path.join(outDir, 'index.html'), Buffer.byteLength(html), 'bytes');
