@@ -6,9 +6,11 @@ const url = new URL('/docs/collab/gemini/world/index.html', process.env.WORLD_UR
 if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) throw Error('Use a local Vite server');
 const port = Number(process.env.CONTINUITY_PORT || 9470);
 const results = [];
+const pair = process.argv.includes('--pair');
 const read = b => b.evalJS("localStorage.getItem('gemini_world_v1')");
 const snap = b => b.evalJS('window.__WORLD_TEST__?.getSnapshot()');
 async function test(id, work) {
+  if (pair && id !== 'meadow-reload') return;
   let b;
   const r = {id, pass:false};
   try {
@@ -83,19 +85,19 @@ await test('meadow-reload',async b=>{
   const initial=(await snap(b)).enemiesAlive;
   if (!(initial>10)) throw Error('Live enemies required');
   await b.walkByTouchTo(220,310,{stopOnAreaChange:true,tol:20});
-  for (const [x,y] of [[1100,3350],[1100,3090],[1100,2990],[960,2860]]) await b.walkByTouchTo(x,y,{tol:17});
+  for (const [x,y] of [[1100,3350],[1100,3090],[1100,2990],pair ? [1090,2840] : [960,2860]]) await b.walkByTouchTo(x,y,{tol:17});
   const start=Date.now();
-  while((await snap(b)).enemiesAlive>=initial && Date.now()-start<6500) await sleep(90);
-  await sleep(500);
+  while((await snap(b)).enemiesAlive>=initial-(pair?1:0) && Date.now()-start<6500) await sleep(90);
+  if (!pair) await sleep(500);
   // Wait for the pickup. An unclaimed drop may still be collected legitimately after reload.
-  while((await snap(b)).gold===80 && Date.now()-start<4500) await sleep(90);
+  while(!pair && (await snap(b)).gold===80 && Date.now()-start<4500) await sleep(90);
   const pre=await snap(b);
   // A swing can hit both slimes here. Require one matching persisted timer
   // for every missing enemy, then verify the same deadlines on both reads.
   const deadlines = s => Object.entries(s.worldRuntime.spawns)
     .map(([id,rec]) => [id,rec.respawnAtMs]).sort(([a],[b])=>a.localeCompare(b));
   const killed = deadlines(pre);
-  if(!killed.length || pre.enemiesAlive!==initial-killed.length)
+  if(killed.length<(pair?2:1) || pre.enemiesAlive!==initial-killed.length)
     throw Error('Missing kill or unmatched cooldowns: '+JSON.stringify({initial,live:pre.enemiesAlive,killed}));
   const sampledAt=Date.now();
   await b.goto(url.href);
