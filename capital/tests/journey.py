@@ -8,7 +8,7 @@ args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
-args.add_argument("--route", choices=["story","market","field","trade","escort","wander","saves"], default="story")
+args.add_argument("--route", choices=["story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
 opt = args.parse_args()
 width,height = map(int,opt.size.split("x"))
@@ -69,7 +69,7 @@ def tap(selector):
     wait(125)
 
 def act(action=None):
-    if action: assert snap()["nearby"]["action"]==action, snap()["nearby"]
+    if action: assert (snap()["nearby"] or {}).get("action")==action, snap()["nearby"]
     tap("#btn-ctx-primary")
     wait(620)
 
@@ -101,6 +101,76 @@ def point(tx,ty,tol=12):
     finally:
         finger("touchEnd")
     wait(225)
+
+def drag_walk(target, name, leave=False):
+    # Use the test map only to pick the direction for a real, held CDP touch.
+    # Do not send key events, change the actor's position or call engine actions.
+    area=snap()["area"]
+    path=page.evaluate("to=>typeof to==='string'?__roomPath(to):__streetPath(to)",target) if not leave else []
+    assert path or leave, target
+    i=0
+    cx,cy=int(width*0.36),int(height*0.55)
+    def touch(kind,dx=0,dy=0):
+        points=[] if kind=="touchEnd" else [{"x":cx+dx,"y":cy+dy,"id":0}]
+        cdp.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":points})
+    end=time.monotonic()+75
+    touch("touchStart")
+    try:
+        while time.monotonic()<end:
+            state=snap()
+            if state["area"]!=area:
+                assert (leave or target=="exit") and state["area"]=="capital",state["area"]
+                break
+            if leave:
+                touch("touchMove",0,50)
+            else:
+                if target=="exit" and state["door"]=="out": break
+                x,y=state["x"],state["y"]
+                def dist(j):
+                    return ((path[j][0]-x)**2+(path[j][1]-y)**2)**.5
+                while i+1<len(path) and dist(i)<18: i+=1
+                if i+1==len(path) and dist(i)<10: break
+                k=min(2.35,51/max(1,dist(i)))
+                touch("touchMove",round(k*(path[i][0]-x)),round(k*(path[i][1]-y)/0.86))
+            wait(30)
+        else: raise AssertionError(("touch blocked",name,state["x"],state["y"],path[i:i+3]))
+    finally:
+        touch("touchEnd")
+    wait(320)
+    if target=="exit" or leave:
+        page.wait_for_function("()=>!__WORLD_TEST__.getSnapshot().door")
+        wait(350)
+    state=record(name)
+    assert not state["joyActive"]
+    return state
+
+def touch_story():
+    page.evaluate("""()=>{ window.keyCount=0; addEventListener('keydown',()=>keyCount++); }""")
+    drag_walk(None,"outside",True)
+    drag_walk([955,337],"lion")
+    act("hall-enter")
+    drag_walk("greven","greven")
+    act("interact-royal-steps")
+    tap("#ch1-greven-firm")
+    drag_walk("exit","lion-exit")
+    if snap()["area"]!="capital": act("hall-exit")
+    assert record("plaza")["area"]=="capital"
+    drag_walk([1194,426],"nora")
+    act("interact-royal-gutter-nora")
+    tap("#ch1-nora-accept")
+    drag_walk([1838,191],"bakery")
+    act("hall-enter")
+    drag_walk("maeve","maeve")
+    act("interact-maeve-bakery")
+    tap("#ch1-maeve-accept")
+    drag_walk("exit","lamp-exit")
+    if snap()["area"]!="capital": act("hall-exit")
+    assert snap()["area"]=="capital"
+    drag_walk([160,370],"home")
+    act("enter-shop")
+    assert snap()["area"]=="shop" and snap()["social"]["smallGuild"]["smallOrderAccepted"]
+    assert page.evaluate("()=>keyCount")==0
+    trade()
 
 def exit_shop():
     page.keyboard.down("ArrowDown")
@@ -173,14 +243,35 @@ def trade():
     tab='[data-slip-tab="smallGuildBatch"]'
     if opt.route=="story":
         assert page.locator("#cnt-take-slip").get_attribute("data-take-slip")=="smallGuildBatch"
-    tap(tab)
+    if opt.route in ("consign","equip"):
+        assert page.locator("#cnt-take-slip").get_attribute("data-take-slip")=="whiteFeather"
+        assert page.locator(tab).count()==0
+    else:
+        tap(tab)
     record("slip")
     tap("#cnt-take-slip")
+    if opt.route in ("consign","equip"):
+        page.wait_for_selector(".pc button")
+        wait(910)
+        record("lea")
+        tap(".pc button")
     tap("#cnt-close")
     point(212,416)
     point(206,369)
     act("open-forge")
-    record("materials")
+    before=record("materials")
+    if opt.route=="tip":
+        tap('[data-page="craft"]')
+        tap('[data-wh="wood"]')
+        record("wood")
+        assert "108" in page.locator(".fb-verdict").inner_text()
+    if opt.route in ("equip","consign"):
+        tap('[data-page="presets"]')
+        tap('[data-wb="iron"]')
+        tap('[data-page="mix"]')
+        record("misfit")
+        assert page.locator(".fb-verdict.fb-bad").count()==1
+    assert snap()["materials"]==before["materials"]
     tap("#wf-start")
     record("hammer")
     for i in range(9):
@@ -196,6 +287,35 @@ def trade():
     s=record("sword")
     sw=next(item for item in s["items"].values() if item["itemId"].startswith("sw-forged-") and item["owner"]=="warehouse")
     sid=sw["itemId"]
+    mismatch=opt.route in ("equip","consign")
+    assert s["materials"]["iron"]==before["materials"]["iron"]-(10 if mismatch else 8)
+    assert s["materials"]["steel"]==before["materials"]["steel"]-(0 if mismatch else 2)
+    if mismatch:
+        assert sw["formed"] and sw["weight"]==10
+        if opt.route=="equip":
+            tap("#wf-equip-self")
+            owner="equipped:smith"
+            income=0
+        else:
+            tap("#wf-consign-guild")
+            record("second-thoughts")
+            tap("#wf-cancel-consign")
+            assert snap()["gold"]==s["gold"] and snap()["items"][sid]["owner"]=="warehouse"
+            tap("#wf-consign-guild")
+            import re
+            income=int(re.search(r"\d+",page.locator("#wf-confirm-consign").inner_text()).group())
+            tap("#wf-confirm-consign")
+            owner="consigned:guild"
+        reload()
+        paid=record("kept")
+        assert paid["items"][sid]["owner"]==owner and paid["gold"]==s["gold"]+income
+        assert len(paid["ledger"])==len(s["ledger"])+int(income>0)
+        assert paid["materials"]==s["materials"] and paid["decor"]["rack"]=="empty"
+        assert paid["forge"]["orderStates"]==before["forge"]["orderStates"]
+        assert paid["forge"]["activeOrderSlip"]==before["forge"]["activeOrderSlip"]
+        if opt.route=="equip": assert paid["equippedWeaponId"]==sid
+        print("destination",sid,owner,"income",income,"stock",paid["materials"]["iron"],paid["materials"]["steel"])
+        return
     tap("#wf-keep-rack")
     point(218,420)
     counter()
@@ -212,6 +332,8 @@ def trade():
     rack=paid["roomDisplays"]["byKey"]["lamp-backroom/rack"]
     assert rack["itemId"]==sid and rack["ledgerId"] and rack["receiptNo"]
     assert paid["decor"]["rack"]=="delivered" and paid["gold"]>s["gold"]
+    assert paid["gold"]==s["gold"]+(108 if opt.route=="tip" else 98)
+    assert paid["materials"]==s["materials"]
     print("receipt",sid,rack["receiptNo"],rack["ledgerId"],flush=True)
     tap("#btn-dock-notebook")
     record("recipes")
@@ -372,7 +494,7 @@ try:
     tap("#wlic-stamp")
     wait(490)
     record("shop")
-    if opt.route in ("trade","escort"):
+    if opt.route in ("trade","escort","tip"):
         point(213,373)
         point(158,321)
         point(200,273)
@@ -388,6 +510,8 @@ try:
             point(212,474)
             field(True)
         else: trade()
+    elif opt.route in ("consign","equip"): trade()
+    elif opt.route=="touch": touch_story()
     elif opt.route=="story": story()
     elif opt.route=="market": market()
     elif opt.route=="field": field()

@@ -29,3 +29,21 @@ node capital/tests/recipes.mjs ../forge-baseline
 ```
 
 测试截图默认写到 dist/verification。旧地图的 live 回归要使用 Vite 和独立工作树，原测试会更新该工作树的证据文件。静态页、开发页、旧地图、Claude 样片的结果要分开记录。浏览器触控模拟无法代替 Android、iOS 与 B 站容器验证。
+
+## 额外触控与账目检查
+
+在同一静态服务上运行。touch 路线在街面和室内用 CDP 持续拖动手指，走到格雷文、诺拉、梅芙身边，返回炉边，制作、重载、交付。键盘事件计数会在首次读档前检查。tip 检查木柄小费，consign 和 equip 检查不符合白羽单的铁剑去向。每条路线的成功标志为退出码 0 且日志以 PASS 和对应的路线、尺寸结尾。
+
+```sh
+set -e
+for size in 320x568 390x844 844x390
+do
+  python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route touch --size "$size"
+done
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route tip --size 390x844
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route consign --size 390x844
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route equip --size 320x568
+python3 capital/tests/timing.py http://127.0.0.1:5180/capital/
+```
+
+性能采样使用单一浏览器，铺门出街后向右移动 2.7 秒，按 requestAnimationFrame 时间戳统计。先测三种窗口，再测 390×844 的四倍 CPU 降速。设备像素比为 2。帧间隔、启动到移除加载页的时间、画面实际显示情况需要分别考察。数据不代表设备原生渲染帧率。
