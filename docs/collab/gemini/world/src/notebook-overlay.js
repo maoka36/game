@@ -70,7 +70,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
         </div>
 
         ${tab === 'recipes' ? `
-          <div style="max-height:290px;overflow-y:auto;font-size:11.5px;line-height:1.45;margin-bottom:8px">
+          <div style="max-height:min(290px, calc(100vh - 190px));overflow-y:auto;font-size:11.5px;line-height:1.45;margin-bottom:8px">
             <!-- Discovered Hidden Patterns (F21) -->
             ${(s.forge.discoveredPatterns || []).length > 0 ? `
               <div style="padding:7px 8px;border-radius:7px;background:#173934;border:1.5px solid #e2a944;color:#fff4dc;margin-bottom:7px" id="nb-hidden-patterns">
@@ -145,7 +145,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
         ` : ''}
 
         ${tab === 'trials' ? `
-          <div style="max-height:290px;overflow-y:auto;font-size:11.5px;margin-bottom:8px">
+          <div style="max-height:min(290px, calc(100vh - 190px));overflow-y:auto;font-size:11.5px;margin-bottom:8px">
             <div style="padding:7px 8px;border-radius:7px;background:rgba(56,33,21,0.07);margin-bottom:7px">
               <b>⚔️ 固定随机序列木桩试刀对照（F12 / F24）</b>
               <div class="row" style="gap:4px;margin:5px 0">
@@ -198,7 +198,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
         ` : ''}
 
         ${tab === 'materials' ? `
-          <div style="max-height:290px;overflow-y:auto;font-size:11px;line-height:1.45;margin-bottom:8px">
+          <div style="max-height:min(290px, calc(100vh - 190px));overflow-y:auto;font-size:11px;line-height:1.45;margin-bottom:8px">
             <b>① 12 种材料图谱（前 6 种本轮可获取，高阶仅备表）</b>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:5px 0 8px">
               ${BASE_12_MATERIAL_IDS.map((id) => {
@@ -228,7 +228,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
         ` : ''}
 
         ${tab === 'journal' ? `
-          <div style="max-height:290px;overflow-y:auto;font-size:11.5px;line-height:1.5;margin-bottom:8px">
+          <div style="max-height:min(290px, calc(100vh - 190px));overflow-y:auto;font-size:11.5px;line-height:1.5;margin-bottom:8px">
             <!-- F30 & R12/R19: Spoiler-Free Pinned Next Goal (uses player's real saved sketches, real friends met & known routes!) -->
             <div style="padding:7px 9px;border-radius:7px;background:#f5e4be;border:1.5px solid #966435;margin-bottom:8px" id="nb-pinned-goal">
               <b>📌 出门前钉一件下次想做的事（无倒计时 · 无离线惩罚）</b><br>
@@ -410,7 +410,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
     layerEl.querySelector('#nb-guide-eileen')?.addEventListener('click', () => {
       sfx.select();
       mutateWorld((st) => {
-        st.map.targetLandmark = { id: 'eileenPatrol', name: '晨曦广场 · 巡哨艾琳', x: 1065, y: 3485 };
+        st.map.targetLandmark = { id: 'eileenPatrol', name: '晨曦广场 · 巡哨艾琳', x: 1120, y: 3312 };
       });
       onToast?.('已设指南方向去晨曦广场找巡哨艾琳（不传送，推摇杆自由走过去）');
       render();

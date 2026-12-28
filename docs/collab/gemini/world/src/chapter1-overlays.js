@@ -19,8 +19,7 @@ function isVeteranSave(s) {
   return Boolean(
     s.guild.rank !== 'D'
     || s.westCart.cleared
-    || (s.social?.smallGuild?.growthTier || 0) >= 1
-    || s.social?.smallGuild?.smallOrderDone
+    || (s.social?.smallGuild?.growthTier || 0) >= 2
   );
 }
 
@@ -71,6 +70,35 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
           </div>
           <div class="row">
             <button type="button" class="btn btn-gold grow" id="ov-dismiss">颔首致意 · 自由行动</button>
+          </div>
+        </section>
+      `;
+      layerEl.querySelector('#ov-close')?.addEventListener('click', close);
+      layerEl.querySelector('#ov-dismiss')?.addEventListener('click', close);
+      return;
+    }
+
+    if (!veteran && !c1.grevenAsked && dlg.greven.hasWorkMemory) {
+      if (!s.map.visited.includes('royalGuild')) {
+        mutateWorld((st) => {
+          if (!st.map.visited.includes('royalGuild')) st.map.visited.push('royalGuild');
+        });
+      }
+      layerEl.innerHTML = `
+        <section class="parchment" role="dialog" aria-modal="true" aria-label="金狮皇家公会门前">
+          <div class="sheet-head">
+            <h2>金狮皇家公会门前 · 格雷文</h2>
+            <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
+          </div>
+          <p id="ch1-greven-work-memory" style="font-size:13px;color:#114a44;padding:7px 9px;border-radius:7px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.35);margin:0 0 8px;line-height:1.55">
+            格雷文合上名册，抬眼看向你，语声仍旧克制：<br>
+            “${dlg.greven.line}”
+          </p>
+          <div id="ch1-register-status" data-register-state="${reg.state}" style="font-size:11px;color:#654427;margin-bottom:9px">
+            候补簿状态（<code>royal-hall/register</code>）：<b>${reg.state}</b> — ${reg.summary}
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-gold grow" id="ov-dismiss">颔首离开（自由行动）</button>
           </div>
         </section>
       `;
@@ -392,7 +420,7 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
     layerEl.querySelector('#ch1-rack-pin-eileen')?.addEventListener('click', () => {
       sfx.select();
       mutateWorld((st) => {
-        st.map.targetLandmark = { id: 'eileenPatrol', name: '晨曦广场 · 巡哨艾琳', x: 1065, y: 3485 };
+        st.map.targetLandmark = { id: 'eileenPatrol', name: '晨曦广场 · 巡哨艾琳', x: 1120, y: 3312 };
       });
       onToast?.('已设方向指向晨曦广场巡哨路段（不传送，推摇杆自由走过去）');
       close();

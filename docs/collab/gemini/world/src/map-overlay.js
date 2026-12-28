@@ -23,7 +23,7 @@ export const CAPITAL_DISTRICT_LANDMARKS = [
   { id: 'royalGuild', name: '金狮门阶', x: 1235, y: 3355 },
   { id: 'canalArcade', name: '水岸拱廊', x: 960, y: 3560 },
   { id: 'lanternAlley', name: '街灯小巷', x: 1560, y: 3475 },
-  { id: 'eileenPatrol', name: '广场巡哨·艾琳', x: 1065, y: 3485 },
+  { id: 'eileenPatrol', name: '广场巡哨·艾琳', x: 1120, y: 3312 },
 ];
 
 export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) {
