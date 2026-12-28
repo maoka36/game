@@ -539,7 +539,7 @@ export function mountLanternAlleyGateOverlay(layerEl, { onClose }) {
  * - After verified delivery: shows real sword SVG, customName/label, makerMark, grounded feel (weight/handle/craft),
  *   records ONE idempotent revisit entry in existing Notebook (`mem-eileen-patrol-visit`), ZERO gold/rank/stat side-effects!
  */
-export function mountEileenPatrolOverlay(layerEl, { onToast, onClose }) {
+export function mountEileenPatrolOverlay(layerEl, { onToast, onClose, portrait }) {
   function close() {
     sfx.tap();
     layerEl.hidden = true;
@@ -551,6 +551,7 @@ export function mountEileenPatrolOverlay(layerEl, { onToast, onClose }) {
   const summary = queryCityLifeSummary(s0);
   const ei = summary.dialogues.eileen;
   const first = ei.firstOrder;
+  const recognizesSword = ei.hasDeliveredSword && s0.cityLife?.eileenSwordSeenItemId !== first.itemId;
 
   if (!s0.cityLife?.eileenMet) {
     mutateWorld((st) => {
@@ -613,8 +614,13 @@ export function mountEileenPatrolOverlay(layerEl, { onToast, onClose }) {
           </div>
         ` : ''}
         <p id="eileen-sword-speech" data-feel-weight="${ei.feel.weightBand || ''}" data-feel-handle="${ei.feel.handleKey || ''}" style="font-size:13px;color:#381e10;line-height:1.55;margin:0 0 8px;padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08)">
-          艾琳拍了拍腰间剑鞘，认出你是铁匠街七号的掌柜：<br>
-          “哈克队长签收配发下来的正是你打的这把<b>「${first.itemName}」</b>（炉印 ${first.makerMark || '—'}）。${ei.feel.summary}”
+          ${recognizesSword ? `
+            艾琳低头看了眼剑上的炉印，笑了。<br>
+            “原来${first.makerMark ? '「' + first.makerMark + '」' : '这枚炉印'}是你的呀！队里发剑时，我刚好领到了这把<b>「${first.itemName}」</b>。${ei.feel.summary}”
+          ` : `
+            艾琳抬手打了个招呼。<br>
+            “掌柜，又见面了。你打的<b>「${first.itemName}」</b>，我还天天带着呢。${ei.feel.summary}”
+          `}
           ${ei.depositSettled ? `<br><span id="eileen-followup-note" style="color:#145850">“互助会续单那批「${ei.depositItemName || '精钢护卫剑'}」也入库补装了，巡防队里都在夸你手稳。”</span>` : ''}
         </p>
         <div id="eileen-trace-line" style="font-size:11px;color:#5a371e;margin-bottom:8px">
@@ -639,6 +645,8 @@ export function mountEileenPatrolOverlay(layerEl, { onToast, onClose }) {
 
   layerEl.querySelector('#ov-close')?.addEventListener('click', close);
   layerEl.querySelector('#ov-dismiss')?.addEventListener('click', close);
+  const face = portrait?.('eileen', recognizesSword ? 'smile' : 'calm');
+  if (face) layerEl.querySelector('.sheet-head').prepend(face);
   layerEl.querySelector('#eileen-pin-backroom')?.addEventListener('click', () => {
     sfx.select();
     mutateWorld((st) => {

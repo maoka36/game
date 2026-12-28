@@ -289,6 +289,7 @@ function handleInteract(target) {
   if (target.action === 'talk-eileen') {
     engine.cityPatrol.setPaused('eileen', true, scenery.patrolLook?.(engine) ?? engine.playerPos.x);
     mountEileenPatrolOverlay(overlayLayer, {
+      portrait: scenery.dialoguePortrait,
       onToast: showToast,
       onClose: () => {
         engine.cityPatrol.setPaused('eileen', false);

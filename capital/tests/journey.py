@@ -8,7 +8,7 @@ args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
-args.add_argument("--route", choices=["first","interrupt","plans","story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
+args.add_argument("--route", choices=["first","interrupt","plans","story","portrait","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
 args.add_argument("--followup", action="store_true", help="Refund and renew the deposit, forge a second blade, verify the invitation")
 args.add_argument("--standalone", action="store_true", help="Require the served document to contain all runtime assets")
@@ -745,6 +745,31 @@ def story():
     exit_shop()
     visit_both(sid,gold,first="rack")
 
+def meet_eileen(delivered, expression):
+    page.wait_for_function("()=>__WORLD_TEST__.getSnapshot().nearby?.action==='talk-eileen'", timeout=45000)
+    page.keyboard.press("e")
+    page.wait_for_selector("#eileen-sword-name" if delivered else "#eileen-ordinary-speech")
+    face=page.locator('.dialogue-portrait[data-actor="eileen"]')
+    assert face.get_attribute("data-expression")==expression
+    assert face.evaluate("""async img => {
+        await img.decode();
+        const r = img.getBoundingClientRect();
+        const title = img.nextElementSibling.getBoundingClientRect();
+        return img.naturalWidth === 128 && img.naturalHeight === 128 &&
+            r.left >= 0 && r.top >= 0 && r.right <= title.left && r.bottom <= innerHeight;
+    }""")
+
+def portrait():
+    gold=snap()["gold"]
+    exit_shop()
+    walk([828,556],"south")
+    meet_eileen(False, "calm")
+    s=record("ordinary")
+    assert s["gold"]==gold and not s["cityLife"].get("eileenSwordSeenItemId")
+    assert not page.locator("#eileen-sword-name").count()
+    assert not any(m["id"]=="mem-eileen-patrol-visit" for m in s["notebook"]["memories"])
+    tap("#ov-close")
+
 def visit_both(sid,gold,first):
     def inspect_rack():
         walk([1838,191],"revisit")
@@ -760,13 +785,18 @@ def visit_both(sid,gold,first):
 
     def see_eileen():
         walk([828,556],"south")
-        page.wait_for_function("()=>__WORLD_TEST__.getSnapshot().nearby?.action==='talk-eileen'", timeout=45000)
-        page.keyboard.press("e")
-        page.wait_for_selector("#eileen-sword-name")
+        meet_eileen(True, "smile")
+        assert "又见面了" not in page.locator("#eileen-sword-speech").inner_text()
         s=record("eileen")
         assert s["cityLife"]["eileenSwordSeenItemId"]==sid
         assert any(v["actor"]=="eileen" and v["itemId"]==sid for v in s["renderedWeapons"])
         assert s["gold"]==gold
+        tap("#ov-close")
+
+        meet_eileen(True, "calm")
+        assert "又见面了" in page.locator("#eileen-sword-speech").inner_text()
+        again=record("eileen-return")
+        assert again["gold"]==gold and again["cityLife"]["eileenSwordSeenItemId"]==sid
         tap("#ov-close")
 
     if first=="rack":
@@ -906,6 +936,7 @@ try:
     elif opt.route=="interrupt": interrupt()
     elif opt.route=="plans": plans()
     elif opt.route=="touch": touch_story()
+    elif opt.route=="portrait": portrait()
     elif opt.route=="story": story()
     elif opt.route=="market": market()
     elif opt.route=="field": field()

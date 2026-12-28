@@ -1,5 +1,7 @@
 # 无名铁匠 · V0.1 接续
 
+**艾琳对话试装**　从 bc02009 分出 codex/eileen-portrait-preview。仅复制 Claude 的 f211ceb 中 face_calm 和 face_smile 两张透明原图。capital/faces/dialogue.js 负责按角色与表情选图，capital/main.js 经 scenery 交给剧情面板。复用首次巡防剑回访标记，不写新存档字段，保留原有巡逻动画和外部佩剑。主创将逐一修整人物，待动作补齐再验街上人物。测试入口见 [人物试装](capital/README.md#人物试装)。
+
 **手记与试配**　接续 cb69378。手记和铁砧共同读取 recipe-book.js 的 bookPlans。新增可选字段 notebook.pinnedRecipeId，只影响已学配方排序。旧档默认无书签。试配走原有锁格检查。撤回覆盖十格、锁、剑身、握柄、留脊与折护手。69 项单测通过。浏览器路线见 [复验方法](capital/README.md#进度与操作复验)。上次发布版 [a427d52](https://github.com/maoka36/game/blob/a427d5276e0a4ecc6aac99755a39a585b8ebcd1e/index.html) 可供旧档续打比较。
 
 **后续**　外部增量按 [任务单](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md) 的固定提交分别对照。只接收通过验收的内容。艾琳候选图、第二天经营、平衡参数仍未落地。

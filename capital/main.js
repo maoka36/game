@@ -1,6 +1,7 @@
 import { installOutdoorSmith } from './field.js';
 import { installInterface } from "./interface.js";
 import polish from "./interface.css?inline";
+import { dialoguePortrait } from './faces/dialogue.js';
 import { moods, facesReady } from './faces/patches.js';
 import { installForgeBoard } from './pixel/forge-board.js';
 import boardCss from './pixel/forge-board.css?inline';
@@ -97,6 +98,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
       moods.step(st, dt, paused);
     },
+    dialoguePortrait,
     patrolLook: (engine) => engine.area === "capital" ? 1065 + (engine.playerPos.x - 720) / 0.96 : engine.playerPos.x,
     ...installInterface({ people, meta, hooks: window.__CLAUDE_ART_HOOKS__ }),
     tap(engine) {

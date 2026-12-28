@@ -105,3 +105,17 @@ python3 capital/tests/journey.py http://127.0.0.1:5180/ --route plans --size 320
 - interrupt 先按住摇杆转屏，再按住锤头转屏。测试滑出、双指和系统取消，压印前切手记，确认返回后锤数不变。上架后触发失焦并重载，剑坯不应复活。
 - plans 用白羽单学会标准钢剑，夹普通铁剑书签，刷新后回铁砧。检查锁格冲突的取消、保留和解除，验证切重剑再撤回、换握柄再撤回，以及删除书签。整条路线不应扣钱、扣料或制造物品。
 - 多页面保护通过存储事件、恢复页面时复核、写入与删除前比对原值实现。localStorage 没有原子比较并交换操作，避免在多个页面同时操作。跨设备同步和云存档尚未实现。
+
+## 人物试装
+
+本分支用两张[艾琳原图](https://github.com/maoka36/game/tree/f211ceba992fadcd75e5e093df2395648ba798fc/docs/collab/claude/eileen/art)。换图时按人物 ID 独立存放透明头像，在 faces/dialogue.js 中只登记用到的表情。对话按已发生的剧情事件选图，缺素材保留文字。街上角色的朝向、脚点、步态、武器锚点和遮挡另验。试玩时建议使用独立端口，避免和主包共用存档。
+
+在仓库根目录运行 `npm ci`、`npm run build`，再运行 `python3 -m http.server 5304 --bind 127.0.0.1 --directory dist`。另开终端运行下列浏览器路线。
+
+```sh
+python3 capital/tests/journey.py http://127.0.0.1:5304/ --standalone --route portrait --size 320x568
+python3 capital/tests/journey.py http://127.0.0.1:5304/ --standalone --route portrait --size 844x390
+python3 capital/tests/journey.py http://127.0.0.1:5304/ --standalone --route story --size 390x844
+```
+
+从铺门出发，沿金狮广场南侧找巡哨的艾琳。未交剑时她神情平静。接街灯互助会巡防单，交付后回去第一次搭话，她会认出炉印。再搭话应恢复平静，手记里只留一条回访。
