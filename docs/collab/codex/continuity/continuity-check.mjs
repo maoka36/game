@@ -90,7 +90,13 @@ await test('meadow-reload',async b=>{
   // Wait for the pickup. An unclaimed drop may still be collected legitimately after reload.
   while((await snap(b)).gold===80 && Date.now()-start<4500) await sleep(90);
   const pre=await snap(b);
-  if(pre.enemiesAlive!==initial-1) throw Error('First kill not isolated, rerun the live route');
+  // A swing can hit both slimes here. Require one matching persisted timer
+  // for every missing enemy, then verify the same deadlines on both reads.
+  const deadlines = s => Object.entries(s.worldRuntime.spawns)
+    .map(([id,rec]) => [id,rec.respawnAtMs]).sort(([a],[b])=>a.localeCompare(b));
+  const killed = deadlines(pre);
+  if(!killed.length || pre.enemiesAlive!==initial-killed.length)
+    throw Error('Missing kill or unmatched cooldowns: '+JSON.stringify({initial,live:pre.enemiesAlive,killed}));
   const sampledAt=Date.now();
   await b.goto(url.href);
   const post=await snap(b);
@@ -101,8 +107,10 @@ await test('meadow-reload',async b=>{
   const sameSword=[pre,post,stayed].every(s=>s.equippedWeaponId==='sw-shelf-pref' && s.leaderStats.wdur===pre.leaderStats.wdur) &&
     stayed.leaderStats.wdur===stayed.items['sw-shelf-pref'].currentDurability;
   const stayedDead=pre.enemiesAlive===post.enemiesAlive && pre.enemiesAlive===stayed.enemiesAlive;
-  return {initial,pre:summary(pre),post:summary(post),stayed:summary(stayed),elapsed,stayedDead,sameSword,
-    pass:elapsed<8000 && stayedDead && sameSword && (pre.gold===80 || stayed.gold===pre.gold)};
+  const preserved = [post,stayed].every(s=>JSON.stringify(deadlines(s))===JSON.stringify(killed))
+    && killed.every(([id,ms]) => id && Number.isFinite(ms) && ms>Date.now());
+  return {initial,killed,preserved,pre:summary(pre),post:summary(post),stayed:summary(stayed),elapsed,stayedDead,sameSword,
+    pass:elapsed<8000 && preserved && stayedDead && sameSword && (pre.gold===80 || stayed.gold===pre.gold)};
 });
 console.log(JSON.stringify(results,null,2));
 if (results.some(x=>!x.pass)) process.exitCode=1;
