@@ -8,7 +8,16 @@
 npx vite --host --port 5181 --strictPort
 ```
 
-### 1.0 王都连续性与第一章试做总入口（C01–C15，4 组一键复测，无参数开真敌）
+### 1.0 P00 王都回访与人物行动总入口（L01–L15，4 组一键复测，无参数开真敌）
+
+```bash
+WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
+node docs/collab/gemini/world/tests/run-city-life-all.mjs
+```
+
+（内部串行执行 `check-city-life-b1..b4.mjs`，覆盖 `orderId+itemId+ledgerId` 单一事实查询与 `ROOMS.md` 两室输出、巡哨艾琳与三熟人对话、手记亲历回访与续单/合作后续、双人纯新档真敌正反向路线与两剑差异反馈及三视口无遮挡检测；任一失败返回非零退出码。）
+
+### 1.1 王都连续性与第一章试做总入口（C01–C15，4 组一键复测，无参数开真敌）
 
 ```bash
 WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
@@ -17,7 +26,7 @@ node docs/collab/gemini/world/tests/run-continuity-all.mjs
 
 （内部串行执行 Codex 11 项 `docs/collab/codex/continuity/continuity-check.mjs` + `check-continuity-b1..b3.mjs`，覆盖空键/坏档护档、字段修复与凭据对账、野外刷新冷却与两次自然重生、统一空间坐标与占位双段消费者热替换、三视口触控与 8 张连续截图/逐帧输入轨迹、双人无参真敌自由路线及高阶老档跳冷遇；任一失败返回非零退出码。）
 
-### 1.1 第四轮返工与 S1/S2 补修总入口（R01–R24 + S1–S2，8 组一键复测，含普通开敌无参数入口）
+### 1.2 第四轮返工与 S1/S2 补修总入口（R01–R24 + S1–S2，8 组一键复测，含普通开敌无参数入口）
 
 ```bash
 WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
@@ -33,7 +42,7 @@ WORLD_URL="http://127.0.0.1:5180/docs/collab/gemini/world/index.html" \
 node docs/collab/codex/save-durability/verify.mjs
 ```
 
-### 1.2 第三轮锻造研究与配方发现套件（F01–F36，6 组一键复测）
+### 1.3 第三轮锻造研究与配方发现套件（F01–F36，6 组一键复测）
 
 另开终端执行（失败返回非零退出码，结果写入 `evidence/forge-summary-report.json`）：
 
@@ -42,7 +51,7 @@ WORLD_URL="http://127.0.0.1:5181/docs/collab/gemini/world/index.html?noEnemies=1
 node docs/collab/gemini/world/tests/run-forge-all.mjs
 ```
 
-### 1.3 第二轮大世界 + 首轮差异 01–08 回归套件（W01–W48，9 组一键复测）
+### 1.4 第二轮大世界 + 首轮差异 01–08 回归套件（W01–W48，9 组一键复测）
 
 （`check-batch5.mjs` 与 `check-batch8.mjs` 已取消 `5180` 端口写死，自动从 `WORLD_URL` 保留 `origin + pathname` 并仅剥离 `noEnemies` 参数，支持任意空闲端口单服务复测；`cdp-touch.mjs` 已区分 `[URL_UNREACHABLE]`、`[APP_ERROR]`、`[ELEMENT_MISSING]` 诊断错误。）
 
@@ -70,6 +79,11 @@ node docs/collab/gemini/art/export-svgs.mjs
 
 | 脚本 | 覆盖编号 | 实测内容 |
 |---|---|---|
+| `run-city-life-all.mjs` | L01–L15 | P00 王都回访总入口：串行运行 `check-city-life-b1..b4.mjs`（默认无参数开真敌入口，失败返回非零退出码） |
+| `check-city-life-b1.mjs` | L01–L04 | 纯 Node 只读事实单测：`orderId+itemId+ledgerId` 校验、`ROOMS.md` 两室状态与空白/交件样本、同号不同剑碰号免疫、断链/冲突/布尔残标降级、续单不替换首单之剑及重复读取零突变 |
+| `check-city-life-b2.mjs` | L05–L08 | 城防巡哨艾琳实走与停靠、未交件普通招呼、对话暂停与关闭续走、出入店铺/切后台/重载连续、三视口双指取消与静止 0 写档 |
+| `check-city-life-b3.mjs` | L09–L12 | 交剑后未见艾琳零剧透、面见艾琳幂等单条手记回访、指南开关不传送、后屋挂签双向核对、订金续单在手/退还/结清与大公会合作状态区分、4 处重载节点与 `cityLife` 单键小增量及 0 静止写档 |
+| `check-city-life-b4.mjs` | L13–L15 | 双人纯新档无参真敌路线（正向艾拉打重12木柄剑→艾琳→后屋挂签→格雷文→重载→续单；反向莱恩自探暂缓→未交件问艾琳→草甸活敌→打重14皮柄高钢剑→先查挂签→重载→再问艾琳验两剑不同手感→格雷文/诺拉不虚构经历）+ 三视口无遮挡检测与占位截图/轨迹导出 |
 | `run-continuity-all.mjs` | C01–C15 | 王都连续性总入口：串行运行 Codex 11 项 `continuity-check.mjs` + `check-continuity-b1..b3.mjs`（全部使用默认无参数开真敌入口，失败返回非零退出码） |
 | `check-continuity-b1.mjs` | C01–C04 | 空键/空白/截断/未知版本护档、写入失败显式提示、4 组空字段修复与布兰/西桥/莉雅凭据对账、冲突档保护、野外双刷新/室内往返冷却连续、双刷新点独立、杀前未拾取/拾后重载防增殖与两次自然重生、空闲 0 写档 |
 | `check-continuity-b2.mjs` | C05–C08, C14 | `anchors.json` 576×576 精确往返变换、占位双邻段消费者热注册/卸载/重装零重置、门柱前后遮挡与石墙隔墙防误点、有界 LRU 缓存驱逐/过期请求丢弃/坏图与尺寸不符降级、三视口（`320×568`/`390×844`/`844×390`）触控、8 张前进/折返占位截图与逐帧输入轨迹 |

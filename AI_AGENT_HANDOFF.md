@@ -1283,3 +1283,18 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
   3. **王都可折返街区与第一章《没有人签字》（C09–C12）**：新增金狮门前、晨曦内河水岸拱廊（绝不误标西桥）、街灯小巷与面包房后屋（梅芙）；落地可选/可拒/可跳过第一章片段（格雷文候补簿软钉子、水沟退单、诺拉背面画灯与巷子、高阶老档自动跳冷遇、不问路直探小巷见梅芙轴销线索并直连现有 `social.smallGuild` 与 `order-small-guild-01`，交付后后屋门头出现关联同一收据号的街灯铁徽变化）。
   4. **独立占位消费者、双自由路线与全量干净工作树回归（C13–C16）**：新增零依赖双邻段占位消费者 `src/scene-consumer-example.js`（热注册/卸载/重装零重置）、8 张前进/折返占位截图与逐帧输入轨迹、统一非零入口 `tests/run-continuity-all.mjs` 及 `check-batch5/8.mjs` 非默认端口去硬编码修复。在干净独立工作树单 Vite 服务串行全通：**受保护文件 0 改动**、**语法全过**、**`npm test` 37/37**、**`npm run build` 0 错**、**`order-check.mjs` 43/43**、**`verify.mjs` 2/2**、**`run-continuity-all.mjs` 4/4（含 Codex 11/11 与双人无参真敌自由路线）**、**`run-rework-all.mjs` 8/8**、**`run-forge-all.mjs` 6/6**、**`run-all.mjs` 9/9（含首轮 8/8）**，另经非默认端口 `5197` 复测 `check-batch5/8.mjs` 通过。
 - **未测硬件边界**：全部浏览器校验基于 macOS 桌面无头 Chromium CDP 触控模拟，**未在实体 iOS/Android 手机或 B 站 Toy 容器内测试**；`continuity-check.mjs` 活敌路线受主工程 `sp_m2` 距北门路点 `202.5px < 210px` 影响偶发相邻史莱姆卷入首杀（已如实记录于 `CONTINUITY_PROGRESS.md`）。
+
+---
+
+## 21. Gemini P00 王都回访与人物行动交付（L01–L16，分支 `gemini/p00-city-life`）
+
+> **边界与数据声明**：本节记录 Gemini 在分支 `gemini/p00-city-life`（合并基线 `1bb2a2db0cbc1278978dc884b80ed8d5d9b23859`，已完整继承上轮最终提交 `24d58a8de96c93366249ab941bce0687c528e125`）上按 `docs/collab/p00/GEMINI.md` 与 `docs/collab/p00/ROOMS.md` 连续完成的四批 16 项（`L01–L16`）。改动仅限 `docs/collab/gemini/world/` 与本文件；主工程 `src/`、`tests/`、`package.json`、`package-lock.json`、`index.html`、首轮入口、`docs/collab/feather.json`、`docs/collab/world-routes.json`、`docs/collab/codex/`、`docs/collab/p00/`、Claude 目录、正式存档 `forge-squad-v1` 及历史 ZIP 均 **零改动**；巡哨与街区素材为占位稿（非 Claude 终稿像素美术），不代 Codex 签最终验收。
+
+- **受测代码 SHA**：远端 `b0635ef5a8bf3612c23db0de2c48fc5e55df34d6`（本地一致树 `e224a5298baf9c5bc4d96c6e22800a610484a3be`）；进度表、两剑差异反馈与测试退出码见 `docs/collab/gemini/world/CITY_LIFE_PROGRESS.md`，给 Codex 的一页接入说明见 `docs/collab/gemini/world/CODEX_CITY_LIFE_HANDOFF.md`。
+- **独立试玩包**：`docs/collab/gemini/world/world-city-life-preview.zip`（156 KB，根目录仅含 `index.html` 与 `assets/`，已按 HTTP 子路径三视口实测画布、盖章、出门、`__CLAUDE_ART_HOOKS__` 挂点、艾琳对话与刷新保留，0 报错）。
+- **四批核心落地（L01–L16）**：
+  1. **单一事实只读查询与两室输出（L01–L04）**：新增纯只读模块 `src/city-life-facts.js`，严格以 `orderId + itemId + ledgerId` 及买家/持用人/出售归属校验 `order-small-guild-01`（哈克签收、艾琳执用）、`order-small-guild-deposit-01` 与 `order-big-guild-coop-01`（免疫 `receiptNo` 碰号与布尔残标，断链/冲突保守降级，零状态突变）；按 `ROOMS.md` 输出 `royal-hall/register`（`plain \| pencilled`）与 `lamp-backroom/rack`（`empty \| delivered`）并接入 `window.__CLAUDE_ART_HOOKS__`（`cityLifeApiVersion: '1.0'`）与占位街区渲染。
+  2. **王都巡哨艾琳与三熟人真实反馈（L05–L08）**：新增数据驱动巡哨 `src/city-patrol.js`（艾琳于喷泉北侧开阔石道 3 停靠点循环，纯模拟时钟、不堵门不穿墙、受隔墙 LOS 约束、对话暂停/关窗续走、静止 0 写档）；交件后以 `drawWeaponUnifiedCanvas` 真绘所交之剑，主动交谈按实录重量/握柄/工艺输出差异手感；梅芙后屋提供只读挂签查看、格雷文区分候补簿状态与老档且不虚构经历、诺拉仅提亲历之事。
+  3. **铁匠手记亲历回访与续单延续（L09–L12）**：面见佩剑艾琳后在既有手记写入 1 条幂等回访，支持先艾琳后后屋或先后屋后艾琳双向核对与可关闭的不传送指南；接入订金续单（在手/退还/结清）与大公会合作（引荐/暂辞/接受/结清）且永不替换首单挂签；沿用单键 `gemini_world_v1`（`cityLife` 增量 `286 B`、静止 0 写档）；修复横屏 `844×390` 手记滚动区裁切。
+  4. **双路线纯新档真敌实走与全量干净工作树回归（L13–L16）**：新增 `tests/run-city-life-all.mjs`（`check-city-life-b1..b4.mjs`），实走正向艾拉（重12木柄剑 + 续单）与反向莱恩（自探暂缓→野外活敌→重14皮柄高钢剑→先查后屋再遇艾琳验不同手感），保留占位截图与轨迹 `evidence/city-life-trace.json`。干净独立工作树单 Vite 服务全通：**受保护文件 0 改动**、**语法全过**、**`npm test` 37/37**、**`npm run build` 0 错**、**`order-check.mjs` 43/43**、**`verify.mjs` 2/2**、**`run-city-life-all.mjs` 4/4**、**Codex `continuity-check.mjs` 11/11 + `Continuity-B1..B3` 3/3**、**`run-rework-all.mjs` 8/8**。
+- **未测硬件边界**：全部浏览器校验基于 macOS 桌面无头 Chromium CDP 模拟触控，**未在实体 iOS/Android 手机或 B 站 Toy 容器内测试**。
