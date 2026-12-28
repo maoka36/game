@@ -1,0 +1,922 @@
+{
+ "source": "db5df24a39f7a21e641b67ebbbe6833cb1b93106",
+ "release": "cf418793c90bdbed80d60e7f5eabc25568f6954e",
+ "archive_sha256": "06ee149854af123c00137b58036534573c278cda1b3f40418e19b1d14ad29deb",
+ "html_sha256": "96e1c0c9761e16f0b92755b34fabb9bb1f9dd426c76ad564fa145bac04c31776",
+ "routes": [
+  {
+   "case": "first-320x568",
+   "result": "PASS first 320x568",
+   "loads": 3,
+   "snapshots": 9,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "starter",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "unformed",
+     "shop",
+     80,
+     {
+      "smith": "frown",
+      "finn": "oh"
+     }
+    ],
+    [
+     "hammer",
+     "shop",
+     80,
+     {
+      "smith": "frown",
+      "finn": "oh"
+     }
+    ],
+    [
+     "resumed",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "unlocked",
+     "shop",
+     80,
+     {}
+    ]
+   ]
+  },
+  {
+   "case": "first-844x390",
+   "result": "PASS first 844x390",
+   "loads": 3,
+   "snapshots": 9,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "starter",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "unformed",
+     "shop",
+     80,
+     {
+      "smith": "frown",
+      "finn": "oh"
+     }
+    ],
+    [
+     "hammer",
+     "shop",
+     80,
+     {
+      "smith": "frown",
+      "finn": "oh"
+     }
+    ],
+    [
+     "resumed",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "unlocked",
+     "shop",
+     80,
+     {}
+    ]
+   ]
+  },
+  {
+   "case": "story-390x844",
+   "result": "PASS story 390x844",
+   "loads": 6,
+   "snapshots": 35,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "street",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "lion",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "greven",
+     "royal-hall",
+     80,
+     {}
+    ],
+    [
+     "choice",
+     "royal-hall",
+     80,
+     {}
+    ],
+    [
+     "register",
+     "royal-hall",
+     80,
+     {}
+    ],
+    [
+     "record",
+     "royal-hall",
+     80,
+     {}
+    ],
+    [
+     "plaza",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "nora",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "bakery",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "maeve",
+     "lamp-backroom",
+     80,
+     {}
+    ],
+    [
+     "trial",
+     "lamp-backroom",
+     80,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "rack",
+     "lamp-backroom",
+     80,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "empty",
+     "lamp-backroom",
+     80,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "canal",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "home",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "slip",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "materials",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "hammer",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "resumed",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "confirm",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "receipt",
+     "shop",
+     178,
+     {
+      "smith": "smile"
+     }
+    ],
+    [
+     "paid",
+     "shop",
+     178,
+     {}
+    ],
+    [
+     "recipes",
+     "shop",
+     178,
+     {}
+    ],
+    [
+     "street",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "revisit",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "full",
+     "lamp-backroom",
+     178,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "delivered",
+     "lamp-backroom",
+     178,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "revisit-out",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "south",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "eileen",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "verified",
+     "capital",
+     178,
+     {}
+    ]
+   ],
+   "receipt": "sw-forged-my6wbu63-dmz OD-9837 led-1"
+  },
+  {
+   "case": "tip-390x844-1",
+   "result": "PASS tip 390x844",
+   "loads": 6,
+   "snapshots": 26,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "bran",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "repair",
+     "shop",
+     95,
+     {
+      "bran": "grin",
+      "smith": "smile"
+     }
+    ],
+    [
+     "slip",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "materials",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "custom-billet",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "wood",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "order-detail",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "hammer",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "resumed",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "confirm",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "receipt",
+     "shop",
+     203,
+     {
+      "smith": "smile"
+     }
+    ],
+    [
+     "paid",
+     "shop",
+     203,
+     {}
+    ],
+    [
+     "recipes",
+     "shop",
+     203,
+     {}
+    ],
+    [
+     "renewed",
+     "shop",
+     238,
+     {}
+    ],
+    [
+     "balance",
+     "shop",
+     238,
+     {}
+    ],
+    [
+     "second-hammer",
+     "shop",
+     238,
+     {}
+    ],
+    [
+     "second-resumed",
+     "shop",
+     238,
+     {}
+    ],
+    [
+     "second-stamp",
+     "shop",
+     238,
+     {}
+    ],
+    [
+     "second-sword",
+     "shop",
+     238,
+     {}
+    ],
+    [
+     "remainder",
+     "shop",
+     347,
+     {
+      "smith": "smile"
+     }
+    ],
+    [
+     "second-paid",
+     "shop",
+     347,
+     {}
+    ],
+    [
+     "invitation",
+     "shop",
+     347,
+     {}
+    ]
+   ],
+   "production": {
+    "materialCounts": {
+     "iron": 9,
+     "steel": 1
+    },
+    "materialCost": 72,
+    "handle": "wood",
+    "weight": 11,
+    "grade": 0,
+    "sharpness": 23.5,
+    "toughness": 21
+   },
+   "settlement": {
+    "stockBefore": {
+     "iron": 18,
+     "steel": 4,
+     "copper": 0,
+     "silver": 0,
+     "gold": 0,
+     "mithril": 0,
+     "redCopperSteel": 0,
+     "featherSteel": 0,
+     "goldGleamSteel": 0,
+     "scrap": 0
+    },
+    "stockAfter": {
+     "iron": 9,
+     "steel": 3,
+     "copper": 0,
+     "silver": 0,
+     "gold": 0,
+     "mithril": 0,
+     "redCopperSteel": 0,
+     "featherSteel": 0,
+     "goldGleamSteel": 0,
+     "scrap": 0
+    },
+    "cashBefore": 95,
+    "cashAfter": 203,
+    "entry": {
+     "id": "led-2",
+     "seq": 2,
+     "delta": 108,
+     "balance": 203,
+     "kind": "order_delivery",
+     "label": "小公会巡防单 · 耐用铁钢剑成交：手打1钢9铁 · 凡品木柄剑（基98+小费10）",
+     "refId": "order-small-guild-01"
+    }
+   },
+   "receipt": "sw-forged-my6wdgix-8z7 OD-5667 led-2",
+   "followup": {
+    "receiptNo": "OD-3899",
+    "orderId": "order-small-guild-deposit-01",
+    "itemId": "sw-forged-my6wduo5-kbm",
+    "itemLabel": "手打2钢8铁 · 凡品皮缠柄剑",
+    "creatorId": "smith-1-艾拉",
+    "creatorName": "艾拉",
+    "makerMark": "艾拉·燕羽炉印",
+    "buyerId": "hark",
+    "buyerName": "巡防队长·哈克",
+    "buyerOrg": "铁炉互助会",
+    "wielderId": "eileen",
+    "wielderName": "艾琳（城防巡防）",
+    "baseGold": 130,
+    "tipGold": 14,
+    "grossTotal": 144,
+    "depositDeducted": 35,
+    "depositLedgerId": "led-5",
+    "paidGold": 109,
+    "ledgerId": "led-6"
+   }
+  },
+  {
+   "case": "wander-844x390",
+   "result": "PASS wander 844x390",
+   "loads": 8,
+   "snapshots": 46,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "street",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "discovered",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "maeve",
+     "lamp-backroom",
+     80,
+     {}
+    ],
+    [
+     "deferred",
+     "lamp-backroom",
+     80,
+     {}
+    ],
+    [
+     "back-lane",
+     "capital",
+     80,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "home",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "slip",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "materials",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "hammer",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "resumed",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "confirm",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "receipt",
+     "shop",
+     178,
+     {
+      "smith": "smile"
+     }
+    ],
+    [
+     "paid",
+     "shop",
+     178,
+     {}
+    ],
+    [
+     "recipes",
+     "shop",
+     178,
+     {}
+    ],
+    [
+     "street",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "south",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "eileen",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "revisit",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "full",
+     "lamp-backroom",
+     178,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "delivered",
+     "lamp-backroom",
+     178,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "revisit-out",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "verified",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "late-lion",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "late-greven",
+     "royal-hall",
+     178,
+     {}
+    ],
+    [
+     "earned-introduction",
+     "royal-hall",
+     178,
+     {}
+    ],
+    [
+     "late-outside",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "journal",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "bread-door",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "baker",
+     "bakery-front",
+     178,
+     {}
+    ],
+    [
+     "welcome",
+     "bakery-front",
+     178,
+     {
+      "baker": "smile"
+     }
+    ],
+    [
+     "bakery-counter",
+     "bakery-front",
+     178,
+     {}
+    ],
+    [
+     "bread",
+     "bakery-front",
+     178,
+     {}
+    ],
+    [
+     "reserved",
+     "bakery-front",
+     178,
+     {}
+    ],
+    [
+     "bakery-out",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "tavern-door",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "barkeep",
+     "kettle-tavern",
+     178,
+     {}
+    ],
+    [
+     "news",
+     "kettle-tavern",
+     178,
+     {
+      "barkeep": "smile"
+     }
+    ],
+    [
+     "hearth",
+     "kettle-tavern",
+     178,
+     {}
+    ],
+    [
+     "warm",
+     "kettle-tavern",
+     178,
+     {}
+    ],
+    [
+     "tavern-out",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "market-home",
+     "capital",
+     178,
+     {}
+    ],
+    [
+     "market-return",
+     "shop",
+     178,
+     {}
+    ]
+   ],
+   "receipt": "sw-forged-my6wbkaz-g18 OD-7154 led-1"
+  }
+ ],
+ "snapshots": 125,
+ "loads": 26,
+ "desktop": [
+  "opened {\"area\": \"shop\", \"smithName\": \"莱恩\", \"licensed\": true, \"gold\": 80, \"cashCheck\": {\"ok\": true, \"expected\": 80, \"actual\": 80}, \"expressions\": {}}",
+  "street {\"area\": \"capital\", \"smithName\": \"莱恩\", \"licensed\": true, \"gold\": 80, \"cashCheck\": {\"ok\": true, \"expected\": 80, \"actual\": 80}, \"expressions\": {}}",
+  "reload {\"area\": \"shop\", \"smithName\": \"莱恩\", \"licensed\": true, \"gold\": 80, \"cashCheck\": {\"ok\": true, \"expected\": 80, \"actual\": 80}, \"expressions\": {}}",
+  "PASS localhost, document only, keyboard, interaction and reload at 1280x800"
+ ]
+}

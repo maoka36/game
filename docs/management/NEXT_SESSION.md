@@ -1,12 +1,10 @@
-# 无名铁匠 · 下次从这里开始
+# 无名铁匠 · 七号铺接续
 
-**[P01 三张新任务单与接续进度](P01.md)**
+**[先读 P01 的任务、进度和接续顺序](P01.md)** · [下载试玩包](https://github.com/maoka36/game/blob/cf418793c90bdbed80d60e7f5eabc25568f6954e/releases/forge-v01-db5df24.zip) · [运行证据](p01/routes.json)
 
-**[当前工作、版本、恢复与下一步](v01/HANDOFF.md)**　·　[验收与证据](v01/REVIEW.md)　·　[可玩包](https://github.com/maoka36/game/blob/0fd0a2ace28295a6819444343bb4d97ab1853bf3/releases/forge-v01-9ab0700.zip)
+已完成首炉、交易、回访和表现层整合。源码 [db5df24](https://github.com/maoka36/game/tree/db5df24a39f7a21e641b67ebbbe6833cb1b93106)，发布 [cf41879](https://github.com/maoka36/game/commit/cf418793c90bdbed80d60e7f5eabc25568f6954e)。59 项单测通过。解压包已通过 5 条浏览器路线，125 个截图点的现金与流水一致。另有 1280×800 桌面键盘测试。
 
-**[最近两批交付和下一步](v01/INCOMING.md)**　·　[两笔生意与六张订单](v01/ECONOMY.md)
-
-V0.1 修订包已推送。源码 9ab0700，发布 0fd0a2a，集成只在 codex/v01-integration。50 项单测、15 条浏览器复测和 277 份账目快照通过。先比对实际远端和已检查的 Gemini d088f5e、Claude 3d7b762、Grok 017aa6e。新到的巡哨与表情还未接进修订包，注意手记文件冲突和街区坐标。下方仅留历史，不重复发布任务。
+管理归 codex/p00-handoff，游戏归 codex/v01-integration。主线、外部协作者分支和用户原工作区分开。下次从三张任务单的提交开始查增量。上次已经合入 Gemini 的 L13–16 选定内容和 Claude 的表情贴图，避免重复接入。上轮 [9ab0700 版历史](v01/HANDOFF.md) 保留作回退。
 
 ## P00 历史交接
 
