@@ -1,0 +1,449 @@
+{
+  "base": "a427d5276e0a4ecc6aac99755a39a585b8ebcd1e",
+  "commit": "bc02009dd17f7b984e69f16e1b42f63d1f5099e5",
+  "entry_sha256": "522d0ef4bffd4439b4fb5ac25fcf95923e62a818c6534a19b83c3ac4f7061569",
+  "package_sha256": "561104043f1a2652eddb1da55c778e72e2fc275166ab5ed3c42997daebc0a694",
+  "tests_passed": 69,
+  "tabs": [
+    "PASS one active opening, stale tab paused and reloaded",
+    "PASS another key ignored, settings preserved, reset did not resurrect old save",
+    "PASS storage full, retry from settings and reopen with original balance"
+  ],
+  "resume": [
+    "previous 艾拉 shop 80 18 3 3",
+    "updated 艾拉 shop 80 18 3 3",
+    "resumed 艾拉 shop 80 18 3 3",
+    "completed 艾拉 shop 80 8 None 4",
+    "PASS preserved old three-strike draft, one stamped blade, ten iron deducted once"
+  ],
+  "recipe_comparison": {
+    "checked": 43758,
+    "changed": 0,
+    "before": 370,
+    "after": 370,
+    "gained": 0,
+    "lost": 0,
+    "examples": []
+  },
+  "both_economy_reports_sha256": "7cebab3bfb444dd46941848b6cec8ba3e0c515a30a50ef248880b92929aff093",
+  "routes": {
+    "plans-320x568": {
+      "checks": 7,
+      "balances": [
+        [
+          "sign",
+          80
+        ],
+        [
+          "shop",
+          80
+        ],
+        [
+          "ticket",
+          80
+        ],
+        [
+          "pinned",
+          80
+        ],
+        [
+          "plans",
+          80
+        ],
+        [
+          "conflict",
+          80
+        ],
+        [
+          "applied",
+          80
+        ]
+      ]
+    },
+    "plans-390x844": {
+      "checks": 7,
+      "balances": [
+        [
+          "sign",
+          80
+        ],
+        [
+          "shop",
+          80
+        ],
+        [
+          "ticket",
+          80
+        ],
+        [
+          "pinned",
+          80
+        ],
+        [
+          "plans",
+          80
+        ],
+        [
+          "conflict",
+          80
+        ],
+        [
+          "applied",
+          80
+        ]
+      ]
+    },
+    "plans-844x390": {
+      "checks": 7,
+      "balances": [
+        [
+          "sign",
+          80
+        ],
+        [
+          "shop",
+          80
+        ],
+        [
+          "ticket",
+          80
+        ],
+        [
+          "pinned",
+          80
+        ],
+        [
+          "plans",
+          80
+        ],
+        [
+          "conflict",
+          80
+        ],
+        [
+          "applied",
+          80
+        ]
+      ]
+    },
+    "tip-390x844": {
+      "checks": 26,
+      "balances": [
+        [
+          "sign",
+          80
+        ],
+        [
+          "shop",
+          80
+        ],
+        [
+          "bran",
+          80
+        ],
+        [
+          "repair",
+          95
+        ],
+        [
+          "slip",
+          95
+        ],
+        [
+          "materials",
+          95
+        ],
+        [
+          "custom-billet",
+          95
+        ],
+        [
+          "wood",
+          95
+        ],
+        [
+          "order-detail",
+          95
+        ],
+        [
+          "hammer",
+          95
+        ],
+        [
+          "resumed",
+          95
+        ],
+        [
+          "stamp",
+          95
+        ],
+        [
+          "sword",
+          95
+        ],
+        [
+          "confirm",
+          95
+        ],
+        [
+          "receipt",
+          203
+        ],
+        [
+          "paid",
+          203
+        ],
+        [
+          "recipes",
+          203
+        ],
+        [
+          "renewed",
+          238
+        ],
+        [
+          "balance",
+          238
+        ],
+        [
+          "second-hammer",
+          238
+        ],
+        [
+          "second-resumed",
+          238
+        ],
+        [
+          "second-stamp",
+          238
+        ],
+        [
+          "second-sword",
+          238
+        ],
+        [
+          "remainder",
+          347
+        ],
+        [
+          "second-paid",
+          347
+        ],
+        [
+          "invitation",
+          347
+        ]
+      ]
+    },
+    "first-320x568": {
+      "checks": 9,
+      "balances": [
+        [
+          "sign",
+          80
+        ],
+        [
+          "shop",
+          80
+        ],
+        [
+          "starter",
+          80
+        ],
+        [
+          "unformed",
+          80
+        ],
+        [
+          "hammer",
+          80
+        ],
+        [
+          "resumed",
+          80
+        ],
+        [
+          "stamp",
+          80
+        ],
+        [
+          "sword",
+          80
+        ],
+        [
+          "unlocked",
+          80
+        ]
+      ]
+    },
+    "touch-390x844": {
+      "checks": 22,
+      "balances": [
+        [
+          "sign",
+          80
+        ],
+        [
+          "shop",
+          80
+        ],
+        [
+          "outside",
+          80
+        ],
+        [
+          "lion",
+          80
+        ],
+        [
+          "greven",
+          80
+        ],
+        [
+          "lion-exit",
+          80
+        ],
+        [
+          "plaza",
+          80
+        ],
+        [
+          "nora",
+          80
+        ],
+        [
+          "bakery",
+          80
+        ],
+        [
+          "maeve",
+          80
+        ],
+        [
+          "lamp-exit",
+          80
+        ],
+        [
+          "home",
+          80
+        ],
+        [
+          "slip",
+          80
+        ],
+        [
+          "materials",
+          80
+        ],
+        [
+          "hammer",
+          80
+        ],
+        [
+          "resumed",
+          80
+        ],
+        [
+          "stamp",
+          80
+        ],
+        [
+          "sword",
+          80
+        ],
+        [
+          "confirm",
+          80
+        ],
+        [
+          "receipt",
+          178
+        ],
+        [
+          "paid",
+          178
+        ],
+        [
+          "recipes",
+          178
+        ]
+      ]
+    },
+    "saves-844x390": {
+      "checks": 4,
+      "balances": [
+        [
+          "sign",
+          80
+        ],
+        [
+          "shop",
+          80
+        ],
+        [
+          "temp-0",
+          80
+        ],
+        [
+          "temp-1",
+          80
+        ]
+      ]
+    },
+    "interrupt-390x844": {
+      "checks": 7,
+      "balances": [
+        [
+          "sign",
+          80
+        ],
+        [
+          "shop",
+          80
+        ],
+        [
+          "turned",
+          80
+        ],
+        [
+          "iron",
+          80
+        ],
+        [
+          "hammer-turned",
+          80
+        ],
+        [
+          "charged",
+          80
+        ],
+        [
+          "one-sword",
+          80
+        ]
+      ]
+    }
+  },
+  "camera": {
+    "320x568": {
+      "frames": 380,
+      "extra_x": 0,
+      "extra_y": 0
+    },
+    "390x844": {
+      "frames": 375,
+      "extra_x": 0,
+      "extra_y": 0
+    },
+    "412x915": {
+      "frames": 381,
+      "extra_x": 0,
+      "extra_y": 0
+    },
+    "844x390": {
+      "frames": 383,
+      "extra_x": 0,
+      "extra_y": 0
+    }
+  }
+}

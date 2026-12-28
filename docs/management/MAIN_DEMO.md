@@ -1,5 +1,9 @@
 # 七号铺 · main 试玩版
 
+**[当前试玩 bc02009](seven-shop/README.md)** · [四组启动词和验收起点](P01_START.md) · [历史验收](P01.md)
+
+## 历史版 a427d52 · 镜头修复与清理
+
 [下载单页](https://github.com/maoka36/game/blob/a427d5276e0a4ecc6aac99755a39a585b8ebcd1e/index.html) · [玩法和启动](https://github.com/maoka36/game/blob/a427d5276e0a4ecc6aac99755a39a585b8ebcd1e/README.md) · [验收数据](main-demo/checks.json) · [分工与上一版记录](P01.md)
 
 GitHub 中打开单页后选择 Download raw file。要稳定存档，在文件夹运行 `python3 -m http.server 5180 --bind 127.0.0.1`，用同一浏览器打开 [本机试玩](http://127.0.0.1:5180/)。手机按住地面拖动，电脑用方向键或 WASD，靠近后按 E。
@@ -35,7 +39,3 @@ GitHub 中打开单页后选择 Download raw file。要稳定存档，在文件�
 | tip 390 × 844，1 钢，含续单 | 退款后可重新收取 35 金订金，尾款为 109 金 |
 
 上述六条路线有 107 个检查点，现金都与流水一致。路线与余额见[数据记录](main-demo/checks.json)。
-
-## 下一步
-
-继续使用 codex/v01-integration 做增量整合。先比较 Grok 582805a、Gemini 36a1ccf 和 Claude 61d8569 之后的新增提交，逐组留档。发布时三条远端分支仍在任务单提交。真机需要重点看贴墙转向、进出店门和旋转屏幕时的手感。艾琳第二批图仍等主创选定。

@@ -1,8 +1,8 @@
 # 无名铁匠 · 七号铺接续
 
-**[main 试玩版 a427d52 与验收记录](MAIN_DEMO.md)** · [三组任务和启动词](P01.md)
+**[当前试玩 bc02009](seven-shop/README.md)** · [四组启动词和验收起点](P01_START.md) · [历史验收](P01.md)
 
-从 codex/v01-integration 的 a427d52 继续，已同步 main。下一步检查三张任务单之后的增量，真机复查贴墙、出门和转屏。
+main 和 codex/v01-integration 同步到 bc02009。先查 Grok 582805a、Gemini 36a1ccf、Claude e518119、DeepSeek 6a45b82 之后各自输出目录的新增提交，按组复验。A08 的 f211ceb 已带入 A09，艾琳二号短发已选。主创会陆续修整其他人物。巡逻动作和正式替换待回访。真机重点看竖屏贴墙、转屏和后台恢复。
 
 ## P01 历史包
 

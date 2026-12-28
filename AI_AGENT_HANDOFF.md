@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+[四组最新启动词](docs/management/P01_START.md) · [bc02009 验收](docs/management/seven-shop/README.md)　新增 DeepSeek 独立复算。Claude A09 已带入 A08 的艾琳素材。
+
 **[最新接续入口](docs/management/NEXT_SESSION.md)**　此分支是管理文件。可玩代码与原有剧情稿已整合到 [codex/v01-integration](https://github.com/maoka36/game/tree/codex/v01-integration)。不要从这里构建试玩包。
 
 ## 先前记录

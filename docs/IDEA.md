@@ -1,5 +1,7 @@
 # 炉印与远征 · 游戏创意档案
 
+**人物修整**　主创将逐个调整人物。艾琳二号短发的四视图和对话表情已交，正式巡哨动作仍待补齐。对话与街上小人分开验收。进展见[七号铺记录](management/seven-shop/README.md)。
+
 [本轮创意与取舍](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/docs/IDEA.md) 和 [原有剧情联编稿](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/docs/剧情档案.md) 已在集成分支保存。确认精细像素、连续探索与循序渐进的锻造。酒馆名、轴销玩法和第一章节奏待主创评议。
 
 ## 先前记录

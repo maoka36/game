@@ -1,0 +1,466 @@
+{
+  "checked": 43758,
+  "orders": {
+    "whiteFeather": {
+      "eligible": 936,
+      "belowCostBase": 929,
+      "belowCostWithTip": 923,
+      "breakEvenWithTip": 0,
+      "minimum": {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "base": 126,
+        "withTip": 138,
+        "remainderAfterDeposit": 138,
+        "baseLessCost": 42,
+        "tipLessCost": 54,
+        "consignmentGrade0": 97
+      },
+      "recommended": {
+        "name": "标准钢剑",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "base": 126,
+        "withTip": 138,
+        "remainderAfterDeposit": 138,
+        "baseLessCost": 42,
+        "tipLessCost": 54,
+        "consignmentGrade0": 97
+      },
+      "initialStockVariants": [
+        {
+          "counts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "weight": 12,
+          "sharpness": 24,
+          "toughness": 22,
+          "cost": 84,
+          "base": 126,
+          "withTip": 138,
+          "remainderAfterDeposit": 138,
+          "baseLessCost": 42,
+          "tipLessCost": 54,
+          "consignmentGrade0": 97
+        }
+      ]
+    },
+    "heavyBreaker": {
+      "eligible": 1481,
+      "belowCostBase": 1204,
+      "belowCostWithTip": 998,
+      "breakEvenWithTip": 14,
+      "minimum": {
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24,
+        "cost": 108,
+        "base": 168,
+        "withTip": 184,
+        "remainderAfterDeposit": 184,
+        "baseLessCost": 60,
+        "tipLessCost": 76,
+        "consignmentGrade0": 124
+      },
+      "recommended": {
+        "name": "重型钢剑",
+        "counts": {
+          "iron": 4,
+          "steel": 6
+        },
+        "weight": 16,
+        "sharpness": 32,
+        "toughness": 26,
+        "cost": 132,
+        "base": 168,
+        "withTip": 184,
+        "remainderAfterDeposit": 184,
+        "baseLessCost": 36,
+        "tipLessCost": 52,
+        "consignmentGrade0": 152
+      },
+      "initialStockVariants": [
+        {
+          "counts": {
+            "iron": 6,
+            "steel": 4
+          },
+          "weight": 14,
+          "sharpness": 28,
+          "toughness": 24,
+          "cost": 108,
+          "base": 168,
+          "withTip": 184,
+          "remainderAfterDeposit": 184,
+          "baseLessCost": 60,
+          "tipLessCost": 76,
+          "consignmentGrade0": 124
+        }
+      ]
+    },
+    "goldCollector": {
+      "eligible": 1,
+      "belowCostBase": 0,
+      "belowCostWithTip": 0,
+      "breakEvenWithTip": 0,
+      "minimum": {
+        "counts": {
+          "gold": 10
+        },
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10,
+        "cost": 450,
+        "base": 540,
+        "withTip": 580,
+        "remainderAfterDeposit": 580,
+        "baseLessCost": 90,
+        "tipLessCost": 130,
+        "consignmentGrade0": 518
+      },
+      "recommended": {
+        "name": "纯金剑",
+        "counts": {
+          "gold": 10
+        },
+        "weight": 30,
+        "sharpness": 10,
+        "toughness": 10,
+        "cost": 450,
+        "base": 540,
+        "withTip": 580,
+        "remainderAfterDeposit": 580,
+        "baseLessCost": 90,
+        "tipLessCost": 130,
+        "consignmentGrade0": 518
+      },
+      "initialStockVariants": []
+    },
+    "smallGuildBatch": {
+      "eligible": 10365,
+      "belowCostBase": 10321,
+      "belowCostWithTip": 10248,
+      "breakEvenWithTip": 10,
+      "minimum": {
+        "counts": {
+          "iron": 9,
+          "steel": 1
+        },
+        "weight": 11,
+        "sharpness": 22,
+        "toughness": 21,
+        "cost": 72,
+        "base": 98,
+        "withTip": 108,
+        "remainderAfterDeposit": 108,
+        "baseLessCost": 26,
+        "tipLessCost": 36,
+        "consignmentGrade0": 83
+      },
+      "recommended": {
+        "name": "标准钢剑",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "base": 98,
+        "withTip": 108,
+        "remainderAfterDeposit": 108,
+        "baseLessCost": 14,
+        "tipLessCost": 24,
+        "consignmentGrade0": 97
+      },
+      "initialStockVariants": [
+        {
+          "counts": {
+            "iron": 9,
+            "steel": 1
+          },
+          "weight": 11,
+          "sharpness": 22,
+          "toughness": 21,
+          "cost": 72,
+          "base": 98,
+          "withTip": 108,
+          "remainderAfterDeposit": 108,
+          "baseLessCost": 26,
+          "tipLessCost": 36,
+          "consignmentGrade0": 83
+        },
+        {
+          "counts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "weight": 12,
+          "sharpness": 24,
+          "toughness": 22,
+          "cost": 84,
+          "base": 98,
+          "withTip": 108,
+          "remainderAfterDeposit": 108,
+          "baseLessCost": 14,
+          "tipLessCost": 24,
+          "consignmentGrade0": 97
+        },
+        {
+          "counts": {
+            "iron": 7,
+            "steel": 3
+          },
+          "weight": 13,
+          "sharpness": 26,
+          "toughness": 23,
+          "cost": 96,
+          "base": 98,
+          "withTip": 108,
+          "remainderAfterDeposit": 108,
+          "baseLessCost": 2,
+          "tipLessCost": 12,
+          "consignmentGrade0": 110
+        },
+        {
+          "counts": {
+            "iron": 6,
+            "steel": 4
+          },
+          "weight": 14,
+          "sharpness": 28,
+          "toughness": 24,
+          "cost": 108,
+          "base": 98,
+          "withTip": 108,
+          "remainderAfterDeposit": 108,
+          "baseLessCost": -10,
+          "tipLessCost": 0,
+          "consignmentGrade0": 124
+        }
+      ]
+    },
+    "smallGuildDeposit": {
+      "eligible": 7911,
+      "belowCostBase": 7630,
+      "belowCostWithTip": 7371,
+      "breakEvenWithTip": 18,
+      "minimum": {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "base": 130,
+        "withTip": 144,
+        "remainderAfterDeposit": 109,
+        "baseLessCost": 46,
+        "tipLessCost": 60,
+        "consignmentGrade0": 97
+      },
+      "recommended": {
+        "name": "标准钢剑",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "base": 130,
+        "withTip": 144,
+        "remainderAfterDeposit": 109,
+        "baseLessCost": 46,
+        "tipLessCost": 60,
+        "consignmentGrade0": 97
+      },
+      "initialStockVariants": [
+        {
+          "counts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "weight": 12,
+          "sharpness": 24,
+          "toughness": 22,
+          "cost": 84,
+          "base": 130,
+          "withTip": 144,
+          "remainderAfterDeposit": 109,
+          "baseLessCost": 46,
+          "tipLessCost": 60,
+          "consignmentGrade0": 97
+        },
+        {
+          "counts": {
+            "iron": 7,
+            "steel": 3
+          },
+          "weight": 13,
+          "sharpness": 26,
+          "toughness": 23,
+          "cost": 96,
+          "base": 130,
+          "withTip": 144,
+          "remainderAfterDeposit": 109,
+          "baseLessCost": 34,
+          "tipLessCost": 48,
+          "consignmentGrade0": 110
+        },
+        {
+          "counts": {
+            "iron": 6,
+            "steel": 4
+          },
+          "weight": 14,
+          "sharpness": 28,
+          "toughness": 24,
+          "cost": 108,
+          "base": 130,
+          "withTip": 144,
+          "remainderAfterDeposit": 109,
+          "baseLessCost": 22,
+          "tipLessCost": 36,
+          "consignmentGrade0": 124
+        }
+      ]
+    },
+    "bigGuildCoop": {
+      "eligible": 4410,
+      "belowCostBase": 3486,
+      "belowCostWithTip": 2862,
+      "breakEvenWithTip": 21,
+      "minimum": {
+        "counts": {
+          "iron": 7,
+          "steel": 3
+        },
+        "weight": 13,
+        "sharpness": 26,
+        "toughness": 23,
+        "cost": 96,
+        "base": 186,
+        "withTip": 208,
+        "remainderAfterDeposit": 208,
+        "baseLessCost": 90,
+        "tipLessCost": 112,
+        "consignmentGrade0": 110
+      },
+      "recommended": {
+        "name": "强化钢剑",
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24,
+        "cost": 108,
+        "base": 186,
+        "withTip": 208,
+        "remainderAfterDeposit": 208,
+        "baseLessCost": 78,
+        "tipLessCost": 100,
+        "consignmentGrade0": 124
+      },
+      "initialStockVariants": [
+        {
+          "counts": {
+            "iron": 7,
+            "steel": 3
+          },
+          "weight": 13,
+          "sharpness": 26,
+          "toughness": 23,
+          "cost": 96,
+          "base": 186,
+          "withTip": 208,
+          "remainderAfterDeposit": 208,
+          "baseLessCost": 90,
+          "tipLessCost": 112,
+          "consignmentGrade0": 110
+        },
+        {
+          "counts": {
+            "iron": 6,
+            "steel": 4
+          },
+          "weight": 14,
+          "sharpness": 28,
+          "toughness": 24,
+          "cost": 108,
+          "base": 186,
+          "withTip": 208,
+          "remainderAfterDeposit": 208,
+          "baseLessCost": 78,
+          "tipLessCost": 100,
+          "consignmentGrade0": 124
+        }
+      ]
+    }
+  },
+  "whiteFeatherThenPatrol": [
+    {
+      "iron": 17,
+      "steel": 3,
+      "steelRemaining": 1,
+      "revenue": 246,
+      "lessCost": 90
+    },
+    {
+      "iron": 16,
+      "steel": 4,
+      "steelRemaining": 0,
+      "revenue": 246,
+      "lessCost": 78
+    }
+  ],
+  "comfort": [
+    {
+      "weight": 11,
+      "profile": {
+        "status": "fit",
+        "label": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      }
+    },
+    {
+      "weight": 12,
+      "profile": {
+        "status": "fit",
+        "label": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      }
+    },
+    {
+      "weight": 15,
+      "profile": {
+        "status": "fit",
+        "label": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      }
+    }
+  ]
+}
