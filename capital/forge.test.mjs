@@ -1,7 +1,8 @@
 import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { ALLOY_RESEARCH_TABLE, TEN_SLOT_SAMPLES } from '../docs/collab/gemini/world/src/forge-data.js';
-import { computeBilletMetrics } from '../docs/collab/gemini/world/src/forge-rules.js';
+import { ALLOY_RESEARCH_TABLE, TEN_SLOT_SAMPLES, ORDER_SLIPS, expandRecipeToSlots } from '../docs/collab/gemini/world/src/forge-data.js';
+import { computeBilletMetrics, evaluateCraftOrder } from '../docs/collab/gemini/world/src/forge-rules.js';
+import { handleCaption, orderQuote } from '../docs/collab/gemini/world/src/forge-quote.js';
 import { learnedRecipe, describeRecipe, discoveredMaterials } from '../docs/collab/gemini/world/src/recipe-book.js';
 
 test('a whole alloy batch retains the mass, value and stats of its inputs', () => {
@@ -34,4 +35,41 @@ test('research pages grow from inventory or history and never expose placeholder
   assert.deepEqual(discoveredMaterials(s).alloys.map(a=>a.id),['featherSteel']);
   s.materials.copper=2;
   assert.ok(discoveredMaterials(s).alloys.some(a=>a.id==='redCopperSteel'));
+});
+
+test('each handle bonus agrees with the real order, including patrol wood and ranger leather', () => {
+  for (const order of Object.values(ORDER_SLIPS)) {
+    const counts = TEN_SLOT_SAMPLES.find(r=>r.id===order.recommendedRecipeId).counts;
+    const m = computeBilletMetrics(expandRecipeToSlots(counts));
+    for (const handle of ['leather','wood']) {
+      const e = evaluateCraftOrder(order, {kind:'sword',formed:true,status:'free',handle,weight:m.weight,
+        steel:m.pureSteel, pureSteel:m.pureSteel, steelEquiv:m.steelEquiv, materialCounts:m.counts});
+      assert.ok(e.eligible);
+      const caption = handleCaption(order, handle);
+      assert.equal(caption.includes('小费'), e.tip>0);
+      if (e.tip>0) assert.ok(caption.includes('+'+e.tip+' 金'));
+    }
+  }
+  assert.equal(handleCaption(null,'wood'),'木柄');
+  assert.equal(handleCaption(null,'leather'),'皮缠柄');
+});
+test('a quote distinguishes material value from full price and never sells a practice piece', () => {
+  const order = ORDER_SLIPS.smallGuildBatch;
+  const e = {eligible:true,total:108};
+  assert.equal(orderQuote(order,e,108).comparison,'刚好抵料值');
+  assert.equal(orderQuote(order,e,72).comparison,'高出料值 36 金');
+  assert.equal(orderQuote(order,e,110.67).comparison,'低于料值 2.67 金');
+  assert.equal(orderQuote(null,e,72),null);
+  assert.equal(orderQuote(order,e,72,null,false),null);
+  assert.equal(orderQuote(order,{eligible:false},72),null);
+});
+test('a held advance reduces the outstanding balance once, never the full order value', () => {
+  const o=ORDER_SLIPS.smallGuildDeposit;
+  const e={eligible:true,total:144};
+  const dep={orderId:o.orderId,status:'held',amount:35};
+  const q=orderQuote(o,e,84,dep);
+  assert.deepEqual([q.total,q.remaining,q.gap],[144,109,60]);
+  assert.equal(orderQuote(o,e,84,{...dep,status:'refunded'}).remaining,144);
+  assert.equal(orderQuote(o,e,84,{...dep,orderId:'other'}).remaining,144);
+  assert.equal(orderQuote(ORDER_SLIPS.smallGuildBatch,{eligible:true,total:108},84,dep).paid,0);
 });

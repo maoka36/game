@@ -7,6 +7,7 @@
 // - F16–F23: Alloy smelting lab, preset saving, previous-forge diff, principled hidden "燕返" discovery & preset-word naming!
 
 import { getWorldState, mutateWorld } from './state.js';
+import { handleCaption, orderQuote } from './forge-quote.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
 import { SWORD_GRADES } from '../../art/weapons.js';
 import {
@@ -409,11 +410,13 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       };
       const slipPreviewEval = evaluateCraftOrder(slipOrder, previewItem);
 
-      const canSwapDown2Steel = slipOrder.maxWeight && metrics.weight > slipOrder.maxWeight && (metrics.counts.steel || 0) >= Math.max(2, (slipOrder.minSteel || 0) + 2);
+      const looseSteel = draftSlots.filter((id, i) => id === 'steel' && !lockedSlots.has(i)).length;
+      const canSwapDown2Steel = looseSteel >= 2 && slipOrder.maxWeight && metrics.weight > slipOrder.maxWeight && (metrics.counts.steel || 0) >= Math.max(2, (slipOrder.minSteel || 0) + 2);
       const lastSnap = s.forge.lastForgeSnapshot;
 
       // Real stock availability check (R01, R02: trial preview allowed, real stamp strictly gated!)
       const stockAvail = checkForgeMaterialAvailability(s.materials, metrics.counts);
+      const quote = orderQuote(activeSlip, slipPreviewEval, metrics.materialCost, s.social?.smallGuild?.depositActive, stockAvail.ok);
       const missingSources = stockAvail.missing.map((m) => `${m.name}缺 ${m.lack} 份（库存 ${m.have}/${m.need} · 来源：${m.sourceHint}）`);
 
       layerEl.innerHTML = `
@@ -515,16 +518,21 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
               <span>重量 <b data-prev-weight="${metrics.weight}">${metrics.weight}</b></span>
               <span>锋利 <b data-prev-sharp="${metrics.sharpness}">${metrics.sharpness}</b></span>
               <span>韧性 <b data-prev-tough="${metrics.toughness}">${metrics.toughness}</b></span>
-              <span>估值 <b data-prev-cost="${metrics.materialCost}">${metrics.materialCost}金</b></span>
+              <span>料值 <b data-prev-cost="${metrics.materialCost}">${metrics.materialCost}金</b></span>
             </div>
             ${lastSnap ? `<div style="font-size:10.5px;color:#5e3d21">对比上一炉(${lastSnap.forgeSeq ? `#${lastSnap.forgeSeq} ` : ''}${lastSnap.label}${lastSnap.quenchScore || lastSnap.honeScore ? `·淬${lastSnap.quenchScore}/刃${lastSnap.honeScore}` : ''})：重 ${metrics.weight - lastSnap.weight >= 0 ? '+' : ''}${Number((metrics.weight - lastSnap.weight).toFixed(1))} ｜ 锋利 ${metrics.sharpness - lastSnap.sharpness >= 0 ? '+' : ''}${Number((metrics.sharpness - lastSnap.sharpness).toFixed(1))}</div>` : ''}
             <div style="margin-top:3px" data-hard-verdict="${slipPreviewEval.reason}">
-              <b>① 硬条件</b>：${slipPreviewEval.eligible ? `<span style="color:#186634">✅ 达标（预计 ${slipPreviewEval.total} 金）</span>` : `<span style="color:#a32519">❌ ${WORLD_REASON_TEXT[slipPreviewEval.reason] || slipPreviewEval.reason}</span>`}
+              ${!activeSlip ? '<b>试配参考 · 白羽单（未携带订单）</b><br>' : ''}
+              <b>① 硬条件</b>：${slipPreviewEval.eligible ? `<span style="color:#186634">达标${quote ? ' · 总价 ' + quote.total + ' 金' : ''}</span>` : `<span style="color:#a32519">❌ ${WORLD_REASON_TEXT[slipPreviewEval.reason] || slipPreviewEval.reason}</span>`}
+              ${quote ? `<div data-order-gap="${quote.gap}" style="color:${quote.gap < 0 ? '#932915' : '#643a26'}">${quote.comparison}</div>` : ''}
+              ${quote?.depositText ? `<div data-deposit-balance="${quote.remaining}">${quote.depositText}</div>` : ''}
               ${adjustHints.length ? `<div id="wf-adjust-hint" style="color:#8f2b16;font-weight:700">💡 ${adjustHints[0]}</div>` : ''}
-              ${canSwapDown2Steel ? `<button type="button" class="btn btn-teal btn-sm" id="wf-swap-down-btn" style="min-height:26px;font-size:10.5px;margin-top:3px;padding:2px 8px">一键换下 2 份精钢 → 轻铁（重降为 12）</button>` : ''}
+              ${canSwapDown2Steel ? `<button type="button" class="btn btn-teal btn-sm" id="wf-swap-down-btn" style="min-height:26px;font-size:10.5px;margin-top:3px;padding:2px 8px">把 2 份精钢换成轻铁</button>` : ''}
             </div>
             <div data-pref-verdict="${handleChoice}">
-              <b>② 偏好</b>：${handleChoice === (slipOrder.preferredHandle || 'leather') ? '✅ 符合皮缠柄偏好（+小费）' : '木柄基础款（无额外小费）'}
+              <b>② 偏好</b>：${handleChoice === slipOrder.preferredHandle
+                ? `选用${handleCaption(slipOrder, handleChoice)}，达标交件时计入`
+                : `已选${HANDLE_LABELS[handleChoice]}，改用${handleCaption(slipOrder, slipOrder.preferredHandle)}`}
             </div>
             <div data-comfort-verdict="${comfort.status}">
               <b>③ 舒适度</b>：${comfort.label}
@@ -544,8 +552,8 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             <button type="button" class="btn btn-sm ${guardFold === 'inward' ? 'btn-gold' : 'btn-wood'} grow" id="wf-inward-guard" style="font-size:11px;min-height:30px">${guardFold === 'inward' ? '✅ 护手内折避缰' : '护手内折避缰'}</button>
           </div>
           <div class="row" style="gap:5px;margin-bottom:7px">
-            <button type="button" class="btn btn-sm ${handleChoice === 'leather' ? 'btn-teal' : 'btn-wood'} grow" data-wh="leather" style="font-size:11px;min-height:30px">皮缠柄（合意 +小费）</button>
-            <button type="button" class="btn btn-sm ${handleChoice === 'wood' ? 'btn-teal' : 'btn-wood'} grow" data-wh="wood" style="font-size:11px;min-height:30px">木柄（基础款）</button>
+            <button type="button" class="btn btn-sm ${handleChoice === 'leather' ? 'btn-teal' : 'btn-wood'} grow" data-wh="leather" style="font-size:11px;min-height:30px">${handleCaption(activeSlip, 'leather')}</button>
+            <button type="button" class="btn btn-sm ${handleChoice === 'wood' ? 'btn-teal' : 'btn-wood'} grow" data-wh="wood" style="font-size:11px;min-height:30px">${handleCaption(activeSlip, 'wood')}</button>
           </div>
 
           <div class="row">
@@ -1054,6 +1062,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     const realGm = GRADE_META[realItem.grade] || GRADE_META[0];
     const checkSlip = activeSlip || getOrderSpecById('whiteFeather');
     const evalRes = evaluateCraftOrder(checkSlip, realItem);
+    const finishedQuote = orderQuote(activeSlip, evalRes, realItem.materialCost, s.social?.smallGuild?.depositActive);
     const consignPrice = Math.max(48, Math.round((realItem.materialCost || 80) * 1.15 + realItem.grade * 14));
     const isFreeWarehouse = realItem.formed && realItem.owner === 'warehouse';
 
@@ -1092,7 +1101,8 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
 
         <div style="font-size:11.5px;padding:6px 8px;border-radius:6px;background:rgba(56,33,21,0.08);margin-bottom:7px;color:#492a16;line-height:1.45">
           重 <b>${realItem.weight}</b> · 锋 <b>${realItem.sharpness}</b> · 韧 <b>${realItem.toughness}</b> · 暴击 <b>${Math.round((realItem.technique?.craftCritRate || 0.03) * 100)}%/${realItem.technique?.craftCritMult || 1.5}×</b> · 耐久 <b>${realItem.technique?.durability || 60}</b>（修 ${realItem.technique?.repairCost || 8}金）<br>
-          ${checkSlip.title}预检：<b>${WORLD_REASON_TEXT[evalRes.reason]}</b>（模拟报价 <b>${evalRes.total} 金</b>）
+          ${activeSlip ? '' : '试配参考 · '}${checkSlip.title}预检：<b>${WORLD_REASON_TEXT[evalRes.reason]}</b>
+          ${finishedQuote ? `<div data-finished-gap="${finishedQuote.gap}">订单总价 ${finishedQuote.total} 金 · ${finishedQuote.comparison}${finishedQuote.depositText ? '<br>' + finishedQuote.depositText : ''}</div>` : ''}
         </div>
 
         ${lastTrialReport ? `

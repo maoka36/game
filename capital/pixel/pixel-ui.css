@@ -39,3 +39,6 @@
 @media (max-width: 360px) { .pc-box { padding: 26px 14px 14px; } .pc-seal { right: 14px; top: 56px; width: 40px; height: 40px; } }
 @media (max-height: 450px) { .pc-box { left: auto; width: 320px; margin: 0; } }
 #world-app .pc-swap {position:absolute;left:8px;top:calc(56px + env(safe-area-inset-top,0px));z-index:4;min-height:36px;padding:4px 10px;background:#2a1a24e6;color:#ffe7ae;box-shadow:inset 0 0 0 2px #b9782f}
+/* A quick walk from the counter can beat the 3.4 s order toast. The anvil
+   shows the same order, and its header must stay visible on short screens. */
+#world-app:has([data-forge-mode="composer"]) > .pc-note { display:none }

@@ -1,5 +1,5 @@
 // Presentation adapter. Keep the actual buttons and their game handlers. No writes to the game state.
-import { MATERIALS_TABLE } from '../../docs/collab/gemini/world/src/forge-data.js';
+import { MATERIALS_TABLE, getOrderSpecById } from '../../docs/collab/gemini/world/src/forge-data.js';
 import { dressForge, forgetSkin } from './forge-skin.js';
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -44,7 +44,8 @@ export function installForgeBoard(layer, getState) {
         !raw.undo || !raw.save || !raw.toggle || raw.adds.length!==raw.subs.length ||
         all.some(b=>!known.some(k=>k?.contains(b)))) return;
 
-    const s=getState(), order=s.forge.activeOrderSlip;
+    const s=getState(), carried=s.forge.activeOrderSlip;
+    const order=carried && s.forge.orderStates?.[carried.orderId]!=='settled' ? getOrderSpecById(carried.orderId) : null;
     const mats=raw.locks.map(n=>Object.values(MATERIALS_TABLE).find(m=>m.name===n.textContent.replace('🔒','').trim()));
     if(mats.some(m=>!m)) return;
     const locked = new Set(s.forge.lockedSlotIndices || []);
@@ -134,13 +135,19 @@ export function installForgeBoard(layer, getState) {
     parts.info.append(preview);
     if(raw.cancel) parts.info.append(raw.cancel);
     const summary=el('div','fb-stats');
-    raw.stats.forEach((n,i)=>summary.append(el('span','',['重 ','锋利 ','韧性 ','估值 '][i]+n.textContent)));
+    raw.stats.forEach((n,i)=>summary.append(el('span','',['重 ','锋利 ','韧性 ','料值 '][i]+n.textContent)));
     const result=raw.verdict.querySelector('span')?.textContent.trim();
     const hint=el('div','fb-verdict');
     hint.setAttribute('role','status');
     const bad=!!raw.missing || !!order && raw.verdict.dataset.hardVerdict!=='ok';
     hint.classList.toggle('fb-bad',bad);
     hint.textContent=raw.missing?'缺料 · 查看详情':order? result||'查看详情':'预览不扣料';
+    const gap=raw.verdict.querySelector('[data-order-gap]');
+    if (!bad && order && gap) {
+      const detail=el('div','fb-gap',gap.textContent);
+      if (Number(gap.dataset.orderGap)<0) detail.classList.add('fb-bad');
+      hint.append(detail);
+    }
     const line=el('div','fb-line');
     raw.start.textContent=raw.missing?'试坯练习':'点火上砧';
     line.append(hint,raw.start);

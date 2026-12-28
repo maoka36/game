@@ -10,11 +10,14 @@ args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
 args.add_argument("--route", choices=["story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
+args.add_argument("--followup", action="store_true", help="Refund and renew the deposit, forge a second blade, verify the invitation")
 args.add_argument("--standalone", action="store_true", help="Require the served document to contain all runtime assets")
 args.add_argument("--steel", type=int, choices=range(1,5), help="Steel units on the patrol tip route")
 opt = args.parse_args()
 if opt.steel is not None and opt.route!="tip":
     args.error("--steel is only used with --route tip")
+if opt.followup and (opt.route!="tip" or (opt.steel or 2)>2):
+    args.error("--followup requires --route tip and at most 2 steel on the first sword")
 width,height = map(int,opt.size.split("x"))
 out = opt.out/(opt.route+"-"+opt.size)
 out.mkdir(parents=True,exist_ok=True)
@@ -252,6 +255,43 @@ def market(delivered=False):
     act("enter-shop")
     assert record("market-return")["area"]=="shop" and snap()["gold"]==gold
 
+def read_quote(expected):
+    footer=page.locator(".fb-verdict")
+    gap=footer.locator(".fb-gap")
+    assert gap.inner_text()==expected,footer.inner_text()
+    # The sheet can scroll on its detail page. Its action and cost stay in view.
+    for selector in (".fb-verdict","#wf-start",".fb-stats"):
+        box=page.locator(selector).bounding_box()
+        assert box and box["x"]>=0 and box["y"]>=0 and box["x"]+box["width"]<=width and box["y"]+box["height"]<=height,box
+    # Exclude the glowing pseudo-element (inset -2px). Measure actual controls and text.
+    assert page.locator(".fb-foot").evaluate("""n=>{
+        const foot=n.getBoundingClientRect();
+        const hint=n.querySelector(".fb-verdict").getBoundingClientRect();
+        const start=n.querySelector("#wf-start").getBoundingClientRect();
+        return hint.right<=start.left && Array.from(n.querySelectorAll("span,.fb-verdict,.fb-gap,#wf-start")).every(el=>{
+            const box=el.getBoundingClientRect();
+            return box.left>=foot.left-0.5 && box.right<=foot.right+0.5 &&
+                (el.id==="wf-start" || el.scrollWidth<=el.clientWidth+1);
+        });
+    }""")
+
+def forge_sword(prefix=""):
+    tap("#wf-start")
+    record(prefix+"hammer")
+    for i in range(9):
+        tap('[data-seg="%s"]'%(i%3))
+        if i==5:
+            tap("#wf-correct")
+            reload()
+            act("open-forge")
+            record(prefix+"resumed")
+    tap("#wf-finish")
+    record(prefix+"stamp")
+    tap("#wf-do-stamp")
+    s=record(prefix+"sword")
+    sw=next(item for item in s["items"].values() if item["itemId"].startswith("sw-forged-") and item["owner"]=="warehouse")
+    return s,sw
+
 def trade():
     counter()
     tab='[data-slip-tab="smallGuildBatch"]'
@@ -274,40 +314,46 @@ def trade():
     point(206,369)
     act("open-forge")
     before=record("materials")
+    assert not page.locator(".pc-note:visible").count()
     mismatch=opt.route in ("equip","consign")
     steel=0 if mismatch else (opt.steel or 2)
+    if mismatch:
+        assert "+12 金" in page.locator('[data-wh="leather"]').text_content()
+        assert "小费" not in page.locator('[data-wh="wood"]').text_content()
+    else:
+        assert "+10 金" in page.locator('[data-wh="wood"]').text_content()
+        assert "小费" not in page.locator('[data-wh="leather"]').text_content()
+        read_quote("高出料值 14 金")
     if opt.route=="tip":
         for _ in range(abs(steel-2)):
             tap('[data-mat-sub="steel"]' if steel<2 else '[data-mat-add="steel"]')
         if opt.steel is not None:
             assert int(page.locator("[data-prev-cost]").get_attribute("data-prev-cost"))==60+12*steel
+            read_quote("低于料值 10 金" if steel==4 else f"高出料值 {38-12*steel} 金")
             record("custom-billet")
         tap('[data-page="craft"]')
         tap('[data-wh="wood"]')
         record("wood")
         assert "108" in page.locator(".fb-verdict").inner_text()
+        read_quote("刚好抵料值" if steel==4 else f"高出料值 {48-12*steel} 金")
+        tap('[data-page="info"]')
+        assert "选用木柄（小费 +10 金）" in page.locator("[data-pref-verdict]").inner_text()
+        record("order-detail")
+        tap('[data-page="craft"]')
     if opt.route in ("equip","consign"):
         tap('[data-page="presets"]')
         tap('[data-wb="iron"]')
         tap('[data-page="mix"]')
         record("misfit")
         assert page.locator(".fb-verdict.fb-bad").count()==1
+        assert page.locator("[data-order-gap],.fb-gap").count()==0
     assert snap()["materials"]==before["materials"]
-    tap("#wf-start")
-    record("hammer")
-    for i in range(9):
-        tap('[data-seg="%s"]'%(i%3))
-        if i==5:
-            tap("#wf-correct")
-            reload()
-            act("open-forge")
-            record("resumed")
-    tap("#wf-finish")
-    record("stamp")
-    tap("#wf-do-stamp")
-    s=record("sword")
-    sw=next(item for item in s["items"].values() if item["itemId"].startswith("sw-forged-") and item["owner"]=="warehouse")
+    s,sw=forge_sword()
     sid=sw["itemId"]
+    if mismatch:
+        assert page.locator("[data-finished-gap]").count()==0
+    else:
+        assert int(page.locator("[data-finished-gap]").get_attribute("data-finished-gap"))==(108 if opt.route=="tip" else 98)-sw["materialCost"]
     assert s["materials"]["iron"]==before["materials"]["iron"]-(10-steel)
     assert s["materials"]["steel"]==before["materials"]["steel"]-steel
     if opt.steel is not None:
@@ -367,7 +413,69 @@ def trade():
     record("recipes")
     assert page.locator('#overlay-layer [style*="repeat(10"] > i').count()>=10
     tap("#nb-close")
+    if opt.followup: followup(paid)
     return sid,paid["gold"]
+
+def followup(first):
+    # Use the same shop and real inventory. No store edits or stock injection.
+    tab='[data-slip-tab="smallGuildDeposit"]'
+    invite='[data-slip-tab="bigGuildCoop"]'
+    assert first["social"]["smallGuild"]["depositUnlocked"]
+    counter()
+    assert not page.locator(invite).count()
+    tap(tab)
+    for action,delta in [("take",35),("refund",0),("take",35)]:
+        tap("#cnt-sg-"+action+"-deposit")
+        assert snap()["gold"]==first["gold"]+delta
+    held=record("renewed")
+    dep=held["social"]["smallGuild"]["depositActive"]
+    assert dep["status"]=="held" and dep["amount"]==35
+    tap("#cnt-close")
+    reload()
+    point(212,416)
+    point(206,369)
+    act("open-forge")
+    tap('[data-page="presets"]')
+    tap('[data-wb="light"]')
+    tap('[data-page="craft"]')
+    tap('[data-wh="leather"]')
+    assert "+14 金" in page.locator('[data-wh="leather"]').inner_text()
+    read_quote("高出料值 60 金")
+    tap('[data-page="info"]')
+    record("balance")
+    assert "交件收余款 109 金" in page.locator('[data-deposit-balance="109"]').inner_text()
+    assert snap()["materials"]==first["materials"]
+    s,sw=forge_sword("second-")
+    sid=sw["itemId"]
+    assert sw["materialCost"]==84 and sw["handle"]=="leather"
+    assert s["materials"]["iron"]==first["materials"]["iron"]-8
+    assert s["materials"]["steel"]==first["materials"]["steel"]-2
+    assert "余款 109 金" in page.locator("[data-finished-gap]").inner_text()
+    tap("#wf-keep-rack")
+    point(218,420)
+    counter()
+    tap(tab)
+    tap('[data-pick-item="'+sid+'"]')
+    tap("#cnt-open-confirm")
+    assert "+109 金" in page.locator("#cnt-do-deliver").inner_text()
+    tap("#cnt-do-deliver")
+    record("remainder")
+    tap("#cnt-close")
+    reload()
+    paid=record("second-paid")
+    assert paid["gold"]==first["gold"]+144 and paid["materials"]==s["materials"]
+    assert [x["delta"] for x in paid["ledger"][len(first["ledger"]):]]==[35,-35,35,109]
+    receipt=next(r for r in paid["receipts"] if r["itemId"]==sid)
+    assert receipt["depositLedgerId"]==dep["ledgerId"] and receipt["grossTotal"]==144 and receipt["paidGold"]==109
+    assert paid["social"]["smallGuild"]["bigGuildInvited"]
+    assert paid["roomDisplays"]["byKey"]["lamp-backroom/rack"]["itemId"]==first["roomDisplays"]["byKey"]["lamp-backroom/rack"]["itemId"]
+    print("followup",json.dumps(receipt,ensure_ascii=False),flush=True)
+    counter()
+    tap(invite)
+    record("invitation")
+    assert page.locator("#cnt-bg-decline").is_visible()
+    tap("#cnt-bg-decline")
+    assert snap()["social"]["smallGuild"]["bigGuildCoopDeclined"] and snap()["gold"]==paid["gold"]
 
 def story():
     exit_shop()
