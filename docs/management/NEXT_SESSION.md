@@ -2,7 +2,7 @@
 
 **[先读 P01 的任务、进度和接续顺序](P01.md)** · [下载试玩包](https://github.com/maoka36/game/blob/cf418793c90bdbed80d60e7f5eabc25568f6954e/releases/forge-v01-db5df24.zip) · [运行证据](p01/routes.json)
 
-已完成首炉、交易、回访和表现层整合。源码 [db5df24](https://github.com/maoka36/game/tree/db5df24a39f7a21e641b67ebbbe6833cb1b93106)，发布 [cf41879](https://github.com/maoka36/game/commit/cf418793c90bdbed80d60e7f5eabc25568f6954e)。59 项单测通过。解压包已通过 5 条浏览器路线，125 个截图点的现金与流水一致。另有 1280×800 桌面键盘测试。
+已完成首炉、交易、回访和表现层整合。源码 [db5df24](https://github.com/maoka36/game/tree/db5df24a39f7a21e641b67ebbbe6833cb1b93106)，发布 [cf41879](https://github.com/maoka36/game/commit/cf418793c90bdbed80d60e7f5eabc25568f6954e)。59 项单测通过。解压包已通过 11 条浏览器路线，209 个截图点的现金与流水一致。另有 1280×800 桌面键盘测试。
 
 管理归 codex/p00-handoff，游戏归 codex/v01-integration。主线、外部协作者分支和用户原工作区分开。下次从三张任务单的提交开始查增量。上次已经合入 Gemini 的 L13–16 选定内容和 Claude 的表情贴图，避免重复接入。上轮 [9ab0700 版历史](v01/HANDOFF.md) 保留作回退。
 

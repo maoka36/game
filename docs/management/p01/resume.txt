@@ -1,0 +1,5 @@
+previous 艾拉 shop 80 18 3 3
+updated 艾拉 shop 80 18 3 3
+resumed 艾拉 shop 80 18 3 3
+completed 艾拉 shop 80 8 None 4
+PASS preserved old three-strike draft, one stamped blade, ten iron deducted once
