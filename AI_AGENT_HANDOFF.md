@@ -1373,3 +1373,16 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **踩过的坑**：灰模编号图原来只用一个通道，件数超过 85 会撞号，改成两个通道；街面第一版重绘贴了错误的风格参考，颜色偏紫偏亮，换参考后重画。
 - **检查**：`check.mjs`、`test.cjs loop / loopL` 通过。
 - **工具**：Bash、Read；three.js 灰模、本地 FLUX.2 klein 重绘、Playwright 无头 Chromium。
+
+### 批二至批四完成（A08.05–A08.16）
+- **街面**：市场街九块重绘，`tools/art.py` 拼接、统一天空、去脏斑、拆件；`st_20` 只取画对的左上部分，其余灰模石板逐块上深浅；`st_22` 第一稿串进城门影子，换参考重画。
+- **两间屋**：面包房前店、铜壶酒馆，剖开方式和第七轮一样，不黑屏、不跳位。隔着柜台可搭话（`shops.js` 的 `reach`）。店名「铜壶酒馆」是占位，待主创定。
+- **人物**：水果摊主、卖陶罐的、买菜的人、面包师傅、酒馆掌柜、歇脚的老船工。`tools/poses.py`、`people.py`。
+- **艾琳与剑**：剑柄改到手臂前（`eileen.json` 的 `order.hold`）；`patrol.js` 收回侧移限速，不再横跳；停靠点 A 移到 `P(1724,-62)`，水井 `(1778,-132)`、青梨箱 `(1890,-152)`、买菜的人 `(1622,-176)` 随之挪位；第二套摆法长凳改 `(1546,-242)`。
+- **界面**：横屏互动按钮挪到右下（`market.css`），不盖掌柜的脚。
+- **检查**：结果表和一项未复现的偶发问题写在 `market/PROGRESS.md`。`check.mjs` 新增「艾琳站在路线上任何一处，不穿过人也走得通」。未做真机测试，未跑主工程测试（主工程没改）。
+- **交付**：`play/index.html`、`sheets/` 八张图、`sheets/沿街走一圈.mp4`（77.5 秒，不剪）、`kit/` 透明件、`tools/raw/` 重绘原图、`tools/jobs.json` 出处。
+- **可玩版定稿提交**：`c369745af7c5996b70ff4ffcb4c63501f1c2e453`。
+- **工具**：Bash、Read；本地 FLUX.2 klein 逐张重绘；Playwright 无头 Chromium；ffmpeg；claude.ai 私有页面。
+- **请 Codex 看**：接正式巡逻只需 `play/eileen.js`、`play/preview.js`、`play/art/eileen.*`，例子在 `market/README.md`；三处正式站点替换 `market.json` 的 `patrol`。
+- **待主创定**：酒馆名、台词、是否要接着画东门外。

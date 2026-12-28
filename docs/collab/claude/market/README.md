@@ -38,6 +38,7 @@ drawEileenPatrolCanvas(ctx, {
 - 可选：`dir`（`down` / `up` / `side`）、`phase`（0–1，按走过的距离推进，脚不滑）、`gesture`（`hilt` 扶剑、`look` 看人）、`calm`（减动效）。
 - 正式三处站点是 `square_south / canal_east / north_watch`。样片里的 `demo-tavern-sign`、`demo-bakery-corner` 只是占位，换掉 `market.json` 的 `patrol` 即可。
 - `weapon.glow` 恒为 `false`，剑不发光。
+- 层次在 `play/art/eileen.json` 的 `order`：平时剑在手臂前，扶剑时用 `hold`，手盖在护手上。
 
 ## 佩剑只有一个归属
 | 状态 | 后屋剑架 | 艾琳 |
@@ -81,6 +82,12 @@ node play/check.mjs
 ```
 ```bash
 node play/test.cjs loop,eileen,patrol
+```
+```bash
+node play/doorshots.cjs <目录>
+```
+```bash
+python tools/measure.py <目录> <结果.md>
 ```
 `test.cjs` 的项目：`loop loopS loopL eileen patrol doors ten talk monkey sizes seam speed`。
 
