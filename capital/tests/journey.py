@@ -10,7 +10,11 @@ args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
 args.add_argument("--route", choices=["story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
+args.add_argument("--standalone", action="store_true", help="Require the served document to contain all runtime assets")
+args.add_argument("--steel", type=int, choices=range(1,5), help="Steel units on the patrol tip route")
 opt = args.parse_args()
+if opt.steel is not None and opt.route!="tip":
+    args.error("--steel is only used with --route tip")
 width,height = map(int,opt.size.split("x"))
 out = opt.out/(opt.route+"-"+opt.size)
 out.mkdir(parents=True,exist_ok=True)
@@ -20,6 +24,16 @@ page = browser.new_page(viewport={"width":width,"height":height}, device_scale_f
 cdp = page.context.new_cdp_session(page)
 page.set_default_timeout(6000)
 errors = []
+requests = []
+if opt.standalone:
+    def check_request(request):
+        if request.url.startswith(("data:", "blob:")): return
+        if request.url!=opt.url or request.resource_type!="document":
+            errors.append("unexpected request "+request.url[:160])
+        else:
+            requests.append(request.url)
+    page.on("request",check_request)
+    page.on("websocket",lambda ws: errors.append("unexpected socket "+ws.url[:160]))
 page.on("pageerror", lambda e: errors.append(e.stack[:400]))
 page.on("console", lambda m: errors.append(m.text[:200]) if m.type=="error" else None)
 page.on("response", lambda r: errors.append(str(r.status)+r.url[:110]) if r.status>=400 else None)
@@ -260,7 +274,14 @@ def trade():
     point(206,369)
     act("open-forge")
     before=record("materials")
+    mismatch=opt.route in ("equip","consign")
+    steel=0 if mismatch else (opt.steel or 2)
     if opt.route=="tip":
+        for _ in range(abs(steel-2)):
+            tap('[data-mat-sub="steel"]' if steel<2 else '[data-mat-add="steel"]')
+        if opt.steel is not None:
+            assert int(page.locator("[data-prev-cost]").get_attribute("data-prev-cost"))==60+12*steel
+            record("custom-billet")
         tap('[data-page="craft"]')
         tap('[data-wh="wood"]')
         record("wood")
@@ -287,9 +308,12 @@ def trade():
     s=record("sword")
     sw=next(item for item in s["items"].values() if item["itemId"].startswith("sw-forged-") and item["owner"]=="warehouse")
     sid=sw["itemId"]
-    mismatch=opt.route in ("equip","consign")
-    assert s["materials"]["iron"]==before["materials"]["iron"]-(10 if mismatch else 8)
-    assert s["materials"]["steel"]==before["materials"]["steel"]-(0 if mismatch else 2)
+    assert s["materials"]["iron"]==before["materials"]["iron"]-(10-steel)
+    assert s["materials"]["steel"]==before["materials"]["steel"]-steel
+    if opt.steel is not None:
+        assert sw["pureSteel"]==steel and sw["weight"]==10+steel and sw["materialCost"]==60+12*steel
+        assert sw["handle"]=="wood" and sw["formed"]
+        print("production",json.dumps({k:sw[k] for k in ("materialCounts","materialCost","handle","weight","grade","sharpness","toughness")}),flush=True)
     if mismatch:
         assert sw["formed"] and sw["weight"]==10
         if opt.route=="equip":
@@ -334,6 +358,10 @@ def trade():
     assert paid["decor"]["rack"]=="delivered" and paid["gold"]>s["gold"]
     assert paid["gold"]==s["gold"]+(108 if opt.route=="tip" else 98)
     assert paid["materials"]==s["materials"]
+    if opt.steel is not None:
+        assert len(paid["ledger"])==len(s["ledger"])+1
+        print("settlement",json.dumps(dict(stockBefore=before["materials"],stockAfter=paid["materials"],
+            cashBefore=s["gold"],cashAfter=paid["gold"],entry=paid["ledger"][-1]),ensure_ascii=False),flush=True)
     print("receipt",sid,rack["receiptNo"],rack["ledgerId"],flush=True)
     tap("#btn-dock-notebook")
     record("recipes")
@@ -519,11 +547,18 @@ try:
     elif opt.route=="saves": savedata()
     else: raise ValueError(opt.route)
     assert not errors,errors
+    if opt.standalone:
+        assert requests
+        print("standalone document loads",len(requests))
     print("PASS",opt.route,opt.size)
 except Exception:
     print(errors,flush=True)
-    page.screenshot(path=out/"failure.png",scale="css")
-    print(page.locator("#overlay-layer button:visible").evaluate_all("els=>els.map(e=>e.id)"),snap()["nearby"])
+    try:
+        page.screenshot(path=out/"failure.png",scale="css")
+        print(page.locator("#overlay-layer button:visible").evaluate_all("els=>els.map(e=>e.id)"))
+        if page.evaluate("()=>!!window.__WORLD_TEST__"): print(snap()["nearby"])
+    except Exception as diagnostic:
+        print("Unable to capture failure",diagnostic)
     raise
 finally:
     browser.close()

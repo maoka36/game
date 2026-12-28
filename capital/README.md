@@ -47,3 +47,19 @@ python3 capital/tests/timing.py http://127.0.0.1:5180/capital/
 ```
 
 性能采样使用单一浏览器，铺门出街后向右移动 2.7 秒，按 requestAnimationFrame 时间戳统计。先测三种窗口，再测 390×844 的四倍 CPU 降速。设备像素比为 2。帧间隔、启动到移除加载页的时间、画面实际显示情况需要分别考察。数据不代表设备原生渲染帧率。
+
+## 订单与料值复算
+
+从九种可用材料中选十份，同一配比只计算一次。先假定成形、未修整、物品空闲，再分别测试两种握柄。能交付的配比数不代表解锁顺序、配料概率或实际获利。首批库存另限为轻铁 18、精钢 4。下列实测每个钢量单独新开一档，修好布兰的剑再接巡防单。
+
+```sh
+set -e
+node capital/tests/order-economy.mjs
+for steel in 1 2 3 4
+do
+  python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route tip --steel "$steel" --out "dist/verification/$steel"
+done
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route story --standalone
+```
+
+--standalone 只用于构建后的单页，额外 HTTP 请求或 WebSocket 连接会让检查失败。它检查本机静态服务上的页面，不保证每种浏览器允许直接打开本地文件。
