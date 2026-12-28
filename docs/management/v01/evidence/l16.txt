@@ -1,0 +1,31 @@
+====================================================================
+Gemini P00 City-Life Verification Suite (L01–L15)
+Platform: linux 6.18.64 (x64) · Node v24.22.3
+LIVE_WORLD_URL: http://127.0.0.1:5273/docs/collab/gemini/world/index.html
+NOTE: Desktop headless Chromium CDP touch simulation; physical iOS/Android & Bilibili Toy NOT tested.
+====================================================================
+
+
+▶ [CityLife-B1-L01-L04] Pure Read-Only Facts, ROOMS.md Two-Room States, Colliding receiptNo, Conflict Guards & Immutability
+  ✅ PASS  City-Life Batch 1 (L01–L04: read-only facts, ROOMS.md two-room states, colliding receiptNo, broken/conflicting guards, follow-up preservation & immutability)
+✔ [CityLife-B1-L01-L04] PASSED (70ms)
+
+▶ [CityLife-B2-L05-L08] Dawn Capital Patrol (Eileen), Pause/Resume Dialogue, Shop Round-Trip, Blur/Reload, 3 Viewports & 0 Idle Writes
+  ✅ PASS  City-Life Batch 2 (L05–L08: Eileen patrol movement/stops, pause/resume dialogue, shop round-trip, blur/reload, 3 viewports 2-finger/cancel & 0 idle writes)
+✔ [CityLife-B2-L05-L08] PASSED (13763ms)
+
+▶ [CityLife-B3-L09-L12] Notebook Field-Visit Evidence, Bidirectional Guide, Follow-Up Deposit/Coop Lifecycle & Reload Checkpoints
+  ✅ PASS  City-Life Batch 3 (L09–L12: zero spoilers, idempotent revisit, guide on/off, cross-verify, deposit held/refunded/settled, 1st sword preserved, cityLife=286B, idleWrites=0, totalBytes=5203->10359)
+✔ [CityLife-B3-L09-L12] PASSED (53278ms)
+
+▶ [CityLife-B4-L13-L15] Dual Pure-Fresh LIVE-Enemy Routes (Forward Ella & Reverse Ryan), 2-Sword Distinct Feel & 3-Viewport Audit
+--- [L13 Route A · 艾拉] Pure Fresh LIVE-Enemy Forward Route (Greven -> Nora -> Maeve -> Forge Sword A -> Eileen -> Backroom Rack -> Greven -> Reload -> Follow-Up Deposit Order) ---
+  ✅ PASS  L13 Route A (艾拉 · sw1=sw-forged-my6vaan1-xtw rc=OD-7937, sw2=sw-forged-my6vavz3-bk1 rc=OD-5605, gold=347, 0 errors)
+--- [L14 Route B · 莱恩] Pure Fresh LIVE-Enemy Reverse Route (Alley Defer -> Pre-Delivery Eileen -> Live Meadow Combat -> Sword B (w14/leather) -> Rack First -> Blur/Reload -> Eileen Distinct Feel -> Nora/Greven Grounded + 3-Viewport Audit) ---
+  ✅ PASS  L14 Route B (莱恩 · swB=sw-forged-my6vboda-3g9 w14/leather rc=OD-2434, gold=204, distinct feel verified, 3 viewports unobstructed, 0 errors)
+  ✅ PASS  City-Life Batch 4 (L13–L15 Dual Fresh LIVE-Enemy Routes, 2-Sword Distinct Feel, 3 Viewports & Placeholder Evidence SAVED)
+✔ [CityLife-B4-L13-L15] PASSED (113914ms)
+
+====================================================================
+FINAL CITY-LIFE RESULT: 4/4 groups passed, 0 failed (linux 6.18.64 (x64) · Node v24.22.3)
+====================================================================

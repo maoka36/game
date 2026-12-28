@@ -1,0 +1,42 @@
+
+added 39 packages in 4s
+
+
+> forge-squad@0.2.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <worktree>/finish
+
+
+ Test Files  7 passed (7)
+      Tests  50 passed (50)
+   Start at  08:55:00
+   Duration  3.26s (tests 63%, transform 26%, import 10%, worker 1%)
+
+    Isolate  7 workers spawned · ~139ms startup each (spawn + environment, per file)
+             at least ~833ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+
+> forge-squad@0.2.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 25 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.81 kB │ gzip:  0.64 kB
+dist/assets/index-CvZnECEf.js  226.49 kB │ gzip: 78.76 kB
+
+✓ built in 230ms
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 122 modules transformed.
+rendering chunks...
+✓ built in 484ms
+Offline game <worktree>/finish/dist/capital/index.html 6455371 bytes
+cc1eeabf315bd857d0662228a11f89bd3db7656cf1d6fc5d36928f070db84ff6 index.html 6455371
+7c6273100a4d964836abf45f3174c0957c084bab2ef26fd761ebcd6e8e9608d8 forge-v01.zip 4585673

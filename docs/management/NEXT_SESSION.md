@@ -1,8 +1,10 @@
 # 无名铁匠 · 下次从这里开始
 
-**[当前工作、版本、恢复与下一步](v01/HANDOFF.md)**　·　[验收与证据](v01/REVIEW.md)　·　[可玩包](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/releases/forge-v01-2e4bfc8.zip)
+**[当前工作、版本、恢复与下一步](v01/HANDOFF.md)**　·　[验收与证据](v01/REVIEW.md)　·　[可玩包](https://github.com/maoka36/game/blob/0fd0a2ace28295a6819444343bb4d97ab1853bf3/releases/forge-v01-9ab0700.zip)
 
-V0.1 已推送。运行源码 2e4bfc8，包与剧情稿 ac9d61a，集成只在 codex/v01-integration。回到任务时先查看 GitHub 真实增量，尤其 Gemini L13–16。无更新时按接续页继续玩家体验和锻造经济验证。下方仅留历史，不重复发布任务。
+**[最近两批交付和下一步](v01/INCOMING.md)**　·　[两笔生意与六张订单](v01/ECONOMY.md)
+
+V0.1 修订包已推送。源码 9ab0700，发布 0fd0a2a，集成只在 codex/v01-integration。50 项单测、15 条浏览器复测和 277 份账目快照通过。先比对实际远端和已检查的 Gemini d088f5e、Claude 3d7b762、Grok 017aa6e。新到的巡哨与表情还未接进修订包，注意手记文件冲突和街区坐标。下方仅留历史，不重复发布任务。
 
 ## P00 历史交接
 

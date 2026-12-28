@@ -1,0 +1,53 @@
+05:56:43 rebuild 0
+05:57:07 shop 0
+05:57:20 look 0
+05:57:31 rooms 1
+05:57:48 street 0
+✓ 一进铺子四个人都是平常脸 calm,calm,calm,calm
+✓ 好剑（二等以上） → 掌柜、莉雅、芬恩 joy,smile,grin
+✓ 一等剑 → 掌柜、莉雅、芬恩 smile,calm,calm
+✓ 没成形 → 掌柜、莉雅、芬恩 frown,frown,oh
+✓ 普通剑 → 掌柜、莉雅、芬恩 calm,calm,calm
+✓ 断剑修好 → 布兰咧嘴、掌柜浅笑 grin,smile
+✓ 莉雅收到剑 → 她笑开 joy,smile
+✓ 派活给芬恩 → 咧嘴 grin
+✓ 给他合手的剑（重 16）→ 咧嘴 grin
+✓ 给他太重的剑（重 21）→ 咬牙 grit
+✓ 过几秒回到平常脸 calm,calm,calm,calm
+✓ 面板开着时表情等着，关掉才开始过
+✓ 扛着超重剑跟着走，隔一阵咬一次牙 calm,grit
+✓ 没有报错
+✓ 莱恩 平常脸 calm
+✓ 按钮：好剑 joy,grin,smile
+✓ 按钮：打坏 frown,oh,frown
+✓ 看旧脸
+✓ 帧率 61 fps
+✓ 没有报错
+✓ 公会文书 平常 calm
+✓ 公会文书 开口就换表情 clerk
+✓ 公会文书 说完收回 calm
+✓ 水果摊主 平常 calm
+✓ 水果摊主 开口就换表情 mk-fruiter
+✓ 水果摊主 说完收回 calm
+✓ 卖陶罐的 平常 calm
+✓ 卖陶罐的 开口就换表情 mk-potter
+✓ 卖陶罐的 说完收回 calm
+✓ 买菜的人 平常 calm
+✓ 买菜的人 开口就换表情 mk-shopper
+✓ 买菜的人 说完收回 calm
+✓ 诺拉 平常 calm
+✓ 和诺拉交谈，她笑着 nora
+✓ 诺拉 说完收回 calm
+✓ 没有报错
+✗ 梅芙 低头干活时不笑 smile
+✓ 面包师傅 平常 calm
+✓ 梅芙 请人坐时笑 smile
+✓ 面包师傅 开口就笑 smile
+    刚出炉，篮子里那几根还烫手。
+✓ 酒馆掌柜 平常 calm
+✓ 面包师傅 说完收回 calm
+✓ 酒馆掌柜 开口就笑 smile
+    热的苹果汁，壶刚离火。
+✓ 梅芙 等着时收回 calm
+✓ 酒馆掌柜 说完收回 calm
+✓ 没有报错

@@ -1,5 +1,19 @@
 # 固定提交验收与可复现入口
 
+## 修订版 9ab0700
+
+[当前包](https://github.com/maoka36/game/blob/0fd0a2ace28295a6819444343bb4d97ab1853bf3/releases/forge-v01-9ab0700.zip) · [构建记录](evidence/quote-build.txt) · [15 条复验路线](evidence/quote-routes.json) · [两笔生意](ECONOMY.md) · [后续来件](INCOMING.md)
+
+源码 9ab0700，发布 0fd0a2a。全新工作树 npm ci、npm test（7 文件共 50 项）、npm run build、python3 capital/package.py 均成功。初次 npm ci --offline 缓存不足，使用专用缓存和锁文件重新安装。与受测包对比 ZIP 和 HTML 均逐字节相同。与旧版 2e4bfc8 的订单复算 JSON 完全相同。
+
+本地静态目录下解压测试，运行 capital/tests/journey.py 并加 --standalone。15 次退出码全为 0 且日志以对应 PASS 结尾。共 277 份快照，余额核对全部通过，浏览器记录 59 次文档加载，没有额外的 HTTP 资源请求和 WebSocket。这里的浏览器禁止直接访问本地文件，因此 file 协议未验证。没有实体手机、B 站或玩家留存数据。
+
+- 用 390×844 按正常顺序找到格雷文、诺拉、梅芙，确认重载后回访挂签与巡哨。另以 844×390 从后屋先接触梅芙，暂缓后再接。纯触控路线分别在 320×568、390×844、844×390 交剑。另测商业街初访、独自出城、布兰同行和异常存档。
+- 独立测试十轻铁自用和寄售。木柄巡防单分别使用 1、2、3、4 钢，含一次 --steel 1 --followup。见[四钢皮缠柄](evidence/quote-custom-billet.png)、[换木柄](evidence/quote-wood.png)、[省钢方案](evidence/quote-order-detail.png)、[订金余额](evidence/quote-balance.png)、[补付余款](evidence/quote-remainder.png)、[大公会来信](evidence/quote-invitation.png)。
+- 开发时，按钮外侧 2 像素发光让测试误报溢出，现直接检查内容、位置和按钮是否交叠。旧 CSS 下快速领票会挡住标题，修订版进入配料页后隐藏接单提示。初版 13 次验收及性能数据在下方单列。
+
+## 初版和协作者的历史基线
+
 以下为隔离执行，不混用集成版的新地图和已发布样片。机器浏览器为 Linux Chromium，触控为软件模拟，未在实体手机上测发热和续航。
 
 ## Codex C02 · Gemini
