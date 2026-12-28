@@ -4,6 +4,12 @@
 - [世界逻辑](../docs/collab/gemini/world/src)以 Gemini e376475 为基线。游戏页只初始化一次引擎和摇杆。插件只调整本页子类与绘图，不接管模拟、原型全局画布或订单结算。随身物、同伴、任务、流水统一由世界状态管理。陈设按凭据派生。
 - 集成版和旧大地图的铺内坐标不同，各自有独立本地存档。切换页面不会自动迁移或覆盖进度。移动时周期存档，停步和离开页面时补存。历史演示的内存沙箱、自动选角、调试换图和测试入口不进入发行包。
 
+## 开业与表情
+
+[开业与指路](interface.js) 只显示一次按设备切换的操作提示。迈步或打开其他面板后提示消失。[带单建议](guide.js) 和 [柜台](../docs/collab/gemini/world/src/counter-overlay.js) 共用 latestMatchingBlade，先检查物品归属与订单条件，再按出炉序号推荐。这不锁定物品，也不会交付或修改价格。
+
+[临时表情](faces/moods.js) 只比较本次页面内的变化，第一次读档不触发。对话与查看商品分开识别，打开面板时暂停表情倒计时。[局部帧](faces/patches.js) 来自 Claude 3d7b762，沿用 143 个动作偏移，缓存单个角色帧，支持市场拼合画布。艾琳仍沿用现有立绘。
+
 ## 商业街和室内
 
 [Claude A08 运行素材](https://github.com/maoka36/game/tree/c369745af7c5996b70ff4ffcb4c63501f1c2e453/docs/collab/claude/market)沿用 A07 的像素尺寸与投影。a549e3e 补交记录、截图、测试和录屏，未改这里采用的运行素材。街景、道具遮挡和镇民画布各拼一次，由室内外共享。只安装一套房间逻辑。店员和商品用不同站位，接近出口时优先出门。A08 的临时巡逻点、直达参数、样例订单和开关都不接入。
@@ -18,6 +24,8 @@
 先按根目录说明构建并服务静态页。浏览器复验需要 Python Playwright 和 Chromium。可用 `--chrome /path/to/chromium` 指定浏览器。每项在临时浏览器内运行。路线使用按键、触控和只读快照，异常档测试在单独上下文写入测试数据。
 
 ```sh
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route first --size 320x568 --standalone
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route first --size 844x390 --standalone
 python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route story --size 390x844
 python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route wander --size 844x390
 python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route market --size 320x568
@@ -59,6 +67,8 @@ for steel in 1 2 3 4
 do
   python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route tip --steel "$steel" --out "dist/verification/$steel"
 done
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route first --size 320x568 --standalone
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route first --size 844x390 --standalone
 python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route story --standalone
 ```
 

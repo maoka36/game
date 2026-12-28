@@ -1,6 +1,8 @@
 # 无名铁匠 · V0.1 接续
 
-**P01 进度**　P1 见 ccc0a7a。巡哨可在广场南侧接近，先交剑再见格雷文有不同台词。P2 见 capital/faces，已用 Claude 3d7b762 的脸部素材。表情在当前页面计时，不读写存档。P3 已实现开张提示、引导、首炉简化和横屏锻打。首炉回归用 journey.py --route first，真实交付需另跑 story 和 tip。下文的修订包为上一版。
+**[七号铺试玩包](releases/forge-v01-db5df24.zip)**　源码 db5df24a39f7a21e641b67ebbbe6833cb1b93106。[本轮记录与分工](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md)
+
+**P01 进度**　P1 见 ccc0a7a。巡哨可在广场南侧接近，先交剑再见格雷文有不同台词。P2 见 capital/faces，已用 Claude 3d7b762 的脸部素材。表情在当前页面计时，不读写存档。P3 已实现开张提示、引导、首炉简化和横屏锻打。首炉回归用 journey.py --route first，真实交付需另跑 story 和 tip。
 
 **唯一集成分支**　`codex/v01-integration`。上一轮可玩的修订版源码为 `9ab0700f353209b3c75ddde767c9eaf93bd92a96`，初版源码 2e4bfc8。先看 [试玩路线](README.md)、[运行分层与复验](capital/README.md)、[本轮决定](docs/IDEA.md) 和 [管理进度](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/NEXT_SESSION.md)。工程根首页仍是旧原型，当前热更新入口是 /capital/。
 
@@ -9,7 +11,7 @@
 - **C08–C10**　修正羽钢整批舍入误差，检查 43,758 个配比。初始手记只露出已知原料。打铁草稿、印记、入架、交付、库存和收据均使用世界逻辑。首单可以追到持剑人和剑架。不要把演示订单、假巡逻和测试数据接入正式存档。
 - **C11–C13**　[剧情档案](docs/剧情档案.md) 是主创原有讨论稿。试演采用格雷文、诺拉、梅芙、艾琳的短线。铜壶酒馆与面包房的回响是 Codex 试演台词。继续保留绕行、暂缓与无需领任务的日常交流。
 - **C14–C15**　[初版试玩包](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/releases/forge-v01-2e4bfc8.zip) 可用 `python3 capital/package.py` 重建。独立版本存档键为 `forge_world_v01`。遇到损坏或未来版本时仅临时游玩。旧地图按 `gemini_world_v1` 测，不能用它替代集成版验证。复测详情与未完成事项见管理分支。
-- **首单复核**　[当前试玩包](releases/forge-v01-9ab0700.zip) 修正握柄小费、价差、订金余额和快速开炉时接单提示遮挡。未调价，沿用当前存档。核对六单、四种巡防配方、两把剑和大公会引荐，见[经营测算](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/v01/ECONOMY.md)。后续复验在 capital/tests/journey.py 加 --followup 参数。
+- **首单复核**　[首单修订包](https://github.com/maoka36/game/blob/0fd0a2ace28295a6819444343bb4d97ab1853bf3/releases/forge-v01-9ab0700.zip) 修正握柄小费、价差、订金余额和快速开炉时接单提示遮挡。未调价，沿用当前存档。核对六单、四种巡防配方、两把剑和大公会引荐，见[经营测算](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/v01/ECONOMY.md)。后续复验在 capital/tests/journey.py 加 --followup 参数。
 
 下一次核对 P01 三线增量，检查玩家找路、铸剑成本和真机触控。尚无平台发布或真机结论。以下文档是历史上下文，其中的旧状态不代表最新任务。
 
