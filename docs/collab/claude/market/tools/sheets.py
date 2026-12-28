@@ -26,7 +26,9 @@ b,d=board(1240,760)
 for i,(k,t) in enumerate((('06-艾琳-未交','未交：腰上空着'),('07-艾琳-已交','已交：剑挂在右腰，盾在左手'))):
     c=im(SH+k+'.png'); s=M['patrol']['stops'][0]['at']; a=np.array(c.convert('RGB')); z=json.load(open(SH+'at.json'))[k]; x,y=z; c=c.crop((int(x-150),int(y-270),int(x+150),int(y+50))).resize((600,640),0); b.paste(c,(13+i*614,70)); text(d,20+i*614,22,t,24)
 save(b,'4-佩剑近看')
-row(['09-小屏','05-换一套摆法','08-横屏'],['320×568','390×844 · 换一套摊位摆法','844×390'],640,1136,'5-小屏、横屏和换摆法')
+b,d=board(640+20+844*2+60,1210)
+for k,t,x,y,w in (('09-小屏','320×568',20,54,640),('08-横屏','844×390',680,54,1688)): c=im(SH+k+'.png'); b.paste(c.resize((w,round(c.height*w/c.width)),0) if c.width!=w else c,(x,y)); text(d,x,14,t)
+c=im(SH+'05-换一套摆法.png'); b.paste(c.crop((0,560,780,860)),(680,890)); text(d,1480,900,'换一套摊位摆法（390×844 截取）'); text(d,1480,950,'?props=alt'); save(b,'5-小屏、横屏和换摆法')
 # 件
 K=sorted(P,key=lambda k:-P[k]['h']); W=sum(P[k]['w']*3+40 for k in K)+40; b,d=board(W,560); x=40; names=dict(fruit='水果摊',pots='陶罐摊',well='水井',lamp='街灯',tree='盆栽',bench='长凳',barrel='木桶',crate='果箱',sign='路牌')
 for k in K: q=P[k]; c=big(at.crop((q['x'],q['y'],q['x']+q['w'],q['y']+q['h'])),3); b.alpha_composite(c,(x,470-c.height)); text(d,x,500,names[k]); n=sum(p['kit']==k for p in M['props']); text(d,x,528,f'用了 {n} 处',12,(190,176,210)); x+=q['w']*3+40

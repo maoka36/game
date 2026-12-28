@@ -13,10 +13,10 @@ const KIT = {
   bench: { solid: [36, 14], base: -8, wide: 30 }, barrel: { solid: 21, base: -12, wide: 14 }, crate: { solid: [26, 20], base: -14, wide: 20 }, sign: { solid: 11, base: -4, wide: 30 }
 };
 const PROPS = [
-  { id: 'fruit', kit: 'fruit', at: [1586, -118] }, { id: 'pots', kit: 'pots', at: [1926, -140] }, { id: 'well', kit: 'well', at: [1758, -132] },
+  { id: 'fruit', kit: 'fruit', at: [1586, -118] }, { id: 'pots', kit: 'pots', at: [1926, -140] }, { id: 'well', kit: 'well', at: [1778, -132] },
   { id: 'sign', kit: 'sign', at: [1262, -196] }, { id: 'lamp-a', kit: 'lamp', at: [1408, -244] }, { id: 'lamp-b', kit: 'lamp', at: [1466, 34] }, { id: 'lamp-c', kit: 'lamp', at: [1850, -244] }, { id: 'lamp-d', kit: 'lamp', at: [1906, -28] },
   { id: 'tree-a', kit: 'tree', at: [1452, -30] }, { id: 'tree-b', kit: 'tree', at: [1996, -30] }, { id: 'tree-c', kit: 'tree', at: [1342, -240] }, { id: 'bench-a', kit: 'bench', at: [1500, -242] }, { id: 'bench-b', kit: 'bench', at: [1690, -242] }, { id: 'bench-c', kit: 'bench', at: [1786, -26] },
-  { id: 'barrel-a', kit: 'barrel', at: [1666, 36] }, { id: 'barrel-b', kit: 'barrel', at: [1664, 6] }, { id: 'barrel-c', kit: 'barrel', at: [2020, -66] }, { id: 'crate-a', kit: 'crate', at: [1494, -152] }, { id: 'crate-b', kit: 'crate', at: [2014, -264] }, { id: 'crate-c', kit: 'crate', at: [1866, -152] }
+  { id: 'barrel-a', kit: 'barrel', at: [1666, 36] }, { id: 'barrel-b', kit: 'barrel', at: [1664, 6] }, { id: 'barrel-c', kit: 'barrel', at: [2020, -66] }, { id: 'crate-a', kit: 'crate', at: [1494, -152] }, { id: 'crate-b', kit: 'crate', at: [2014, -264] }, { id: 'crate-c', kit: 'crate', at: [1890, -152] }
 ].map((p) => { const k = KIT[p.kit], [e, n] = p.at; return { id: p.id, kit: p.kit, at: P(e, n), plan: [e, n], base: [P(e - k.wide, n + k.base), P(e + k.wide, n + k.base)], solid: Array.isArray(k.solid) ? rect(e - k.solid[0], e + k.solid[0], n - k.solid[1], n + k.solid[1]) : ring(e, n, k.solid) }; });
 const ALT = { fruit: [1650, -120], pots: [1916, -128], 'bench-a': [1546, -242], 'crate-a': [1510, -200] };   // 第二套摆法：证明件挪开后地是完整的
 const alt = Object.fromEntries(Object.entries(ALT).map(([id, [e, n]]) => { const k = KIT[PROPS.find((p) => p.id === id).kit]; return [id, { at: P(e, n), plan: [e, n], base: [P(e - k.wide, n + k.base), P(e + k.wide, n + k.base)], solid: rect(e - k.solid[0], e + k.solid[0], n - k.solid[1], n + k.solid[1]) }]; }));
@@ -54,7 +54,7 @@ const M = {
   spots: [
     { id: 'mk-bakery', at: P(1370, -14), r: 40, action: 'mk-enter', room: 'bakery-front', text: '进面包房' }, { id: 'mk-tavern', at: P(1856, -20), r: 44, action: 'mk-enter', room: 'kettle-tavern', text: '进铜壶酒馆' },
     { id: 'mk-sign', at: P(1262, -170), r: 40, over: 116, text: '看路牌', say: ['白牌画着面包圈，木牌画着铜壶。', '绿牌只有一盏小灯，指回河边那扇门。'] }, { id: 'mk-window', at: P(1292, -42), r: 36, over: 70, text: '看看面包', say: ['和河边窗台上的是同一炉。'] },
-    { id: 'mk-well', at: P(1758, -194), r: 40, over: 90, text: '看水井', say: ['井沿磨得发亮。', '灯帽也是绿的。'] }, { id: 'mk-cloth', at: P(1575, 12), r: 38, over: 90, text: '看布样', say: ['橱窗里摆的是布样，今天不开张。'] },
+    { id: 'mk-well', at: P(1778, -194), r: 40, over: 90, text: '看水井', say: ['井沿磨得发亮。', '灯帽也是绿的。'] }, { id: 'mk-cloth', at: P(1575, 12), r: 38, over: 90, text: '看布样', say: ['橱窗里摆的是布样，今天不开张。'] },
     { id: 'mk-view', at: P(1580, -246), r: 40, over: 60, text: '往下看', say: ['底下是南边的街区，一层屋顶挨一层。'] }, { id: 'mk-gate', at: P(2026, -160), r: 44, over: 100, text: '看东门', say: ['门闩落着，得等天亮才开。'] }
   ],
   edges: [{ east: 2028, dir: [1, 0], text: '东门关着，外头还没画' }],
