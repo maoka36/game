@@ -1,5 +1,7 @@
 # 无名铁匠 · 下次从这里开始
 
+**[P01 三张新任务单与接续进度](P01.md)**
+
 **[当前工作、版本、恢复与下一步](v01/HANDOFF.md)**　·　[验收与证据](v01/REVIEW.md)　·　[可玩包](https://github.com/maoka36/game/blob/0fd0a2ace28295a6819444343bb4d97ab1853bf3/releases/forge-v01-9ab0700.zip)
 
 **[最近两批交付和下一步](v01/INCOMING.md)**　·　[两笔生意与六张订单](v01/ECONOMY.md)
