@@ -3,3 +3,29 @@
 - 场景、动作、字体与锻造美术来自 [Claude A07](https://github.com/maoka36/game/tree/aca6bdedd8a01bb82e379f32be2c641695e9e319/docs/collab/claude)。只取本轮使用的文件。Fusion Pixel 的字体授权随包保留在 [像素字体许可](pixel/art/FusionPixel-OFL.txt)。
 - [世界逻辑](../docs/collab/gemini/world/src)以 Gemini e376475 为基线。游戏页只初始化一次引擎和摇杆。插件只调整本页子类与绘图，不接管模拟、原型全局画布或订单结算。随身物、同伴、任务、流水统一由世界状态管理。陈设按凭据派生。
 - 集成版和旧大地图的铺内坐标不同，各自有独立本地存档。切换页面不会自动迁移或覆盖进度。移动时周期存档，停步和离开页面时补存。历史演示的内存沙箱、自动选角、调试换图和测试入口不进入发行包。
+
+## 商业街和室内
+
+[Claude A08 运行素材](https://github.com/maoka36/game/tree/c369745af7c5996b70ff4ffcb4c63501f1c2e453/docs/collab/claude/market)沿用 A07 的像素尺寸与投影。a549e3e 补交记录、截图、测试和录屏，未改这里采用的运行素材。街景、道具遮挡和镇民画布各拼一次，由室内外共享。只安装一套房间逻辑。店员和商品用不同站位，接近出口时优先出门。A08 的临时巡逻点、直达参数、样例订单和开关都不接入。
+
+- 入口在 [main.js](main.js)。[space.js](space.js) 管街面、房间和大地图坐标。街区有自己的坐标系，市场没有把大地图边界往外推。东门关着，面包房内门不通，去后屋请沿河走。北门通现有原野，场外地形与怪物仍属原型画面。
+- [街道](royal/play/pixel-district.js) 和 [房间](halls/play/pixel-rooms.js) 负责脚步、遮挡、门和交互距离。[街坊对话](market/lines.js) 只读已核对的交付凭据。柜台上的面包是文字回响，没有设置可领取道具。酒馆名及这组台词是试演稿。
+- [账目与回访](../docs/collab/gemini/world/src/city-life-facts.js) 校验订单、物品、流水、买方和持有者。短收据号仅展示。回访不会多交一把剑或再收一笔钱。艾琳仍按世界时钟在广场附近巡逻，商业街没有第二个艾琳。
+- [手记](../docs/collab/gemini/world/src/recipe-book.js) 和 [锻造](../docs/collab/gemini/world/src/forge-rules.js) 共用十格计算。按整批折算羽钢等合金，到成坯时再舍入。隐藏剑型仍要求工艺和结构条件。
+
+## 复验命令
+
+先按根目录说明构建并服务静态页。浏览器复验需要 Python Playwright 和 Chromium。可用 `--chrome /path/to/chromium` 指定浏览器。每项在临时浏览器内运行。路线使用按键、触控和只读快照，异常档测试在单独上下文写入测试数据。
+
+```sh
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route story --size 390x844
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route wander --size 844x390
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route market --size 320x568
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route field --size 320x568
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route escort --size 390x844
+python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route saves --size 844x390
+git worktree add --detach ../forge-baseline e376475e72a51897cc03765e6cc2ee021fb2dbb1
+node capital/tests/recipes.mjs ../forge-baseline
+```
+
+测试截图默认写到 dist/verification。旧地图的 live 回归要使用 Vite 和独立工作树，原测试会更新该工作树的证据文件。静态页、开发页、旧地图、Claude 样片的结果要分开记录。浏览器触控模拟无法代替 Android、iOS 与 B 站容器验证。
