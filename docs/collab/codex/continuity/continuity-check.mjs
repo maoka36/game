@@ -102,15 +102,30 @@ await test('meadow-reload',async b=>{
   const post=await snap(b);
   await sleep(2600);
   const stayed=await snap(b);
-  const summary=s=>({alive:s.enemiesAlive,x:s.x,y:s.y,gold:s.gold,dur:s.leaderStats.wdur,id:s.equippedWeaponId});
+  // A pending purse may enter pickup range on the first frame after reload.
+  // Reconcile each removed drop, its value and the count of claims in both intervals.
+  function reconcile(a,b) {
+    const before = a.worldRuntime, after = b.worldRuntime;
+    const byId = x => new Map(x.pendingDrops.map(d=>[d.dropId,d.gold]));
+    const source = byId(before), remaining = byId(after);
+    const removed = [...source].filter(([id])=>!remaining.has(id));
+    return source.size===before.pendingDrops.length && remaining.size===after.pendingDrops.length
+      && [...remaining].every(([id,value])=>source.has(id) && source.get(id)===value)
+      && after.claimedDropCount-before.claimedDropCount===removed.length
+      && b.gold===a.gold+removed.reduce((sum,[,gold])=>sum+gold,0)
+      && a.cashCheck.ok && b.cashCheck.ok;
+  }
+  const conserved = reconcile(pre,post) && reconcile(post,stayed);
+  const summary=s=>({pending:s.worldRuntime.pendingDrops.map(d=>[d.dropId,d.gold]),
+    claimed:s.worldRuntime.claimedDropCount,alive:s.enemiesAlive,x:s.x,y:s.y,gold:s.gold,dur:s.leaderStats.wdur,id:s.equippedWeaponId});
   const elapsed=Date.now()-sampledAt;
   const sameSword=[pre,post,stayed].every(s=>s.equippedWeaponId==='sw-shelf-pref' && s.leaderStats.wdur===pre.leaderStats.wdur) &&
     stayed.leaderStats.wdur===stayed.items['sw-shelf-pref'].currentDurability;
   const stayedDead=pre.enemiesAlive===post.enemiesAlive && pre.enemiesAlive===stayed.enemiesAlive;
   const preserved = [post,stayed].every(s=>JSON.stringify(deadlines(s))===JSON.stringify(killed))
     && killed.every(([id,ms]) => id && Number.isFinite(ms) && ms>Date.now());
-  return {initial,killed,preserved,pre:summary(pre),post:summary(post),stayed:summary(stayed),elapsed,stayedDead,sameSword,
-    pass:elapsed<8000 && preserved && stayedDead && sameSword && (pre.gold===80 || stayed.gold===pre.gold)};
+  return {initial,killed,preserved,conserved,pre:summary(pre),post:summary(post),stayed:summary(stayed),elapsed,stayedDead,sameSword,
+    pass:elapsed<8000 && preserved && stayedDead && sameSword && conserved};
 });
 console.log(JSON.stringify(results,null,2));
 if (results.some(x=>!x.pass)) process.exitCode=1;
