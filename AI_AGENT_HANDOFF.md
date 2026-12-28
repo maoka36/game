@@ -1,5 +1,7 @@
 # 无名铁匠 · V0.1 接续
 
+**镜头修正**　室内取景见 capital/pixel/shop-camera.js。门口不再叠加偏移，过门只做整帧淡化。复查用 capital/tests/camera.py 加本地试玩地址、屏幕尺寸和输出目录。保留竖屏小范围移动时的固定取景。
+
 **[七号铺试玩包](releases/forge-v01-db5df24.zip)**　源码 db5df24a39f7a21e641b67ebbbe6833cb1b93106。[本轮记录与分工](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md)
 
 **P01 进度**　P1 见 ccc0a7a。巡哨可在广场南侧接近，先交剑再见格雷文有不同台词。P2 见 capital/faces，已用 Claude 3d7b762 的脸部素材。表情在当前页面计时，不读写存档。P3 已实现开张提示、引导、首炉简化和横屏锻打。首炉回归用 journey.py --route first，真实交付需另跑 story 和 tip。

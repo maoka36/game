@@ -74,7 +74,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   restoreScene(s, allRooms);
   installPixelShop(core, { shop, people, meta });
   const district = installPixelDistrict(core, streetArt, { onEdge: showToast });
-  const doors = installDoors(core, { district, front: f0, origin: streetArt.scene.origin });
+  const doors = installDoors(core);
   const rooms = installPixelRooms(core, roomArt, { district, pop: showToast });
   installOutdoorSmith(core, { people, meta });
   rooms.sync(queryGuildRoomDisplays(s));

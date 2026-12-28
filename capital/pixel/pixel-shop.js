@@ -2,6 +2,7 @@
 //   installPixelShop({ WorldRenderer, WorldEngine, INTERIORS, mutateWorld }, { shop, people, meta })
 // 画面先画在低分辨率画布上，再按整数倍放大，所以每个像素都一样大。
 import { createCast, createHero, createWalker, sidestep } from './pixel-actors.js';
+import { shopView, shopCamera } from './shop-camera.js';
 import { FINN, createFinn } from './pixel-finn.js';
 import { BEAM, FIRE, INTERACT, LIGHTS, POINTS, PROPS, ROOM, SPOT, baseAt, slide, walkable } from './shop-scene.js';
 const load = (src) => { const i = new Image(); i.src = src; return i; };
@@ -20,29 +21,25 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
     if (area !== 'shop') return stepOld.call(this, dt, v, s, area);
     [s.location.x, s.location.y] = hero.step(dt, v, s.location.x, s.location.y, go);
     if (Math.abs(v.x) > 0.08 * Math.hypot(v.x, v.y)) s.location.facing = v.x >= 0 ? 1 : -1;
-    const ep = room.exitPoint; if (this.doorCooldown <= 0 && v.y > 0.3 && Math.hypot(s.location.x - ep.x, s.location.y - ep.y) < ep.radius) { this.doorCooldown = 0.6; this.enterArea(ep.targetArea, ep.targetX, ep.targetY); }
+    const ep = room.exitPoint; if (this.doorCooldown <= 0 && v.y > 0.3 && Math.hypot(s.location.x - ep.x, s.location.y - ep.y) < ep.radius) { this.doorCooldown = 0.6; hero.stopNow(); this.enterArea(ep.targetArea, ep.targetX, ep.targetY); }
   };
   let props = null;
   const buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, P);
   const fire = makeFire(FIRE), motes = Array.from({ length: 26 }, (_, i) => ({ u: (i * 0.618) % 1, v: (i * 0.377) % 1, s: 0.3 + ((i * 0.73) % 1) }));
-  const sparks = []; let bran = null, lea, finn = null, cam = null, last = 0;
+  const sparks = []; let bran = null, lea, finn = null, last = 0;
   const old = Renderer.prototype.renderInterior;
   // 沿用引擎的 DPR 上限，避免在高密度屏上重复分配全屏画布。
 
   Renderer.prototype.renderInterior = function (ctx, s, area, moving) {
     if (area !== 'shop' || !bg.complete || !sheet.complete) return old.call(this, ctx, s, area, moving);
     const t = this.engine.time, dt = Math.min(0.05, Math.max(0, t - last)); last = t;
-    const { k, vw, vh } = viewScale(this.cv), calm = !!s.settings.reduceFlash;
+    const { k, vw, vh } = shopView(this.cv, viewScale(this.cv).k), calm = !!s.settings.reduceFlash;
     if (buf.width !== vw || buf.height !== vh) { buf.width = vw; buf.height = vh; }
     g.imageSmoothingEnabled = false;
 
     const lx = s.location.x, ly = s.location.y;
 
-    // 镜头：跟随掌柜，房间比屏幕小就居中
-    const tx = bg.width <= vw ? (bg.width - vw) / 2 : Math.max(0, Math.min(bg.width - vw, lx - vw / 2));
-    const ty = bg.height <= vh ? bg.height - vh : Math.max(0, Math.min(bg.height - vh, ly - Math.max(vh * 0.56, Math.min(vh - 14, 150))));
-    if (!cam || Math.abs(cam.x - tx) > 400) cam = { x: tx, y: ty }; const e = 1 - Math.exp(-dt * 7); cam.x += (tx - cam.x) * e; cam.y += (ty - cam.y) * e;
-    const cx = Math.round(cam.x), cy = Math.round(cam.y);
+    const {x: cx, y: cy} = shopCamera(lx, ly, vw, vh);
 
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1a1018'; g.fillRect(0, 0, vw, vh); g.translate(-cx, -cy); g.drawImage(bg, 0, 0);
     fire.step(calm ? 0 : dt); fire.draw(g);
@@ -85,7 +82,7 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
     for (const q of Q) cast.label(q, t);
     const pt = this.engine.nearby && POINTS[this.engine.nearby.id]; if (pt) arrow(g, pt[0], pt[1] + (Math.sin(t * 5) > 0 ? 1 : 0));
 
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, vw * k, vh * k); ctx.restore();
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, Math.ceil(vw * k), Math.ceil(vh * k)); ctx.restore();
   };
 }
 
