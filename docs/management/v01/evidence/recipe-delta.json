@@ -1,0 +1,73 @@
+{
+  "checked": 43758,
+  "changed": 12870,
+  "before": 356,
+  "after": 370,
+  "gained": 14,
+  "lost": 0,
+  "examples": [
+    {
+      "counts": {
+        "iron": 2,
+        "silver": 2,
+        "mithril": 3,
+        "featherSteel": 3
+      },
+      "old": [
+        28.01,
+        15.99
+      ],
+      "now": [
+        28,
+        16
+      ]
+    },
+    {
+      "counts": {
+        "iron": 2,
+        "silver": 1,
+        "mithril": 4,
+        "featherSteel": 3
+      },
+      "old": [
+        29.01,
+        15.99
+      ],
+      "now": [
+        29,
+        16
+      ]
+    },
+    {
+      "counts": {
+        "iron": 2,
+        "gold": 1,
+        "mithril": 4,
+        "featherSteel": 3
+      },
+      "old": [
+        28.01,
+        15.99
+      ],
+      "now": [
+        28,
+        16
+      ]
+    },
+    {
+      "counts": {
+        "iron": 2,
+        "mithril": 5,
+        "featherSteel": 3
+      },
+      "old": [
+        30.01,
+        15.99
+      ],
+      "now": [
+        30,
+        16
+      ]
+    }
+  ]
+}

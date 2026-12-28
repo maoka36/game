@@ -1,6 +1,8 @@
-# 无名铁匠 · 集成进度
+# 无名铁匠 · 下次从这里开始
 
-> **最新入口**　[集成分支](https://github.com/maoka36/game/tree/codex/v01-integration) 524d9a7，执行 npm ci 和 npm run build:capital，服务 dist 下的 capital/。C02–C03 与 Grok 首轮看[验收记录](v01/REVIEW.md)。C04、C05 已推送。C06 走铺门、金狮、诺拉、后屋和柜台已通，继续验证实锻交件回访、出城、移动端和发行包。下面是历史任务单，勿重复发。
+**[当前工作、版本、恢复与下一步](v01/HANDOFF.md)**　·　[验收与证据](v01/REVIEW.md)　·　[可玩包](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/releases/forge-v01-2e4bfc8.zip)
+
+V0.1 已推送。运行源码 2e4bfc8，包与剧情稿 ac9d61a，集成只在 codex/v01-integration。回到任务时先查看 GitHub 真实增量，尤其 Gemini L13–16。无更新时按接续页继续玩家体验和锻造经济验证。下方仅留历史，不重复发布任务。
 
 ## P00 历史交接
 

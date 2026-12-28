@@ -1,0 +1,138 @@
+== c16/status ==
+22:30:50 START unit
+22:30:52 EXIT 0 unit
+22:30:52 START build
+22:30:53 EXIT 0 build
+22:30:53 START order
+22:30:53 EXIT 0 order
+22:30:53 START verify
+22:31:00 EXIT 0 verify
+22:31:00 START independent
+22:31:44 EXIT 1 independent
+22:31:44 START continuity
+22:35:34 EXIT 0 continuity
+22:35:34 START rework
+22:44:39 EXIT 0 rework
+22:44:39 START forge
+22:46:29 EXIT 0 forge
+22:46:29 START world
+22:54:03 EXIT 0 world
+
+== c16/forge.log ==
+====================================================================
+Gemini Round-3 Forge Research Verification Suite (F01–F36)
+Platform: linux 6.18.64 (x64) · Node v24.22.3
+WORLD_URL: http://127.0.0.1:5211/docs/collab/gemini/world/index.html?noEnemies=1
+NOTE: Desktop headless Chromium CDP touch simulation; NOT tested on real phones or Bilibili Toy.
+====================================================================
+
+
+▶ [Forge-B1-F01-F06] Beginner Anvil, Foldable Kraft Slip, 10-Slot Composer, Heavy MinWeight & 4 Destinations
+  ✅ PASS  F03/F04/F06 pure rules (8 feather.json cases, 4s6i w14 swap hint, heavy minWeight tooLight)
+  ✅ PASS  F01–F06 Batch 1 verified (beginner view, foldable kraft slip, 10-slot live preview/undo/swap-down, guild consignment lock, full touch walk out & back, 0 errors)
+✔ [Forge-B1-F01-F06] PASSED (19075ms)
+
+▶ [Forge-B2-F07-F12] Light/Armor Silhouettes, Tap vs Hold, Quench/Hone, Single-Source Crit & Seeded Sparring Diff
+  ✅ PASS  F07/F09/F11/F12 pure rules (early +1.5% / mid +9.8% / late +18.49%; same-billet A=1080dmg/76dur vs B=882dmg/108dur)
+  ✅ PASS  F07–F12 Batch 2 verified (distinct silhouettes, tap vs hold, help pause, quench/hone, next-hammer tip, single-source crit, seeded sparring trial in Notebook, 0 errors)
+✔ [Forge-B2-F07-F12] PASSED (16189ms)
+
+▶ [Forge-B3-F13-F18] 12 Mats/11 Samples/8 Alloys, Legacy Retro Grant, 3 Craftable Alloys & 3 White Feather Solutions
+  ✅ PASS  F13/F17/F18 pure rules (12 mats, 11 samples, 8 alloys, 3 craftable alloys, 3 White Feather solutions, iron repair 5g vs mithril 38g)
+  ✅ PASS  F13–F18 Batch 3 verified (12 mats/11 samples/8 alloys, legacy retro copper grant, 3 alloys smelted with conservation, slot lock & preset, 3 White Feather solutions, 0 errors)
+✔ [Forge-B3-F13-F18] PASSED (8788ms)
+
+▶ [Forge-B4-F19-F24] Independent Discovery, 2 Principled 燕返 Solutions, Glow-OFF Silhouette, Preset Naming & 3-Wielder Trial
+  ✅ PASS  F20/F23/F24 pure rules (2 principled 燕返 recipes, 3-wielder diff: Lea 燕返 1296dmg vs 轻剑 1050dmg vs 重剑速 0.875; Bran重剑耐久 130; Smith 燕返 1231dmg)
+  ✅ PASS  F19–F24 Batch 4 verified (independent discovery + retroactive clue, 2 principled 燕返 recipes, glow-OFF silhouette, repeat no dup bonus, custom name/makerMark persistence, 3-wielder diff, 0 errors)
+✔ [Forge-B4-F19-F24] PASSED (17707ms)
+
+▶ [Forge-B5-F25-F30] Zero Affection Numbers, Sparring Trial, Small Guild Arc, Deferrable Armor Unlock, 5-Way Ledger & Pinned Goal
+  ✅ PASS  F25–F30 Batch 5 verified (no affection numbers, refusable/idempotent sparring trial, small guild growth, natural deferrable armor unlock, apprentice mastered-only + 5-way ledger, reload-persistent pinned goal, 0 errors)
+✔ [Forge-B5-F25-F30] PASSED (33936ms)
+
+▶ [Forge-B6-F31-F34] Claude Art Hooks, 3 Skippable Presentations, 4 Viewports Touch Audit & Legacy R2 Save Migration
+  ✅ PASS  F31/F32/F34 verified (Claude hooks, 3 skippable non-blocking presentations, legacy R2 migration, mid-forge draft reload, corrupted fallback, untouched other keys)
+  ✅ PASS  F33 Four mobile viewports (320x568, 375x667, 390x844, 844x390) real-coordinate touch, 4-button dock & slide-out/blur recovery verified
+  ✅ SAVED evidence/forge-b6-report.json (linux 6.18.64 (x64))
+✔ [Forge-B6-F31-F34] PASSED (14555ms)
+
+====================================================================
+FINAL FORGE RESULT: 6/6 groups passed, 0 failed (linux 6.18.64 (x64) · Node v24.22.3)
+====================================================================
+
+== c16/world.log ==
+====================================================================
+Gemini World Exploration Unified Verification Suite (W01–W48)
+Platform: linux 6.18.64 (x64) · Node v24.22.3
+WORLD_URL: http://127.0.0.1:5211/docs/collab/gemini/world/index.html?noEnemies=1
+PROTO_URL: http://127.0.0.1:5211/docs/collab/gemini/index.html
+NOTE: Desktop headless Chromium CDP touch simulation; NOT tested on real phones or Bilibili Toy.
+====================================================================
+
+
+▶ [Batch1-W01-W06] Movement, License, Walkable Shop, B1-B3 Collisions & Real-Touch J1
+6:46:29 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+  ✅ PASS  W05 WorldSim B1 (wall) / B2 (river) / B3 (ridge) blocking verified
+  ✅ PASS  W01–W06 full touch J1 (18 waypoints, 203 touch samples, 0 errors, env=linux/x64 Node v24.22.3)
+✔ [Batch1-W01-W06] PASSED (26157ms)
+
+▶ [Batch2-W07-W12] 80% Viewport, Facing/Wall Reachability, Guild Nora, Bran & Lea Pathing
+  ✅ PASS  W07–W12 verified (80%+ viewport, proximity+cancel, Guild/Nora exact name, Bran repair once+follow, draw/sheathe, 0 errors)
+✔ [Batch2-W07-W12] PASSED (14203ms)
+
+▶ [Batch3-W13-W18] Single Pricing (8 Cases + Unformed), Anvil Forge, Immutable MakerMark & Bran Sword
+  ✅ PASS  W13/W15/W17 pure evaluateFeatherOrder matches all 8 feather.json cases + unformed distinction
+  ✅ PASS  W13–W18 verified (8 cases, unformed vs tooHeavy, reel non-mutating, immutable makerMark, rapid-tap idempotency, Bran heavy sword assignment, 0 errors)
+✔ [Batch3-W13-W18] PASSED (19147ms)
+
+▶ [Batch4-W19-W24] West Bridge Live Wolves, Lea & Bran Escorts, 3 Reload Checkpoints & Guard Repair
+  ✅ PASS  W19–W24 Session A (Lea escort, mid-event leave, 3 reload checkpoints, +45g once, 3-hammer guard repair)
+  ✅ PASS  W22/W23 Session B (Bran escort overrides Lea purchase cleanly, exact heavy leather sword, no false Lea repair, 278g ledger exact)
+✔ [Batch4-W19-W24] PASSED (72003ms)
+
+▶ [Batch5-W25-W30] Windmill Mira, East Bridge, Mine Cave Reload, Parchment Map & Real-Touch J2/J3/J4 + Live Enemies
+  ✅ PASS  W25–W28 & W30 verified (side cache, Mira safe slot + windmill + 65g/6steel once, east bridge & cave veins + cave reload + no auto-deposit, parchment map no-teleport)
+  ✅ PASS  Route J2 real touch trace saved (Guild -> Windmill -> East Bridge -> Mine Camp -> Windmill)
+  ✅ PASS  Route J3 real touch trace saved (See broken cart -> East detour -> Return to SAME cart)
+  ✅ PASS  Route J4 real touch trace saved (23 waypoints full North Loop via Ash Watch Fort!)
+  ✅ PASS  W29 Live-enemy outing verified (real WorldSim enemies active, looted & returned to shop, 0 errors)
+✔ [Batch5-W25-W30] PASSED (138251ms)
+
+▶ [Batch6-W31-W36] Paged 8-Slot Bag Safe Shrink, Multi-Cancel Re-Drag, Full-Bag Ground Drop & Unified Ledger
+  ✅ PASS  W31–W36 verified on new entry (safe shrink, multi-cancel re-drag, full-bag 4/5+3->5/5+2 persistent ground drop, item lifecycle, +72 unified ledger, 0 errors)
+✔ [Batch6-W31-W36] PASSED (15044ms)
+
+▶ [Batch7-W37-W42] Guild D->C->B, Caravan Purchase, Mira Reorder, Apprentice Shift & Full World-Change Loop
+  ✅ PASS  W37–W42 verified (Guild D->C->B out-of-order, Caravan -42g, Mira reorder +110g, Apprentice shift +58g with cancel/reload/no-AFK, Smith 2nd sword equip, 4 world changes, final gold=331, 0 errors)
+✔ [Batch7-W37-W42] PASSED (86398ms)
+
+▶ [Batch8-W43-W47] Storage Resilience, 4 Mobile Viewports Touch Audit & Live-Enemy Stress/Perf/Leak Check
+  ✅ PASS  W43 Storage resilience verified (normal resume, corrupted JSON fallback, blocked localStorage memory play, other keys untouched)
+  ✅ PASS  W44 All 4 viewports (320x568, 375x667, 390x844, 844x390) real-coordinate touch, touchCancel & reduceFlash/skipAnim verified
+  ✅ PASS  W46 Live-enemy & 12-transition stress audit passed (p50=16.7ms, p95=16.7ms, canvases=1, 0 errors)
+  ✅ SAVED evidence/perf-and-ledger-report.json (linux 6.18.64 (x64))
+✔ [Batch8-W43-W47] PASSED (36388ms)
+
+▶ [Round1-G01-G24-W36] Round-1 Standalone Entry Full Suite + Batch 4 Opening + All 8 Findings (#01-#08) Regression
+
+Running Gemini Playable Prototype E2E Suite against http://127.0.0.1:5211/docs/collab/gemini/index.html
+
+  ✅ PASS  G01–G04 & G21: 8 cases, cancel, rapid click, reload receipt idempotency, prototype-only key (4576ms)
+  ✅ PASS  G05–G08 & G21: Bran & Lea routes, draw->cut->cart, reload on bridge & repair (7740ms)
+  ✅ PASS  G09–G12 & G22: Forge workbench, contact sparks, help pause, pointercancel recovery, skip anim (3552ms)
+  ✅ PASS  G17–G20: Full-bag partial pickup, slot 12->safe, drag cancel zero loss, #SW-01 single owner, map & ledger (1335ms)
+  ✅ PASS  G21: Playable when localStorage is blocked/throwing SecurityError (2224ms)
+  ✅ PASS  G22: Four viewports (320x568, 375x667, 390x844, 844x390), reduce-flash & skip-anim, unobstructed buttons (6432ms)
+  ✅ PASS  G13–G16: License 24+24 no-input, gender memory, Nora greeting, Bran repair, Mira safe slot & Guild D->C (2011ms)
+  ✅ PASS  W36 Round-1 Findings #01–#08 Regression Suite (bag shrink, re-drag, escort attribution, early repair block, frozen makerMark, Bran weapon, unformed vs tooHeavy, unified ledger) (17370ms)
+
+========================================
+TOTAL: 8 passed, 0 failed (Chrome Headless CDP on linux 6.18.64 (x64) · Node v24.22.3; real-phone touch latency & Toy container not tested)
+========================================
+
+✔ [Round1-G01-G24-W36] PASSED (46209ms)
+
+====================================================================
+FINAL RESULT: 9/9 groups passed, 0 failed (linux 6.18.64 (x64) · Node v24.22.3)
+====================================================================

@@ -1,0 +1,77 @@
+== package/unit.log ==
+> forge-squad@0.2.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <worktrees>/release
+
+
+ Test Files  7 passed (7)
+      Tests  47 passed (47)
+   Start at  08:31:21
+   Duration  2.62s (tests 56%, transform 32%, import 10%, worker 2%)
+
+    Isolate  7 workers spawned · ~132ms startup each (spawn + environment, per file)
+             at least ~794ms faster with isolate: false — reuses workers across files instead of one per file
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+== package/original.log ==
+> forge-squad@0.2.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 25 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.81 kB │ gzip:  0.64 kB
+dist/assets/index-CvZnECEf.js  226.49 kB │ gzip: 78.76 kB
+
+✓ built in 141ms
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+== package/build.log ==
+> forge-squad@0.2.0 build:capital
+> node capital/build.mjs
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 121 modules transformed.
+rendering chunks...
+✓ built in 400ms
+Offline game <worktrees>/release/dist/capital/index.html 6453968 bytes
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+== package/digests ==
+bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63  dist/capital/FusionPixel-OFL.txt
+9602a43380ea064a09bbe21379c86253c58765cb4ba2382ee1ae87c6a1ccb898  dist/capital/index.html
+
+== capital/package.log ==
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 121 modules transformed.
+rendering chunks...
+✓ built in 695ms
+Offline game <worktrees>/game/dist/capital/index.html 6453968 bytes
+9602a43380ea064a09bbe21379c86253c58765cb4ba2382ee1ae87c6a1ccb898 index.html 6453968
+81f530b3b222152e083ca8717462c83c544b1f580a7cfb4108e202d464d42901 forge-v01.zip 4585007
+
+== package/dev.log ==
+["sign", {"area": "shop", "x": 236, "y": 462, "nearby": null, "decor": {"register": "plain", "rack": "empty"}, "gold": 80, "door": null, "closeup": null, "speech": null, "cashCheck": {"ok": true, "expected": 80, "actual": 80}}]
+["shop", {"area": "shop", "x": 236, "y": 462, "nearby": null, "decor": {"register": "plain", "rack": "empty"}, "gold": 80, "door": null, "closeup": null, "speech": null, "cashCheck": {"ok": true, "expected": 80, "actual": 80}}]
+["temp-0", {"area": "shop", "x": 236, "y": 462, "nearby": null, "decor": {"register": "plain", "rack": "empty"}, "gold": 80, "door": null, "closeup": null, "speech": null, "cashCheck": {"ok": true, "expected": 80, "actual": 80}}]
+["temp-1", {"area": "shop", "x": 236, "y": 462, "nearby": null, "decor": {"register": "plain", "rack": "empty"}, "gold": 80, "door": null, "closeup": null, "speech": null, "cashCheck": {"ok": true, "expected": 80, "actual": 80}}]
+PASS saves 390x844

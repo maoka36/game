@@ -1,5 +1,9 @@
 # 炉印与远征 · 游戏创意档案
 
+[本轮创意与取舍](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/docs/IDEA.md) 和 [原有剧情联编稿](https://github.com/maoka36/game/blob/ac9d61a7752b113b8a1054a2bec4d855ad2399c4/docs/剧情档案.md) 已在集成分支保存。确认精细像素、连续探索与循序渐进的锻造。酒馆名、轴销玩法和第一章节奏待主创评议。
+
+## 先前记录
+
 > **锻造测算**　Grok 独立研究 [X01–X06](https://github.com/maoka36/game/blob/bb5b752244cbd1d4407e28f408f0df6125016cb1/docs/collab/grok/round1/README.md)，等待量化结果。现有游戏数值未改。
 
 > **A08 预排**　[A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md)。第七轮收尾后由后巷接到商业街，艾琳的佩剑和后屋挂签指向同一作品。尚未实装。

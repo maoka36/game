@@ -1,0 +1,507 @@
+== reg/status ==
+22:56:04 START unit
+22:56:07 EXIT 0 unit
+22:56:07 START build
+22:56:07 EXIT 0 build
+22:56:07 START order
+22:56:08 EXIT 0 order
+22:56:08 START verify
+22:56:15 EXIT 0 verify
+22:56:15 START check-city-life-b1
+22:56:15 EXIT 0 check-city-life-b1
+22:56:15 START check-city-life-b2
+22:56:28 EXIT 0 check-city-life-b2
+22:56:28 START check-city-life-b3
+22:57:00 EXIT 1 check-city-life-b3
+22:57:00 START continuity
+23:00:35 EXIT 1 continuity
+23:00:35 START forge
+23:02:21 EXIT 0 forge
+
+== reg/check-city-life-b3.log ==
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: L10: Cross-verification confirmed on backroom rack (
+                与艾琳佩剑上的炉印相符。
+              )
+    at file://<worktrees>/reg/docs/collab/gemini/world/tests/check-city-life-b3.mjs:205:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+
+== reg2/life.log ==
+✅ PASS  City-Life Batch 3 (L09–L12: zero spoilers, idempotent revisit, guide on/off, cross-verify, deposit held/refunded/settled, 1st sword preserved, cityLife=287B, idleWrites=0, totalBytes=5202->10372)
+
+== reg2/recipes.log ==
+✅ PASS  F13/F17/F18 pure rules (12 mats, 11 samples, 8 alloys, 3 craftable alloys, 3 White Feather solutions, iron repair 5g vs mithril 38g)
+  ✅ PASS  F13–F18 Batch 3 verified (12 mats/11 samples/8 alloys, legacy retro copper grant, 3 alloys smelted with conservation, slot lock & preset, 3 White Feather solutions, 0 errors)
+
+== reg3/continuity.log ==
+====================================================================
+Gemini World Continuity Verification Suite (C01–C15)
+Platform: linux 6.18.64 (x64) · Node v24.22.3
+LIVE_WORLD_URL: http://127.0.0.1:5216/docs/collab/gemini/world/index.html
+NOTE: Desktop headless Chromium CDP touch simulation; physical iOS/Android & Bilibili Toy NOT tested.
+====================================================================
+
+
+▶ [Codex-Continuity-11] Codex 11-Case Continuity Check (Empty Key, 5 Null Subtrees, Live Meadow Reload)
+[
+  {
+    "id": "missing",
+    "pass": true,
+    "notice": false,
+    "temporary": false,
+    "licensed": true,
+    "unchanged": false,
+    "reloaded": true,
+    "otherOK": true
+  },
+  {
+    "id": "empty",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "space",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "future",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "truncated",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "null-bag.slots",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-settings",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-westCart",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-bran",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-lea",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "meadow-reload",
+    "pass": false,
+    "initial": 31,
+    "killed": [
+      [
+        "sp_m1",
+        1798417436438
+      ],
+      [
+        "sp_m2",
+        1798417438171
+      ]
+    ],
+    "preserved": true,
+    "pre": {
+      "alive": 29,
+      "x": 958.1,
+      "y": 2858.2,
+      "gold": 98,
+      "dur": 63,
+      "id": "sw-shelf-pref"
+    },
+    "post": {
+      "alive": 29,
+      "x": 958,
+      "y": 2858,
+      "gold": 115,
+      "dur": 63,
+      "id": "sw-shelf-pref"
+    },
+    "stayed": {
+      "alive": 29,
+      "x": 958,
+      "y": 2858,
+      "gold": 115,
+      "dur": 63,
+      "id": "sw-shelf-pref"
+    },
+    "elapsed": 3051,
+    "stayedDead": true,
+    "sameSword": true
+  }
+]
+✘ [Codex-Continuity-11] FAILED (exit 1, 47710ms)
+
+▶ [Continuity-B1-C01-C04] Empty/Write-Fail, Evidence Reconciliation, Conflict Guard, Cooldown Continuity & 2 Natural Respawns
+--- [C01 & C02] Empty Key, Write-Failure Notice, Field Repair, Paid Evidence Reconciliation & Conflict Guard ---
+  ✅ PASS  C01 & C02 (empty/space/truncated/future, write-fail notice, deep repair, paid evidence reconciliation, conflict guard)
+--- [C03 & C04] Spawn Cooldown Continuity, Continuous Reloads, Indoor Round-Trip, 2 Spawns, Drop Identity & 2 Natural Respawns ---
+  ✅ PASS  C03 & C04 (continuous cooldown across double reload + indoor trip, 2 spawns, drop identity, 2 natural respawns, 0 idle writes)
+  ✅ PASS  Continuity Batch 1 (C01–C04) ALL PASSED (0 errors)
+✔ [Continuity-B1-C01-C04] PASSED (62294ms)
+
+▶ [Continuity-B2-C05-C08-C14] Spatial Anchors, 2-Segment Placeholder Consumer Hot-Swap, Wall LOS, Bounded Cache & 3-Viewport Touch/Media
+  ✅ PASS  Continuity Batch 2 + C14 verified (anchors exact, 2-segment consumer hot-swap, wall LOS, bounded cache, 3 viewports, 8 screenshots + 119 trace samples, 0 errors)
+✔ [Continuity-B2-C05-C08-C14] PASSED (25467ms)
+
+▶ [Continuity-B3-C09-C13] Dawn Capital Street Loop, Chapter 1 & Dual Pure-Fresh LIVE-Enemy Routes (Ella & Ryan) + Veteran Guard
+--- [C13 Route A · 艾拉] Pure Fresh LIVE-Enemy Playthrough (Bran -> Greven -> Nora -> Maeve Defer -> Reload -> Small Guild Real Forge & Delivery) ---
+  ✅ PASS  C13 Route A (艾拉 · gold=193, sword=sw-forged-my6jdl2b-zta, receipt=OD-6161, 0 errors)
+--- [C13 Route B · 莱恩] Pure Fresh LIVE-Enemy Self-Discovery (Alley First -> Out North Gate -> Kill sp_m1 -> Reload Cooldown -> Return to Greven Alt Reply) ---
+  ✅ PASS  C13 Route B (莱恩 · self-discovered Maeve, sp_m1 reload cooldown, firm_self reply, fork reached + B-rank veteran skip, 0 errors)
+  ✅ PASS  Continuity Batch 3 + C13 Dual Free Routes ALL PASSED (0 errors)
+✔ [Continuity-B3-C09-C13] PASSED (86803ms)
+
+====================================================================
+FINAL CONTINUITY RESULT: 3/4 groups passed, 1 failed (linux 6.18.64 (x64) · Node v24.22.3)
+====================================================================
+
+== reg4/continuity.log ==
+====================================================================
+Gemini World Continuity Verification Suite (C01–C15)
+Platform: linux 6.18.64 (x64) · Node v24.22.3
+LIVE_WORLD_URL: http://127.0.0.1:5217/docs/collab/gemini/world/index.html
+NOTE: Desktop headless Chromium CDP touch simulation; physical iOS/Android & Bilibili Toy NOT tested.
+====================================================================
+
+
+▶ [Codex-Continuity-11] Codex 11-Case Continuity Check (Empty Key, 5 Null Subtrees, Live Meadow Reload)
+[
+  {
+    "id": "missing",
+    "pass": true,
+    "notice": false,
+    "temporary": false,
+    "licensed": true,
+    "unchanged": false,
+    "reloaded": true,
+    "otherOK": true
+  },
+  {
+    "id": "empty",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "space",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "future",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "truncated",
+    "pass": true,
+    "notice": true,
+    "temporary": true,
+    "licensed": true,
+    "unchanged": true,
+    "reloaded": false,
+    "otherOK": true
+  },
+  {
+    "id": "null-bag.slots",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-settings",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-westCart",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-bran",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "null-lea",
+    "pass": true,
+    "moved": true,
+    "persisted": true,
+    "preserved": true
+  },
+  {
+    "id": "meadow-reload",
+    "pass": true,
+    "initial": 31,
+    "killed": [
+      [
+        "sp_m1",
+        1798417711533
+      ],
+      [
+        "sp_m2",
+        1798417713262
+      ]
+    ],
+    "preserved": true,
+    "conserved": true,
+    "pre": {
+      "pending": [
+        [
+          "wd-1",
+          12
+        ],
+        [
+          "wd-2",
+          0
+        ]
+      ],
+      "claimed": 4,
+      "alive": 29,
+      "x": 951.6,
+      "y": 2851.6,
+      "gold": 96,
+      "dur": 64,
+      "id": "sw-shelf-pref"
+    },
+    "post": {
+      "pending": [],
+      "claimed": 6,
+      "alive": 29,
+      "x": 952,
+      "y": 2852,
+      "gold": 108,
+      "dur": 64,
+      "id": "sw-shelf-pref"
+    },
+    "stayed": {
+      "pending": [],
+      "claimed": 6,
+      "alive": 29,
+      "x": 952,
+      "y": 2852,
+      "gold": 108,
+      "dur": 64,
+      "id": "sw-shelf-pref"
+    },
+    "elapsed": 3069,
+    "stayedDead": true,
+    "sameSword": true
+  }
+]
+✔ [Codex-Continuity-11] PASSED (49412ms)
+
+▶ [Continuity-B1-C01-C04] Empty/Write-Fail, Evidence Reconciliation, Conflict Guard, Cooldown Continuity & 2 Natural Respawns
+--- [C01 & C02] Empty Key, Write-Failure Notice, Field Repair, Paid Evidence Reconciliation & Conflict Guard ---
+  ✅ PASS  C01 & C02 (empty/space/truncated/future, write-fail notice, deep repair, paid evidence reconciliation, conflict guard)
+--- [C03 & C04] Spawn Cooldown Continuity, Continuous Reloads, Indoor Round-Trip, 2 Spawns, Drop Identity & 2 Natural Respawns ---
+  ✅ PASS  C03 & C04 (continuous cooldown across double reload + indoor trip, 2 spawns, drop identity, 2 natural respawns, 0 idle writes)
+  ✅ PASS  Continuity Batch 1 (C01–C04) ALL PASSED (0 errors)
+✔ [Continuity-B1-C01-C04] PASSED (63089ms)
+
+▶ [Continuity-B2-C05-C08-C14] Spatial Anchors, 2-Segment Placeholder Consumer Hot-Swap, Wall LOS, Bounded Cache & 3-Viewport Touch/Media
+  ✅ PASS  Continuity Batch 2 + C14 verified (anchors exact, 2-segment consumer hot-swap, wall LOS, bounded cache, 3 viewports, 8 screenshots + 118 trace samples, 0 errors)
+✔ [Continuity-B2-C05-C08-C14] PASSED (23028ms)
+
+▶ [Continuity-B3-C09-C13] Dawn Capital Street Loop, Chapter 1 & Dual Pure-Fresh LIVE-Enemy Routes (Ella & Ryan) + Veteran Guard
+--- [C13 Route A · 艾拉] Pure Fresh LIVE-Enemy Playthrough (Bran -> Greven -> Nora -> Maeve Defer -> Reload -> Small Guild Real Forge & Delivery) ---
+  ✅ PASS  C13 Route A (艾拉 · gold=193, sword=sw-forged-my6jjfve-xec, receipt=OD-9431, 0 errors)
+--- [C13 Route B · 莱恩] Pure Fresh LIVE-Enemy Self-Discovery (Alley First -> Out North Gate -> Kill sp_m1 -> Reload Cooldown -> Return to Greven Alt Reply) ---
+  ✅ PASS  C13 Route B (莱恩 · self-discovered Maeve, sp_m1 reload cooldown, firm_self reply, fork reached + B-rank veteran skip, 0 errors)
+  ✅ PASS  Continuity Batch 3 + C13 Dual Free Routes ALL PASSED (0 errors)
+✔ [Continuity-B3-C09-C13] PASSED (83463ms)
+
+====================================================================
+FINAL CONTINUITY RESULT: 4/4 groups passed, 0 failed (linux 6.18.64 (x64) · Node v24.22.3)
+====================================================================
+
+== reg4/pair.log ==
+[
+  {
+    "id": "meadow-reload",
+    "pass": true,
+    "initial": 31,
+    "killed": [
+      [
+        "sp_m1",
+        1798417647129
+      ],
+      [
+        "sp_m2",
+        1798417648845
+      ]
+    ],
+    "preserved": true,
+    "conserved": true,
+    "pre": {
+      "pending": [
+        [
+          "wd-3",
+          0
+        ],
+        [
+          "wd-4",
+          12
+        ],
+        [
+          "wd-5",
+          0
+        ],
+        [
+          "wd-6",
+          0
+        ]
+      ],
+      "claimed": 2,
+      "alive": 29,
+      "x": 1088.5,
+      "y": 2824.5,
+      "gold": 95,
+      "dur": 63,
+      "id": "sw-shelf-pref"
+    },
+    "post": {
+      "pending": [],
+      "claimed": 6,
+      "alive": 29,
+      "x": 1089,
+      "y": 2824,
+      "gold": 107,
+      "dur": 63,
+      "id": "sw-shelf-pref"
+    },
+    "stayed": {
+      "pending": [],
+      "claimed": 6,
+      "alive": 29,
+      "x": 1089,
+      "y": 2824,
+      "gold": 107,
+      "dur": 63,
+      "id": "sw-shelf-pref"
+    },
+    "elapsed": 3113,
+    "stayedDead": true,
+    "sameSword": true
+  }
+]
+
+== reg/forge.log ==
+====================================================================
+Gemini Round-3 Forge Research Verification Suite (F01–F36)
+Platform: linux 6.18.64 (x64) · Node v24.22.3
+WORLD_URL: http://127.0.0.1:5213/docs/collab/gemini/world/index.html?noEnemies=1
+NOTE: Desktop headless Chromium CDP touch simulation; NOT tested on real phones or Bilibili Toy.
+====================================================================
+
+
+▶ [Forge-B1-F01-F06] Beginner Anvil, Foldable Kraft Slip, 10-Slot Composer, Heavy MinWeight & 4 Destinations
+  ✅ PASS  F03/F04/F06 pure rules (8 feather.json cases, 4s6i w14 swap hint, heavy minWeight tooLight)
+  ✅ PASS  F01–F06 Batch 1 verified (beginner view, foldable kraft slip, 10-slot live preview/undo/swap-down, guild consignment lock, full touch walk out & back, 0 errors)
+✔ [Forge-B1-F01-F06] PASSED (17635ms)
+
+▶ [Forge-B2-F07-F12] Light/Armor Silhouettes, Tap vs Hold, Quench/Hone, Single-Source Crit & Seeded Sparring Diff
+  ✅ PASS  F07/F09/F11/F12 pure rules (early +1.5% / mid +9.8% / late +18.49%; same-billet A=1080dmg/76dur vs B=882dmg/108dur)
+  ✅ PASS  F07–F12 Batch 2 verified (distinct silhouettes, tap vs hold, help pause, quench/hone, next-hammer tip, single-source crit, seeded sparring trial in Notebook, 0 errors)
+✔ [Forge-B2-F07-F12] PASSED (14640ms)
+
+▶ [Forge-B3-F13-F18] 12 Mats/11 Samples/8 Alloys, Legacy Retro Grant, 3 Craftable Alloys & 3 White Feather Solutions
+  ✅ PASS  F13/F17/F18 pure rules (12 mats, 11 samples, 8 alloys, 3 craftable alloys, 3 White Feather solutions, iron repair 5g vs mithril 38g)
+  ✅ PASS  F13–F18 Batch 3 verified (12 mats/11 samples/8 alloys, legacy retro copper grant, 3 alloys smelted with conservation, slot lock & preset, 3 White Feather solutions, 0 errors)
+✔ [Forge-B3-F13-F18] PASSED (8535ms)
+
+▶ [Forge-B4-F19-F24] Independent Discovery, 2 Principled 燕返 Solutions, Glow-OFF Silhouette, Preset Naming & 3-Wielder Trial
+  ✅ PASS  F20/F23/F24 pure rules (2 principled 燕返 recipes, 3-wielder diff: Lea 燕返 1296dmg vs 轻剑 1050dmg vs 重剑速 0.875; Bran重剑耐久 130; Smith 燕返 1231dmg)
+  ✅ PASS  F19–F24 Batch 4 verified (independent discovery + retroactive clue, 2 principled 燕返 recipes, glow-OFF silhouette, repeat no dup bonus, custom name/makerMark persistence, 3-wielder diff, 0 errors)
+✔ [Forge-B4-F19-F24] PASSED (17102ms)
+
+▶ [Forge-B5-F25-F30] Zero Affection Numbers, Sparring Trial, Small Guild Arc, Deferrable Armor Unlock, 5-Way Ledger & Pinned Goal
+  ✅ PASS  F25–F30 Batch 5 verified (no affection numbers, refusable/idempotent sparring trial, small guild growth, natural deferrable armor unlock, apprentice mastered-only + 5-way ledger, reload-persistent pinned goal, 0 errors)
+✔ [Forge-B5-F25-F30] PASSED (33534ms)
+
+▶ [Forge-B6-F31-F34] Claude Art Hooks, 3 Skippable Presentations, 4 Viewports Touch Audit & Legacy R2 Save Migration
+  ✅ PASS  F31/F32/F34 verified (Claude hooks, 3 skippable non-blocking presentations, legacy R2 migration, mid-forge draft reload, corrupted fallback, untouched other keys)
+  ✅ PASS  F33 Four mobile viewports (320x568, 375x667, 390x844, 844x390) real-coordinate touch, 4-button dock & slide-out/blur recovery verified
+  ✅ SAVED evidence/forge-b6-report.json (linux 6.18.64 (x64))
+✔ [Forge-B6-F31-F34] PASSED (14670ms)
+
+====================================================================
+FINAL FORGE RESULT: 6/6 groups passed, 0 failed (linux 6.18.64 (x64) · Node v24.22.3)
+====================================================================

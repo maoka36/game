@@ -1,5 +1,9 @@
 # P00 · 并行任务与启动词
 
+[当前任务与版本](v01/HANDOFF.md) 优先。Claude A07、A08 已复核，Gemini C16 与 L01–12 已复核，后续验证 L13–16。Grok 017aa6e 已复算。以下启动词保留作历史记录。
+
+## 先前记录
+
 [接续指南](NEXT_SESSION.md) · [进度](PROJECT_STATUS.md) · [模块表](ROADMAP.md) · [两室约定](../collab/p00/ROOMS.md)
 
 | 负责人 | 范围 | 状态 | 出单版本 |
