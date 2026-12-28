@@ -1419,3 +1419,9 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **检查**：`faces/play/test.cjs` 四组 `shop / street / rooms / look` 全过；第八轮 `loop / eileen / talk / seam / monkey`、第七轮 `talk` 用新页面跑过，通过。铺里的触发是直接改内存里的存档；没有真的打一把剑走完全程，没做真机测试。
 - **没做**：还只在样片里，没接进正式工程；头身比例还没谈。
 - **工具**：Bash、Read、SendUserFile、Playwright 无头 Chromium、claude.ai 私有页面。
+
+### 身材比例的讨论（2026-12-28，还没定，没有动美术）
+- **量出来的**：19 个人里 18 个都在三头身上下，符合 `docs/IDEA.md`「角色约 2.5–3 头身」；只有艾琳约五个半头身，头宽只有别人的一半左右。对比图：`docs/collab/claude/faces/sheets/头身比例.png`（最右是只示意比例的剪影）。
+- **提议**：只重画艾琳，改到三头身，身高仍比掌柜高一截；保留白发、深肤色、白披风、塔盾、束腰、佩剑和动作节奏。不建议把其余 18 人改高，也不建议保持现状。
+- **第二件、可选**：其余人身高都挤在一起，以后可以按人拉开高矮胖瘦，不和这次一起做。
+- **工具**：Bash、Read、SendUserFile。
