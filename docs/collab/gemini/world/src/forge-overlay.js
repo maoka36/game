@@ -99,8 +99,6 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     honeScore: Number(savedDraft?.sim?.honeScore) || 0,
     quenchCursor: 0.2,
     honeCursor: 0.15,
-    chargingSeg: -1,
-    chargeStart: 0,
     sparks: [],
     lastInfo: savedDraft?.sim?.lastInfo || '点按轻修轮廓 · 长按蓄力重锤延展（落锤接触才变形出火星）',
   };
@@ -146,13 +144,31 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     if (undoStack.length > 20) undoStack.shift();
   }
 
-  // R09: Background / blur cancels active charge WITHOUT settling a strike & persists mid-forge state!
+  // The first finger owns this hammer until it lands or is cancelled.
+  const heavyMs = 220;
+  let charge = null;
+  function showPower(power) {
+    const {button, caption, info, seg} = charge;
+    button.dataset.power = power;
+    caption.textContent = power === 'heavy' ? '松手重锤' : '松手轻敲';
+    // The thumb usually hides the button. Echo the cue above it.
+    info.textContent = SEG_NAMES[seg] + ' · ' + caption.textContent + '，移开取消';
+  }
+  function cancelStrike() {
+    if (!charge) return;
+    delete charge.button.dataset.power;
+    charge.caption.textContent = '点按/蓄力';
+    charge.info.textContent = sim.lastInfo;
+    charge = null;
+  }
   function onForgeInterrupt() {
-    sim.chargingSeg = -1;
+    cancelStrike();
     if (phase === 'anvil' || phase === 'stamp') {
       persistDraft();
     }
   }
+  window.addEventListener('resize', cancelStrike);
+  window.addEventListener('pagehide', onForgeInterrupt);
   window.addEventListener('blur', onForgeInterrupt);
   document.addEventListener('visibilitychange', onForgeInterrupt);
 
@@ -162,6 +178,9 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
 
   function closeAll({ skipPersist = false } = {}) {
     if (!skipPersist && (phase === 'anvil' || phase === 'stamp')) persistDraft();
+    cancelStrike();
+    window.removeEventListener('resize', cancelStrike);
+    window.removeEventListener('pagehide', onForgeInterrupt);
     window.removeEventListener('blur', onForgeInterrupt);
     document.removeEventListener('visibilitychange', onForgeInterrupt);
     stopAnim();
@@ -207,7 +226,6 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     sim.corrections = 0;
     sim.quenchScore = 0;
     sim.honeScore = 0;
-    sim.chargingSeg = -1;
     sim.sparks = [];
     sim.lastInfo = '轮流轻点三段修形，长按延展。';
     stampOpId = `forge-op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -324,6 +342,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   }
 
   function render() {
+    cancelStrike();
     stopAnim();
     const s = getWorldState();
     const metrics = getMetrics();
@@ -907,20 +926,34 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
 
       layerEl.querySelectorAll('.wf-seg').forEach((btn) => {
         const seg = Number(btn.getAttribute('data-seg'));
-        btn.addEventListener('pointerdown', (e) => {
+        const owns = e => charge?.id === e.pointerId && charge.button === btn;
+        const outside = e => {
+          const rect = btn.getBoundingClientRect();
+          return e.clientX < rect.left || e.clientX > rect.right ||
+                 e.clientY < rect.top || e.clientY > rect.bottom;
+        };
+        btn.addEventListener('pointerdown', e => {
           e.preventDefault();
-          if (helpOpen) return;
-          sim.chargingSeg = seg;
-          sim.chargeStart = performance.now();
+          if (helpOpen || charge || e.button !== 0 || !e.isPrimary) return;
+          const caption = btn.querySelector('small');
+          charge = {id:e.pointerId, button:btn, caption, seg,
+                    info:layerEl.querySelector('#wf-info'), start:performance.now()};
+          showPower('light');
         });
-        btn.addEventListener('pointerup', () => {
-          if (sim.chargingSeg !== seg) return;
-          const heldMs = performance.now() - sim.chargeStart;
-          sim.chargingSeg = -1;
-          applyStrike(seg, heldMs >= 220 ? 'heavy' : 'light');
+        // Touch has implicit pointer capture. A thumb sliding off the key
+        // won't necessarily send a pointerleave until after pointerup.
+        btn.addEventListener('pointermove', e => {
+          if (owns(e) && outside(e)) cancelStrike();
         });
-        btn.addEventListener('pointercancel', () => { sim.chargingSeg = -1; });
-        btn.addEventListener('pointerleave', () => { sim.chargingSeg = -1; });
+        btn.addEventListener('pointerup', e => {
+          if (!owns(e)) return;
+          const heavy = performance.now() - charge.start >= heavyMs;
+          cancelStrike();
+          if (!outside(e)) applyStrike(seg, heavy ? 'heavy' : 'light');
+        });
+        for (const event of ['pointercancel', 'pointerleave', 'lostpointercapture']) {
+          btn.addEventListener(event, e => { if (owns(e)) cancelStrike(); });
+        }
       });
 
       const cv = layerEl.querySelector('#wf-cv');
@@ -929,6 +962,9 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       function tick(now) {
         const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
         lastT = now;
+        if (charge && charge.button.dataset.power === 'light' && now - charge.start >= heavyMs) {
+          showPower('heavy');
+        }
         if (!helpOpen && !document.hidden) {
           sim.temp = Math.max(22, sim.temp - 3.6 * dt);
           const tempEl = layerEl.querySelector('#wf-temp');
@@ -1228,4 +1264,5 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   }
 
   render();
+  return closeAll;
 }

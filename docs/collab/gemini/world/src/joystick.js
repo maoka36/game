@@ -58,7 +58,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
 
   // ---- Pointer Events (desktop mouse + modern mobile) ----
   function onPointerDown(e) {
-    if (state.paused || state.touchId !== null) return;
+    if (state.paused || state.active) return;
     if (e.pointerType === 'touch') return; // handled by touchstart below for full multi-touch & CDP Input.dispatchTouchEvent fidelity
     if (e.button !== 0) return;
     e.preventDefault();
@@ -88,7 +88,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
   // ---- Native Touch Events (real phones + CDP Input.dispatchTouchEvent) ----
   function onTouchStart(e) {
     if (state.paused) return;
-    if (state.touchId !== null) return; // Ignore second finger interference (W32)
+    if (state.active) return; // Ignore second finger interference (W32)
     const t = e.changedTouches[0];
     if (!t) return;
     e.preventDefault();
@@ -149,6 +149,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
   }
 
   canvasEl.addEventListener('pointerdown', onPointerDown);
+  canvasEl.addEventListener('lostpointercapture', onPointerUp);
   window.addEventListener('pointermove', onPointerMove);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
@@ -161,6 +162,8 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', resetInput);
+  window.addEventListener('pagehide', resetInput);
+  window.addEventListener('resize', resetInput);
   document.addEventListener('visibilitychange', onVisChange);
 
   function getVector() {
@@ -186,6 +189,7 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
   function destroy() {
     resetInput();
     canvasEl.removeEventListener('pointerdown', onPointerDown);
+    canvasEl.removeEventListener('lostpointercapture', onPointerUp);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('pointercancel', onPointerUp);
@@ -198,6 +202,8 @@ export function createJoystickController(canvasEl, ringEl, knobEl, hooks = {}) {
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', resetInput);
+    window.removeEventListener('pagehide', resetInput);
+    window.removeEventListener('resize', resetInput);
     document.removeEventListener('visibilitychange', onVisChange);
   }
 

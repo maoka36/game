@@ -92,6 +92,7 @@ const renderer = new Renderer(cv, engine);
 renderer.resize();
 window.addEventListener('resize', () => renderer.resize());
 
+let closeForge = null;
 let modalOpen = false;
 let stale = false;
 function setModalOpen(flag) {
@@ -139,6 +140,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function closeOverlay() {
+  closeForge = null;
   overlayLayer.hidden = true;
   overlayLayer.innerHTML = '';
   setModalOpen(false);
@@ -197,7 +199,7 @@ function handleInteract(target) {
   // Contextual close-up sheets (expanded fully across Batches 2–7!)
   setModalOpen(true);
   if (target.action === 'open-forge') {
-    mountWorldForgeOverlay(overlayLayer, {
+    closeForge = mountWorldForgeOverlay(overlayLayer, {
       forgeContext: scenery.forgeContext,
       onUnformed: scenery.onUnformed,
       onToast: showToast,
@@ -350,9 +352,17 @@ document.getElementById('btn-stance')?.addEventListener('click', () => {
 });
 
 // Dock buttons (Bag / Safe / Map / Settings — closeable, never teleport!)
-function openBag() {
+function switchToDock() {
+  // A sheet replaces the same DOM node as the forge. Flush and detach the
+  // old anvil first, or a later blur can restore a billet already stamped.
+  closeForge?.();
+  if (stale) return false;
   sfx.tap();
   setModalOpen(true);
+  return true;
+}
+function openBag() {
+  if (!switchToDock()) return;
   mountBagOverlay(overlayLayer, {
     onToast: showToast,
     onClose: closeOverlay,
@@ -366,20 +376,17 @@ function openBag() {
 document.getElementById('btn-dock-bag')?.addEventListener('click', openBag);
 document.getElementById('btn-dock-safe')?.addEventListener('click', openBag);
 document.getElementById('btn-dock-notebook')?.addEventListener('click', () => {
-  sfx.tap();
-  setModalOpen(true);
+  if (!switchToDock()) return;
   mountNotebookOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
 });
 
 document.getElementById('btn-dock-map')?.addEventListener('click', () => {
-  sfx.tap();
-  setModalOpen(true);
+  if (!switchToDock()) return;
   mountParchmentMapOverlay(overlayLayer, engine, { onToast: showToast, onClose: closeOverlay });
 });
 
 document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
-  sfx.tap();
-  setModalOpen(true);
+  if (!switchToDock()) return;
   const s = getWorldState();
   const ps = getWorldPersistenceStatus();
   const saveStatusText = ps.lastSaveFailed

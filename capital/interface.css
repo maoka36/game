@@ -109,3 +109,9 @@
   #world-app .wf-anvil .btn {padding-inline:5px!important;}
   #world-app .wf-heat>div:has(#wf-temp) {flex-wrap:wrap;}
 }
+
+/* The cue lives on the existing key, without moving the three contact points. */
+#world-app .wf-seg { touch-action:none; -webkit-touch-callout:none; }
+#world-app .wf-seg[data-power="light"] { background:#1b5b50; color:#fff1bd; }
+#world-app .wf-seg[data-power="heavy"] { background:#9b361c; color:#ffedac; box-shadow:inset 0 0 0 2px #efa142; }
+#world-app .wf-seg[data-power] small { opacity:1!important; }

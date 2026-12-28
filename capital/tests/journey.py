@@ -8,7 +8,7 @@ args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
-args.add_argument("--route", choices=["first","story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
+args.add_argument("--route", choices=["first","interrupt","story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
 args.add_argument("--followup", action="store_true", help="Refund and renew the deposit, forge a second blade, verify the invitation")
 args.add_argument("--standalone", action="store_true", help="Require the served document to contain all runtime assets")
@@ -304,6 +304,93 @@ def forge_sword(prefix=""):
     s=record(prefix+"sword")
     sw=next(item for item in s["items"].values() if item["itemId"].startswith("sw-forged-") and item["owner"]=="warehouse")
     return s,sw
+
+def interrupt():
+    def drag(kind, *points):
+        cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [
+            {"x": round(x), "y": round(y), "id": i} for i, (x, y) in enumerate(points)
+        ]})
+
+    def rotate(w, h):
+        page.set_viewport_size({"width": w, "height": h})
+        wait(300)
+        assert page.locator("#game-cv").evaluate("""cv => {
+          const r=cv.getBoundingClientRect();
+          return Math.abs(cv.width-2*r.width)<=2 && Math.abs(cv.height-2*r.height)<=2;
+        }""")
+
+    def key(i):
+        b = page.locator(f'[data-seg="{i}"]').bounding_box()
+        return b["x"]+b["width"]/2, b["y"]+b["height"]/2
+
+    def strikes():
+        return snap()["forge"]["draftState"]["sim"]["strikes"]
+
+    cx, cy = width/2, height*.51
+    drag("touchStart", (cx, cy))
+    drag("touchMove", (cx+56, cy))
+    page.wait_for_function("() => __WORLD_TEST__.getSnapshot().joyVec.x > 0.9")
+    wait(150)
+    rotate(height, width)
+    paused = record("turned")
+    assert not paused["joyActive"] and paused["joyVec"] == {"x":0, "y":0}
+    wait(450)
+    assert paused["x"] == snap()["x"] and paused["y"] == snap()["y"]
+    drag("touchEnd")
+    rotate(width, height)
+    wait(200)
+    assert snap()["area"]=="shop" and not snap()["joyActive"]
+    point(228,451)
+    point(212,416)
+    point(206,369)
+    act("open-forge")
+    start=record("iron")
+    tap("#wf-start")
+    drag("touchStart", key(0))
+    wait(350)
+    rotate(height, width)
+    drag("touchEnd")
+    assert strikes()==0 and not page.locator("[data-power]").count()
+    record("hammer-turned")
+    rotate(width, height)
+
+    root, middle = key(0), key(1)
+    drag("touchStart",root)
+    drag("touchMove",middle)
+    drag("touchEnd")
+    assert strikes()==0
+    drag("touchStart",root)
+    drag("touchStart",root,middle)
+    page.wait_for_selector('[data-seg="0"][data-power="heavy"]')
+    assert page.locator('[data-power]').count()==1
+    assert "松手重锤" in page.locator("#wf-info").inner_text()
+    record("charged")
+    drag("touchCancel")
+    assert strikes()==0
+    drag("touchStart",root)
+    page.wait_for_selector('[data-seg="0"][data-power="heavy"]')
+    drag("touchEnd")
+    assert strikes()==1 and snap()["forge"]["draftState"]["sim"]["heavyStrikes"]==1
+    tap("#wf-correct")
+    tap("#btn-dock-notebook")
+    tap("#nb-close")
+    act("open-forge")
+    assert strikes()==1
+    for i in range(9):
+        tap(f'[data-seg="{i%3}"]')
+    assert strikes()==10
+    tap("#wf-finish")
+    tap("#wf-do-stamp")
+    tap("#wf-keep-rack")
+    assert snap()["forge"]["draftState"] is None
+    # A discarded forge must not be able to write its old draft on blur.
+    page.evaluate("() => window.dispatchEvent(new Event('blur'))")
+    reload()
+    after=record("one-sword")
+    assert after["forge"]["draftState"] is None
+    assert len(after["items"])==len(start["items"])+1
+    assert after["materials"]["iron"]==start["materials"]["iron"]-10
+    assert after["gold"]==start["gold"]
 
 def first():
     point(212,416)
@@ -721,6 +808,7 @@ try:
         else: trade()
     elif opt.route in ("consign","equip"): trade()
     elif opt.route=="first": first()
+    elif opt.route=="interrupt": interrupt()
     elif opt.route=="touch": touch_story()
     elif opt.route=="story": story()
     elif opt.route=="market": market()
