@@ -308,6 +308,10 @@ export class WorldRenderer {
     ctx.restore();
   }
 
+  renderSmith(ctx, options) {
+    if (!this.drawLocalSmith?.(ctx, options)) drawSmithCanvas(ctx, options);
+  }
+
   renderOverworld(ctx, s, joyMoving) {
     const sim = this.engine.sim;
     const L = sim.leader;
@@ -606,7 +610,7 @@ export class WorldRenderer {
     const smithPose = L.swingT > 0 ? 'slash' : joyMoving ? 'walk' : (this.engine.smithDrawn ? 'draw' : 'sheathe');
     drawables.push({
       y: L.y,
-      fn: () => drawSmithCanvas(ctx, {
+      fn: () => this.renderSmith(ctx, {
         x: L.x,
         y: L.y,
         scale: 0.82,
@@ -660,6 +664,8 @@ export class WorldRenderer {
       ctx.textAlign = 'center';
       ctx.fillText(fl.text, fl.x, fl.y);
     }
+
+    this.drawCityBoundary?.(ctx, { bottom: oy + vh, time: this.engine.time, calm: s.settings.reduceFlash });
 
     // Target landmark direction arrow on screen edge if set on parchment map (W30)
     if (s.map.targetLandmark) {
@@ -857,7 +863,7 @@ export class WorldRenderer {
 
     actors.push({
       y: s.location.y,
-      fn: () => drawSmithCanvas(ctx, {
+      fn: () => this.renderSmith(ctx, {
         x: s.location.x,
         y: s.location.y,
         scale: 0.88,

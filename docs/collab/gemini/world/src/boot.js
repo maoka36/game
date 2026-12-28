@@ -254,7 +254,7 @@ function handleInteract(target) {
     return;
   }
   if (target.action === 'talk-eileen') {
-    engine.cityPatrol.setPaused('eileen', true, engine.playerPos.x);
+    engine.cityPatrol.setPaused('eileen', true, scenery.patrolLook?.(engine) ?? engine.playerPos.x);
     mountEileenPatrolOverlay(overlayLayer, {
       onToast: showToast,
       onClose: () => {

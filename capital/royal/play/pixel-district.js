@@ -1,3 +1,4 @@
+import { drawEileenPatrolCanvas } from '../../patrol/eileen.js';
 // 王都街区：铁匠街 → 金狮公会广场 → 侧拱 → 河岸 → 面包房后巷，一整片地连着走。
 // 只替换画面、街面走动和这一带的互动点；铺内、订单、对话、存档仍是游戏原来的。
 //   installPixelDistrict({ WorldRenderer, WorldEngine }, { front, back, occ, scene, people, meta, folk, folkMeta }, { onEdge })
@@ -68,12 +69,23 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     if (to === 'overworld' && a[0] === 1100 && a[1] === 3350) return enter.call(this, 'capital', ...square, a[2]);
     return enter.call(this, to, ...a);
   };
+  Engine.prototype.onSceneEntered = function (s, from) {
+    const loc = s.location;
+    if (loc.area === 'capital') {
+      const side = onFloor('front', loc.x, loc.y) ? 'front' : 'back';
+      placeStreet(s, loc.x, loc.y, side);
+    }
+    if (from !== 'capital' || loc.area !== 'overworld') return;
+    // Move each active companion through the same door in this very save.
+    if (s.bran.following) Object.assign(s.bran, { x: loc.x - 32, y: loc.y + 16 });
+    if (s.lea.followingPlayer) Object.assign(s.lea, { x: loc.x + 32, y: loc.y + 16 });
+  };
   const field = Engine.prototype.stepOverworld;
   Engine.prototype.stepOverworld = function (dt, v, s, gesture) {
     field.call(this, dt, v, s, gesture);
     if (this.area !== 'overworld') return;
     const { x, y } = this.playerPos;
-    if (y > 3150 || (Math.abs(x - 1100) < 100 && y >= 3058 && this.doorCooldown <= 0)) {
+    if (y > 3150 || (y >= 3058 && this.doorCooldown <= 0)) {
       this.enterArea('capital', ...(y > 3150 ? square : northGate.inside), gesture);
       onEdge('晨曦王都 · 向左回铺，向右去金狮广场');
     }
@@ -110,6 +122,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
   const nextLine = () => { if (++speech.i >= speech.lines.length) speech = null; else speech.t = 1.4 + speech.lines[speech.i].length * 0.12; };
   const api = { say(q) { const { x, y } = q; speech = { x, y, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
 
+  let guardOffset = 0;
   const roomRender = Renderer.prototype.renderInterior;
   Renderer.prototype.renderInterior = function (ctx, s, area, moving) {
     if (area !== 'capital') return roomRender.call(this, ctx, s, area, moving);
@@ -134,12 +147,20 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
       const fact = verifyOrderDelivery(s, 'order-small-guild-01');
       const weapon = fact.verified ? s.items[fact.itemId] : null;
       if (weapon) this.lastRenderedWeapons.push({ actor: 'eileen', itemId: weapon.itemId, patternId: weapon.patternId, customName: weapon.customName });
-      Q.push({ C: town, label: '艾琳', x: guard.x, y: guard.y, top: 112, r: 20, solid: false,
+      const offset = guard.x - lx;
+      // Leave room for both silhouettes when stopping to talk. Both actors stay
+      // at the same simulation coordinates and the interaction radius stays fixed.
+      const space = Math.max(0, 1 - Math.abs(guard.y - ly) / 60);
+      const near = Math.max(0, 41 - Math.abs(offset)) * space;
+      const shift = (offset >= 0 ? 1 : -1) * near;
+      guardOffset += (shift - guardOffset) * (1 - Math.exp(-dt * 8));
+      const gx = guard.x + guardOffset;
+      const face = guard.paused ? (gx > lx ? -1 : 1) : guard.facing;
+      Q.push({ C: town, label: '艾琳', x: gx, y: guard.y, top: 112, r: 20, solid: false,
         fn: (x, y) => {
-          g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(1.5, 1.5);
-          this.drawEileenPatrolCanvas(g, { x: 0, y: 0, t, facing: guard.facing, pose: guard.moving ? 'walk' : 'idle',
-            weapon: weapon && { ...weapon, glow: !calm }, hasDeliveredSword: !!weapon });
-          g.restore();
+          const opts = { x, y, t, facing: face, pose: guard.moving ? 'walk' : 'idle', calm,
+            weapon: weapon && { ...weapon, glow: !calm }, hasDeliveredSword: !!weapon };
+          if (!drawEileenPatrolCanvas(g, opts)) this.drawEileenPatrolCanvas(g, opts);
         }
       });
     }

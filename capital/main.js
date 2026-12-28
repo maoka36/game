@@ -1,3 +1,4 @@
+import { installOutdoorSmith } from './field.js';
 import { installInterface } from "./interface.js";
 import polish from "./interface.css?inline";
 import { installForgeBoard } from './pixel/forge-board.js';
@@ -52,6 +53,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
   const district = installPixelDistrict(core, streetArt, { onEdge: showToast });
   const doors = installDoors(core, { district, front: f0, origin: scene.origin });
   const rooms = installPixelRooms(core, roomArt, { district, pop: showToast });
+  installOutdoorSmith(core, { people, meta });
   rooms.sync(queryGuildRoomDisplays(s));
   subscribeWorld(st => rooms.sync(queryGuildRoomDisplays(st), true));
   WorldEngine.prototype.holdCompanion = area => area === 'capital' || !!data.rooms[area];
@@ -62,6 +64,7 @@ function install({ WorldEngine, WorldRenderer, showToast }) {
 
   return {
     forgeContext,
+    patrolLook: (engine) => engine.area === "capital" ? 1065 + (engine.playerPos.x - 720) / 0.96 : engine.playerPos.x,
     ...installInterface({ people, meta, hooks: window.__CLAUDE_ART_HOOKS__ }),
     tap(engine) {
       if (engine.area === 'capital') return district.tap();

@@ -8,7 +8,7 @@ args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
-args.add_argument("--route", choices=["story","field","trade","wander","saves"], default="story")
+args.add_argument("--route", choices=["story","field","trade","escort","wander","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
 opt = args.parse_args()
 width,height = map(int,opt.size.split("x"))
@@ -272,12 +272,22 @@ def savedata():
     assert page.evaluate("keys=>keys.map(k=>localStorage.getItem(k))",keys[:2])==old
     assert snap()["canSave"] and snap()["licensed"]
 
-def field():
+def field(escort=False):
     exit_shop()
+    if escort:
+        walk([206,382],"invite")
+        act("talk-bran")
+        tap("#btn-bran-follow")
+        if snap()["modalOpen"]: tap("#ov-close")
+        assert snap()["bran"]["following"]
     walk([430,313],"gate")
     act("go-north")
     assert record("field")["area"]=="overworld"
     reload()
+    if escort:
+        s=record("companions")
+        b=s["bran"]
+        assert b["following"] and (s["x"]-b["x"])**2+(s["y"]-b["y"])**2<95**2, b
     point(1100,2900,22)
     point(1100,3010,17)
     page.keyboard.down("ArrowDown")
@@ -295,11 +305,11 @@ try:
     record("sign")
     rect=page.locator("#wlic-stamp").bounding_box()
     assert rect["y"]+rect["height"]<=height
-    tap('[data-g="1"]')
+    tap('[data-g="0"]' if opt.route=="wander" else '[data-g="1"]')
     tap("#wlic-stamp")
     wait(490)
     record("shop")
-    if opt.route=="trade":
+    if opt.route in ("trade","escort"):
         point(213,373)
         point(158,321)
         point(200,273)
@@ -311,7 +321,10 @@ try:
         point(160,321)
         point(210,370)
         point(212,420)
-        trade()
+        if opt.route=="escort":
+            point(212,474)
+            field(True)
+        else: trade()
     elif opt.route=="story": story()
     elif opt.route=="field": field()
     elif opt.route=="wander": wander()

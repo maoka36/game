@@ -416,6 +416,7 @@ export class WorldEngine {
         this.syncWorldRuntimeFromSim(s, { persist: false });
         s.location.overworldPos = { x: Math.round(this.sim.leader.x), y: Math.round(this.sim.leader.y) };
       }
+      const previousArea = s.location.area;
       s.location.area = targetArea;
       if (targetArea === 'overworld') {
         const tx = spawnX ?? s.location.overworldPos.x ?? 895;
@@ -440,6 +441,7 @@ export class WorldEngine {
           if (!s.map.visited.includes('mineCamp')) s.map.visited.push('mineCamp');
         }
       }
+      this.onSceneEntered?.(s, previousArea);
     });
   }
 
