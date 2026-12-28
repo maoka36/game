@@ -1529,10 +1529,761 @@
     ]
    ],
    "destination": "sw-forged-my6whb19-ge8 consigned:guild income 69 stock 8 4"
+  },
+  {
+   "case": "tip-844x390-3",
+   "result": "PASS tip 844x390",
+   "loads": 3,
+   "snapshots": 17,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "bran",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "repair",
+     "shop",
+     95,
+     {
+      "bran": "grin",
+      "smith": "smile"
+     }
+    ],
+    [
+     "slip",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "materials",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "custom-billet",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "wood",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "order-detail",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "hammer",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "resumed",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "confirm",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "receipt",
+     "shop",
+     203,
+     {
+      "smith": "smile"
+     }
+    ],
+    [
+     "paid",
+     "shop",
+     203,
+     {}
+    ],
+    [
+     "recipes",
+     "shop",
+     203,
+     {}
+    ]
+   ],
+   "production": {
+    "materialCounts": {
+     "iron": 7,
+     "steel": 3
+    },
+    "materialCost": 96,
+    "handle": "wood",
+    "weight": 13,
+    "grade": 0,
+    "sharpness": 27.5,
+    "toughness": 23
+   },
+   "settlement": {
+    "stockBefore": {
+     "iron": 18,
+     "steel": 4,
+     "copper": 0,
+     "silver": 0,
+     "gold": 0,
+     "mithril": 0,
+     "redCopperSteel": 0,
+     "featherSteel": 0,
+     "goldGleamSteel": 0,
+     "scrap": 0
+    },
+    "stockAfter": {
+     "iron": 11,
+     "steel": 1,
+     "copper": 0,
+     "silver": 0,
+     "gold": 0,
+     "mithril": 0,
+     "redCopperSteel": 0,
+     "featherSteel": 0,
+     "goldGleamSteel": 0,
+     "scrap": 0
+    },
+    "cashBefore": 95,
+    "cashAfter": 203,
+    "entry": {
+     "id": "led-2",
+     "seq": 2,
+     "delta": 108,
+     "balance": 203,
+     "kind": "order_delivery",
+     "label": "小公会巡防单 · 耐用铁钢剑成交：手打3钢7铁 · 凡品木柄剑（基98+小费10）",
+     "refId": "order-small-guild-01"
+    }
+   },
+   "receipt": "sw-forged-my6whz95-mt1 OD-6441 led-2"
+  },
+  {
+   "case": "touch-320x568",
+   "result": "PASS touch 320x568",
+   "loads": 3,
+   "snapshots": 22,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "outside",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "lion",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "greven",
+     "royal-hall",
+     80,
+     {}
+    ],
+    [
+     "lion-exit",
+     "royal-hall",
+     80,
+     {}
+    ],
+    [
+     "plaza",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "nora",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "bakery",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "maeve",
+     "lamp-backroom",
+     80,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "lamp-exit",
+     "capital",
+     80,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "home",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "slip",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "materials",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "hammer",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "resumed",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "confirm",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "receipt",
+     "shop",
+     178,
+     {
+      "smith": "smile"
+     }
+    ],
+    [
+     "paid",
+     "shop",
+     178,
+     {}
+    ],
+    [
+     "recipes",
+     "shop",
+     178,
+     {}
+    ]
+   ],
+   "receipt": "sw-forged-my6wix28-5ff OD-0512 led-1"
+  },
+  {
+   "case": "tip-390x844-2",
+   "result": "PASS tip 390x844",
+   "loads": 3,
+   "snapshots": 17,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "bran",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "repair",
+     "shop",
+     95,
+     {
+      "bran": "grin",
+      "smith": "smile"
+     }
+    ],
+    [
+     "slip",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "materials",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "custom-billet",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "wood",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "order-detail",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "hammer",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "resumed",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "confirm",
+     "shop",
+     95,
+     {}
+    ],
+    [
+     "receipt",
+     "shop",
+     203,
+     {
+      "smith": "smile"
+     }
+    ],
+    [
+     "paid",
+     "shop",
+     203,
+     {}
+    ],
+    [
+     "recipes",
+     "shop",
+     203,
+     {}
+    ]
+   ],
+   "production": {
+    "materialCounts": {
+     "iron": 8,
+     "steel": 2
+    },
+    "materialCost": 84,
+    "handle": "wood",
+    "weight": 12,
+    "grade": 0,
+    "sharpness": 25.5,
+    "toughness": 22
+   },
+   "settlement": {
+    "stockBefore": {
+     "iron": 18,
+     "steel": 4,
+     "copper": 0,
+     "silver": 0,
+     "gold": 0,
+     "mithril": 0,
+     "redCopperSteel": 0,
+     "featherSteel": 0,
+     "goldGleamSteel": 0,
+     "scrap": 0
+    },
+    "stockAfter": {
+     "iron": 10,
+     "steel": 2,
+     "copper": 0,
+     "silver": 0,
+     "gold": 0,
+     "mithril": 0,
+     "redCopperSteel": 0,
+     "featherSteel": 0,
+     "goldGleamSteel": 0,
+     "scrap": 0
+    },
+    "cashBefore": 95,
+    "cashAfter": 203,
+    "entry": {
+     "id": "led-2",
+     "seq": 2,
+     "delta": 108,
+     "balance": 203,
+     "kind": "order_delivery",
+     "label": "小公会巡防单 · 耐用铁钢剑成交：手打2钢8铁 · 凡品木柄剑（基98+小费10）",
+     "refId": "order-small-guild-01"
+    }
+   },
+   "receipt": "sw-forged-my6wjmpq-hwm OD-3471 led-2"
+  },
+  {
+   "case": "touch-390x844",
+   "result": "PASS touch 390x844",
+   "loads": 3,
+   "snapshots": 22,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "outside",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "lion",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "greven",
+     "royal-hall",
+     80,
+     {}
+    ],
+    [
+     "lion-exit",
+     "royal-hall",
+     80,
+     {}
+    ],
+    [
+     "plaza",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "nora",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "bakery",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "maeve",
+     "lamp-backroom",
+     80,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "lamp-exit",
+     "capital",
+     80,
+     {
+      "maeve": "smile"
+     }
+    ],
+    [
+     "home",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "slip",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "materials",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "hammer",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "resumed",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "stamp",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "sword",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "confirm",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "receipt",
+     "shop",
+     178,
+     {
+      "smith": "smile"
+     }
+    ],
+    [
+     "paid",
+     "shop",
+     178,
+     {}
+    ],
+    [
+     "recipes",
+     "shop",
+     178,
+     {}
+    ]
+   ],
+   "receipt": "sw-forged-my6wk0rg-xxl OD-1922 led-1"
+  },
+  {
+   "case": "field-320x568",
+   "result": "PASS field 320x568",
+   "loads": 3,
+   "snapshots": 7,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "street",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "gate",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "field",
+     "overworld",
+     80,
+     {}
+    ],
+    [
+     "home",
+     "capital",
+     80,
+     {}
+    ],
+    [
+     "returned",
+     "shop",
+     80,
+     {}
+    ]
+   ]
+  },
+  {
+   "case": "escort-390x844",
+   "result": "PASS escort 390x844",
+   "loads": 3,
+   "snapshots": 11,
+   "stops": [
+    [
+     "sign",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "shop",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "bran",
+     "shop",
+     80,
+     {}
+    ],
+    [
+     "repair",
+     "shop",
+     95,
+     {
+      "bran": "grin",
+      "smith": "smile"
+     }
+    ],
+    [
+     "street",
+     "capital",
+     95,
+     {}
+    ],
+    [
+     "invite",
+     "capital",
+     95,
+     {}
+    ],
+    [
+     "gate",
+     "capital",
+     95,
+     {}
+    ],
+    [
+     "field",
+     "overworld",
+     95,
+     {}
+    ],
+    [
+     "companions",
+     "overworld",
+     95,
+     {}
+    ],
+    [
+     "home",
+     "capital",
+     95,
+     {}
+    ],
+    [
+     "returned",
+     "shop",
+     95,
+     {}
+    ]
+   ]
   }
  ],
- "snapshots": 209,
- "loads": 47,
+ "snapshots": 305,
+ "loads": 65,
  "desktop": [
   "opened {\"area\": \"shop\", \"smithName\": \"莱恩\", \"licensed\": true, \"gold\": 80, \"cashCheck\": {\"ok\": true, \"expected\": 80, \"actual\": 80}, \"expressions\": {}}",
   "street {\"area\": \"capital\", \"smithName\": \"莱恩\", \"licensed\": true, \"gold\": 80, \"cashCheck\": {\"ok\": true, \"expected\": 80, \"actual\": 80}, \"expressions\": {}}",
