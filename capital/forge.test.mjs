@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ALLOY_RESEARCH_TABLE, TEN_SLOT_SAMPLES, ORDER_SLIPS, expandRecipeToSlots } from '../docs/collab/gemini/world/src/forge-data.js';
 import { computeBilletMetrics, evaluateCraftOrder } from '../docs/collab/gemini/world/src/forge-rules.js';
 import { handleCaption, orderQuote } from '../docs/collab/gemini/world/src/forge-quote.js';
-import { learnedRecipe, describeRecipe, discoveredMaterials } from '../docs/collab/gemini/world/src/recipe-book.js';
+import { learnedRecipe, describeRecipe, discoveredMaterials, bookPlans } from '../docs/collab/gemini/world/src/recipe-book.js';
 
 test('a whole alloy batch retains the mass, value and stats of its inputs', () => {
   for (const r of ALLOY_RESEARCH_TABLE.filter(a=>a.craftable)) {
@@ -72,4 +72,37 @@ test('a held advance reduces the outstanding balance once, never the full order 
   assert.equal(orderQuote(o,e,84,{...dep,status:'refunded'}).remaining,144);
   assert.equal(orderQuote(o,e,84,{...dep,orderId:'other'}).remaining,144);
   assert.equal(orderQuote(ORDER_SLIPS.smallGuildBatch,{eligible:true,total:108},84,dep).paid,0);
+});
+
+test('bookmarks sort only learned plans and distinguish fit from missing stock', () => {
+  const world = {materials:{iron:8,steel:1},notebook:{
+    known:['basic_iron_sword','standard_steel_sword'],pinnedRecipeId:'basic_iron_sword',
+  }};
+  const initial = structuredClone(world);
+  const [iron,steel] = bookPlans(world, ORDER_SLIPS.smallGuildBatch);
+  assert.equal(iron.pinned,true);
+  assert.equal(iron.fits,false);
+  assert.deepEqual(iron.missing,[{id:'iron',qty:2}]);
+  assert.equal(steel.suggested,true);
+  assert.equal(steel.fits,true);
+  assert.deepEqual(steel.missing,[{id:'steel',qty:1}]);
+  assert.deepEqual(world,initial);
+  world.notebook.pinnedRecipeId='swallow_return_blank';
+  const list=bookPlans(world,ORDER_SLIPS.smallGuildBatch);
+  assert.equal(list.length,2);
+  assert.equal(list[0].id,'standard_steel_sword');
+  assert.ok(list.every(r=>!r.pinned));
+  assert.ok(bookPlans(world).every(r=>r.fits===null));
+});
+
+test('every order’s learned recommendation passes the actual ten-slot material check', () => {
+  for(const order of Object.values(ORDER_SLIPS)){
+    const world={materials:{},notebook:{known:[order.recommendedRecipeId]}};
+    const [plan]=bookPlans(world,order);
+    assert.equal(plan.fits,true,order.orderId);
+    assert.equal(plan.slots.length,10);
+    assert.equal(plan.missing.reduce((n,m)=>n+m.qty,0),10);
+    world.materials={...plan.counts};
+    assert.deepEqual(bookPlans(world,order)[0].missing,[]);
+  }
 });

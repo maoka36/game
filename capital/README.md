@@ -91,3 +91,17 @@ python3 capital/tests/journey.py http://127.0.0.1:5180/capital/ --route tip --si
 ```
 
 [锻造页](../docs/collab/gemini/world/src/forge-overlay.js) 将当前携带订单传给 [握柄和价差说明](../docs/collab/gemini/world/src/forge-quote.js)。[像素面板](pixel/forge-board.js) 读取同一份结果，避免把纸面订单、按钮和收据写成三套报价。账本仍由原交易逻辑负责。详情中的订金和剩余应收分开列示，比较料值时用整单货款。全部数字和复算前提见[经营测算](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/v01/ECONOMY.md)。
+
+## 进度与操作复验
+
+从根目录启动本机静态服务，用独立的 Chromium 临时环境复验。以下命令只访问回环地址。双页面测试在临时环境内模拟容量不足，关闭浏览器后环境销毁。
+
+```sh
+python3 capital/tests/save-tabs.py http://127.0.0.1:5180/
+python3 capital/tests/journey.py http://127.0.0.1:5180/ --route interrupt --size 390x844 --standalone
+python3 capital/tests/journey.py http://127.0.0.1:5180/ --route plans --size 320x568 --standalone
+```
+
+- interrupt 先按住摇杆转屏，再按住锤头转屏。测试滑出、双指和系统取消，压印前切手记，确认返回后锤数不变。上架后触发失焦并重载，剑坯不应复活。
+- plans 用白羽单学会标准钢剑，夹普通铁剑书签，刷新后回铁砧。检查锁格冲突的取消、保留和解除，验证切重剑再撤回、换握柄再撤回，以及删除书签。整条路线不应扣钱、扣料或制造物品。
+- 多页面保护通过存储事件、恢复页面时复核、写入与删除前比对原值实现。localStorage 没有原子比较并交换操作，避免在多个页面同时操作。跨设备同步和云存档尚未实现。

@@ -29,7 +29,7 @@ export function installForgeBoard(layer, getState) {
       close:one('#wf-close'), cancel:one('#wf-cancel'), start:one('#wf-start'),
       slip:one('#wf-kraft-slip'), slots:one('#wf-10slots'), locks:many('[data-slot-lock]'),
       adds:many('[data-mat-add]'), subs:many('[data-mat-sub]'),
-      choices:many('[data-wb]'), saved:many('[data-load-preset]'),
+      plans:one('.book-plans'), choices:many('[data-wb]'), saved:many('[data-load-preset]'),
       save:one('#wf-save-preset'), undo:one('#wf-undo-slot'), conflict:one('#wf-lock-conflict-box'),
       toggle:one('#wf-toggle-alloy'), lab:one('#wf-alloy-panel'),
       profiles:many('[data-prof]'), structure:many('#wf-keep-ridge,#wf-inward-guard'), handles:many('[data-wh]'),
@@ -98,6 +98,9 @@ export function installForgeBoard(layer, getState) {
     parts.mix.append(blade);
     const rows=el('div','fb-rows');
     const stock=el('div','fb-stock-list');
+    // Capture before the game handler rebuilds the DOM. A mutation observer
+    // may remount the board between two bubbling click listeners.
+    function backToMix() { ui.page='mix'; ui.scroll=0; }
     const ordered=[...new Set([...counts.keys(),'iron','steel'])];
     for(const id of ordered) {
       const m=MATERIALS_TABLE[id], plus=raw.adds.find(a=>a.dataset.matAdd===id);
@@ -124,7 +127,7 @@ export function installForgeBoard(layer, getState) {
       b.removeAttribute('style'); b.className='btn fb-ore';b.style.setProperty('--ore',m.color);
       const name=el('span','fb-metal',m.name);
       b.replaceChildren(name,el('small','', '库存 '+(s.materials[id]||0)+'　+'));
-      b.addEventListener('click',()=>{ui.page='mix';ui.scroll=0;});
+      b.addEventListener('click',backToMix,true);
       stock.append(b);
     }
     const back=()=>button('返回配料',()=>go('mix'),'btn btn-teal');
@@ -135,8 +138,14 @@ export function installForgeBoard(layer, getState) {
       const group=el('div','fb-pair');group.append(...list);
       parts.craft.append(el('p','',caption),group);
     }
+    if (raw.plans) {
+      parts.presets.append(raw.plans);
+      for (const b of raw.plans.querySelectorAll('[data-plan]')) {
+        b.addEventListener('click',backToMix,true);
+      }
+    }
     const recipes=el('div','fb-pair');recipes.append(...raw.choices);
-    parts.presets.append(el('p','','常用配方'),recipes,raw.save,...raw.saved);
+    parts.presets.append(el('p','','快速试配'),recipes,raw.save,...raw.saved);
     if(raw.slip) parts.info.append(raw.slip);
     parts.info.append(preview);
     if(raw.cancel) parts.info.append(raw.cancel);
@@ -174,6 +183,8 @@ export function installForgeBoard(layer, getState) {
     if (raw.conflict) {
       area.prepend(raw.conflict); ui.scroll=0;
       raw.start.disabled=true;
+      for (const part of Object.values(parts)) part.inert = true;
+      bar.inert = true;
     }
     go(ui.page,false);
     dressForge(host,{ mats, locked, bad, order, calm:!!s.settings?.reduceFlash });

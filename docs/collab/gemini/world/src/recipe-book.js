@@ -1,7 +1,7 @@
 // Display exactly the same ten-slot blank as the forge. Do not unlock a hidden
 // shape by matching a shopping list without its structural technique.
 import { ALLOY_RESEARCH_TABLE, BASE_12_MATERIAL_IDS, TEN_SLOT_SAMPLES, expandRecipeToSlots } from './forge-data.js';
-import { computeBilletMetrics } from './forge-rules.js';
+import { computeBilletMetrics, evaluateCraftOrder } from './forge-rules.js';
 
 export function learnedRecipe(counts) {
   if (!counts || Object.values(counts).reduce((n,v)=>n+v,0)!==10) return null;
@@ -27,4 +27,19 @@ export function discoveredMaterials(s) {
   const alloys = ALLOY_RESEARCH_TABLE.filter(a => a.craftable &&
     (ids.has(a.id) || Object.keys(a.inputs).every(id => ids.has(id))));
   return { materials: BASE_12_MATERIAL_IDS.filter(id => ids.has(id)), alloys };
+}
+
+// Never trust an id alone as evidence of discovery. The bookmark is only
+// a sorting preference and does not change the active order or billet.
+export function bookPlans(world, order = null) {
+  const {known, pinnedRecipeId} = world.notebook;
+  return TEN_SLOT_SAMPLES.filter(r => known.includes(r.id)).map(recipe => {
+    const r = describeRecipe(recipe, world.materials);
+    const verdict = order && evaluateCraftOrder(order, {
+      kind:'sword', status:'free', formed:true, materialCounts:r.counts,
+      weight:r.weight, steel:r.pureSteel, pureSteel:r.pureSteel, steelEquiv:r.steelEquiv,
+    });
+    return { ...r, pinned:recipe.id === pinnedRecipeId, suggested:recipe.id === order?.recommendedRecipeId,
+             fits:verdict?.eligible ?? null };
+  }).sort((a,b) => Number(b.pinned)-Number(a.pinned) || Number(b.suggested)-Number(a.suggested));
 }

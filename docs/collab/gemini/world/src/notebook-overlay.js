@@ -8,7 +8,7 @@ import {
   TEN_SLOT_SAMPLES,
   CHARACTER_COMFORT,
 } from './forge-data.js';
-import { describeRecipe, discoveredMaterials } from './recipe-book.js';
+import { bookPlans, discoveredMaterials } from './recipe-book.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { renderWeaponUnifiedSVG } from './art-theme.js';
@@ -51,7 +51,10 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
     const recSet = new Set(s.notebook.recommended || []);
     const expSet = new Set(s.notebook.experimenting || []);
     const experiments = TEN_SLOT_SAMPLES.filter(r => expSet.has(r.id) && !knownSet.has(r.id));
-    const knownRecipes = TEN_SLOT_SAMPLES.filter(r => knownSet.has(r.id)).map(r => describeRecipe(r, s.materials));
+    const knownRecipes = bookPlans(s);
+    const slip = s.forge.activeOrderSlip;
+    const canUsePlans = s.forge.firstIronDone || s.bran.repaired ||
+      (slip && s.forge.orderStates?.[slip.orderId] !== 'settled');
     const learned = discoveredMaterials(s);
     const recommendedRecipes = TEN_SLOT_SAMPLES.filter((r) => recSet.has(r.id));
 
@@ -105,7 +108,12 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
               <b>已会配方（${knownRecipes.length}）</b>
               ${knownRecipes.map((r) => `
                 <div style="padding:5px 7px;border-radius:6px;background:#fff7e2;border:1px solid #b5844c;margin-top:4px">
-                  <b>${r.name}</b> ${recSet.has(r.id) ? ' · 推荐' : ''}
+                  <div class="nb-recipe-head">
+                    <b>${r.name}${recSet.has(r.id) ? ' · 推荐' : ''}</b>
+                    ${canUsePlans ? `<button type="button" class="btn btn-sm ${r.pinned?'btn-teal':'btn-wood'}"
+                      aria-pressed="${r.pinned}" data-bookmark="${r.id}">${r.pinned?'取下书签':'夹入书签'}</button>` : ''}
+                  </div>
+                  ${r.pinned ? '<div class="nb-recipe-note">已夹好 · 在铁砧的「方案」里试配</div>' : ''}
                   <div>重量 ${r.weight}　锋利度 ${r.sharpness}　韧性 ${r.toughness}</div>
                   <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:6px 0">
                     ${r.slots.map(id => `<i style="background:${MATERIALS_TABLE[id].color};height:13px;border:1px solid #583624;box-shadow:inset 0 2px #fff7,inset 0 -2px #3118"></i>`).join('')}
@@ -346,6 +354,17 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
       </section>
     `;
 
+    layerEl.querySelectorAll('[data-bookmark]').forEach(button => {
+      button.addEventListener('click', () => {
+        const recipe = knownRecipes.find(r => r.id === button.dataset.bookmark);
+        if (!recipe || !canUsePlans) return;
+        sfx.select();
+        mutateWorld(st => { st.notebook.pinnedRecipeId = recipe.pinned ? null : recipe.id; });
+        render();
+        const current = layerEl.querySelector('[data-bookmark="' + recipe.id + '"]');
+        current?.scrollIntoView({block:'nearest'});
+      });
+    });
     layerEl.querySelector('#nb-close')?.addEventListener('click', close);
     layerEl.querySelector('#nb-done')?.addEventListener('click', close);
     layerEl.querySelectorAll('[data-nb-tab]').forEach((b) => b.addEventListener('click', () => { sfx.tap(); tab = b.getAttribute('data-nb-tab'); render(); }));

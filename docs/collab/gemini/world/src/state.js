@@ -244,6 +244,7 @@ export function createDefaultWorldState() {
     },
     notebook: {
       known: ['basic_iron_sword'], // F15: Starts ONLY with basic iron sword (no locked recipe wall!)
+      pinnedRecipeId: null,
       recommended: [],
       experimenting: [],
       rumors: [],
@@ -691,6 +692,11 @@ export function sanitizeWorldState(parsed) {
       merged.notebook[k] = [...def.notebook[k]];
       repairedFields.push(`notebook.${k}`);
     }
+  }
+
+  if (typeof merged.notebook.pinnedRecipeId !== 'string' ||
+      !merged.notebook.known.includes(merged.notebook.pinnedRecipeId)) {
+    merged.notebook.pinnedRecipeId = null;
   }
 
   if (!isPlainObj(merged.social)) { merged.social = def.social; repairedFields.push('social'); }

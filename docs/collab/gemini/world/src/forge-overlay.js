@@ -7,6 +7,7 @@
 // - F16–F23: Alloy smelting lab, preset saving, previous-forge diff, principled hidden "燕返" discovery & preset-word naming!
 
 import { getWorldState, mutateWorld } from './state.js';
+import { bookPlans } from './recipe-book.js';
 import { handleCaption, orderQuote } from './forge-quote.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
 import { SWORD_GRADES } from '../../art/weapons.js';
@@ -140,7 +141,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   }
 
   function pushUndo() {
-    undoStack.push({ slots: [...draftSlots], locks: [...lockedSlots] });
+    undoStack.push({slots:[...draftSlots], locks:[...lockedSlots], profileId, handleChoice, keepRidge, guardFold});
     if (undoStack.length > 20) undoStack.shift();
   }
 
@@ -419,6 +420,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       // F02–F04, F16–F17, R02–R03: FULL 10-SLOT COMPOSER + FOLDABLE KRAFT SLIP
       // ================================================================
       const slipOrder = activeSlip || getOrderSpecById('whiteFeather');
+      const plans = bookPlans(s, activeSlip);
       const adjustHints = suggestOrderAdjustment(draftSlots, slipOrder);
       const comfort = evaluateCharacterComfort(slipOrder.wielderId || 'lea', metrics.weight);
       const previewItem = {
@@ -460,6 +462,25 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
               `}
             </div>
           ` : ''}
+
+          ${plans.length ? `<div class="book-plans">
+            <div class="plan-intro">手记配方 · 只换料，保留工艺</div>
+            ${plans.map(r => `
+              <button type="button" data-plan="${r.id}" class="book-plan" data-pinned="${r.pinned}">
+                <span class="plan-title"><b>${r.name}</b>
+                  ${r.pinned ? '<span>书签</span>' : ''}
+                  ${r.suggested ? '<span>本单推荐</span>' : ''}
+                </span>
+                <span class="plan-slots" aria-hidden="true">${r.slots.map(id =>
+                    `<i style="background:${MATERIALS_TABLE[id].color}"></i>`).join('')}</span>
+                <span class="plan-counts">${Object.entries(r.counts).map(([id,n]) =>
+                    MATERIALS_TABLE[id].name+' ×'+n).join('　')}</span>
+                <span class="plan-stock${r.missing.length || r.fits===false ? ' short' : ''}">${r.missing.length ?
+                    '缺'+r.missing.map(m=>MATERIALS_TABLE[m.id].name+' ×'+m.qty).join('、') : '料已齐'}
+                  ${r.fits===null ? '' : r.fits ? ' · 配比符合订单' : ' · 配比不符'}</span>
+                <span class="plan-action">${r.slots.every((id,i) => id===draftSlots[i]) ? '已配' : '试配'}</span>
+              </button>`).join('')}
+          </div>` : ''}
 
           <!-- Quick Presets (keeps Round-2 [data-wb="light"] / [data-wb="heavy"] 100% compatible!) -->
           <div class="row" style="gap:4px;margin-bottom:6px">
@@ -687,6 +708,15 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         render();
       });
 
+      layerEl.querySelectorAll('[data-plan]').forEach(button => {
+        button.addEventListener('click', () => {
+          const plan = plans.find(r => r.id === button.dataset.plan);
+          if (!plan || pendingLockConflict) return;
+          sfx.select();
+          applyPresetWithLockCheck(plan.name, plan.slots);
+        });
+      });
+
       layerEl.querySelectorAll('[data-wb]').forEach((el) => {
         el.addEventListener('click', () => {
           sfx.select();
@@ -702,6 +732,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         el.addEventListener('click', () => {
           sfx.tap();
           const idx = Number(el.getAttribute('data-slot-lock'));
+          pushUndo();
           if (lockedSlots.has(idx)) lockedSlots.delete(idx);
           else lockedSlots.add(idx);
           persistDraft();
@@ -772,8 +803,9 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         if (undoStack.length === 0) return;
         sfx.tap();
         const prev = undoStack.pop();
-        draftSlots = Array.isArray(prev) ? prev : [...prev.slots];
-        if (prev && Array.isArray(prev.locks)) lockedSlots = new Set(prev.locks);
+        draftSlots = prev.slots;
+        lockedSlots = new Set(prev.locks);
+        ({profileId, handleChoice, keepRidge, guardFold} = prev);
         pendingLockConflict = null;
         persistDraft();
         render();
@@ -814,10 +846,23 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         });
       });
 
-      layerEl.querySelectorAll('[data-prof]').forEach((el) => el.addEventListener('click', () => { sfx.select(); profileId = el.getAttribute('data-prof'); persistDraft(); render(); }));
-      layerEl.querySelectorAll('[data-wh]').forEach((el) => el.addEventListener('click', () => { sfx.select(); handleChoice = el.getAttribute('data-wh'); persistDraft(); render(); }));
-      layerEl.querySelector('#wf-keep-ridge')?.addEventListener('click', () => { sfx.select(); keepRidge = !keepRidge; persistDraft(); render(); });
-      layerEl.querySelector('#wf-inward-guard')?.addEventListener('click', () => { sfx.select(); guardFold = guardFold === 'inward' ? 'standard' : 'inward'; persistDraft(); render(); });
+      function editCraft(change) {
+        sfx.select();
+        pushUndo();
+        change();
+        persistDraft();
+        render();
+      }
+      layerEl.querySelectorAll('[data-prof]').forEach(el => el.addEventListener('click', () => {
+        if (profileId !== el.dataset.prof) editCraft(() => { profileId = el.dataset.prof; });
+      }));
+      layerEl.querySelectorAll('[data-wh]').forEach(el => el.addEventListener('click', () => {
+        if (handleChoice !== el.dataset.wh) editCraft(() => { handleChoice = el.dataset.wh; });
+      }));
+      layerEl.querySelector('#wf-keep-ridge')?.addEventListener('click', () =>
+        editCraft(() => { keepRidge = !keepRidge; }));
+      layerEl.querySelector('#wf-inward-guard')?.addEventListener('click', () =>
+        editCraft(() => { guardFold = guardFold === 'inward' ? 'standard' : 'inward'; }));
       layerEl.querySelector('#wf-start')?.addEventListener('click', () => { persistDraft(); sfx.hiss(); startAnvil(); });
       return;
     }

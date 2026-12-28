@@ -1,5 +1,9 @@
 # 无名铁匠 · V0.1 接续
 
+**手记与试配**　接续 cb69378。手记和铁砧共同读取 recipe-book.js 的 bookPlans。新增可选字段 notebook.pinnedRecipeId，只影响已学配方排序。旧档默认无书签。试配走原有锁格检查。撤回覆盖十格、锁、剑身、握柄、留脊与折护手。69 项单测通过。浏览器路线见 [复验方法](capital/README.md#进度与操作复验)。上次发布版 [a427d52](https://github.com/maoka36/game/blob/a427d5276e0a4ecc6aac99755a39a585b8ebcd1e/index.html) 可供旧档续打比较。
+
+**后续**　外部增量按 [任务单](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md) 的固定提交分别对照。只接收通过验收的内容。艾琳候选图、第二天经营、平衡参数仍未落地。
+
 **转屏和半成品**　存档保护已到 8f2f230。新增 journey.py 的 interrupt 路线。320×568、390×844、412×915 按住移动和蓄力时各转两次，测试滑出、双指、取消、重锤、切手记后回炉和压印后失焦刷新。三个尺寸都只耗十份轻铁、只新增一件作品。重锤阈值仍是 220 毫秒。
 
 **多页进度保护**　世界层 state.js 在写入与删除前比较上次读写的原始值，boot.js 负责暂停过时页面和重试。存档键与版本不变。67 项单测、横屏坏档、双页面盖章、重开和模拟写入失败后重试通过。静态页复验用 capital/tests/save-tabs.py。

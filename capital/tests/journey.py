@@ -8,7 +8,7 @@ args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
-args.add_argument("--route", choices=["first","interrupt","story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
+args.add_argument("--route", choices=["first","interrupt","plans","story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
 args.add_argument("--followup", action="store_true", help="Refund and renew the deposit, forge a second blade, verify the invitation")
 args.add_argument("--standalone", action="store_true", help="Require the served document to contain all runtime assets")
@@ -391,6 +391,101 @@ def interrupt():
     assert len(after["items"])==len(start["items"])+1
     assert after["materials"]["iron"]==start["materials"]["iron"]-10
     assert after["gold"]==start["gold"]
+
+def plans():
+    def draft():
+        return snap()["forge"]["draftState"]
+
+    def open_plans():
+        tap('[data-page="presets"]')
+        assert page.locator(".fb-area").evaluate("n=>n.scrollWidth<=n.clientWidth+1")
+
+    tap("#btn-dock-notebook")
+    assert not page.locator("[data-bookmark]").count()
+    tap("#nb-close")
+    counter()
+    tap("#cnt-take-slip")
+    page.wait_for_selector(".pc button")
+    wait(910)
+    tap(".pc button")
+    tap("#cnt-close")
+    before=record("ticket")
+    tap("#btn-dock-notebook")
+    pin='[data-bookmark="basic_iron_sword"]'
+    tap(pin)
+    assert page.locator(pin).get_attribute("aria-pressed")=="true"
+    record("pinned")
+    reload()
+    assert snap()["notebook"]["pinnedRecipeId"]=="basic_iron_sword"
+    point(212,416)
+    point(206,369)
+    act("open-forge")
+    tap('[data-page="craft"]')
+    tap('[data-wh="wood"]')
+    tap('#wf-keep-ridge')
+    tap('[data-page="mix"]')
+    tap('.fb-tools button:nth-child(2)')
+    tap('[data-slot-lock="9"]')
+    initial=draft()
+    assert initial["lockedSlotIndices"]==[9] and initial["slots"].count("steel")==2
+    open_plans()
+    record("plans")
+    ids=page.locator("[data-plan]").evaluate_all("buttons=>buttons.map(b=>b.dataset.plan)")
+    assert ids==["basic_iron_sword","standard_steel_sword"],ids
+    iron='[data-plan="basic_iron_sword"]'
+    steel='[data-plan="standard_steel_sword"]'
+    assert "书签" in page.locator(iron).inner_text() and "配比不符" in page.locator(iron).inner_text()
+    assert "本单推荐" in page.locator(steel).inner_text() and "配比符合订单" in page.locator(steel).inner_text()
+    assert page.locator(steel+' .plan-slots i').count()==10
+    assert page.locator(steel+' .plan-action').inner_text()=='已配'
+    assert page.locator(iron+' .plan-action').inner_text()=='试配'
+    tap(iron)
+    assert page.locator('#wf-start').is_disabled()
+    record("conflict")
+    tap('#wf-lock-cancel')
+    assert draft()==initial
+    open_plans()
+    tap(iron)
+    tap('#wf-lock-keep')
+    assert draft()["slots"].count("steel")==1 and draft()["lockedSlotIndices"]==[9]
+    tap('#wf-undo-slot')
+    assert draft()==initial
+    open_plans()
+    tap(iron)
+    tap('#wf-lock-override')
+    assert draft()["slots"]==["iron"]*10 and not draft()["lockedSlotIndices"]
+    for key in ("profileId","handleChoice","guardFold","keepRidge"):
+        assert draft()[key]==initial[key]
+    tap('#wf-undo-slot')
+    assert draft()==initial
+    open_plans()
+    tap('[data-wb="heavy"]')
+    if page.locator('#wf-lock-override').count():
+        tap('#wf-lock-override')
+    tap('[data-page="mix"]')
+    assert draft()["profileId"]=="armorPiercer"
+    tap('#wf-undo-slot')
+    assert draft()==initial
+    tap('[data-page="craft"]')
+    tap('[data-wh="leather"]')
+    tap('[data-page="mix"]')
+    assert draft()["handleChoice"]=="leather"
+    tap('#wf-undo-slot')
+    assert draft()==initial
+    open_plans()
+    tap(steel)
+    assert page.locator('.fb-mix').is_visible()
+    after=record("applied")
+    for key in ("ledger","items","materials","gold","receipts"):
+        assert after[key]==before[key],key
+    assert draft()==initial
+    tap("#wf-close")
+    tap("#btn-dock-notebook")
+    tap(pin)
+    tap("#nb-close")
+    reload()
+    assert snap()["notebook"]["pinnedRecipeId"] is None
+    assert draft()==initial
 
 def first():
     point(212,416)
@@ -809,6 +904,7 @@ try:
     elif opt.route in ("consign","equip"): trade()
     elif opt.route=="first": first()
     elif opt.route=="interrupt": interrupt()
+    elif opt.route=="plans": plans()
     elif opt.route=="touch": touch_story()
     elif opt.route=="story": story()
     elif opt.route=="market": market()
