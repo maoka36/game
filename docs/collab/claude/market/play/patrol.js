@@ -21,9 +21,9 @@ export function createPatrol(P) {
       const [, , tx, ty] = at(u), fx = tx * way, fy = ty * way, front = near < P.wait + 12 && dx * fx + dy * fy > -4, nx = -fy, ny = fx;
       if (front) { wait += dt; if (wait > 0.9 && !aim) { const sd = dx * nx + dy * ny > 0 ? -1 : 1; for (const k of [sd, -sd]) { const [ax, ay] = at(Math.max(0, Math.min(len, u + way * 24))); if (ok(ax + nx * k * P.pass, ay + ny * k * P.pass * 0.6)) { aim = k * way * P.pass; break; } } } } else if (near > 74) { wait = 0; aim = 0; }
       const left = way > 0 ? len - u : u, want = front && !aim ? 0 : Math.min(P.speed * (aim && near < 60 ? 0.6 : 1), 26 + left * 3); v += (want - v) * (1 - Math.exp(-dt * 9)); if (want === 0 && v < 6) v = 0;
-      off += Math.sign(aim - off) * Math.min(Math.abs(aim - off), dt * 46 * (v > 0 ? 1 : 0)); u = Math.max(0, Math.min(len, u + way * v * dt)); const q = at(u), wx = q[0] - q[3] * off, wy = q[1] + q[2] * off * 0.6;
+      off += Math.sign(aim - off) * Math.min(Math.abs(aim - off), dt * 46 * (v > 0 ? 1 : 0)); u = Math.max(0, Math.min(len, u + way * v * dt)); const q = at(u), gx = q[0] - q[3] * off - x, gy = q[1] + q[2] * off * 0.6 - y, far = Math.hypot(gx, gy / 0.86), cap = far > 0 ? Math.min(1, P.speed * 1.5 * dt / far) : 0, wx = x + gx * cap, wy = y + gy * cap;   // 拐角或收回侧移时也只按走路的速度挪，不横跳
       if (ok(wx, wy)) { const mx = wx - x, my = wy - y; if (Math.hypot(mx, my) > 0.02) gait.move(mx, my / 0.86); else gait.rest(dt); x = wx; y = wy; } else { off *= 0.8; gait.rest(dt); }
-      if ((way > 0 ? len - u : u) < 0.6) { stop = P.stops[way > 0 ? 1 : 0]; way = -way; mode = 'hold'; since = 0; off = aim = wait = 0; }
+      if ((way > 0 ? len - u : u) < 0.6) { stop = P.stops[way > 0 ? 1 : 0]; way = -way; mode = 'hold'; since = 0; aim = wait = 0; }   // 侧移留着，下一趟边走边收回
     }
   };
 }

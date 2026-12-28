@@ -92,13 +92,13 @@ Z=np.zeros((y+rh,AW,4),'uint8')
 for n,q in J.items(): Z[q['y']:q['y']+q['h'],q['x']:q['x']+q['w']]=P[n][0]
 xy=lambda q,cx=248,gy=612,k=K:[round((q[0]-cx)*k,1),round((q[1]-gy)*k,1)]
 def bob(d,i): p=i/N; b=bobs[int((p*2)%1*6+.01)%6]; return [(1 if .08<p<.42 else -1 if .58<p<.92 else 0) if d!='side' else 0,b]
-meta=dict(frames=J,steps=N,stride=STRIDE,size=dict(height=114,ay=114),face=dict(side=-1),anchors=dict(hip=dict(side=xy((166,318)),down=xy((166,318)),up=xy((356,322),256,600,114/572)),hand=dict(side=xy((152,386)),down=xy((152,386)),hilt=xy((158,300))),shield=xy((356,350))),bob={d:[bob(d,i) for i in range(N)] for d in ('side','down','up')},order=dict(side=['body','sword','arm'],down=['body','sword','arm'],up=['sword','body','arm']),duration=dict(turn=.07,settle=.16,hilt=[.18,1.5,.18],look=1.6))
+meta=dict(frames=J,steps=N,stride=STRIDE,size=dict(height=114,ay=114),face=dict(side=-1),anchors=dict(hip=dict(side=xy((197,318)),down=xy((197,318)),up=xy((356,322),256,600,114/572)),hand=dict(side=xy((152,386)),down=xy((152,386)),hilt=xy((158,300))),shield=xy((356,350))),bob={d:[bob(d,i) for i in range(N)] for d in ('side','down','up')},order=dict(side=['body','arm','sword'],down=['body','arm','sword'],up=['sword','body','arm'],hold=['body','sword','arm']),duration=dict(turn=.07,settle=.16,hilt=[.18,1.5,.18],look=1.6))
 Image.fromarray(Z).quantize(255,method=Image.FASTOCTREE,dither=0).save(H+'../play/art/eileen.png',optimize=True); json.dump(meta,open(H+'../play/art/eileen.json','w'),separators=(',',':')); print(len(P),'帧',Z.shape,os.path.getsize(H+'../play/art/eileen.png')//1024,'KB')
 if len(sys.argv)>1:   # 预览
     def comp(d,i,hil=False):
         o=Image.new('RGBA',(132,150)); b=d+(str(i) if i is not None else ''); bx=J; bo=meta['bob'][d][i] if i is not None else [0,0]; h=meta['anchors']['hip'][d]
         def put(n,x,y): q=J[n]; im=Image.fromarray(P[n][0]); o.alpha_composite(im,(int(x-q['ax']),int(y-q['ay'])))
-        for l in meta['order'][d]:
+        for l in meta['order']['hold' if hil else d]:
             if l=='body': put(b,66,134)
             if l=='arm': put('hilt_arm' if hil else b+'_arm',66,134)
             if l=='sword': put('sword_'+('up' if d=='up' else 'side')+'1',round(66+h[0]+bo[0]),round(134+h[1]+bo[1]))

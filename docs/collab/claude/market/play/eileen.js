@@ -12,7 +12,7 @@ export function drawEileenPatrolCanvas(ctx, { x, y, facing = 1, pose = 'idle', t
   const arm = !walk && gesture === 'hilt' ? 'hilt_arm' : !walk && gesture === 'hilt1' ? 'hilt1_arm' : (body === 'look' ? 'down' : body) + '_arm', [bx, by] = walk ? E.bob[dir][i] : [0, 0];
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (flip) ctx.scale(-1, 1);
   const put = (n, dx, dy) => { const f = F[n]; if (f) ctx.drawImage(sheet, f.x, f.y, f.w, f.h, dx - f.ax, dy - f.ay, f.w, f.h); }, strip = (n, a, b, dy) => { const f = F[n], A = Math.max(0, a + f.ay), B = Math.min(f.h, b + f.ay); if (B > A) ctx.drawImage(sheet, f.x, f.y + A, f.w, B - A, -f.ax, A - f.ay + dy, f.w, B - A); };
-  for (const layer of E.order[dir]) {
+  for (const layer of !walk && gesture === 'hilt' && dir !== 'up' ? E.order.hold : E.order[dir]) {   // 平时剑柄压在手臂前，扶剑时手盖在护手上
     if (layer === 'body') { if (walk || !(chest || head)) put(src, 0, 0); else { strip(src, -60, 40, 0); strip(src, -88, -60, chest); strip(src, -200, -88, head); } }
     else if (layer === 'arm') put(arm, 0, walk ? 0 : chest);
     else if (hasSword(weapon, hasDeliveredSword)) {   // 剑只在这里画一次；鞘随步子轻晃，橙穗晚半拍
