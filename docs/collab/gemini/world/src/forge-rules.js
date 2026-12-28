@@ -231,6 +231,19 @@ export function evaluateCraftOrder(order, item) {
   return { eligible: true, reason: 'ok', base, tip, total: base + tip };
 }
 
+// Both shop directions and the counter recommend the same player-made blade.
+// Starter stock can still be picked explicitly. Never sell or reserve an item here.
+export function latestMatchingBlade(order, items) {
+  let choice;
+  for (const id in items) {
+    const blade = items[id];
+    if (blade.owner !== 'warehouse' || !id.startsWith('sw-forged-')) continue;
+    if (choice && (choice.forgeSeq ?? 0) > (blade.forgeSeq ?? 0)) continue;
+    if (evaluateCraftOrder(order, blade).eligible) choice = blade;
+  }
+  return choice;
+}
+
 /**
  * Target silhouette specs for distinct forging profiles (F07):
  * - light: thin agile tip (`[14, 12, 6]`), targetLen 226

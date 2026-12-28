@@ -91,6 +91,10 @@ export function installForgeBoard(layer, getState) {
     const pinLabel=locked.size?'锁格 '+locked.size:'锁格';
     raw.undo.textContent='撤回';
     toolbar.append(button('换料',()=>go('stock')),button(pinLabel,()=>go('lock')),raw.undo);
+    if (!s.forge.forgeCount) {
+      const cue = el('p','fb-help','十格已配好。点 ＋ 或 − 换一份料。');
+      parts.mix.append(cue);
+    }
     parts.mix.append(blade);
     const rows=el('div','fb-rows');
     const stock=el('div','fb-stock-list');
@@ -105,6 +109,8 @@ export function installForgeBoard(layer, getState) {
       const have=s.materials[id]||0, used=counts.get(id)||0;
       const remaining=el('small',have<used?'short':'','库存 '+have);
       sub.textContent='−'; plus.textContent='+';
+      sub.setAttribute('aria-label','减少一份'+m.name);
+      plus.setAttribute('aria-label','增加一份'+m.name);
       for(const b of [sub,plus]) b.removeAttribute('style');
       row.append(label,remaining,sub,el('b','',used),plus);
       rows.append(row);
@@ -142,6 +148,16 @@ export function installForgeBoard(layer, getState) {
     const bad=!!raw.missing || !!order && raw.verdict.dataset.hardVerdict!=='ok';
     hint.classList.toggle('fb-bad',bad);
     hint.textContent=raw.missing?'缺料 · 查看详情':order? result||'查看详情':'预览不扣料';
+    if (bad && order && !raw.missing) {
+      const reason = raw.verdict.dataset.hardVerdict;
+      const fixes = {
+        tooHeavy:'太重 · 需 ≤ '+order.maxWeight,
+        tooLight:'太轻 · 需 ≥ '+order.minWeight,
+        needSteel:(order.acceptAlloySteelEquiv?'钢当量':'精钢')+'不足 · 需 ≥ '+order.minSteel,
+        needPureGold:'需十份纯金',
+      };
+      if (fixes[reason]) hint.textContent = fixes[reason];
+    }
     const gap=raw.verdict.querySelector('[data-order-gap]');
     if (!bad && order && gap) {
       const detail=el('div','fb-gap',gap.textContent);

@@ -411,7 +411,7 @@ function openLicenseIfNeeded() {
         setModalOpen(false);
         syncHudUI();
       },
-      onToast: showToast,
+      onToast: scenery.opening ?? showToast,
     });
   }
 }

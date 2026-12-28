@@ -65,7 +65,9 @@ export function commitForgedSword({
     ? '十格纯金仪剑'
     : discovered
       ? `燕返（重${technique.finalWeight}）`
-      : `手打${metrics.pureSteel}钢${metrics.counts.iron || 0}铁`;
+      : metrics.counts.iron === 10
+        ? '十份轻铁'
+        : `手打${metrics.pureSteel}钢${metrics.counts.iron || 0}铁`;
 
   const newItem = {
     itemId,

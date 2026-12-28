@@ -8,7 +8,7 @@ args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
-args.add_argument("--route", choices=["story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
+args.add_argument("--route", choices=["first","story","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
 args.add_argument("--followup", action="store_true", help="Refund and renew the deposit, forge a second blade, verify the invitation")
 args.add_argument("--standalone", action="store_true", help="Require the served document to contain all runtime assets")
@@ -280,6 +280,16 @@ def read_quote(expected):
 
 def forge_sword(prefix=""):
     tap("#wf-start")
+    assert page.locator(".wf-anvil").evaluate("el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1")
+    if opt.route=="first":
+        initial=snap()
+        tap("#wf-finish")
+        failed=record("unformed")
+        assert page.locator("#wf-do-stamp").is_disabled()
+        assert page.locator('[data-stamp-blocked="unformed"]').is_visible()
+        assert failed["materials"]==initial["materials"] and failed["items"]==initial["items"]
+        assert failed["expressions"]["smith"]=="frown"
+        tap("#wf-back-anvil")
     record(prefix+"hammer")
     for i in range(9):
         tap('[data-seg="%s"]'%(i%3))
@@ -294,6 +304,34 @@ def forge_sword(prefix=""):
     s=record(prefix+"sword")
     sw=next(item for item in s["items"].values() if item["itemId"].startswith("sw-forged-") and item["owner"]=="warehouse")
     return s,sw
+
+def first():
+    point(212,416)
+    point(206,369)
+    act("open-forge")
+    before=record("starter")
+    assert page.locator('[data-forge-mode="beginner"]').is_visible()
+    assert not page.locator(".fb-tabs").count()
+    tap("#wf-beginner-repair")
+    assert snap()["items"]["sw-starter-01"]["tuned"]
+    result,sword=forge_sword()
+    assert sword["formed"] and sword["weight"]==10 and "十份轻铁" in sword["label"]
+    assert result["materials"]["iron"]==before["materials"]["iron"]-10
+    assert result["gold"]==before["gold"] and len(result["items"])==len(before["items"])+1
+    assert not page.locator("[data-reel-g]").first.is_visible()
+    tap("#wf-compare summary")
+    tap('[data-reel-g="3"]')
+    assert "外观预览" in page.locator("#wf-reel-caption").inner_text()
+    tap("#wf-compare summary")
+    assert "制造品级" in page.locator("#wf-reel-caption").inner_text()
+    assert snap()["items"][sword["itemId"]]==sword
+    tap("#wf-keep-rack")
+    reload()
+    assert snap()["items"][sword["itemId"]]==sword
+    assert not page.locator(".opening-guide").count()
+    act("open-forge")
+    record("unlocked")
+    assert page.locator(".fb-tabs").is_visible() and not page.locator(".fb-help").count()
 
 def trade():
     counter()
@@ -317,6 +355,10 @@ def trade():
     point(206,369)
     act("open-forge")
     before=record("materials")
+    assert not page.locator(".opening-guide").count()
+    assert page.locator(".fb-help").is_visible()
+    assert page.locator(".fb-area").evaluate("el=>el.scrollHeight<=el.clientHeight+1")
+    assert "铁砧" in page.locator("#hud-sub").inner_text()
     assert not page.locator(".pc-note:visible").count()
     mismatch=opt.route in ("equip","consign")
     steel=0 if mismatch else (opt.steel or 2)
@@ -348,7 +390,7 @@ def trade():
         tap('[data-wb="iron"]')
         tap('[data-page="mix"]')
         record("misfit")
-        assert page.locator(".fb-verdict.fb-bad").count()==1
+        assert "钢当量不足 · 需 ≥ 2" in page.locator(".fb-verdict.fb-bad").inner_text()
         assert page.locator("[data-order-gap],.fb-gap").count()==0
     assert snap()["materials"]==before["materials"]
     s,sw=forge_sword()
@@ -390,10 +432,12 @@ def trade():
         print("destination",sid,owner,"income",income,"stock",paid["materials"]["iron"],paid["materials"]["steel"])
         return
     tap("#wf-keep-rack")
+    assert "剑已合格" in page.locator("#hud-sub").inner_text()
     point(218,420)
     counter()
+    assert page.locator("[data-pick-item].on").get_attribute("data-pick-item")==sid
     tap(tab)
-    tap('[data-pick-item="'+sid+'"]')
+    assert page.locator("[data-pick-item].on").get_attribute("data-pick-item")==sid
     tap("#cnt-open-confirm")
     record("confirm")
     tap("#cnt-do-deliver")
@@ -456,10 +500,12 @@ def followup(first):
     assert s["materials"]["steel"]==first["materials"]["steel"]-2
     assert "余款 109 金" in page.locator("[data-finished-gap]").inner_text()
     tap("#wf-keep-rack")
+    assert "剑已合格" in page.locator("#hud-sub").inner_text()
     point(218,420)
     counter()
+    assert page.locator("[data-pick-item].on").get_attribute("data-pick-item")==sid
     tap(tab)
-    tap('[data-pick-item="'+sid+'"]')
+    assert page.locator("[data-pick-item].on").get_attribute("data-pick-item")==sid
     tap("#cnt-open-confirm")
     assert "+109 金" in page.locator("#cnt-do-deliver").inner_text()
     tap("#cnt-do-deliver")
@@ -652,6 +698,10 @@ try:
     tap("#wlic-stamp")
     wait(490)
     record("shop")
+    cue=page.locator(".opening-guide")
+    assert cue.is_visible() and "按住地面" in cue.inner_text()
+    assert "金狮公会" in page.locator("#hud-sub").inner_text()
+    assert cue.evaluate("el=>getComputedStyle(el).pointerEvents==='none' && el.getBoundingClientRect().bottom<=document.querySelector('.bottom-dock').getBoundingClientRect().top")
     if opt.route in ("trade","escort","tip"):
         point(213,373)
         point(158,321)
@@ -670,6 +720,7 @@ try:
             field(True)
         else: trade()
     elif opt.route in ("consign","equip"): trade()
+    elif opt.route=="first": first()
     elif opt.route=="touch": touch_story()
     elif opt.route=="story": story()
     elif opt.route=="market": market()

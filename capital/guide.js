@@ -1,19 +1,40 @@
+import { getOrderSpecById } from '../docs/collab/gemini/world/src/forge-data.js';
+import { latestMatchingBlade, evaluateCraftOrder } from '../docs/collab/gemini/world/src/forge-rules.js';
+
+// Resolve the order only on state changes, not on every camera frame.
+export function workshopGoal(s) {
+  const draft = s.forge.draftState;
+  if (draft?.phase === 'anvil') return '回铁砧，接着锻打';
+  if (draft?.phase === 'stamp') return '回铁砧，检查剑坯';
+  const slip = s.forge.activeOrderSlip;
+  if (!slip || s.forge.orderStates?.[slip.orderId] === 'settled') return '';
+  const order = getOrderSpecById(slip.orderId);
+  if (order.orderId !== slip.orderId) return '去柜台核对订单';
+  if (latestMatchingBlade(order, s.items)) return '剑已合格，去右侧柜台';
+  const last = s.items[s.forge.lastForgeSnapshot?.itemId];
+  if (last?.owner === 'warehouse') {
+    const reason = evaluateCraftOrder(order,last).reason;
+    if (reason === 'tooHeavy') return '剑太重，回砧换轻料';
+    if (reason === 'tooLight') return '剑太轻，回砧加重';
+    if (reason === 'needSteel') return '钢不足，回砧调配比';
+    if (reason === 'needPureGold') return '仪剑要用十份纯金';
+  }
+  return '往上，去铁砧照票配料';
+}
+
 // Directions are suggestions, never quest triggers. Prefer the player's map pin.
-export function direction(s) {
+export function direction(s, goal = workshopGoal(s)) {
   const { area, x, y, streetSide } = s.location;
   const target = s.map.targetLandmark;
   const c = s.chapter1, guild = s.social.smallGuild;
   if (area === 'shop') {
     if (!s.smith.licensed) return '';
-    const slip = s.forge.activeOrderSlip;
-    if (s.forge.draftState?.phase === 'anvil') return '铁砧边还有一炉剑';
-    if (slip && s.forge.orderStates?.[slip.orderId] !== 'settled') {
-      const made = Object.values(s.items).some(i => i.owner === 'warehouse' && i.itemId?.startsWith('sw-forged-'));
-      return made ? '右手柜台可验货' : '往上，去铁砧照票配料';
-    }
+    if (goal) return goal;
     if (guild.smallOrderAccepted && !guild.smallOrderDone) return '往右，到柜台拿巡防单';
     if (target && target.x !== 895) return '往下出门，沿街走';
     if (guild.smallOrderDone && !s.cityLife?.eileenMet) return '往下出门，去广场看看';
+    if (!c.grevenAsked && !guild.smallOrderDone && !target) return '往下出门，去金狮公会';
+    if (c.slipDropped && !c.noraDrawnMap && !c.noraDeclined) return '出门向右，去找诺拉';
     return '往上打铁，往下出门';
   }
   if (area === 'royal-hall') return c.grevenAsked ? '右边看簿，往下出门' : '往左上找格雷文';
@@ -48,6 +69,7 @@ export function direction(s) {
   if (c.slipDropped && !c.noraDrawnMap && !c.noraDeclined) return x < 1090 ? '诺拉在台阶右边' : '找沟边的诺拉';
   if (x < 362) return '右边通往金狮广场';
   if (x < 550) return '往上出城，右行去广场';
+  if (x < 850 && !c.grevenAsked) return '沿街向右，找蓝底狮旗';
   if (x < 1120 && !c.grevenAsked) return '上台阶，推开金狮大门';
   return x < 1170 ? '沿街左行可回铺' : '公会右侧有道拱门';
 }

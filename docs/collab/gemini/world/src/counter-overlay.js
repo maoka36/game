@@ -6,7 +6,7 @@
 import { getWorldState, mutateWorld } from './state.js';
 import { WORLD_REASON_TEXT } from './pricing.js';
 import { getOrderSpecById, ORDER_SLIPS } from './forge-data.js';
-import { evaluateCraftOrder } from './forge-rules.js';
+import { evaluateCraftOrder, latestMatchingBlade } from './forge-rules.js';
 import { applyItemDestination, takeSmallGuildDeposit, refundSmallGuildDeposit } from './forge-tx.js';
 import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
@@ -24,7 +24,9 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
     const slipMeta = getOrderSpecById(activeSlipKey);
     const allItems = Object.values(s.items);
     if (!selectedId || !s.items[selectedId]) {
-      selectedId = allItems.find((x) => x.owner === 'warehouse')?.itemId || allItems[0]?.itemId;
+      const made = s.forge.activeOrderSlip?.orderId === slipMeta.orderId
+        ? latestMatchingBlade(slipMeta, s.items) : null;
+      selectedId = made?.itemId || allItems.find((x) => x.owner === 'warehouse')?.itemId || allItems[0]?.itemId;
     }
     const cur = s.items[selectedId];
     const evalRes = evaluateCraftOrder(slipMeta, cur);
@@ -135,11 +137,11 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
             ${alreadyDelivered ? `
               <div style="font-size:11.5px;color:#145850;font-weight:700;padding:4px 6px">✅ 此单已结清${settledReceipt ? `（收据 ${settledReceipt.receiptNo} · 实付 ${settledReceipt.paidGold} 金${settledReceipt.depositDeducted ? `，另已抵扣订金 ${settledReceipt.depositDeducted} 金` : ''}）` : ''}，不再带回炉前</div>
             ` : (carriedSameSlip ? `
-              <button type="button" class="btn btn-sm btn-wood grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}" disabled>✅ 已带在身上（去铁砧照票锻打）</button>
+              <button type="button" class="btn btn-sm btn-wood grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}" disabled>✅ 已领票 · 铁砧可查要求</button>
               <button type="button" class="btn btn-sm btn-wood" id="cnt-return-slip">放回纸票</button>
             ` : `
               <button type="button" class="btn btn-sm btn-teal grow" id="cnt-take-slip" data-take-slip="${activeSlipKey}" ${bgDeclinedNow ? 'disabled' : ''}>
-                ${bgDeclinedNow ? '已推辞（点击上方「接受」可重开）' : (orderStatus === 'returned' ? '📋 重新领此牛皮纸票带去铁砧' : '📋 领此牛皮纸票带去铁砧')}
+                ${bgDeclinedNow ? '已推辞（点击上方「接受」可重开）' : (orderStatus === 'returned' ? '📋 重新领票，去铁砧配料' : '📋 领票，去铁砧配料')}
               </button>
             `)}
           </div>
@@ -285,7 +287,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
       });
       playPresentationBanner('orderAccept', {
         title: slipMeta.title,
-        subtitle: `已把牛皮纸票带在身上，走到铁砧旁即可照票十格配料`,
+        subtitle: `订单收好了。铁砧在柜台左上方。`,
       }, { reduceFlash: getWorldState().settings.reduceFlash, skipAnim: getWorldState().settings.skipAnim });
       onToast?.(`已领「${slipMeta.title}」牛皮纸票！走到铁砧旁即可折叠对照配料`);
       render();

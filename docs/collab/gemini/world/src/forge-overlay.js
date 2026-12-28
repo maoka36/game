@@ -209,7 +209,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     sim.honeScore = 0;
     sim.chargingSeg = -1;
     sim.sparks = [];
-    sim.lastInfo = '短点轻修轮廓 · 按住蓄力重锤延展（接触铁坯才出火星）';
+    sim.lastInfo = '轮流轻点三段修形，长按延展。';
     stampOpId = `forge-op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     confirmDest = null;
     destLock = false;
@@ -348,18 +348,18 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
               <button type="button" class="sheet-close" id="wf-close" aria-label="关闭">✕</button>
             </div>
             <p style="font-size:12.5px;line-height:1.55;margin:0 0 8px;color:#4a2b18">
-              炉膛已经烧红。新手先照着基础铁剑方子（<b>10 份轻铁 · 重 10</b>）亲手敲出第一把可佩带出门的铁剑，或替街坊做一次简易修补。
+              ${s.items['sw-starter-01']?.tuned ? '旧剑已校好，锋利度提升了 2。' : '炉火正好，挑个握柄就能开打。'}压下炉印才扣材料。
             </p>
             <div style="padding:8px 10px;border-radius:8px;background:#fff6de;border:1.5px solid #966435;margin-bottom:8px;font-size:12px">
-              <b>① 基础铁剑（固定初学方 · 10 轻铁）</b><br>
+              <b>基础铁剑 · 轻铁 10 份</b><br>
               重量 <b>10</b> · 锋利度 <b>20</b> · 韧性 <b>20</b> ｜ 当前炉房轻铁：<b>${s.materials.iron}</b> 份
             </div>
             <div class="row" style="margin-bottom:8px">
-              <button type="button" class="btn btn-sm ${handleChoice === 'wood' ? 'btn-teal' : 'btn-wood'} grow" data-wh="wood">木柄（基础稳手）</button>
-              <button type="button" class="btn btn-sm ${handleChoice === 'leather' ? 'btn-teal' : 'btn-wood'} grow" data-wh="leather">皮缠柄（防滑顺手）</button>
+              <button type="button" class="btn btn-sm ${handleChoice === 'wood' ? 'btn-teal' : 'btn-wood'} grow" data-wh="wood">木柄</button>
+              <button type="button" class="btn btn-sm ${handleChoice === 'leather' ? 'btn-teal' : 'btn-wood'} grow" data-wh="leather">皮缠柄</button>
             </div>
             <div class="row">
-              <button type="button" class="btn btn-gold grow" id="wf-start">🔥 点火上砧 · 打第一把铁剑</button>
+              <button type="button" class="btn btn-gold grow" id="wf-start">🔥 点火上砧</button>
               <button type="button" class="btn btn-wood btn-sm" id="wf-beginner-repair">${s.items['sw-starter-01']?.tuned ? '✅ 旧剑已校刃' : '🔧 简易修理旧剑'}</button>
             </div>
           </section>
@@ -387,11 +387,10 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
               }
               st.forge.beginnerRepairDone = true;
             });
-            onToast?.('已为随身旧剑除锈校刃（贴合 78% → 84%，锋利 +2）！铺内柜台旁布兰正等着修断剑');
             render();
           } else {
             sfx.tap();
-            onToast?.('随身旧剑已校刃完毕！可找柜台旁布兰接断剑首单，或点火打第一把铁剑');
+            onToast?.('旧剑已校好。布兰在铁砧后面等你。');
           }
         });
         return;
@@ -811,9 +810,10 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       const showHone = s.forge.honeUnlocked;
 
       layerEl.innerHTML = `
-        <section class="parchment" role="dialog" aria-modal="true" aria-label="铁砧三段锻打">
+        <section class="parchment wf-anvil" data-learning="${!s.forge.firstIronDone}" role="dialog" aria-modal="true" aria-label="铁砧三段锻打">
+          <div class="wf-heat">
           <div class="sheet-head">
-            <h2>${prof.name}（重 ${metrics.weight}）</h2>
+            <h2>${s.forge.firstIronDone ? prof.name : '三段锻打'}（重 ${metrics.weight}）</h2>
             <div class="row" style="gap:5px">
               <button type="button" class="btn btn-wood btn-sm" id="wf-help">? 帮助</button>
               <button type="button" class="sheet-close" id="wf-close" aria-label="退出锻打">✕</button>
@@ -826,6 +826,8 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           </div>
           <canvas id="wf-cv" width="380" height="148" style="width:100%;height:auto;display:block;border-radius:8px;border:2px solid #2b180e;background:#251712"></canvas>
           <div id="wf-geo-line" style="font-size:10.5px;color:#145850;font-weight:700;margin-top:4px">${tech.balanceTag} · ${tech.thicknessTag} · ${tech.edgeTag}</div>
+          </div>
+          <div class="wf-controls">
           <div id="wf-next-tip" style="font-size:11px;color:#7a3e14;background:#fff4d4;padding:4px 7px;border-radius:5px;margin:4px 0;border:1px solid #d4a04e">💡 ${tech.nextHammerTip}</div>
           <div id="wf-info" style="font-size:11px;color:#5a371e;margin-bottom:5px">${sim.lastInfo}</div>
 
@@ -849,14 +851,15 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             <button type="button" class="btn btn-wood btn-sm" id="wf-reheat">🔥 回炉</button>
             <button type="button" class="btn btn-wood btn-sm" id="wf-correct">🔧 纠偏</button>
             <button type="button" class="btn btn-wood btn-sm" id="wf-anvil-abandon">放弃本炉</button>
-            <button type="button" class="btn btn-gold grow" id="wf-finish">收锤 → 起名压印</button>
+            <button type="button" class="btn btn-gold grow" id="wf-finish">收锤压印</button>
           </div>
           ${helpOpen ? `
             <div style="margin-top:8px;padding:8px;border-radius:7px;background:#fff4d8;border:1.5px solid #b4782e;font-size:11.5px">
-              <b>冷却已暂停</b>：短点微调、长按蓄力重锤延展；偏薄点「纠偏」，火暗点「回炉」；手法影响重心、刃角、暴击与耐久，但绝不会无损把重 16 变成 12。
+              <b>冷却已暂停。</b>轻点修形，长按延展。敲薄了就纠偏，火暗了就回炉。想减轻剑身，请回去换料。
               <button type="button" class="btn btn-teal btn-sm" id="wf-help-ok" style="margin-top:5px;width:100%">继续锻打</button>
             </div>
           ` : ''}
+          </div>
         </section>
       `;
 
@@ -1005,7 +1008,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           </div>
           <p style="font-size:12px;line-height:1.5;color:#4a2b17;margin:0 0 7px">
             贴合度 <b>${tech.fit}%</b>（${tech.formed ? '✅ 已成形' : '⚠️ 未成形（需 ≥ 65%）'}）｜重 <b>${tech.finalWeight}</b> · 暴击 <b>${Math.round(tech.craftCritRate * 100)}% / ${tech.craftCritMult}×</b> · 耐久 <b>${tech.durability}</b><br>
-            ${willDiscover ? `<b style="color:#145e56">✨ 炉火微暗，刃脊浮现未知反向双翼轮廓……</b>` : '压印后将一次性核验扣除真实库存并永久冻结打造人原炉印。'}
+            ${willDiscover ? `<b style="color:#145e56">✨ 炉火微暗，刃脊浮现未知反向双翼轮廓……</b>` : '压印会用掉这十份材料，剑上会留下你的名字。'}
           </p>
 
           ${!stockAvail.ok ? `
@@ -1015,13 +1018,13 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             </div>
           ` : (!tech.formed ? `
             <div data-stamp-blocked="unformed" style="padding:7px 9px;border-radius:7px;background:#fff1d6;border:1.5px solid #b4741e;font-size:11.5px;color:#66390b;margin-bottom:8px">
-              ⚠️ <b>未成形坯（贴合 ${tech.fit}% &lt; 65%）不可压印为成品</b>：未成形坯不可穿戴、送人、交单、售予行商或公会寄售。请返回铁砧继续修形、回炉，或直接放弃本炉（不扣材料）。
+              <b>剑坯还没成形。</b>点「再敲两锤」，贴合度达到 65% 就能压印。材料还在。
             </div>
           ` : '')}
 
           <!-- F23: Preset-Word Weapon Naming (independent of 24+24 smith names, zero free input!) -->
           <div style="padding:6px 8px;border-radius:7px;background:rgba(56,33,21,0.07);margin-bottom:8px;font-size:11px">
-            <b>作品命名（可选预设词片，留空自动命名）</b>：<b>${namePrefix && nameSuffix ? `${namePrefix}·${nameSuffix}` : '自动按剑型命名'}</b>
+            <b>给剑取名（可跳过）</b>：<b>${namePrefix && nameSuffix ? `${namePrefix}·${nameSuffix}` : '自动按剑型命名'}</b>
             <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px">
               ${WEAPON_NAME_PREFIXES.slice(0, 4).map((w) => `<button type="button" class="npill ${namePrefix === w ? 'on' : ''}" data-np="${w}" style="min-height:24px;padding:1px 6px;font-size:10.5px">${w}</button>`).join('')}
               <span style="align-self:center">＋</span>
@@ -1036,7 +1039,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           </div>
           <div class="row">
             <button type="button" class="btn btn-crimson grow" id="wf-do-stamp" data-block-reason="${blockReason}" ${canStampReal ? '' : 'disabled'}>
-              ${canStampReal ? '🔨 核验扣料 · 压下炉印出炉' : (!stockAvail.ok ? '缺料不可出炉（请换方或采买）' : '未成形不可出炉（请继续修形）')}
+              ${canStampReal ? '🔨 压下炉印，出炉' : (!stockAvail.ok ? '缺料不可出炉（请换方或采买）' : '未成形不可出炉（请继续修形）')}
             </button>
           </div>
         </section>
@@ -1072,7 +1075,8 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     const isFreeWarehouse = realItem.formed && realItem.owner === 'warehouse';
 
     layerEl.innerHTML = `
-      <section class="parchment" role="dialog" aria-modal="true" aria-label="出炉成品与五品试看片">
+      <section class="parchment wf-result" role="dialog" aria-modal="true" aria-label="出炉成品">
+        <div class="wf-work">
         <div class="sheet-head">
           <h2>出炉 · ${realItem.customName || realItem.label}</h2>
           <button type="button" class="sheet-close" id="wf-close">✕</button>
@@ -1092,9 +1096,11 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
           )}</div>
           <div style="font-size:11px;color:#ffeab2;margin-top:3px" id="wf-reel-caption">
             ${previewReelGrade !== null
-              ? `试看片副本：<b>${shownGm.tier}·${shownGm.name}</b>（不改真品 ${realGm.tier}·${realGm.name}）`
+              ? `外观预览 · <b>${shownGm.tier}·${shownGm.name}</b>（实物为 ${realGm.tier}·${realGm.name}）`
               : `剑型：<b>${realItem.patternName}</b> ｜ 制造品级：<b>${realGm.tier}·${realGm.name}</b> ｜ 原炉印：<b>${realItem.makerMark}</b>`}
           </div>
+          <details id="wf-compare" ${previewReelGrade !== null ? 'open' : ''}>
+          <summary style="color:#ffdda0;cursor:pointer;padding:7px 0 2px">对比其他品级的外观</summary>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:5px">
             ${SWORD_GRADES.map((g) => `
               <button type="button" class="btn btn-sm ${shownGrade === g.grade ? 'btn-gold' : 'btn-wood'}" style="font-size:10px;min-height:26px;padding:2px" data-reel-g="${g.grade}">
@@ -1102,11 +1108,14 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
               </button>
             `).join('')}
           </div>
+          </details>
         </div>
+        </div>
+        <div class="wf-options">
 
         <div style="font-size:11.5px;padding:6px 8px;border-radius:6px;background:rgba(56,33,21,0.08);margin-bottom:7px;color:#492a16;line-height:1.45">
           重 <b>${realItem.weight}</b> · 锋 <b>${realItem.sharpness}</b> · 韧 <b>${realItem.toughness}</b> · 暴击 <b>${Math.round((realItem.technique?.craftCritRate || 0.03) * 100)}%/${realItem.technique?.craftCritMult || 1.5}×</b> · 耐久 <b>${realItem.technique?.durability || 60}</b>（修 ${realItem.technique?.repairCost || 8}金）<br>
-          ${activeSlip ? '' : '试配参考 · '}${checkSlip.title}预检：<b>${WORLD_REASON_TEXT[evalRes.reason]}</b>
+          ${activeSlip ? checkSlip.title + ' · <b>' + WORLD_REASON_TEXT[evalRes.reason] + '</b>' : '自用、上架或寄售，都由你来定。'}
           ${finishedQuote ? `<div data-finished-gap="${finishedQuote.gap}">订单总价 ${finishedQuote.total} 金 · ${finishedQuote.comparison}${finishedQuote.depositText ? '<br>' + finishedQuote.depositText : ''}</div>` : ''}
         </div>
 
@@ -1127,7 +1136,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         ` : `
           <!-- F05 & R02: 4 Post-Forge Destinations + Quick Sparring Trial -->
           <div class="row" style="gap:5px;margin-bottom:5px">
-            <button type="button" class="btn btn-gold btn-sm grow" id="wf-keep-rack">上架现货 / 去柜台交单</button>
+            <button type="button" class="btn btn-gold btn-sm grow" id="wf-keep-rack">${activeSlip && evalRes.eligible ? '上架，去柜台交单' : '留在货架上'}</button>
             <button type="button" class="btn btn-wood btn-sm" id="wf-quick-trial">⚔️ 试刀录手记</button>
           </div>
           <div class="row" style="gap:5px">
@@ -1136,10 +1145,17 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             <button type="button" class="btn btn-crimson btn-sm grow" id="wf-consign-guild" ${isFreeWarehouse ? '' : 'disabled'}>公会寄售(+${consignPrice}金)</button>
           </div>
         `}
+        </div>
       </section>
     `;
 
     layerEl.querySelector('#wf-close')?.addEventListener('click', closeAll);
+    layerEl.querySelector('#wf-compare')?.addEventListener('toggle', e => {
+      if (e.target.isConnected && !e.target.open && previewReelGrade !== null) {
+        previewReelGrade = null;
+        render();
+      }
+    });
     layerEl.querySelectorAll('[data-reel-g]').forEach((el) => {
       el.addEventListener('click', () => {
         sfx.select();
