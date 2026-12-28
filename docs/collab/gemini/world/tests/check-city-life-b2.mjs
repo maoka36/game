@@ -14,14 +14,14 @@ const KEY = 'gemini_world_v1';
   const stops = CITY_PATROL_ROUTES.eileen.waypoints.filter((w) => w.isStop);
   assert.ok(stops.length >= 3, `L05: Eileen has >= 2 walkable stops (${stops.length})`);
   const p0 = evaluatePatrolAt('eileen', 0);
-  const pWalk = evaluatePatrolAt('eileen', 4.5);
-  const pStop2 = evaluatePatrolAt('eileen', 8.0);
+  const pWalk = evaluatePatrolAt('eileen', 4.3);
+  const pStop2 = evaluatePatrolAt('eileen', 7.2);
   assert.equal(p0.state, 'dwelling', 'L05: Starts dwelling at Stop 1');
   assert.equal(pWalk.state, 'walking', 'L05: Transitions into real walking segment');
   assert.ok(Math.hypot(pWalk.x - p0.x, pWalk.y - p0.y) > 20, 'L05: Real spatial displacement while walking');
   assert.ok(Math.hypot(pStop2.x - p0.x, pStop2.y - p0.y) > 100, 'L05: Reaches Stop 2 smoothly');
 
-  const pm = new CityPatrolManager({ eileen: 4.5 });
+  const pm = new CityPatrolManager({ eileen: 4.3 });
   const before = pm.getActor('eileen');
   pm.setPaused('eileen', true, before.x - 40);
   pm.step(2.0);
@@ -61,9 +61,8 @@ try {
   const s2 = await b.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
   assert.ok(s2.cityPatrol.eileen.phaseSec !== pStart, `L05: Simulation patrol phase advances (${pStart} -> ${s2.cityPatrol.eileen.phaseSec})`);
 
-  // Walk up to Eileen's current live coordinates by touch (clearing shop-pillar-r via open avenue x=1065,y=3430)
-  // -> verify ordinary greeting (no forged sword!) + pause/resume!
-  await b.walkByTouchTo(1065, 3430, { tol: 22, maxMs: 6000, label: 'l06-open-avenue' });
+  // Walk up to Eileen's current live coordinates by touch on sunlit north plaza -> verify ordinary greeting + pause/resume!
+  await b.walkByTouchTo(1060, 3340, { tol: 24, maxMs: 6000, label: 'l06-open-avenue' });
   let ePos = (await b.evalJS(`window.__WORLD_TEST__.getSnapshot()`)).cityPatrol.eileen;
   await b.walkByTouchTo(ePos.x - 18, ePos.y, { tol: 24, maxMs: 8000, label: 'l06-approach-eileen' });
   await sleep(100);

@@ -571,6 +571,24 @@ def wander():
     point(216,474)
     exit_shop()
     visit_both(sid,gold,first="guard")
+    # An unlisted shop with a real first delivery must not be treated as a veteran.
+    walk([955,337],"late-lion")
+    act("hall-enter")
+    walk("greven","late-greven")
+    act("interact-royal-steps")
+    late=record("earned-introduction")
+    assert not late["chapter1"].get("skippedForVeteran") and not late["chapter1"]["grevenAsked"]
+    assert page.locator("#ch1-greven-work-memory").is_visible()
+    assert not page.locator("#ch1-greven-firm,#ch1-veteran-speech").count()
+    assert "艾琳" in page.locator("#ch1-greven-work-memory").inner_text()
+    assert late["gold"]==gold and late["decor"]["register"]=="plain"
+    tap("#ov-dismiss")
+    walk("out","late-outside")
+    tap("#btn-dock-notebook")
+    tap('[data-nb-tab="journal"]')
+    record("journal")
+    assert page.locator("#nb-done").bounding_box()["y"]<height
+    tap("#nb-done")
     market(True)
 
 def savedata():

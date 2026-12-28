@@ -5,6 +5,9 @@
 //   - Freezes cleanly when paused during conversation (turning to face the player) and resumes smoothly on close.
 //   - Single unique actor instance per NPC ID — NEVER duplicates NPCs active elsewhere!
 
+// The journal and both maps point to the middle of the same patrol walk.
+export const EILEEN_STOP = Object.freeze({ id: 'eileenPatrol', name: '晨曦广场 · 巡哨艾琳', x: 1120, y: 3312 });
+
 export const CITY_PATROL_ROUTES = Object.freeze({
   eileen: Object.freeze({
     npcId: 'eileen',
@@ -14,12 +17,10 @@ export const CITY_PATROL_ROUTES = Object.freeze({
     speed: 52, // px/s gentle city patrol pace
     interactRadius: 58,
     waypoints: Object.freeze([
-      Object.freeze({ id: 'square_south', label: '晨曦广场南步道', x: 1065, y: 3485, dwellSec: 3.6, isStop: true }),
-      Object.freeze({ id: 'canal_east', label: '水岸拱廊东口', x: 1235, y: 3495, dwellSec: 3.6, isStop: true }),
-      Object.freeze({ id: 'plaza_pass', label: '广场东侧转角', x: 1165, y: 3315, dwellSec: 0, isStop: false }),
-      Object.freeze({ id: 'north_watch', label: '北门东侧哨岗', x: 1220, y: 3220, dwellSec: 3.6, isStop: true }),
-      Object.freeze({ id: 'plaza_pass_ret', label: '广场东侧转角', x: 1165, y: 3315, dwellSec: 0, isStop: false }),
-      Object.freeze({ id: 'canal_east_ret', label: '水岸拱廊东口', x: 1235, y: 3495, dwellSec: 1.4, isStop: false }),
+      Object.freeze({ id: 'square_north_west', label: '晨曦广场北步道', x: 1060, y: 3310, dwellSec: 3.4, isStop: true }),
+      Object.freeze({ id: 'square_north_east', label: '广场东侧石道', x: 1175, y: 3315, dwellSec: 3.4, isStop: true }),
+      Object.freeze({ id: 'north_watch_east', label: '北门东侧哨岗', x: 1220, y: 3220, dwellSec: 3.4, isStop: true }),
+      Object.freeze({ id: 'square_north_east_ret', label: '广场东侧石道', x: 1175, y: 3315, dwellSec: 1.4, isStop: false }),
     ]),
   }),
 });

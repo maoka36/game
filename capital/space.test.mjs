@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { restoreScene, northGate, streetStops, locateStreet, patrolPoint } from './space.js';
 import { onFloor } from './royal/play/scene.js';
 import { onRoom } from './halls/play/walk.js';
-import { evaluatePatrolAt } from '../docs/collab/gemini/world/src/city-patrol.js';
+import { EILEEN_STOP, evaluatePatrolAt } from '../docs/collab/gemini/world/src/city-patrol.js';
 const { rooms } = JSON.parse(readFileSync(new URL('./halls/rooms.json', import.meta.url)));
 test('all street destinations and patrol points are on the walkable plane', () => {
   for (const [key, pt] of Object.entries(streetStops)) {
@@ -48,4 +48,15 @@ test('a carried ticket takes precedence over the introduction, which does not se
   assert.equal(guild.smallOrderDone, false);
   guild.smallOrderDone = true;
   assert.equal(preferredOrder(s), 'whiteFeather');
+});
+
+test('the shared journal pin is walkable and a visitor there can talk to the patrol', () => {
+  const p = patrolPoint({ cityPatrol:{getActor:()=>EILEEN_STOP} });
+  assert.equal(onFloor('front',p.x,p.y),true);
+  let closest=Infinity;
+  for (let i=0;i<300;i++) {
+    const guard=patrolPoint({ cityPatrol:{getActor:id=>evaluatePatrolAt(id,i/10)} });
+    closest=Math.min(closest,Math.hypot(p.x-guard.x,(p.y-guard.y)*1.5));
+  }
+  assert.ok(closest<58);
 });

@@ -1,3 +1,4 @@
+import { EILEEN_STOP } from './city-patrol.js';
 // Batch 5 Interactive Parchment Map Overlay (W30):
 // - Anchored strictly to player's REAL live coordinates (NO teleporting!).
 // - Visual tiers: unvisited (faint dashed outline), heard (pencil tag), visited (crimson wax seal), cleared West Bridge (double wheel ruts).
@@ -23,7 +24,7 @@ export const CAPITAL_DISTRICT_LANDMARKS = [
   { id: 'royalGuild', name: '金狮门阶', x: 1235, y: 3355 },
   { id: 'canalArcade', name: '水岸拱廊', x: 960, y: 3560 },
   { id: 'lanternAlley', name: '街灯小巷', x: 1560, y: 3475 },
-  { id: 'eileenPatrol', name: '广场巡哨·艾琳', x: 1065, y: 3485 },
+  { ...EILEEN_STOP, name: '广场巡哨·艾琳' },
 ];
 
 export function mountParchmentMapOverlay(layerEl, engine, { onToast, onClose }) {

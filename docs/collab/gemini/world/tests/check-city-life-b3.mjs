@@ -11,7 +11,7 @@ const LIVE_URL = baseUrl.href;
 const KEY = 'gemini_world_v1';
 
 async function walkToEileen(b) {
-  await b.walkByTouchTo(1065, 3430, { tol: 24, maxMs: 6000, label: 'b3-open-ave' });
+  await b.walkByTouchTo(1060, 3340, { tol: 24, maxMs: 6000, label: 'b3-open-ave' });
   for (let attempt = 0; attempt < 3; attempt++) {
     const snap = await b.evalJS(`window.__WORLD_TEST__.getSnapshot()`);
     if (snap.nearby?.action === 'talk-eileen') return snap;

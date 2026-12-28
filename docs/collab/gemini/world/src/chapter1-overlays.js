@@ -1,3 +1,4 @@
+import { EILEEN_STOP } from './city-patrol.js';
 // C09–C12: Optional Chapter 1 《没有人签字》 & Dawn Capital Street District Overlays.
 // STRICT GUARANTEES:
 //   - Always optional, skippable, refusable, and non-blocking (never blocks D->C->B, forging, selling, or outing).
@@ -19,8 +20,7 @@ function isVeteranSave(s) {
   return Boolean(
     s.guild.rank !== 'D'
     || s.westCart.cleared
-    || (s.social?.smallGuild?.growthTier || 0) >= 1
-    || s.social?.smallGuild?.smallOrderDone
+    || (s.social?.smallGuild?.growthTier || 0) >= 2
   );
 }
 
@@ -59,7 +59,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
             <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
           </div>
           <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="ch1-veteran-speech">
-            “<b>${shopName}</b>的名号早已在王都传开（当前评级 <b>${s.guild.rank} 级</b>${s.westCart.cleared ? ' · 西桥已通车' : ''}）。直接进大厅议事便是，无需再站门阶排候补簿。”
+            “<b>${shopName}</b>的名号早已在王都传开（当前评级 <b>${s.guild.rank} 级</b>${s.westCart.cleared ? ' · 西桥已通车' : ''}）。坐吧。这次带了什么来？”
           </p>
           ${dlgAfter.greven.hasWorkMemory ? `
             <p id="ch1-greven-work-memory" style="font-size:12px;color:#114a44;padding:6px 8px;border-radius:6px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.35);margin:0 0 8px;line-height:1.45">
@@ -71,6 +71,35 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
           </div>
           <div class="row">
             <button type="button" class="btn btn-gold grow" id="ov-dismiss">颔首致意 · 自由行动</button>
+          </div>
+        </section>
+      `;
+      layerEl.querySelector('#ov-close')?.addEventListener('click', close);
+      layerEl.querySelector('#ov-dismiss')?.addEventListener('click', close);
+      return;
+    }
+
+    if (!veteran && !c1.grevenAsked && dlg.greven.hasWorkMemory) {
+      if (!s.map.visited.includes('royalGuild')) {
+        mutateWorld((st) => {
+          if (!st.map.visited.includes('royalGuild')) st.map.visited.push('royalGuild');
+        });
+      }
+      layerEl.innerHTML = `
+        <section class="parchment" role="dialog" aria-modal="true" aria-label="金狮大厅">
+          <div class="sheet-head">
+            <h2>金狮大厅 · 格雷文</h2>
+            <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
+          </div>
+          <p id="ch1-greven-work-memory" style="font-size:13px;color:#114a44;padding:7px 9px;border-radius:7px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.35);margin:0 0 8px;line-height:1.55">
+            格雷文停了笔。<br>
+            “${dlg.greven.line}”
+          </p>
+          <div id="ch1-register-status" data-register-state="${reg.state}" style="font-size:11px;color:#654427;margin-bottom:9px">
+            ${reg.summary}
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-gold grow" id="ov-dismiss">向他点头</button>
           </div>
         </section>
       `;
@@ -101,7 +130,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
             格雷文已把「<b>${shopName}</b>」记在候补簿最边角（你当时的回应：<b>${responseLabel}</b>）。${c1.noraDrawnMap
               ? '退单背面已有诺拉画的小灯路引，可随时去东侧街灯小巷或继续自由打铁、出城。'
               : c1.slipDropped
-                ? '方才下阶时退单被风吹进了阶边暗沟，也可进大厅找诺拉，或直接绕巷子逛逛。'
+                ? '方才下阶时退单被风吹进了阶边暗沟，到台阶右侧找诺拉，或直接绕巷子逛逛。'
                 : ''}
           </p>
           ${dlg.greven.hasWorkMemory ? `
@@ -113,7 +142,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
             ${reg.summary}
           </div>
           <div class="row">
-            <button type="button" class="btn btn-wood grow" id="ov-dismiss">离开门阶（自由行动）</button>
+            <button type="button" class="btn btn-wood grow" id="ov-dismiss">告辞</button>
           </div>
         ` : `
           <p style="font-size:12.5px;color:#5c371d;line-height:1.5;margin:0 0 6px">${branRecordTxt}</p>
@@ -397,7 +426,7 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
     layerEl.querySelector('#ch1-rack-pin-eileen')?.addEventListener('click', () => {
       sfx.select();
       mutateWorld((st) => {
-        st.map.targetLandmark = { id: 'eileenPatrol', name: '晨曦广场 · 巡哨艾琳', x: 1065, y: 3485 };
+        st.map.targetLandmark = { ...EILEEN_STOP };
       });
       onToast?.('已设方向指向晨曦广场巡哨路段（不传送，推摇杆自由走过去）');
       close();
