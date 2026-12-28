@@ -103,7 +103,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     const { x, y } = s.location; let best = null, score = 1e9;
     const test = (id, a, r, label, action, extra) => { const d = Math.hypot(a[0] - x, (a[1] - y) * 1.5); if (d < r && d < score) { score = d; best = { id, x: a[0], y: a[1], radius: r, label, action, ...extra }; } };
     for (const q of SPOTS) if (!q.side || q.side === side) test(q.id, q.at, q.r, q.text, q.action || 'say', q.say && { say: q.say, over: q.over });
-    for (const q of FOLK) if (!q.side || q.side === side) test(q.id, q.at, 52, q.text || `与${q.label}搭话`, q.action || 'say', q.say && { say: q.say, over: 126 });
+    for (const q of FOLK) if (!q.side || q.side === side) test(q.id, q.at, 52, q.text || `与${q.label}搭话`, q.action || 'say', q.say && { say: q.say, over: 126, speaker: q.key?.split('_')[0] });
     if (s.bran.following && bran.on) test('npc-bran-world', [bran.x, bran.y], 40, '布兰（同行中 · 交谈/暂离）', 'talk-bran'); else if (s.bran.state === 'atSquare' && side === 'front') test('npc-bran-world', [233, 361], 56, '与布兰交谈（邀同行/给剑）', 'talk-bran');
     if (s.lea.state === 'walkingToBridge') { const p = lea.on ? [lea.x, lea.y] : leaAt(s.lea.x, s.lea.y); if (p) test('npc-lea-world', p, 44, s.lea.followingPlayer ? '莉雅（同行中 · 交谈/离队）' : '与莉雅交谈（西桥护运）', 'talk-lea-world'); }
     if (side === 'front') {
@@ -120,7 +120,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     return best;
   };
   const nextLine = () => { if (++speech.i >= speech.lines.length) speech = null; else speech.t = 1.4 + speech.lines[speech.i].length * 0.12; };
-  const api = { say(q) { const { x, y } = q; speech = { x, y, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
+  const api = { get speaker() { return speech?.who; }, say(q) { const { x, y } = q; speech = { x, y, who: q.speaker, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
 
   let guardOffset = 0, guardStep = 0, lastGuard;
   // Advance the walk cycle by distance on the projected street, even on slow frames.

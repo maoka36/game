@@ -1,6 +1,7 @@
 import { installOutdoorSmith } from './field.js';
 import { installInterface } from "./interface.js";
 import polish from "./interface.css?inline";
+import { moods, facesReady } from './faces/patches.js';
 import { installForgeBoard } from './pixel/forge-board.js';
 import boardCss from './pixel/forge-board.css?inline';
 import skinCss from './pixel/forge-skin.css?inline';
@@ -77,7 +78,11 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   const rooms = installPixelRooms(core, roomArt, { district, pop: showToast });
   installOutdoorSmith(core, { people, meta });
   rooms.sync(queryGuildRoomDisplays(s));
-  subscribeWorld(st => rooms.sync(queryGuildRoomDisplays(st), true));
+  moods.observe(s);
+  subscribeWorld(st => {
+    rooms.sync(queryGuildRoomDisplays(st), true);
+    moods.observe(st);
+  });
   WorldEngine.prototype.holdCompanion = area => area === 'capital' || !!allRooms[area];
   installForgeBoard(document.getElementById('overlay-layer'), getWorldState);
   installPixelIcons(document.getElementById('world-app'));
@@ -86,6 +91,12 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
 
   return {
     forgeContext,
+    onUnformed: moods.miss,
+    beforeRender(st, dt, paused) {
+      const area = st.location.area;
+      moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
+      moods.step(st, dt, paused);
+    },
     patrolLook: (engine) => engine.area === "capital" ? 1065 + (engine.playerPos.x - 720) / 0.96 : engine.playerPos.x,
     ...installInterface({ people, meta, hooks: window.__CLAUDE_ART_HOOKS__ }),
     tap(engine) {
@@ -98,11 +109,14 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
       if (q.action === 'say') { district.say(q); return true; }
       if (q.action === 'hall-look' && q.key === 'rack' && engine.area === 'lamp-backroom') inspectPatrolRack();
       if (q.action.startsWith('hall-')) { rooms.use(engine, q); return true; }
+      if (q.action === 'interact-royal-gutter-nora' || q.action === 'talk-nora') moods.greet('nora');
+      if (q.action === 'interact-maeve-bakery') moods.greet('maeve');
       if (allRooms[engine.area]) rooms.greet(q.id);
       return false;
     },
     inspect(st) {
       return {
+        expressions: moods.snapshot(),
         streetSide: st.location.streetSide,
         worldAnchor: { ...st.location.overworldPos },
         decor: { ...rooms.look },
@@ -118,7 +132,8 @@ async function start() {
   document.head.append(Object.assign(document.createElement('style'), {
     textContent: [css, boardCss, skinCss, hallsCss, fontCss, marketFont, polish].join('\n'),
   }));
-  const art = createArt(await composeMarket());
+  const [market] = await Promise.all([composeMarket(), facesReady()]);
+  const art = createArt(market);
   const assets = [shop, people, f0, f1, f2, f3, f4, back, crew, overlays,
     ...Object.values(art.roomArt.base), ...Object.values(art.roomArt.cut)];
   await Promise.all(assets.map(async url => {

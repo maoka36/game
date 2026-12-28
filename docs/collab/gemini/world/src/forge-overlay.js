@@ -39,7 +39,7 @@ import { sfx } from '../../audio/sfx.js';
 
 const SEG_NAMES = ['剑根', '剑腹', '剑尖'];
 
-export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChanged, forgeContext }) {
+export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChanged, forgeContext, onUnformed }) {
   const initState = getWorldState();
   const initActiveSlip = initState.forge.activeOrderSlip && initState.forge.orderStates?.[initState.forge.activeOrderSlip.orderId] !== 'settled'
     ? getOrderSpecById(initState.forge.activeOrderSlip.orderId)
@@ -895,7 +895,12 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         onToast?.(`开刃精磨完成（${sim.honeScore} 分 · 暴击率与暴伤提升）`);
         render();
       });
-      layerEl.querySelector('#wf-finish')?.addEventListener('click', () => { phase = 'stamp'; persistDraft(); render(); });
+      layerEl.querySelector('#wf-finish')?.addEventListener('click', () => {
+        if (!getLiveTechnique().formed) onUnformed?.();
+        phase = 'stamp';
+        persistDraft();
+        render();
+      });
 
       layerEl.querySelectorAll('.wf-seg').forEach((btn) => {
         const seg = Number(btn.getAttribute('data-seg'));

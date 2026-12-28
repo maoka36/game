@@ -1,5 +1,7 @@
 # 无名铁匠 · V0.1 接续
 
+**P01 进度**　P1 见 ccc0a7a。巡哨可在广场南侧接近，先交剑再见格雷文有不同台词。P2 见 capital/faces，已用 Claude 3d7b762 的脸部素材。表情在当前页面计时，不读写存档。下步做新手引导并对最终包复验。下文的修订包为上一版。
+
 **唯一集成分支**　`codex/v01-integration`。当前可玩的修订版源码为 `9ab0700f353209b3c75ddde767c9eaf93bd92a96`，初版源码 2e4bfc8。先看 [试玩路线](README.md)、[运行分层与复验](capital/README.md)、[本轮决定](docs/IDEA.md) 和 [管理进度](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/NEXT_SESSION.md)。工程根首页仍是旧原型，当前热更新入口是 /capital/。
 
 - **C01–C05**　核对 C16、L01–12、A06、A07 和 Grok 首轮。用 e376475 作集成起点。清理旧演示与旧包，保留[固定提交恢复方式](docs/ARCHIVE.md)。保持各组分支和 main 独立。

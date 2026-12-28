@@ -47,7 +47,7 @@ def snap():
 
 def record(name):
     s = snap()
-    log = {k:s[k] for k in ("area","x","y","nearby","decor","gold","door","closeup","speech","cashCheck")}
+    log = {k:s[k] for k in ("area","x","y","nearby","decor","gold","door","closeup","speech","expressions","cashCheck")}
     print(json.dumps([name,log],ensure_ascii=False),flush=True)
     page.screenshot(path=out/(name+".png"),scale="css")
     assert log["cashCheck"]["ok"] and not errors, errors
@@ -223,12 +223,14 @@ def market(delivered=False):
     assert record("baker")["nearby"]["id"]=="baker"
     act("hall-look")
     assert ("七号铺" if delivered else "梅芙") in record("welcome")["speech"]
+    assert snap()["expressions"]["baker"]=="smile"
     page.keyboard.press("e")
     page.keyboard.press("e")
     point(218,251,5)
     assert record("bakery-counter")["nearby"]["id"]=="counter"
     act("hall-look")
     s=record("bread")
+    assert "baker" not in s["expressions"]
     assert s["speech"] and ("小麦" if delivered else "甜") in s["speech"],s["speech"]
     page.keyboard.press("e")
     if delivered: assert "铁匠街七号" in record("reserved")["speech"]
@@ -243,6 +245,7 @@ def market(delivered=False):
     assert record("barkeep")["nearby"]["id"]=="barkeep"
     act("hall-look")
     assert ("艾琳" if delivered else "火边") in record("news")["speech"]
+    assert snap()["expressions"]["barkeep"]=="smile"
     page.keyboard.press("e")
     page.keyboard.press("e")
     walk("hearth","hearth")
@@ -395,10 +398,11 @@ def trade():
     record("confirm")
     tap("#cnt-do-deliver")
     wait(500)
-    record("receipt")
+    assert record("receipt")["expressions"]["smith"]=="smile"
     tap("#cnt-close")
     reload()
     paid=record("paid")
+    assert not paid["expressions"]
     rack=paid["roomDisplays"]["byKey"]["lamp-backroom/rack"]
     assert rack["itemId"]==sid and rack["ledgerId"] and rack["receiptNo"]
     assert paid["decor"]["rack"]=="delivered" and paid["gold"]>s["gold"]
@@ -656,6 +660,7 @@ try:
         record("bran")
         act("talk-bran")
         for _ in range(3): tap("#btn-bran-hit")
+        assert record("repair")["expressions"]["bran"]=="grin"
         if snap()["modalOpen"]: tap("#ov-close")
         point(160,321)
         point(210,370)

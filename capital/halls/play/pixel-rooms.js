@@ -111,10 +111,10 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     const lines = art.marketLines?.(r.roomId, k, s);
     if (lines) {
       const speaker = man || (k === 'counter' ? r.people.find(a => a.key === 'baker') : null);
-      say(speaker?.at || p.object, lines, speaker ? 114 : 46);
+      say(speaker?.at || p.object, lines, speaker ? 114 : 46, man?.key);
       return;
     }
-    if (k === 'greven') { say(p.npc, LINES.greven, 118, 'greven'); actor.greven.go('notice'); } else if (k === 'maeve') { met.maeve = true; say(p.npc, LINES.maeve, 116, 'maeve'); if (actor.maeve.state === 'busy') actor.maeve.go('notice'); } else if (man) say(man.at, man.say, (CM[k]?.ay || 108) + 6 + (man.lift || 0)); else say(p.object, LINES[k], 46);
+    if (k === 'greven') { say(p.npc, LINES.greven, 118, 'greven'); actor.greven.go('notice'); } else if (k === 'maeve') { met.maeve = true; say(p.npc, LINES.maeve, 116, 'maeve'); if (actor.maeve.state === 'busy') actor.maeve.go('notice'); } else if (man) say(man.at, man.say, (CM[k]?.ay || 108) + 6 + (man.lift || 0), man.key); else say(p.object, LINES[k], 46);
   }
   const tap = () => { if (card) { if (last - card.born > 0.25) card = null; return true; } return next(); };
 
@@ -185,6 +185,11 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
 
   const api = {
     use, tap, enter, get cross() { return cross; }, ROOMS, look, buffer: canvasOf,
+    get speaker() {
+      if (speech) return speech.who;
+      const m = actor.maeve;
+      if (m && ((m.state === 'notice' && m.frame === 'greet') || m.state === 'clear' || m.state === 'invite')) return 'maeve';
+    },
     greet(id) {
       if (id === 'maeve') { met.maeve = true; actor.maeve?.go('show'); }
       if (id === 'greven') actor.greven?.go('notice');

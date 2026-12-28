@@ -169,6 +169,7 @@ function handleInteract(target) {
   if (target.action === 'open-forge') {
     mountWorldForgeOverlay(overlayLayer, {
       forgeContext: scenery.forgeContext,
+      onUnformed: scenery.onUnformed,
       onToast: showToast,
       onClose: closeOverlay,
       onEquipChanged: () => engine.syncEquippedStats(),
@@ -430,6 +431,7 @@ function frame(now) {
   const vec = modalOpen ? { x: 0, y: 0 } : joystick.getVector();
   const moving = Math.hypot(vec.x, vec.y) > 0.05;
   engine.step(dt, vec, joystick.getGestureSeq());
+  scenery.beforeRender?.(getWorldState(), dt, modalOpen);
   renderer.render(moving);
   syncProximityUI();
   syncHudUI();
