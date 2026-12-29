@@ -1,0 +1,37 @@
+{
+  "url": "http://127.0.0.1:5180",
+  "case": "6iron+4steel heavyBreaker two-hand leather",
+  "preview": {
+    "verdict": "ok",
+    "verdictText": "① 硬条件：达标 · 总价 184 金\n高出料值 76 金",
+    "weight": 14,
+    "weightText": "14",
+    "quoteGap": "76",
+    "steel4": true,
+    "profile": "armorPiercer",
+    "handle": "leather"
+  },
+  "skim": {
+    "loss": 0.4,
+    "gray": 1,
+    "took": 2
+  },
+  "weightAfterSkim": 13.6,
+  "finished": {
+    "textHasTooLight": true,
+    "textHasOk": false,
+    "snippet": "出炉 · 手打4钢6铁 · 凡品皮缠柄重剑\n✕\n剑型：双手重剑 ｜ 制造品级：凡品·旧炉 ｜ 原炉印：莱恩·燕羽炉印\n对比其他品级的外观\n拨掉 2 块渣，敲了 17 锤，回炉 1 次\n橙红时入水，利韧各半\n刃留得厚\n三件柄都一次落正\n给它取个名字\n白羽\n夜航\n归燕\n晨炉\n赤羽\n青岚\n寒芒\n星桥\n短锋\n长风\n守誓\n破甲\n轻刃\n燕返\n巡风\n回钟\n重 13 · 锋 26.5 · 韧 20.7 · 暴击 14%/1.71× · 耐久 84（修 14金）\n破壳重剑单 · 护车冲量 · 太轻拒收：低于此单要求的最低重量\n留在货架上\n⚔️ 试刀录手记\n佩剑自用\n留给布兰\n公会寄售(+124金)",
+    "item": {
+      "weight": 13,
+      "grip": "two",
+      "handle": "leather",
+      "pureSteel": 4,
+      "counts": {
+        "iron": 6,
+        "steel": 4
+      }
+    }
+  },
+  "previewMismatchEvidencedInUi": true,
+  "previewOkAt14": true
+}

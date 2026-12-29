@@ -73,7 +73,7 @@ node docs/collab/p1/forge-audit/e/mix.mjs
 
 ## 未核
 
-- 未跑浏览器铁砧预览与 `preview-grip.py`
+- 浏览器铁砧预览已对照 6 铁 + 4 钢重剑单，见 `PREVIEW-UI.md`。`preview-grip.py` 本身未重跑。
 - 未用真实手势统计损耗分布；0 / 0.4 / 2 是规则边界，不是玩家平均损耗
 - 未把 43758 把剑都走 `commitForgedSword`；边界小样核过预览不扣料、压印扣料、错握法拒交
 - 野外掉落与后期采购数量未当作第一章保证库存
