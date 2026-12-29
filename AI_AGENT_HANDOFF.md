@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+**街道碰撞与并行分工**　街道对照 90b05bb → 815ede4（codex/p1-street-collision）。109 项单测通过，两入口构建通过，Chromium 模拟 390×844 顶住艾琳、让行与完整样片，320×568 撞墙再绕开。已推任务书 [Claude 演出 b56fb35](https://github.com/maoka36/game/blob/b56fb35/docs/collab/claude/next-blade/REVISION.md)、[Gemini 交易 614449c](https://github.com/maoka36/game/blob/614449c/docs/collab/p1/city-supply/REVISION.md)、[Grok 测算 628a0f2](https://github.com/maoka36/game/blob/628a0f2/docs/collab/p1/street-audit/START.md)，待外部启动与回传。main 未动。
+
 **[第一段看样反馈 · 九项返工](docs/management/p1-cg/STAGING-REVIEW.md)**　已对照 90b05bb 核对三张图与实玩反馈。九项均待修，涵盖招牌、芬恩、进门、订单贴图、主角朝向、艾琳巡逻、喷泉相遇及诺拉跟随和侧门衔接。仅整理反馈与复验标准，未改样片。
 
 **[P1 双分支验收](docs/management/p1-cg/README.md)**　Claude 90b05bb 可以看样，需修分段初看开关并复查拱门。Gemini d847ecd 正常结算通过，交旧剑后客料剑会锁死，原浏览器脚本过期。共同阻断为漏出炉按钮和交易半写入。临时合成 124 项原单测通过，新增两个故障测试失败。主线尚未接入，main 仍为 401cdfa。
