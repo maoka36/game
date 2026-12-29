@@ -1,8 +1,12 @@
 # 七号铺 · P01 四组并行启动词
 
+**[P1 城内试玩方案](p1-forge/P1.md)** · [Grok 验收及复验脚本](p1-forge/README.md) · [Claude 新工序启动词](https://github.com/maoka36/game/blob/c65ccf85d212914ce24707fc4aea9fb5560d03a1/docs/collab/p01/forge-lab/START.md)
+
+Grok 已到 fdb87f1，部分通过，待补证据。下方原始发单基线只用于追溯。主创先与 Claude 讨论新增工序，保留既有敲打。Codex 负责竖屏、第一章剧情引导和整合。
+
 [当前可玩基线 bc02009](https://github.com/maoka36/game/tree/bc02009dd17f7b984e69f16e1b42f63d1f5099e5) · [艾琳素材 f211ceb](https://github.com/maoka36/game/tree/f211ceba992fadcd75e5e093df2395648ba798fc/docs/collab/claude/eileen)
 
-这次续发保留原来的任务号。Grok、Gemini 的分支还在初次发单位置。Claude 在 A08 交了艾琳造型和 11 张表情，已同步到 A09。A09 其余动作未见交付。DeepSeek 首次发单。以下是各分支发单基准，暂未看到四个输出目录的交付提交。本地未推送的工作要由各自会话确认。
+这次续发保留原来的任务号。发单时 Grok、Gemini 的分支在初次发单位置。Claude 在 A08 交了艾琳造型和 11 张表情，已同步到 A09。A09 其余动作未见交付。DeepSeek 首次发单。以下是各分支发单基准，以下启动词保留首次发单时的分工。本地未推送的工作要由各自会话确认。
 
 | 负责人 | 分支与任务单 | 首批交付 | 独占输出目录 |
 |---|---|---|---|

@@ -1,8 +1,12 @@
 # 七号铺 · 任务与启动词
 
+**[P1 城内试玩方案](p1-forge/P1.md)** · [Grok 验收及复验脚本](p1-forge/README.md) · [Claude 新工序启动词](https://github.com/maoka36/game/blob/c65ccf85d212914ce24707fc4aea9fb5560d03a1/docs/collab/p01/forge-lab/START.md)
+
+Grok 已到 fdb87f1，部分通过，待补证据。下方原始发单基线只用于追溯。主创先与 Claude 讨论新增工序，保留既有敲打。Codex 负责竖屏、第一章剧情引导和整合。
+
 **[当前试玩 bc02009](seven-shop/README.md)** · [四组启动词和验收起点](P01_START.md) · [历史验收](P01.md)
 
-main 和 codex/v01-integration 同步到 bc02009。先查 Grok 582805a、Gemini 36a1ccf、Claude e518119、DeepSeek 6a45b82 之后各自输出目录的新增提交，按组复验。A08 的 f211ceb 已带入 A09，艾琳二号短发已选。主创会陆续修整其他人物。巡逻动作和正式替换待回访。真机重点看竖屏贴墙、转屏和后台恢复。
+main 和 codex/v01-integration 同步到 bc02009。先查 Grok fdb87f1、Gemini 36a1ccf、Claude e518119、DeepSeek 6a45b82 之后各自输出目录的新增提交，按组复验。A08 的 f211ceb 已带入 A09，艾琳二号短发已选。主创会陆续修整其他人物。巡逻动作和正式替换待回访。真机重点看竖屏贴墙、转屏和后台恢复。
 
 ## 先前记录
 

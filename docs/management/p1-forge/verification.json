@@ -1,0 +1,83 @@
+{
+  "combinations": 43758,
+  "orders": 6,
+  "ironSteelPairs": 12,
+  "gold": [
+    80,
+    95,
+    203,
+    238,
+    203,
+    238,
+    347
+  ],
+  "remaining": {
+    "iron": 1,
+    "steel": 1
+  },
+  "changedEquippedOwner": true,
+  "rejectedDoubleReference": true,
+  "scores": {
+    "study": [
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      51,
+      56,
+      64,
+      74
+    ],
+    "stable": [
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      34,
+      46,
+      56,
+      61,
+      68,
+      79,
+      88
+    ],
+    "heavy": [
+      25,
+      25,
+      25,
+      52,
+      57,
+      65,
+      75,
+      86,
+      86
+    ],
+    "repeat": [
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      25,
+      33,
+      36,
+      39,
+      42
+    ]
+  },
+  "observedLimits": {
+    "namedNineActualStrikes": 7,
+    "reportedAlloyAfterOne": 3,
+    "expectedAfterOne": 2,
+    "repairMax": 0,
+    "discoveryHits": 7005,
+    "discoveryTrials": 20000
+  }
+}
