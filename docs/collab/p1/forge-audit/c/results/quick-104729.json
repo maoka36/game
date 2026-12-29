@@ -1,0 +1,99 @@
+{
+  "group": "C",
+  "mode": "quick",
+  "seed": 104729,
+  "samples": 8,
+  "strategyVersion": "four-process-v1",
+  "strategyParams": {},
+  "chunk": 0,
+  "chunks": 1,
+  "passed": true,
+  "summary": {
+    "cases": [
+      "touch-light-390",
+      "touch-heavy-390",
+      "touch-light-320",
+      "touch-light-land",
+      "mouse-light-390",
+      "direct-strike-390",
+      "drag-cancel-390",
+      "rotate-hold-390"
+    ],
+    "traces": [
+      {
+        "i": 0,
+        "id": "touch-light-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 1,
+        "id": "touch-heavy-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 2,
+        "id": "touch-light-320",
+        "viewport": "320x568",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 3,
+        "id": "touch-light-land",
+        "viewport": "844x390",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 4,
+        "id": "mouse-light-390",
+        "viewport": "390x844",
+        "input": "mouse",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 5,
+        "id": "direct-strike-390",
+        "viewport": "390x844",
+        "input": "direct",
+        "kind": "direct",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 6,
+        "id": "drag-cancel-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "cancel",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 7,
+        "id": "rotate-hold-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "rotate",
+        "passed": true,
+        "mismatchCount": 0
+      }
+    ],
+    "mismatches": [],
+    "n": 8
+  }
+}
