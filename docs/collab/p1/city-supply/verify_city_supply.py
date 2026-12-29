@@ -1,18 +1,21 @@
-"""S04 real-button mobile-viewport E2E verification for Maeve single-sword city supply.
-Modeled directly on capital/tests/journey.py: preserves original cash/reload/Eileen/rack assertions,
-reuses capital/tests/bench.py and capital/tests/drive.js, and adds real-button routes for:
-  - regular: regular self-supplied patrol sword (98/108g unchanged)
-  - supply-eileen-first: organic in-city steel exhaustion + wrong-grip check + Maeve supply
-      (cancel/abandon + mid-forge reload + double-click + net labor 24g) + Eileen before rack
-  - supply-rack-first: same organic Maeve supply (leather handle net labor 14g) + rack before Eileen
+"""S04 / Fix 4 real-button mobile-viewport E2E verification for Maeve single-sword city supply.
+Aligned directly with capital/tests/journey.py & capital/tests/bench.py:
+  - Uses real opening controls (#fb-mark -> #fb-coin -> #fb-keep)
+  - Uses real shop movement (point(256, 446) counter, point(216, 474) + ArrowDown exit_shop)
+  - Handles hilt switching in BOTH first=True ('ask') and first=False (part==1 & fit=='swing')
+  - Covers Fix 1 (exactly one #fb-done), Fix 2 (atomic cash/receipt/reload),
+    and Fix 3 (equip-swap freeing sw-starter-01 -> maeve_supply_bound block -> #cnt-pick-bound-maeve)
+  - Verifies both portrait viewports (390x844, 320x568), both cross-verification orders
+    (supply-eileen-first, supply-rack-first), and regular self-supplied patrol delivery (108g).
 
 Usage (after `npm run build` and serving `dist/` over HTTP, e.g. `python3 -m http.server 4173 -d dist`):
   python3 docs/collab/p1/city-supply/verify_city_supply.py http://127.0.0.1:4173/capital/ --route supply-eileen-first --size 390x844
   python3 docs/collab/p1/city-supply/verify_city_supply.py http://127.0.0.1:4173/capital/ --route supply-rack-first --size 320x568
   python3 docs/collab/p1/city-supply/verify_city_supply.py http://127.0.0.1:4173/capital/ --route regular --size 390x844
+  python3 docs/collab/p1/city-supply/verify_city_supply.py http://127.0.0.1:4173/capital/ --route regular --size 320x568
 """
 from pathlib import Path
-import argparse, json, shutil, sys, time
+import argparse, json, math, shutil, sys, time
 
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "capital" / "tests"))
@@ -20,13 +23,23 @@ sys.path.insert(0, str(ROOT / "capital" / "tests"))
 from playwright.sync_api import sync_playwright
 from bench import Bench
 
+def default_chrome():
+    for candidate in (
+        shutil.which("chromium"),
+        shutil.which("google-chrome"),
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    ):
+        if candidate and Path(candidate).exists():
+            return candidate
+    return None
+
 src = ROOT / "capital"
 args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "playwright-runs")
 args.add_argument("--route", choices=["regular", "supply-eileen-first", "supply-rack-first"], default="supply-eileen-first")
-args.add_argument("--chrome", default=shutil.which("chromium"))
+args.add_argument("--chrome", default=default_chrome())
 opt = args.parse_args()
 
 width, height = map(int, opt.size.split("x"))
@@ -34,7 +47,10 @@ out = opt.out / f"{opt.route}-{opt.size}"
 out.mkdir(parents=True, exist_ok=True)
 
 pw = sync_playwright().start()
-browser = pw.chromium.launch(executable_path=opt.chrome, args=["--disable-dev-shm-usage"])
+launch_kwargs = {"args": ["--disable-dev-shm-usage"]}
+if opt.chrome:
+    launch_kwargs["executable_path"] = opt.chrome
+browser = pw.chromium.launch(**launch_kwargs)
 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2, has_touch=True)
 cdp = page.context.new_cdp_session(page)
 page.set_default_timeout(8000)
@@ -91,7 +107,7 @@ def act(action=None):
     if action:
         assert (snap()["nearby"] or {}).get("action") == action, snap()["nearby"]
     tap("#btn-ctx-primary")
-    wait(600)
+    wait(620)
 
 def walk(at, name):
     result = page.evaluate("a=>typeof a==='string' ? (a==='out'?__OUT__():__IN__(a)):__GO__(a)", at)
@@ -123,28 +139,76 @@ def point(tx, ty, tol=12):
         finger("touchEnd")
     wait(225)
 
-def opening():
-    page.wait_for_selector(".fb-skip")
-    tap(".fb-skip")
-    bench.play("leather")
-    page.wait_for_selector("#fb-next")
-    tap("#fb-next")
-    page.wait_for_selector(".fb-mark")
-    tap("#fb-stamp")
-    page.wait_for_selector("#fb-pay")
-    tap("#fb-pay")
-    page.wait_for_selector("#fb-done")
+def play_hilt(handle=None):
+    switched = False
+    for _ in range(20):
+        s = bench.see()
+        if s["fit"] == "ask":
+            wait(300)
+            tap("#fb-" + (handle or "leather"))
+            switched = True
+            wait(400)
+        elif s["fit"] == "rivet":
+            break
+        elif s["fit"] == "crook":
+            bench.press(90 + math.copysign(20, s["off"][s["part"]]), 120)
+        elif s["fit"] != "swing":
+            wait(200)
+        else:
+            if handle and not switched and s["part"] == 1:
+                btn = page.locator("#fb-" + handle)
+                if btn.count() and btn.is_visible():
+                    tap("#fb-" + handle)
+                    switched = True
+                    wait(150)
+            page.evaluate("()=>new Promise(r=>{const b=[...document.querySelectorAll('.fb')].find(e=>e.bench).bench,f=()=>Math.abs(b.K.x)<4&&b.K.age>14?r():requestAnimationFrame(f);f()})")
+            bench.press(90, 120)
+            wait(420)
+    bench.press(90, 60)
+    page.wait_for_selector("#fb-done", timeout=10000)
+    assert page.locator("#fb-done").count() == 1, page.locator("#fb-done").count()
     tap("#fb-done")
+
+def play_bench(handle=None):
+    bench.ready()
+    bench.smelt()
+    bench.hammer()
+    bench.grind()
+    play_hilt(handle)
+
+def new_sword(s):
+    return max((i for i in s["items"].values() if i["itemId"].startswith("sw-forged-")), key=lambda i: i.get("forgeSeq", 0))
+
+def opening():
+    page.wait_for_selector(".fb-skip", timeout=20000)
+    wait(450)
+    tap(".fb-skip")
+    bench.ready()
+    start = snap()
+    play_bench("leather")
+    page.wait_for_selector("#fb-mark", timeout=30000)
+    wait(450)
+    tap("#fb-mark")
+    page.wait_for_selector("#fb-coin", timeout=15000)
+    tap("#fb-coin")
+    page.wait_for_selector("#fb-keep", timeout=30000)
+    tap("#fb-keep")
     page.wait_for_function("()=>!document.querySelector('.fb')")
-    assert snap()["gold"] == 95 and snap()["licensed"]
+    wait(490)
+    s = snap()
+    assert s["gold"] == start["gold"] + 15 and s["licensed"] and s["materials"] == start["materials"]
 
 def counter():
-    point(278, 420)
+    point(256, 446)
     act("open-counter")
 
 def exit_shop():
-    point(236, 488)
-    act("exit-shop")
+    point(216, 474)
+    page.keyboard.down("ArrowDown")
+    page.wait_for_function("()=>__WORLD_TEST__.getSnapshot().area==='capital'")
+    page.keyboard.up("ArrowDown")
+    wait(650)
+    record("street")
 
 def visit_maeve_accept():
     exit_shop()
@@ -203,13 +267,19 @@ def run_regular():
     assert page.locator("#cnt-maeve-supply-box").count() == 0
     gold_before = snap()["gold"]
     tap('[data-pick-item="sw-shelf-plain"]')
+    assert int(page.locator("[data-cnt-total]").get_attribute("data-cnt-total")) == 108
     tap("#cnt-open-confirm")
     tap("#cnt-do-deliver")
+    wait(450)
+    record("regular-delivered")
     tap("#cnt-close")
     after = reload()
     assert after["gold"] == gold_before + 108
     rc = next(r for r in after["receipts"] if r["orderId"] == "order-small-guild-01")
-    assert rc["paidGold"] == 108 and not rc.get("suppliedMaterialCost")
+    assert rc["itemId"] == "sw-shelf-plain" and rc["paidGold"] == 108 and not rc.get("suppliedMaterialCost")
+    assert after["items"]["sw-shelf-plain"]["owner"] == "sold:hark"
+    exit_shop()
+    visit_both("sw-shelf-plain", after["gold"], first="guard")
 
 def run_supply(order_first, handle):
     # 1) Organically exhaust warehouse swords & steel in-city using real UI buttons!
@@ -228,22 +298,27 @@ def run_supply(order_first, handle):
     point(212, 416)
     point(206, 369)
     act("open-forge")
-    tap('[data-mat-add="steel"]')
-    tap('[data-mat-add="steel"]')
+    tap('[data-page="presets"]')
+    tap('[data-wb="steel4"]')
     tap('[data-page="craft"]')
     tap('[data-prof="armorPiercer"]')
+    draft = snap()["forge"]["draftState"]
+    assert draft["slots"].count("steel") == 4 and draft["slots"].count("iron") == 6 and draft["profileId"] == "armorPiercer", draft
     tap("#wf-start")
-    bench.play("leather")
+    play_bench("leather")
     tap("#wf-keep-rack")
-    two_hand_id = snap()["forge"]["lastForgeSnapshot"]["itemId"]
-    assert snap()["materials"]["steel"] == 0 and snap()["items"][two_hand_id]["grip"] == "two"
+    two_hand = new_sword(snap())
+    two_hand_id = two_hand["itemId"]
+    assert snap()["materials"]["steel"] == 0 and two_hand["grip"] == "two"
 
     # 2) Visit Maeve & accept 1-sword guarantee
     visit_maeve_accept()
 
     # 3) Counter -> verify wrong-grip rejection + Maeve hint + cancel + terms + start + reload + abandon + complete!
     counter()
+    tap('[data-slip-tab="smallGuildBatch"]')
     assert page.locator('#cnt-maeve-supply-box[data-supply-state="hint"]').is_visible()
+    assert page.locator(".parchment").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
     # Wrong-grip sword check
     tap(f'[data-pick-item="{two_hand_id}"]')
     assert page.locator('[data-cnt-reason="needOneHand"]').is_visible()
@@ -255,7 +330,7 @@ def run_supply(order_first, handle):
     tap("#cnt-maeve-supply-terms")
     record("supply-terms")
     before_supply = snap()
-    # Start bench -> skim once -> pause -> reload -> abandon once (zero arbitrage!)
+    # Start bench -> pause -> reload -> abandon once (zero arbitrage!)
     tap("#cnt-maeve-supply-start")
     bench.ready()
     tap(".fb-exit")
@@ -265,31 +340,54 @@ def run_supply(order_first, handle):
     assert mid_reload["social"]["smallGuild"]["patrolSupply"]["state"] == "forging"
     assert mid_reload["materials"] == before_supply["materials"] and mid_reload["gold"] == before_supply["gold"]
     counter()
+    tap('[data-slip-tab="smallGuildBatch"]')
     tap("#cnt-maeve-supply-abandon")
     assert snap()["social"]["smallGuild"]["patrolSupply"]["state"] == "none"
     assert snap()["materials"] == before_supply["materials"] and snap()["gold"] == before_supply["gold"]
-    # Restart & forge full 4-stage Maeve supplied sword
+    # Restart & forge full 4-stage Maeve supplied sword with chosen handle ('wood' -> 24g / 'leather' -> 14g)
     tap("#cnt-maeve-supply-terms")
     tap("#cnt-maeve-supply-start")
-    bench.play(handle)
+    play_bench(handle)
     ready_snap = record("supply-ready")
     sid = ready_snap["social"]["smallGuild"]["patrolSupply"]["itemId"]
     assert sid and sid.startswith("sw-forged-")
     assert ready_snap["items"][sid]["owner"] == "reserved"
+    assert ready_snap["items"][sid]["handle"] == handle
     assert ready_snap["materials"] == before_supply["materials"]
     assert ready_snap["warehouseMaterials"] == before_supply["warehouseMaterials"]
     assert ready_snap["bag"] == before_supply["bag"]
     assert ready_snap["gold"] == before_supply["gold"]
-    # Reload while ready -> sword still recovered & selected!
+
+    # 4) Reload while ready -> Fix 3 Equip-Swap Orphan Guard!
     tap("#cnt-close")
     reload()
+    tap("#btn-dock-bag")
+    tap("#bag-tab-weapons")
+    assert "梅芙客供·专交巡防" in page.locator(f'[data-weapon-card="{sid}"]').inner_text()
+    assert page.locator(f'[data-equip-id="{sid}"],[data-sell-surplus="{sid}"]').count() == 0
+    tap(f'[data-equip-id="{two_hand_id}"]')
+    assert snap()["items"]["sw-starter-01"]["owner"] == "warehouse"
+    assert snap()["items"][two_hand_id]["owner"] == "equipped:smith"
+    tap("#bag-done")
+
     counter()
+    tap('[data-slip-tab="smallGuildBatch"]')
+    # Try bypassing bound Maeve sword with freed sw-starter-01 -> MUST be blocked with maeve_supply_bound!
+    tap('[data-pick-item="sw-starter-01"]')
+    assert page.locator('[data-cnt-reason="maeve_supply_bound"]').is_visible()
+    assert int(page.locator("[data-cnt-total]").get_attribute("data-cnt-total")) == 0
+    assert page.locator("#cnt-open-confirm").is_disabled()
+    assert page.locator("#cnt-pick-bound-maeve").is_visible()
+    record("supply-bound-block")
+    tap("#cnt-pick-bound-maeve")
+    assert page.locator("[data-pick-item].on").get_attribute("data-pick-item") == sid
+
     # Verify blocked on other order tab (heavyBreaker)
     tap('[data-slip-tab="heavyBreaker"]')
     tap(f'[data-pick-item="{sid}"]')
     assert page.locator('[data-cnt-reason="reserved"]').is_visible()
     tap('[data-slip-tab="smallGuildBatch"]')
-    tap(f'[data-pick-item="{sid}"]')
+    assert page.locator("[data-pick-item].on").get_attribute("data-pick-item") == sid
     expected_net = 24 if handle == "wood" else 14
     assert int(page.locator("[data-cnt-total]").get_attribute("data-cnt-total")) == expected_net
     tap("#cnt-open-confirm")
@@ -311,8 +409,8 @@ def run_supply(order_first, handle):
     assert led["delta"] == expected_net and "梅芙借料8铁2钢" in led["label"]
     tap("#cnt-close")
     reload()
-    # 4) Cross-verify Eileen & Maeve rack in chosen order!
-    point(216, 474)
+
+    # 5) Cross-verify Eileen & Maeve rack in chosen order!
     exit_shop()
     visit_both(sid, paid["gold"], first=order_first)
 
@@ -328,6 +426,16 @@ try:
         run_supply("rack", "leather")
     assert not errors, errors
     print("PASS", opt.route, opt.size, flush=True)
+except Exception:
+    print(errors, flush=True)
+    try:
+        page.screenshot(path=out / "failure.png", scale="css")
+        print(page.locator("#overlay-layer button:visible").evaluate_all("els=>els.map(e=>e.id)"), flush=True)
+        if page.evaluate("()=>!!window.__WORLD_TEST__"):
+            print(snap()["nearby"], flush=True)
+    except Exception as diagnostic:
+        print("Unable to capture failure", diagnostic, flush=True)
+    raise
 finally:
     browser.close()
     pw.stop()

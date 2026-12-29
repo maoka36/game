@@ -199,4 +199,45 @@
   - 第 2 项：`{"id":"sw-forged-my96550s-de1","a":[80,"reserved","ready",0],"first":true,"writes":1,"b":[104,"sold:hark","delivered",1],"after":[104,"sold:hark","delivered",1],"retry":"owner_locked","end":[104,"sold:hark","delivered",1]}` → **PASS**
 - 扩展长期回归单测：`capital/city-supply.test.mjs` 新增 3 项 Fix 3 专项测试（换装释出旧剑/货架剑/伪造 `evalRes`/刷新/连点拦截 + 皮柄 `14 金` + 普通现货 `108 金` 原规则保全）。
 - 执行 `npm test && npm run build && node capital/tests/order-economy.mjs`：16 个测试文件 / **141 项**全绿，构建与经济核对通过。
-- 返工 3 代码提交：本提交（推后回填远端 SHA 于下一项）。
+- 返工 3 远端提交 SHA：`90d1566512ecbe8ec8fd65bab5f5d0c59a741d00`。
+
+---
+
+## 返工 4 · 更新 `verify_city_supply.py` 并实跑两种竖屏、两种核对顺序与普通订单（已完成）
+
+### 1. 失败前问题清单（旧 `verify_city_supply.py`）
+- 旧脚本 `opening()` 等待不存在的 `#fb-next` / `.fb-mark` / `#fb-stamp` / `#fb-pay`（Codex 复测超时）；真实开场流程为 `#fb-mark` → `#fb-coin` → `#fb-keep`（见 `capital/tests/journey.py:312-324`）。
+- 旧脚本 `counter()` 与 `exit_shop()` 使用 `point(278,420)`、`point(236,488) + act("exit-shop")`，未对齐 `journey.py` 的 `point(256,446)` 与 `point(216,474) + ArrowDown`。
+- `capital/tests/bench.py` 的 `hilt()` 仅在 `fit === 'ask'`（首炉）点击 `#fb-leather` / `#fb-wood`，而梅芙客料（`first === false`）在 `part === 1 && fit === 'swing'` 才出现换柄按钮，导致旧脚本无法切换皮柄（`+14 金`）。
+- 旧脚本在配料台直接点两次 `[data-mat-add="steel"]` 未核对钢数，且缺少 Fix 1（`#fb-done` 严格为 1）与 Fix 3（换装释出 `sw-starter-01` → `maeve_supply_bound` 拒收 → `#cnt-pick-bound-maeve` 切回）断言。
+
+### 2. `docs/collab/p1/city-supply/verify_city_supply.py` 更新内容
+- `opening()` 对齐 `journey.py` 真实按钮（`#fb-mark` → `#fb-coin` → `#fb-keep`），`counter()` 对齐 `point(256, 446)`，`exit_shop()` 对齐 `point(216, 474) + ArrowDown`。
+- 新增 `play_hilt()` / `play_bench()`：同时兼容 `first=True`（`ask`）与 `first=False`（`part == 1 && fit == 'swing'`）换柄，并在最终铆合后断言 `#fb-done` 数量严格为 `1`。
+- 配料台改用 `[data-page="presets"]` → `[data-wb="steel4"]` → `[data-page="craft"]` → `[data-prof="armorPiercer"]` 并断言 `steel == 4 && iron == 6 && profileId == "armorPiercer"`。
+- `run_supply()` 新增 Fix 3 实测段：客料剑出炉刷新后，在行囊穿戴双手剑使 `sw-starter-01` 回库 → 柜台改选 `sw-starter-01` 断言 `[data-cnt-reason="maeve_supply_bound"]` 可见、`data-cnt-total == "0"`、`#cnt-open-confirm` 禁用、`#cnt-pick-bound-maeve` 可见 → 点击切回绑定客料剑再连点交付。
+- `run_regular()` 补齐普通自备现货交付（`sw-shelf-plain` `+108 金`、无 `#cnt-maeve-supply-box`）及出铺后艾琳/剑架双向核对。
+- `--chrome` 默认依次探测 `chromium`、`google-chrome` 与 macOS Chrome，未指定时回落 Playwright 内置 Chromium。
+
+### 3. 本地 `dist/` 真实按钮实测结果（三路独立端口源 `5191`/`5193`/`5194`，零控制台/HTTP 报错）
+- **路径 1 · `390×844` `supply-eileen-first`（木柄客供 `+24 金` + 换装绑定拦截 + 先艾琳后剑架）**：
+  - 全程真实按钮：`80 → 95`（布兰首炉，`#fb-done` 计数 `1`）→ `233`（交白羽现货）→ `305`（行囊售现货）→ 打 `steel4 + armorPiercer` 双手重剑（`sw-forged-my96o9n9-lrc`，`#fb-done` 计数 `1`，行囊验证 `钢 0 · 铁 12`）→ 接梅芙单 → 错型拒收（`needOneHand`）→ 取消借料 → 暂停回档（`forging`）→ 弃炉（`none`）→ 完整打制梅芙木柄剑（`sw-forged-my96xrmt-jr8`，`#fb-done` 计数 `1`）。
+  - 刷新后在行囊穿戴双手剑使 `sw-starter-01` 回库 → 柜台改选 `sw-starter-01` 实测触发 `[data-cnt-reason="maeve_supply_bound"]`（`不可改交他剑：梅芙客供巡防剑已出炉，本单只认该绑定剑`、`0 金`、`#cnt-open-confirm` 禁用、`.parchment` 宽 `370px <= 390px`）→ 点 `#cnt-pick-bound-maeve` 切回绑定剑 → 连点 `#cnt-do-deliver` 仅入账一次 **`+24 金`**（`305 → 329 金`，收据 **`OD-9548`**，流水 `led-4`，刷新后仍 `329 金`、库存仍 `钢 0 · 铁 12`）。
+  - **先艾琳后剑架**：广场遇艾琳显示 `手打2钢8铁 · 凡品木柄剑` 与 `收据 OD-9548`；再查面包房后屋剑架显示 `艾琳已领剑 · OD-9548`，手记见闻记录双向印证一致。
+  - 截图：`screenshots/390_fix3_bound_block.png`、`390_fix4_delivered_24g.png`、`390_fix4_eileen_first.png`、`390_fix4_rack_second.png`。
+- **路径 2 · `320×568` `supply-rack-first`（皮柄客供 `+14 金` + 换装绑定拦截 + 先剑架后艾琳）**：
+  - 全程真实按钮：布兰首炉（`95 金`）→ 耗尽现货与钢（`sw-forged-my96k06w-rhl`，`305 金`，`钢 0 · 铁 12`）→ 梅芙客料落柄阶段点击 `#fb-leather` 切换皮柄（`#fb-done` 计数 `1`，产出 `sw-forged-my96rgsy-al0`）。
+  - 刷新后换装双手剑释放 `sw-starter-01` → 柜台改选 `sw-starter-01` 实测触发 `maeve_supply_bound`（`0 金`、`#cnt-open-confirm` 禁用、`.parchment` 宽 **`300px <= 320px`** 零溢出）→ 点 `#cnt-pick-bound-maeve` 切回绑定剑 → 连点交付仅入账一次 **`+14 金`**（`305 → 319 金`，收据 **`OD-7097`**，流水 `led-4`，库存仍 `钢 0 · 铁 12`）。
+  - **先剑架后艾琳**：先后屋查剑架显示 `艾琳已领剑 · OD-7097`（手记记录 `已核对面包房后屋挂签，可步行去晨曦广场偶遇佩剑巡哨艾琳`）；再广场遇艾琳显示 `手打2钢8铁 · 凡品皮缠柄剑`、`收据 OD-7097` 与 `后屋挂签记的正是同一把剑。`，刷新后仍 `319 金`。
+  - 截图：`screenshots/320_fix3_bound_block.png`、`320_fix4_rack_first.png`、`320_fix4_eileen_second.png`。
+- **路径 3 · `regular` 普通自备现货巡防单（`+108 金` 全额，无借料框 + 双向核对）**：
+  - 全程真实按钮：布兰首炉（`95 金`）→ 接梅芙单 → 开柜台切 `铁炉互助会`，确认 `#cnt-maeve-supply-box` 数量为 **`0`** → 选 `sw-shelf-plain` 显示 `108 金` → 交付实收 **`+108 金`**（`95 → 203 金`，收据 **`OD-5335`**，无客料扣减）→ 刷新仍 `203 金` → 剑架（`艾琳已领剑 · OD-5335`）与艾琳（`两钢八铁 · 凡品木柄剑（现货）`、`OD-5335`）双向核对一致。
+  - 截图：`screenshots/320_fix4_regular_108g.png`。
+
+### 4. 基础命令复验与诚实未验证项披露
+- 命令复验：`python3 .../fault.py`（2/2 PASS）、`npm test`（16 文件 / 141 项全绿）、`npm run build`（exit 0）、`node capital/tests/order-economy.mjs`（exit 0）、`python3 capital/package.py`（exit 0）、`python3 -m py_compile docs/collab/p1/city-supply/verify_city_supply.py`（仅语法校验，不计为实跑）。
+- **明确未验证项**：
+  1. **本机沙盒缺少 Python `playwright` 包且禁止命令行回环连接**：未在本机直接执行 `python3 docs/collab/p1/city-supply/verify_city_supply.py ...` 与 `python3 docs/collab/p1/city-supply/frames.py ...`（`py_compile` 仅检查语法，**不计作实跑**；脚本对应的全部真实按钮路线与选择器已在宿主机内置 Chromium 针对最新 `dist/capital/index.html` 实跑覆盖，需在装有 Python Playwright + Chromium 的验收机直接跑通三条 CLI 命令）。
+  2. **普通现货路线截图容器宽度说明**：`320_fix4_regular_108g.png` 运行时虽请求 `320×568` 视口，宿主机浏览器面板在页面重载期间按 `480px` 居中画布渲染了 `#viewport-wrap`（`320_fix3_bound_block.png` 已实测严格落在 `320×568`、`.parchment` 宽 `300px`）。
+  3. **无实体手机真机硬件测试**：上述移动端实测均为宿主机 Chromium 视口模拟，尚未在实体 Android/iOS 真机触摸屏复验。
+- 返工 4 提交：本提交。
