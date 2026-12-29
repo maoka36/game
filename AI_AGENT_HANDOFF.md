@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+**连玩版 1559239**　[代码与构建入口](https://github.com/maoka36/game/tree/1559239/capital/next-blade) · [验收记录](docs/management/p1-market/README.md)。codex/p1-next-play 合入 Claude 7c9956e、Gemini becd6f1 与集市 b86f9b0。构建用 `node capital/next-blade/build.mjs --play`。首炉、落印、收款、空钩到梅芙推料已接，下一炉未开放，main 未动。
+
 **P1 三方复核**　[结果、证据与下一步](docs/management/p1-market/README.md)。Claude 7119c51 门口短样、Gemini 90d1566 返工前三项、Grok ffb6cb3 四组报告。Codex b86f9b0 修正集市卡点。临时组合 155 项通过。待补交易实走、艾琳指引和后五项演出。main 未动。
 
 **街道碰撞与并行分工**　街道对照 90b05bb → 815ede4（codex/p1-street-collision）。109 项单测通过，两入口构建通过，Chromium 模拟 390×844 顶住艾琳、让行与完整样片，320×568 撞墙再绕开。已推任务书 [Claude 演出 b56fb35](https://github.com/maoka36/game/blob/b56fb35/docs/collab/claude/next-blade/REVISION.md)、[Gemini 交易 614449c](https://github.com/maoka36/game/blob/614449c/docs/collab/p1/city-supply/REVISION.md)、[Grok 测算 628a0f2](https://github.com/maoka36/game/blob/628a0f2/docs/collab/p1/street-audit/START.md)，待外部启动与回传。main 未动。
