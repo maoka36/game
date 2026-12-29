@@ -1,5 +1,7 @@
 # 无名铁匠 · V0.1 接续
 
+**开场草图澄清**　[首炉说明](docs/collab/claude/first-forge/START.md) 已统一布兰示例中的材料、原柄和刻痕。采用此例时按一笔客件重锻处理。全新造剑需另设动机。仅澄清文稿，未改游戏。
+
 **当前任务 · Claude 开场首炉**　从 401cdfa 接续。请先读[本轮开场任务](docs/collab/claude/first-forge/START.md)。Claude 负责玩法和可玩实现，Codex 后续验收。旧“三锤修剑”和先出门引导待替换。当前提交只发任务，未改运行代码。
 
 **本轮 · 街坊簿和人物动作**　从 bc02009 集成 Gemini a4ca403 与 Claude 1c2da44、aa14518。外部分支基线较早，按交付目录选取运行文件，保留既有游戏入口和存档保护。此前艾琳对话试装 15598ef 的相关文件已接入。完整源图及样片可在各自提交回溯。根目录 index.html 由 npm run demo:refresh 生成，勿手改。
