@@ -26,10 +26,12 @@ export const WORLD_REASON_TEXT = {
   worn: '不可交付：此剑正由队员穿戴中',
   reserved: '不可交付：已预留或正在公会寄售中',
   sold: '不可交付：此剑已售出，仅留档',
-  wrongKind: '种类不符：此单只收单手剑',
+  wrongKind: '种类不符：此单收的是剑',
+  needTwoHand: '剑型不符：要双手重剑，这把柄短，只够一只手握',
+  needOneHand: '剑型不符：要单手剑，这把是双手重剑',
   unformed: '轮廓尚未修形合格（需回铁砧继续修形）',
   tooHeavy: '超重拒收：成品重量超过此单上限',
-  tooLight: '太轻拒收：低于破壳重剑单所需最小重量冲量',
+  tooLight: '太轻拒收：低于此单要求的最低重量',
   needSteel: '精钢不足：未达到此单最低精钢份数',
   needPureGold: '非纯金仪剑：此收藏单要求十格全部使用黄金',
 };
@@ -66,6 +68,11 @@ export function evaluateFeatherOrder(order, item) {
   // 3) Shape formed check (W15, Round-1 #07: distinct from tooHeavy!)
   if (item.formed === false) {
     return { eligible: false, reason: 'unformed', base: 0, tip: 0, total: 0 };
+  }
+
+  // Items without a recorded grip predate the field. They stay valid for one-handed orders.
+  if (item.grip === 'two') {
+    return { eligible: false, reason: 'needOneHand', base: 0, tip: 0, total: 0 };
   }
 
   // 4) Weight check

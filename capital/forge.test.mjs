@@ -42,7 +42,7 @@ test('each handle bonus agrees with the real order, including patrol wood and ra
     const counts = TEN_SLOT_SAMPLES.find(r=>r.id===order.recommendedRecipeId).counts;
     const m = computeBilletMetrics(expandRecipeToSlots(counts));
     for (const handle of ['leather','wood']) {
-      const e = evaluateCraftOrder(order, {kind:'sword',formed:true,status:'free',handle,weight:m.weight,
+      const e = evaluateCraftOrder(order, {kind:'sword',grip:order.grip,formed:true,status:'free',handle,weight:m.weight,
         steel:m.pureSteel, pureSteel:m.pureSteel, steelEquiv:m.steelEquiv, materialCounts:m.counts});
       assert.ok(e.eligible);
       const caption = handleCaption(order, handle);

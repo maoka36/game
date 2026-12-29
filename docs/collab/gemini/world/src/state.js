@@ -157,6 +157,8 @@ export function createDefaultWorldState() {
       repairFeePaid: false,
       repairLedgerId: null,
       assignedWeaponId: null, // Only uses default sword if null (W18, #06)
+      // Opening commission: a new heavy sword from the caravan's own metal. See bran-commission.js.
+      commission: { state: 'none', craft: null, opId: null, itemId: null, ledgerId: null, receiptNo: null, epilogue: false },
       following: false,
       state: 'inShop', // 'inShop' | 'walking' | 'atSquare' | 'atBridge' | 'following'
       x: 280,
@@ -544,6 +546,23 @@ export function sanitizeWorldState(parsed) {
     } else if (!merged.bran.assignedWeaponId && branAssignedItem) {
       merged.bran.assignedWeaponId = branAssignedItem.itemId;
     }
+  }
+
+  // The opening commission follows its receipt first, then the finished sword, then the draft.
+  {
+    const c = isPlainObj(merged.bran.commission) ? merged.bran.commission : {};
+    const made = Object.values(merged.items).find((x) => x.commissionOrderId === 'order-bran-first-01');
+    const paid = merged.receipts.find((r) => r.orderId === 'order-bran-first-01');
+    merged.bran.commission = {
+      state: paid ? 'delivered' : made ? 'ready' : c.state === 'forging' ? 'forging' : 'none',
+      craft: !made && isPlainObj(c.craft) ? c.craft : null,
+      opId: typeof c.opId === 'string' ? c.opId : null,
+      itemId: made ? made.itemId : null,
+      ledgerId: paid?.ledgerId || null,
+      receiptNo: paid?.receiptNo || null,
+      epilogue: Boolean(c.epilogue),
+    };
+    if (paid) merged.bran.repaired = true;
   }
 
   // Reconcile WestCart from ledger (`west_bridge_clear`) & notebook memories/contributions

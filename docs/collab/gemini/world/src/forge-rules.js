@@ -208,6 +208,10 @@ export function evaluateCraftOrder(order, item) {
   if (status === 'sold') return { eligible: false, reason: 'sold', base: 0, tip: 0, total: 0 };
   if (item.kind !== (order.kind || 'sword')) return { eligible: false, reason: 'wrongKind', base: 0, tip: 0, total: 0 };
   if (item.formed === false) return { eligible: false, reason: 'unformed', base: 0, tip: 0, total: 0 };
+  // The grip is written once at the forge. Never infer it from weight, label or handle material.
+  // Swords made before the field existed can only fill one-handed orders.
+  if (order.grip === 'two' && item.grip !== 'two') return { eligible: false, reason: 'needTwoHand', base: 0, tip: 0, total: 0 };
+  if (order.grip === 'one' && item.grip === 'two') return { eligible: false, reason: 'needOneHand', base: 0, tip: 0, total: 0 };
 
   if (order.requirePureMaterial) {
     const counts = item.materialCounts || {};
@@ -252,7 +256,8 @@ export function latestMatchingBlade(order, items) {
 export const FORGE_PROFILES = {
   light: {
     id: 'light',
-    name: '游侠轻剑轮廓（收薄剑尖）',
+    grip: 'one',
+    name: '单手轻剑',
     initW: [24, 24, 22],
     targetW: [14, 12, 6],
     initLen: 158,
@@ -260,7 +265,8 @@ export const FORGE_PROFILES = {
   },
   armorPiercer: {
     id: 'armorPiercer',
-    name: '破甲重剑轮廓（留厚中脊）',
+    grip: 'two',
+    name: '双手重剑',
     initW: [26, 26, 24],
     targetW: [18, 17, 9],
     initLen: 152,
@@ -287,6 +293,7 @@ export function evaluateTechniqueOutcome({
   guardFold = 'standard', // 'standard' | 'inward'
   handle = 'wood',
   trimmedScrap = 0, // Only explicit scrap removal alters weight (NEVER lossless!)
+  craft = null, // Marks left by the hands-on forge: { sharp, tough } offsets, see craft-rules.js
 }) {
   const prof = FORGE_PROFILES[profileId] || FORGE_PROFILES.light;
   let err = 0;
@@ -332,7 +339,7 @@ export function evaluateTechniqueOutcome({
   const quenchMult = quenchScore > 0 ? (0.85 + (quenchScore / 100) * 0.4) : 1.0;
   const thickDurBonus = Math.round((bellyThick - 12) * 3.5);
   const goldPenalty = metrics.isPureGold ? 0.45 : 1;
-  const durability = Math.max(12, Math.round((metrics.toughness * 3.4 + thickDurBonus) * quenchMult * goldPenalty));
+  const durability = Math.max(12, Math.round((metrics.toughness * 3.4 + thickDurBonus + (craft?.tough || 0) * 2) * quenchMult * goldPenalty));
 
   const compositeDiscount = metrics.compositeBonus ? (1 - metrics.compositeBonus.repairDiscount) : 1;
   const thinMaintPenalty = edgeAngleDeg <= 18 ? 1.25 : 1.0;
@@ -343,8 +350,8 @@ export function evaluateTechniqueOutcome({
   // Only explicit scrap trimming removes weight (and incurs toughness loss & tracks scrapTrimmed).
   const safeTrim = Math.max(0, Math.min(2, Number(trimmedScrap) || 0));
   const finalWeight = Math.round(Math.max(1, metrics.weight - safeTrim) * 100) / 100;
-  const finalToughness = Math.max(5, Math.round((metrics.toughness - safeTrim * 2.5) * 100) / 100);
-  const sharpnessMod = Number((metrics.sharpness + (bellyThick <= 10.5 ? 2 : 0) + (balanceRatio <= 0.16 ? 1.5 : 0)).toFixed(1));
+  const finalToughness = Math.max(5, Math.round((metrics.toughness - safeTrim * 2.5 + (craft?.tough || 0)) * 100) / 100);
+  const sharpnessMod = Number((metrics.sharpness + (bellyThick <= 10.5 ? 2 : 0) + (balanceRatio <= 0.16 ? 1.5 : 0) + (craft?.sharp || 0)).toFixed(1));
 
   // ONE actionable next-hammer tip (F10, R12 & §09 — NEVER prompts locked steps!)
   let nextHammerTip = '当前轮廓与火候达标，可直接收锤压印。';
@@ -364,7 +371,8 @@ export function evaluateTechniqueOutcome({
     nextHammerTip = '刃形已稳！精磨开刃将直接决定暴击率与暴击倍率。';
   }
 
-  const grade = !formed ? 0 : (fit >= 94 && (honeScore >= 75 || quenchScore >= 75) ? 3 : fit >= 90 ? 2 : fit >= 76 ? 1 : 0);
+  const shapeGrade = !formed ? 0 : (fit >= 94 && (honeScore >= 75 || quenchScore >= 75) ? 3 : fit >= 90 ? 2 : fit >= 76 ? 1 : 0);
+  const grade = Math.min(shapeGrade, craft?.cap ?? 4); // a crack left in the blade shows in its grade
 
   return {
     fit,

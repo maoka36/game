@@ -9,9 +9,9 @@
 import { getWorldState, mutateWorld, recordCash } from './state.js';
 import { consumeMaterialUnifiedMut, syncMaterialsView } from './inventory.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
-import { checkForgeMaterialAvailability, checkHiddenPatternDiscovery } from './forge-rules.js';
+import { FORGE_PROFILES, checkForgeMaterialAvailability, checkHiddenPatternDiscovery } from './forge-rules.js';
 import { learnedRecipe } from './recipe-book.js';
-import { getOrderSpecById } from './forge-data.js';
+import { getOrderSpecById, GRIP_LABELS } from './forge-data.js';
 
 /**
  * R02: Atomically validates & commits ONE real forged sword from a 10-slot recipe.
@@ -30,6 +30,9 @@ export function commitForgedSword({
   guardFold = 'standard',
   namePrefix = '',
   nameSuffix = '',
+  look = null, // how this exact blade was hammered, for the painter
+  history = null,
+  commission = null, // an order spec whose client brought the metal: no stock is touched, the sword is theirs
 }) {
   const s = getWorldState();
   if (opId && Array.isArray(s.forge.committedOps) && s.forge.committedOps.includes(opId)) {
@@ -43,11 +46,12 @@ export function commitForgedSword({
   }
 
   // Strict pre-commit stock check (NEVER clamps negative!)
-  const avail = checkForgeMaterialAvailability(s.materials, metrics.counts);
+  const avail = checkForgeMaterialAvailability(commission ? commission.suppliedCounts : s.materials, metrics.counts);
   if (!avail.ok) {
     return { ok: false, reason: 'insufficient_materials', missing: avail.missing };
   }
 
+  const prof = FORGE_PROFILES[profileId] || FORGE_PROFILES.light;
   const discovered = checkHiddenPatternDiscovery({ metrics, technique, keepRidge, guardFold });
   const isFirstDiscovery = Boolean(
     discovered && !s.forge.discoveredPatterns.some((d) => d.patternId === discovered.patternId)
@@ -73,9 +77,11 @@ export function commitForgedSword({
     itemId,
     kind: 'sword',
     patternId: discovered ? discovered.patternId : 'standard',
-    patternName: discovered ? discovered.name : (profileId === 'armorPiercer' ? '破甲重剑' : '单手剑'),
+    patternName: discovered ? discovered.name : GRIP_LABELS[prof.grip],
+    profileId: prof.id,
+    grip: prof.grip,
     customName: chosenCustomName,
-    label: `${primaryRecipeLabel} · ${gm.tier}${hTxt}剑`,
+    label: `${primaryRecipeLabel} · ${gm.tier}${hTxt}${prof.grip === 'two' ? '重剑' : '剑'}`,
     creatorId: s.smith.smithId,
     creatorName: s.smith.name,
     makerMark: `${s.smith.name}·${s.smith.makerMark}`,
@@ -93,7 +99,10 @@ export function commitForgedSword({
     formed: true,
     fit: technique.fit,
     technique: { ...technique },
-    owner: 'warehouse',
+    ...(look ? { look } : {}),
+    ...(history ? { history } : {}),
+    ...(commission ? { commissionOrderId: commission.orderId } : {}),
+    owner: commission ? 'reserved' : 'warehouse',
     // R15: Unused sword has null firstWielder; set strictly on first actual equip or customer delivery!
     firstWielder: null,
     forgeSeq: (s.forge.forgeCount || 0) + 1,
@@ -104,14 +113,16 @@ export function commitForgedSword({
     // Re-verify inside atomic mutation callback (eliminates any concurrent/stale-stock race!)
     if (opId && st.forge.committedOps.includes(opId)) return;
     syncMaterialsView(st);
-    const recheck = checkForgeMaterialAvailability(st.materials, metrics.counts);
-    if (!recheck.ok) return;
+    if (!commission) {
+      const recheck = checkForgeMaterialAvailability(st.materials, metrics.counts);
+      if (!recheck.ok) return;
 
-    // R05: Deduct from real disjoint physical containers (warehouse first, then carried bag slots!)
-    // So ore mined into bag (e.g. 4 mithril for Swallow Return) is TRULY consumed from bag!
-    for (const [matId, qty] of Object.entries(metrics.counts)) {
-      const cRes = consumeMaterialUnifiedMut(st, matId, qty, { prefer: 'warehouse', reason: `forge:${itemId}` });
-      if (!cRes.ok) return;
+      // R05: Deduct from real disjoint physical containers (warehouse first, then carried bag slots!)
+      // So ore mined into bag (e.g. 4 mithril for Swallow Return) is TRULY consumed from bag!
+      for (const [matId, qty] of Object.entries(metrics.counts)) {
+        const cRes = consumeMaterialUnifiedMut(st, matId, qty, { prefer: 'warehouse', reason: `forge:${itemId}` });
+        if (!cRes.ok) return;
+      }
     }
 
     if (opId) {
@@ -122,13 +133,17 @@ export function commitForgedSword({
     st.items[itemId] = newItem;
     st.forge.forgeCount = (st.forge.forgeCount || 0) + 1;
     st.forge.firstIronDone = true;
-    // Progressive unlock: quench after 1st qualified blade, hone after 1st quench OR 2nd qualified blade (also checked in R12)
+    // One new thing per sword: clay for the second, the whetstone for the third.
     st.forge.quenchUnlocked = true;
-    if (st.forge.forgeCount >= 2 || (technique.quenchScore || 0) > 0) {
+    if (st.forge.forgeCount >= 2) {
       st.forge.honeUnlocked = true;
     }
-    st.forge.draftSlots = null;
-    st.forge.draftState = null;
+    if (!commission) {
+      st.forge.draftSlots = null;
+      st.forge.draftState = null;
+    } else {
+      st.bran.commission = { ...st.bran.commission, state: 'ready', itemId, craft: null };
+    }
 
     st.forge.lastForgeSnapshot = {
       itemId,
@@ -451,6 +466,7 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         creatorId: it.creatorId,
         creatorName: it.creatorName,
         makerMark: it.makerMark,
+        grip: it.grip || null,
         buyerId,
         buyerName: slip.buyerName || slip.customer,
         buyerOrg: slip.buyerOrg || slip.squad,

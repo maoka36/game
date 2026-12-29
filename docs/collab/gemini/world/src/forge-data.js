@@ -145,6 +145,7 @@ export const ORDER_SLIPS = {
     wielderName: '莉雅',
     purpose: '西桥护运 · 单手拔剑',
     kind: 'sword',
+    grip: 'one',
     maxWeight: 12,
     minWeight: 0,
     minSteel: 2,
@@ -169,6 +170,7 @@ export const ORDER_SLIPS = {
     wielderName: '布兰',
     purpose: '破石甲冲量 · 双手重剑',
     kind: 'sword',
+    grip: 'two',
     maxWeight: 18,
     minWeight: 14, // Hard minimum weight for momentum (F04!)
     minSteel: 4,
@@ -178,7 +180,7 @@ export const ORDER_SLIPS = {
     tipGold: 16,
     signature: '布兰',
     recommendedRecipeId: 'heavy_steel_sword',
-    note: '明确冲量委托：要求重量 14–18 且纯精钢 ≥ 4（太轻砸不开石甲壳）。',
+    note: '双手重剑，重量 14–18，纯精钢 ≥ 4。太轻砸不开石甲壳。',
   },
   goldCollector: {
     slipKey: 'goldCollector',
@@ -217,6 +219,7 @@ export const ORDER_SLIPS = {
     wielderName: '艾琳（城防巡防）',
     purpose: '城墙日常巡防',
     kind: 'sword',
+    grip: 'one',
     maxWeight: 15,
     minWeight: 9,
     minSteel: 1,
@@ -242,6 +245,7 @@ export const ORDER_SLIPS = {
     wielderName: '艾琳（城防巡防）',
     purpose: '订金预付 · 城防钢剑补装',
     kind: 'sword',
+    grip: 'one',
     maxWeight: 15,
     minWeight: 10,
     minSteel: 2,
@@ -268,6 +272,7 @@ export const ORDER_SLIPS = {
     wielderName: '商路护卫队',
     purpose: '北境商路护卫试采（可接可推辞）',
     kind: 'sword',
+    grip: 'one',
     maxWeight: 15,
     minWeight: 11,
     minSteel: 3,
@@ -281,8 +286,44 @@ export const ORDER_SLIPS = {
   },
 };
 
+// Bran's opening commission. The caravan brings the metal and pays for the work
+// only, so it stays out of ORDER_SLIPS and can never be picked at the counter.
+export const BRAN_FIRST_ORDER = {
+  slipKey: 'branFirst',
+  orderId: 'order-bran-first-01',
+  title: '晨曦驮队 · 护车重剑',
+  squad: '晨曦驮队',
+  buyerOrg: '晨曦驮队',
+  buyerId: 'bran',
+  buyerName: '布兰',
+  customer: '布兰',
+  wielderId: 'bran',
+  wielderName: '布兰',
+  purpose: '押麦车，劈石甲',
+  kind: 'sword',
+  grip: 'two',
+  profileId: 'armorPiercer',
+  maxWeight: 18,
+  minWeight: 14,
+  minSteel: 4,
+  acceptAlloySteelEquiv: false,
+  preferredHandle: 'leather',
+  baseGold: 15,
+  tipGold: 0,
+  suppliedCounts: { iron: 4, steel: 6 },
+  signature: '布兰',
+  recommendedRecipeId: 'heavy_steel_sword',
+};
+
+export const GRIP_LABELS = { one: '单手剑', two: '双手重剑' };
+// The slip, the forge and the counter all describe the grip with these words.
+export function gripText(order) {
+  return GRIP_LABELS[order?.grip] || '剑，握法不限';
+}
+
 export function getOrderSpecById(orderIdOrKey) {
   if (!orderIdOrKey) return ORDER_SLIPS.whiteFeather;
+  if (orderIdOrKey === BRAN_FIRST_ORDER.slipKey || orderIdOrKey === BRAN_FIRST_ORDER.orderId) return BRAN_FIRST_ORDER;
   if (ORDER_SLIPS[orderIdOrKey]) return ORDER_SLIPS[orderIdOrKey];
   const found = Object.values(ORDER_SLIPS).find((o) => o.orderId === orderIdOrKey);
   return found || ORDER_SLIPS.whiteFeather;

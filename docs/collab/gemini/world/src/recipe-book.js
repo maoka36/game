@@ -36,7 +36,7 @@ export function bookPlans(world, order = null) {
   return TEN_SLOT_SAMPLES.filter(r => known.includes(r.id)).map(recipe => {
     const r = describeRecipe(recipe, world.materials);
     const verdict = order && evaluateCraftOrder(order, {
-      kind:'sword', status:'free', formed:true, materialCounts:r.counts,
+      kind:'sword', status:'free', formed:true, grip:order.grip, materialCounts:r.counts,
       weight:r.weight, steel:r.pureSteel, pureSteel:r.pureSteel, steelEquiv:r.steelEquiv,
     });
     return { ...r, pinned:recipe.id === pinnedRecipeId, suggested:recipe.id === order?.recommendedRecipeId,
