@@ -22,9 +22,9 @@ node docs/collab/grok/round2/check-baseline.mjs
 |---|---|---|---|
 | A/B/C | `groups/{A,B,C}/run.mjs --quick` | 0 | `9710514` |
 | D–H full | `groups/{D,E,F,G,H}/run.mjs --full --seed 104729` | 0 | `75586dc` |
-| I | `groups/I/run.mjs --quick --seed 104729` | 0 | 本批 |
-| 统一 quick | `node docs/collab/grok/round2/run.mjs --quick --seed 104729` | 0 | 本批 |
-| 统一 full | `node docs/collab/grok/round2/run.mjs --full --seed 104729` | 0 | 本批 |
+| I | `groups/I/run.mjs --quick --seed 104729` | 0 | `a62a3c7` |
+| 统一 quick | `node docs/collab/grok/round2/run.mjs --quick --seed 104729` | 0 | `a62a3c7` |
+| 统一 full | `node docs/collab/grok/round2/run.mjs --full --seed 104729` | 0 | `a62a3c7` |
 
 full 规模：D 100000，E 100000，H 100000，F 每策略每情景每日程 10000。
 

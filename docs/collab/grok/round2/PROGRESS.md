@@ -47,10 +47,10 @@
 | H2 | 通过 | 同上 | `75586dc` |
 | H3 | 通过 | 同上 | `75586dc` |
 | H4 | 通过 | 同上 | `75586dc` |
-| I1 | 通过 | `node docs/collab/grok/round2/groups/I/run.mjs --full --seed 104729` | 本批提交 |
-| I2 | 通过 | 同上 | 本批提交 |
-| I3 | 通过 | 同上 | 本批提交 |
-| I4 | 通过 | 同上 | 本批提交 |
+| I1 | 通过 | `node docs/collab/grok/round2/groups/I/run.mjs --full --seed 104729` | `a62a3c7` |
+| I2 | 通过 | 同上 | `a62a3c7` |
+| I3 | 通过 | 同上 | `a62a3c7` |
+| I4 | 通过 | 同上 | `a62a3c7` |
 
 统一入口：
 
