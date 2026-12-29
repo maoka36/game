@@ -9,7 +9,6 @@ import { createStage } from '../forge/stage.js';
 import { snd } from '../forge/sound.js';
 import { viewScale } from '../pixel/pixel-shop.js';
 import { walkable } from '../pixel/shop-scene.js';
-import { bubble } from '../royal/play/pixel-district.js';
 import { inkText } from '../pixel/pixel-text.js';
 import { camLimit, onFloor } from '../market/play/scene.js';
 import { onRoom } from '../halls/play/walk.js';
@@ -41,6 +40,16 @@ export const ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * 
 export const apart = (a, b) => Math.hypot(a.x - b.x, 2 * (a.y - b.y));
 export const SPACE = 52;
 const SKIP = Symbol('skip');
+// 气泡：样子和街上的一样，多了两件事，一行可以窄些，小尖角可以朝上或朝旁边。标点不落到行首
+function wrap(g, text, n) { const rows = []; for (let i = 0; i < text.length;) { let e = Math.min(text.length, i + n); if (e < text.length && '，。？！、'.includes(text[e])) e++; rows.push(text.slice(i, e)); i = e; } g.font = '12px PX'; return { rows, w: Math.ceil(Math.max(...rows.map(r => g.measureText(r).width))) + 18, h: rows.length * 16 + 12 }; }
+const inks = new Map();
+function ink(g, text, x, y) { let c = inks.get(text); if (!c) { if (!document.fonts.check('12px PX', text)) { document.fonts.load('12px PX', text); return; } c = document.createElement('canvas'); let q = c.getContext('2d'); q.font = '12px PX'; c.width = Math.ceil(q.measureText(text).width) + 2; c.height = 16; q = c.getContext('2d', { willReadFrequently: true }); q.font = '12px PX'; q.fillStyle = '#3a1c1e'; q.fillText(text, 0, 12); const d = q.getImageData(0, 0, c.width, 16); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0; q.putImageData(d, 0, 0); inks.set(text, c); } g.drawImage(c, x, y); }
+function paper(g, { rows, w, h }, x, y, tail, at) {
+  x = Math.round(x); y = Math.round(y); const r = (c, a, b, u, v) => { g.fillStyle = c; g.fillRect(a, b, u, v); }; r('#2a1620', x + 2, y, w - 4, h); r('#2a1620', x, y + 2, w, h - 4); r('#fff0c8', x + 2, y + 2, w - 4, h - 4); r('#e2c48c', x + 2, y + h - 4, w - 4, 2);
+  if (tail === 'down' || tail === 'up') { const m = Math.round(clamp(at, x + 8, x + w - 12)), d = tail === 'down'; r('#2a1620', m - 3, d ? y + h : y - 2, 8, 2); r('#2a1620', m - 1, d ? y + h + 2 : y - 4, 4, 2); r('#fff0c8', m - 1, d ? y + h - 2 : y - 1, 4, 3); }
+  else { const m = Math.round(clamp(at, y + 8, y + h - 12)), L = tail === 'left', X = L ? x : x + w; r('#2a1620', L ? X - 2 : X, m - 3, 2, 8); r('#2a1620', L ? X - 4 : X + 2, m - 1, 2, 4); r('#fff0c8', L ? X - 1 : X - 2, m - 1, 3, 4); }
+  rows.forEach((q, i) => ink(g, q, x + 9, y + 5 + i * 16));
+}
 
 export function createShow({ calm }) {
   const actors = new Map(), life = [], heroes = {}, things = [], stats = { min: {}, free: {}, stuck: 0 };
@@ -109,7 +118,7 @@ export function createShow({ calm }) {
   async function play(label, body, settle, { skip = true } = {}) {
     if (scene) return; const jobs = []; let skipped = false, tap = false;
     const drop = () => { if (skipped) return; skipped = true; for (const j of jobs.splice(0)) j.fail(SKIP); };
-    lock(true); const st = createStage({ label, skip: skip ? drop : null, glass: true, room: innerWidth > innerHeight * 1.1 ? [300, 150] : [240, 246] }); st.el.classList.add('scene', 'nb'); st.say('');
+    chat = null; lock(true); const st = createStage({ label, skip: skip ? drop : null, glass: true, room: innerWidth > innerHeight * 1.1 ? [300, 150] : [240, 246] }); st.el.classList.add('scene', 'nb'); st.say('');
     const S = scene = {
       st, wipe: 0, panel: null, jobs,
       until: fn => (skipped ? (() => { const p = Promise.reject(SKIP); p.catch(() => {}); return p; })() : add(jobs, fn)),
@@ -211,10 +220,11 @@ export function createShow({ calm }) {
       { const o = rooms[where]?.origin; if (o) { g.save(); g.translate(o[0], o[1]); } api.air?.(where, g, t); if (o) g.restore(); }
       if (dim) { const { x, y, r, a } = dim; g.fillStyle = `rgba(14,6,20,${(a / 4).toFixed(3)})`; for (let i = 0; i < 4; i++) { const R = r * (0.6 + i * 0.45); for (let j = Math.floor(cy); j < cy + vh; j += 2) { const d = j - y, w = Math.abs(d) < R ? Math.round(Math.sqrt(R * R - d * d) / 2) * 2 : 0; if (w) { if (x - w > cx) g.fillRect(cx, j, x - w - cx, 2); if (x + w < cx + vw) g.fillRect(x + w, j, cx + vw - x - w, 2); } else g.fillRect(cx, j, vw, 2); } } }
       if (chat && chat.area === where) { const o = rooms[where]?.origin || [0, 0], p = chat.who === 'hero' ? me : actors.get(chat.who); if (p || chat.at) {
-          const [x, y] = chat.at || [p.x + o[0], p.y + o[1]], w = Math.min(chat.text.length, 16) * 12 + 18, h = Math.ceil(chat.text.length / 15) * 16 + 20, low = !chat.at && y - 112 - h < cy + 52;
-          // 躺着的手机头顶放不下：气泡挪到身边，离主角远的那一侧，不盖住脸
-          const s = low ? (p !== me && me.x + o[0] > x ? -1 : 1) * (x + (p !== me && me.x + o[0] > x ? -1 : 1) * (w + 44) > cx + 6 && x + (p !== me && me.x + o[0] > x ? -1 : 1) * (w + 44) < cx + vw - 6 ? 1 : -1) : 0;
-          bubble(g, { lines: [chat.text], i: 0, x: x + s * (w / 2 + 38), y, over: chat.at ? 0 : 112 }, t, cx, cy, vw);
+          const [x, y] = chat.at || [p.x + o[0], p.y + o[1]], H = [me.x + o[0], me.y + o[1]], out = p !== me && H[0] > x ? -1 : 1, top = cy + 52;
+          // 头顶放得下就放头顶；躺着的手机放不下，依次试外侧、脚下、窄一点的外侧、里侧，要整个在画面里，也不盖住主角
+          const box = k => { const [kind, n] = k.split(' '), B = wrap(g, chat.text, +n), { w, h } = B, s = kind === 'in' ? -out : out, side = kind === 'out' || kind === 'in'; let a = side ? (s > 0 ? x + 32 : x - 32 - w) : clamp(x - w / 2, cx + 6, Math.max(cx + 6, cx + vw - w - 6)), b = side ? Math.max(top, y - 84 - h / 2) : kind === 'under' ? y + 14 : y - 120 - h; if (chat.at) b = Math.max(top, y - h - 8); return { B, a, b, w, h, tail: side ? (s > 0 ? 'left' : 'right') : kind === 'under' ? 'up' : 'down', at: side ? y - 76 : x }; };
+          const good = k => { const { a, b, w, h } = box(k); return a >= cx + 5 && a + w <= cx + vw - 5 && b >= top - 1 && b + h <= cy + vh - 4 && (p === me || a > H[0] + 26 || a + w < H[0] - 26 || b > H[1] + 4 || b + h < H[1] - 110); };
+          const k = chat.at ? 'over 15' : chat.spot && good(chat.spot) ? chat.spot : ['over 15', 'out 15', 'under 15', 'out 10', 'under 30', 'in 10', 'out 7'].find(good) || (y - 120 < top + 28 ? 'under 30' : 'over 15'), q = box(k); chat.spot = k; paper(g, q.B, q.a, clamp(q.b, top, cy + vh - q.h - 4), q.tail, q.at);
         } }
     },
   };

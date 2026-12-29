@@ -27,6 +27,7 @@ export const MOVES = {
   strike: { zh: '抡锤', beat: true, keys: [[0, { hand: 'draw', tip: 0.95 }], [0.3, { tip: 0.95 }], [0.37, { hand: 'to', tip: 0, do: 'hit' }], [0.6, {}]], still: 2 },
   give: { zh: '递出去', keys: [[0, { hand: 'chest' }], [0.32, { hand: 'to', do: 'reach' }], [0.4, {}]], still: 1 },
   take: { zh: '接过来', keys: [[0, { hand: 'chest' }], [0.3, { hand: 'to', do: 'reach' }], [0.4, {}]], still: 1 },
+  stow: { zh: '手里的东西就近收好', keys: [[0, { hand: 'chest' }], [0.26, { hand: 'belt', do: 'gone', head: [0, 1] }], [0.46, { head: null }]], still: 1 },
   tuck: { zh: '收进腰间或怀里', keys: [[0, { hand: 'front' }], [0.2, { hand: 'chest' }], [0.42, { hand: 'belt', do: 'gone', head: [0, 1] }], [0.62, { head: null }]], still: 2 },
   heart: { zh: '手按胸口', keys: [[0, { hand: 'chest' }], [0.22, { hand: 'heart', head: [0, 1] }], [0.8, {}]], still: 1 },
 };

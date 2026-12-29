@@ -226,7 +226,7 @@ def pack():
     items.sort(key=lambda t: -t[1].height); SW = 1024; x = y = rowh = 0; meta = {}; pos = []; seen = {}
     for n, c, ax, ay in items:
         key = (c.size, c.tobytes())
-        if key in seen: meta[n] = {**seen[key], 'ax': ax, 'ay': ay}; continue
+        if key in seen: meta[n] = {**seen[key], 'ax': ax, 'ay': ay, 'face': -1 if '_side' in n or '_run' in n else 1}; continue
         if x + c.width > SW: x = 0; y += rowh + 1; rowh = 0
         m = dict(x=x, y=y, w=c.width, h=c.height, ax=ax, ay=ay, waist=round(c.height*.58), face=-1 if '_side' in n or '_run' in n else 1); meta[n] = m; seen[key] = m; pos.append((c, x, y)); x += c.width + 1; rowh = max(rowh, c.height)
     sheet = Image.new('RGBA', (SW, y + rowh)); [sheet.paste(c, (a, b)) for c, a, b in pos]
