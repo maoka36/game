@@ -93,12 +93,16 @@ node docs/collab/claude/a09/play/build.mjs dist/a09/index.html
 node docs/collab/claude/a09/play/test.cjs dist/a09/index.html
 node docs/collab/claude/a09/play/shots.cjs dist/a09/index.html dist/a09/sheets
 node docs/collab/claude/a09/play/sheet-eileen.cjs dist/a09/index.html dist/a09/sheets
+node docs/collab/claude/a09/play/sheet-people.cjs dist/a09/index.html dist/a09/sheets
+node docs/collab/claude/a09/play/test-maeve.cjs
 node docs/collab/claude/a09/play/clip.cjs dist/a09/index.html dist/a09/eileen.mp4 eileen
 ```
 
 Python 需要 numpy、opencv、Pillow；浏览器检查需要 Playwright 和 Chromium。
 
 `test.cjs` 后面可以只写一组：`faces`、`walk`、`panel`、`windows`、`eileen`。录像需要 ffmpeg。
+
+**旧测试为什么时过时不过**：`faces/play/test.cjs rooms` 进页面后固定等 900 毫秒再看梅芙是不是在忙，而她忙那一段只有约 0.9 秒，机器稍慢就看到下一段了。`test-maeve.cjs` 从第一帧起逐帧记录她的动作和脸，等记录里出现那一段再判断，正常速度和降速 4 倍各跑一遍。旧测试没有改。
 
 ## 来源
 
