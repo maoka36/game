@@ -92,3 +92,34 @@ test('all expression offsets land inside the source sprites and the patch sheet'
   }
   assert.equal(keys.size,143);
 });
+
+test('a verified first look is timed once, pauses and never replays from a saved sword',()=>{
+  const w=world(), m=createMoods();
+  w.location.area='capital';
+  m.observe(w);
+  w.cityLife={eileenSwordSeenItemId:'first'};
+  m.observe(w);
+  assert.equal(m.stage.playing('eileen').name,'know-mark');
+  m.step(w,1,true);
+  assert.equal(m.stage.clock,0);
+  for(let i=0;i<60;i++) m.step(w,.1,false);
+  m.observe(w);
+  assert.equal(m.stage.playing('eileen'),null);
+  const loaded=createMoods();
+  loaded.observe(w);
+  assert.equal(loaded.stage.playing('eileen'),null);
+});
+test('the actual craft grade selects the gesture and the actor resets on departure',()=>{
+  const w=world(), m=createMoods();
+  m.observe(w);
+  for(const grade of [0,2]) {
+    const itemId='blade'+grade;
+    w.forge.lastForgeSnapshot={itemId};
+    w.items[itemId]={formed:true,grade};
+    m.observe(w);
+    assert.equal(m.stage.playing('smith').name,grade?'judge-fine':'judge-plain');
+  }
+  w.location.area='capital';
+  m.observe(w);
+  assert.equal(m.stage.playing('smith'),null);
+});

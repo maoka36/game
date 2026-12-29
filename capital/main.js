@@ -113,6 +113,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
       if (q.action === 'hall-look' && q.key === 'rack' && engine.area === 'lamp-backroom') inspectPatrolRack();
       if (q.action.startsWith('hall-')) { rooms.use(engine, q); return true; }
       if (q.action === 'interact-royal-gutter-nora' || q.action === 'talk-nora') moods.greet('nora');
+      if (q.action === 'interact-royal-steps') moods.greet('greven');
       if (q.action === 'interact-maeve-bakery') moods.greet('maeve');
       if (allRooms[engine.area]) rooms.greet(q.id);
       return false;

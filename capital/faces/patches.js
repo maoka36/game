@@ -37,6 +37,7 @@ export function expressionFrame(sheet,meta,name) {
 export function drawStanding(g,sheet,meta,name,x,y,flip,t,seed) {
   const pose = moods.stage.pose(actor(name));
   const front = name.split('_')[0]+'_down';
+  if (pose.act && pose.use && meta[pose.use]) name=pose.use;
   if (pose.front && meta[front]) { name=front; flip=false; }
-  return figures(sheet,meta)?.draw(g,name,x,y,{...pose,flip,t,seed});
+  return figures(sheet,meta)?.draw(g,name,x,y,{...pose,flip,t,seed,calm:moods.calm});
 }

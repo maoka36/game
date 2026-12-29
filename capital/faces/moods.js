@@ -8,7 +8,7 @@ export function createMoods() {
   const stage = createStage({acts:ACTS});
   const met = new Set();
   const active = new Map();
-  let before, speaker, strain = 0;
+  let before, speaker, strain = 0, calm = false;
   const talkers = new Set(['nora','maeve','baker','barkeep','fruiter','potter']);
   const get = who => active.get(who)?.face ?? (speaker && speaker===who ? 'smile' : 'calm');
   const show = (who, face, seconds) => active.set(who, {face, seconds});
@@ -21,7 +21,12 @@ export function createMoods() {
     };
     const previous = before;
     before = now;
-    if (!previous) return;
+    if (!previous) {
+      if (s.chapter1?.maeveMet) met.add('maeve');
+      if (s.guild?.noraMet || s.chapter1?.noraDrawnMap || s.chapter1?.noraDeclined) met.add('nora');
+      if (s.chapter1?.grevenAsked) met.add('greven');
+      return;
+    }
     if (previous.area !== now.area) {
       stage.leave();
       speaker = undefined;
@@ -64,7 +69,8 @@ export function createMoods() {
     }
   }
   function step(s,dt,paused) {
-    stage.reduce(s.settings?.reduceFlash);
+    calm = !!s.settings?.reduceFlash;
+    stage.reduce(calm);
     stage.step(dt,{paused});
     if (paused) return;
     for (const [who,value] of active) if ((value.seconds-=dt)<=0) active.delete(who);
@@ -75,6 +81,7 @@ export function createMoods() {
   }
   return {
     observe,step,stage,
+    get calm() { return calm; },
     greet(who) {
       stage.trigger(met.has(who) ? 'player.again' : 'player.first', {who});
       met.add(who);

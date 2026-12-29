@@ -1,5 +1,11 @@
 # 无名铁匠 · V0.1 接续
 
+**本轮 · 街坊簿和人物动作**　从 bc02009 集成 Gemini a4ca403 与 Claude 1c2da44、aa14518。外部分支基线较早，按交付目录选取运行文件，保留既有游戏入口和存档保护。此前艾琳对话试装 15598ef 的相关文件已接入。完整源图及样片可在各自提交回溯。根目录 index.html 由 npm run demo:refresh 生成，勿手改。
+
+- 街坊簿入口在手记，状态转移和视图见 [shop-notes.js](docs/collab/gemini/world/src/shop-notes.js) 和 [neighbors-overlay.js](docs/collab/gemini/world/src/neighbors-overlay.js)。独立版本的 notebook.shopJournal 由世界层和原有库存一起提交。街坊模块不直接访问正式存储。收铺不触发正单结算。
+- [A09 动作](capital/a09/kit) 由 [moods.js](capital/faces/moods.js) 监听，巡哨佩剑读取实际首单。艾拉三号目前使用收铺头像，未替换街头动作。两份[新工序样片](docs/collab/p01/forge-lab/README.md)独立运行，等主创选定。
+- 复验运行 npm test、node capital/a09/play/test-stage.mjs、node capital/pixel/test-stop.mjs 和 [实机尺寸脚本](capital/tests/journey.py) 的 neighbors、portrait、story 路线。管理分支 codex/p00-handoff 记录本轮稳定点。下方保留历史记录。
+
 **手记与试配**　接续 cb69378。手记和铁砧共同读取 recipe-book.js 的 bookPlans。新增可选字段 notebook.pinnedRecipeId，只影响已学配方排序。旧档默认无书签。试配走原有锁格检查。撤回覆盖十格、锁、剑身、握柄、留脊与折护手。69 项单测通过。浏览器路线见 [复验方法](capital/README.md#进度与操作复验)。上次发布版 [a427d52](https://github.com/maoka36/game/blob/a427d5276e0a4ecc6aac99755a39a585b8ebcd1e/index.html) 可供旧档续打比较。
 
 **后续**　外部增量按 [任务单](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/P01.md) 的固定提交分别对照。只接收通过验收的内容。艾琳候选图、第二天经营、平衡参数仍未落地。

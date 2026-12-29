@@ -8,7 +8,7 @@ args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
 args.add_argument("--out", type=Path, default=src.parent/"dist"/"verification")
-args.add_argument("--route", choices=["first","interrupt","plans","story","portrait","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
+args.add_argument("--route", choices=["neighbors","first","interrupt","plans","story","portrait","touch","market","field","trade","escort","wander","tip","consign","equip","saves"], default="story")
 args.add_argument("--chrome", default=shutil.which("chromium"))
 args.add_argument("--followup", action="store_true", help="Refund and renew the deposit, forge a second blade, verify the invitation")
 args.add_argument("--standalone", action="store_true", help="Require the served document to contain all runtime assets")
@@ -744,6 +744,37 @@ def story():
     point(216,474)
     exit_shop()
     visit_both(sid,gold,first="rack")
+    walk([160,370],"return-with-receipt")
+    act("enter-shop")
+    tap("#btn-dock-notebook")
+    tap('[data-nb-tab="neighbors"]')
+    def choose(key):
+        tap('[data-visit="'+key+'"]')
+        assert not page.locator(".visit-warning").count()
+    choose("open")
+    wanted="evt-eileen-patrol-check"
+    # Clear other messages as they come up. No forged receipts or test save.
+    for _ in range(4):
+        if page.locator('[data-visit="'+wanted+'"]').count(): break
+        for key in page.locator(".visit-entry").evaluate_all("bs=>bs.map(b=>b.dataset.visit)"):
+            choose(key)
+            accept=page.locator("#shop-notes .btn-teal")
+            if accept.count():
+                accept.last.tap()
+                choose("settle")
+            choose("back")
+        choose("close")
+        choose("confirm")
+        choose("open")
+    choose(wanted)
+    choose("verify_and_log_feel")
+    choose("settle")
+    final=record("patrol-note")
+    assert final["notebook"]["shopJournal"]["events"][wanted]["status"]=="settled"
+    assert final["gold"]==gold and final["cityLife"]["eileenSwordSeenItemId"]==sid
+    tap("#nb-close")
+    reload()
+    assert snap()["notebook"]["shopJournal"]["events"][wanted]["status"]=="settled"
 
 def meet_eileen(delivered, expression):
     page.wait_for_function("()=>__WORLD_TEST__.getSnapshot().nearby?.action==='talk-eileen'", timeout=45000)
@@ -758,6 +789,65 @@ def meet_eileen(delivered, expression):
         return img.naturalWidth === 128 && img.naturalHeight === 128 &&
             r.left >= 0 && r.top >= 0 && r.right <= title.left && r.bottom <= innerHeight;
     }""")
+
+def neighbors():
+    def book():
+        tap("#btn-dock-notebook")
+        tap('[data-nb-tab="neighbors"]')
+        assert page.locator("#shop-notes").is_visible()
+        assert page.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
+    def visit(action):
+        tap('[data-visit="'+action+'"]')
+        assert not page.locator(".visit-warning").count()
+    def journal():
+        return snap()["notebook"]["shopJournal"]
+    start=snap()
+    hook="evt-barkeep-kettle-hook"
+    bread="evt-baker-quiet-bread"
+    book()
+    visit("open")
+    record("today")
+    assert not page.locator('[data-visit="evt-eileen-patrol-check"]').count()
+    assert not page.locator('[data-visit="evt-maeve-tag-ledger"]').count()
+    visit(hook)
+    record("choice")
+    visit("repair_with_iron")
+    assert start["materials"]==snap()["materials"]
+    visit("settle")
+    record("reply")
+    assert journal()["events"][hook]["status"]=="settled"
+    remaining=start["materials"]["iron"]-1
+    assert snap()["materials"]["iron"]==remaining
+    visit("back")
+    visit(bread)
+    visit("accept_custody")
+    visit("back")
+    visit("close")
+    record("closing")
+    visit("back")
+    tap("#nb-close")
+    reload()
+    assert journal()["dayNumber"]==1 and journal()["phase"]=="open"
+    book()
+    visit("close")
+    visit("confirm")
+    assert journal()["dayNumber"]==2 and journal()["phase"]=="closed"
+    tap("#nb-close")
+    reload()
+    book()
+    visit("open")
+    record("tomorrow")
+    assert journal()["dayNumber"]==2 and journal()["events"][bread]["status"]=="accepted"
+    visit(bread)
+    visit("settle")
+    visit("back")
+    visit(hook)
+    assert not page.locator('[data-visit="settle"]').count()
+    tap("#nb-close")
+    reload()
+    assert snap()["gold"]==start["gold"] and snap()["materials"]["iron"]==remaining
+    assert len(journal()["settlements"])==2
+    record("carried")
 
 def portrait():
     gold=snap()["gold"]
@@ -936,6 +1026,7 @@ try:
     elif opt.route=="interrupt": interrupt()
     elif opt.route=="plans": plans()
     elif opt.route=="touch": touch_story()
+    elif opt.route=="neighbors": neighbors()
     elif opt.route=="portrait": portrait()
     elif opt.route=="story": story()
     elif opt.route=="market": market()

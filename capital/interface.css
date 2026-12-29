@@ -129,3 +129,28 @@
 @media (max-height: 480px) {
   #world-app .sheet-head .dialogue-portrait { width: 48px; height: 48px; }
 }
+
+/* 街坊簿 */
+#shop-notes { max-height:min(450px,calc(100dvh - 172px)); overflow:auto; overscroll-behavior:contain; padding:1px 2px 6px; margin-bottom:6px; font-size:13px; line-height:1.65; color:#4a2821; }
+#shop-notes .visit-head { display:flex; justify-content:space-between; padding:3px 1px 6px; border-bottom:2px dashed #b37c49; color:#753a27; margin-bottom:7px; }
+#shop-notes p { margin:8px 1px; }
+#shop-notes .visit-title { color:#20534a; }
+#shop-notes .visit-warning { color:#942611; }
+#shop-notes .visit-portrait { float:left; image-rendering:pixelated; width:68px; height:68px; background:#2b3637; border:2px solid #98562c; margin:2px 9px 4px 0; }
+#shop-notes button { display:block; width:100%; min-height:42px; margin:6px 0 0; padding:6px; font-size:12px; line-height:1.4; }
+#shop-notes .visit-row { display:flex; gap:6px; }
+#shop-notes button.visit-entry { display:flex; gap:4px; text-align:left; align-items:center; justify-content:space-between; background:#ffe5af; color:#49241b; text-shadow:none; border:2px solid #996136; box-shadow:inset 0 -3px #e3b278; }
+#shop-notes .visit-entry small { flex:none; font-size:11px; color:#175047; }
+
+#shop-notes small.visit-title { display:block; margin-top:6px; font-weight:bold; }
+@media (max-height:460px) {
+  #shop-notes { max-height:calc(100dvh - 180px); font-size:12px; line-height:1.4; }
+  #shop-notes button { min-height:36px; padding:4px 6px; margin-top:4px; }
+  #shop-notes .visit-head { margin-bottom:4px; padding-bottom:4px; }
+}
+@media (max-height:460px) and (min-width:620px) {
+  #shop-notes .visit-options { display:flex; gap:6px; }
+  #shop-notes p { margin:4px 1px; }
+  #shop-notes .visit-row { width:65%; float:left; }
+  #shop-notes .visit-row + button { width:34%; float:right; }
+}

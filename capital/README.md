@@ -1,5 +1,8 @@
 # 无名铁匠 · 像素王都
 
+- [街坊簿](../docs/collab/gemini/world/src/shop-notes.js) 使用 Gemini a4ca403 的六件委托，没接到第一单也能用。用 journal v2 子字段保存进度，只有点确认收铺才推进日数。旧档缺字段可以直接开铺，未知版本保留原样。
+- [Claude A09](https://github.com/maoka36/game/tree/1c2da440e8ed394bb04313ccaf2f2ab987900e58/docs/collab/claude/a09) 的表演层按人物拆分，渲染层不写档。[艾拉定稿](../docs/collab/claude/ella/艾拉定稿造型.png)和[表情表](../docs/collab/claude/ella/艾拉表情.png)用于下轮补动作。
+
 - 场景、动作、字体与锻造美术来自 [Claude A07](https://github.com/maoka36/game/tree/aca6bdedd8a01bb82e379f32be2c641695e9e319/docs/collab/claude)。只取本轮使用的文件。Fusion Pixel 的字体授权随包保留在 [像素字体许可](pixel/art/FusionPixel-OFL.txt)。
 - [世界逻辑](../docs/collab/gemini/world/src)以 Gemini e376475 为基线。游戏页只初始化一次引擎和摇杆。插件只调整本页子类与绘图，不接管模拟、原型全局画布或订单结算。随身物、同伴、任务、流水统一由世界状态管理。陈设按凭据派生。
 - 集成版和旧大地图的铺内坐标不同，各自有独立本地存档。切换页面不会自动迁移或覆盖进度。移动时周期存档，停步和离开页面时补存。历史演示的内存沙箱、自动选角、调试换图和测试入口不进入发行包。

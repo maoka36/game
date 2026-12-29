@@ -1,3 +1,4 @@
+import {mountNeighbors} from './neighbors-overlay.js';
 import { EILEEN_STOP } from './city-patrol.js';
 // Smith's Notebook, Sparring Dummy Comparison Lab, Material Sources, NPC Memories & Pinned Next Goal (F12, F13–F18, F21, F24, F25, F30).
 // Pure presentation over state + pure `forge-combat.js` & `forge-data.js` rules — zero locked-recipe clutter, zero affection numbers!
@@ -72,8 +73,10 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
           <button type="button" class="btn btn-sm ${tab === 'trials' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="trials" style="font-size:11px;min-height:30px;padding:2px 4px">试刀</button>
           <button type="button" class="btn btn-sm ${tab === 'materials' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="materials" style="font-size:11px;min-height:30px;padding:2px 4px">材料</button>
           <button type="button" class="btn btn-sm ${tab === 'journal' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="journal" style="font-size:11px;min-height:30px;padding:2px 4px">见闻</button>
+          <button type="button" class="btn btn-sm ${tab === 'neighbors' ? 'btn-teal' : 'btn-wood'} grow" data-nb-tab="neighbors" style="font-size:11px;min-height:30px;padding:2px 4px">街坊</button>
         </div>
 
+        ${tab === 'neighbors' ? '<div id="shop-notes"></div>' : ''}
         ${tab === 'recipes' ? `
           <div style="max-height:min(290px, calc(100vh - 190px));overflow-y:auto;font-size:11.5px;line-height:1.45;margin-bottom:8px">
             <!-- Discovered Hidden Patterns (F21) -->
@@ -365,6 +368,11 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
         current?.scrollIntoView({block:'nearest'});
       });
     });
+    if (tab==='neighbors') {
+      layerEl.querySelector('#nb-done').remove();
+      layerEl.querySelector('#nb-close').setAttribute('aria-label','合上手记');
+      mountNeighbors(layerEl.querySelector('#shop-notes'));
+    }
     layerEl.querySelector('#nb-close')?.addEventListener('click', close);
     layerEl.querySelector('#nb-done')?.addEventListener('click', close);
     layerEl.querySelectorAll('[data-nb-tab]').forEach((b) => b.addEventListener('click', () => { sfx.tap(); tab = b.getAttribute('data-nb-tab'); render(); }));
