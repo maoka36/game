@@ -1,399 +1,330 @@
-// The forge bench. Every sword in the game is made here, the first and the hundredth.
-// craft-rules.js decides what a gesture does. This file draws it, sounds it and says one thing.
+// The forge bench: 熔炼 → 锻打 → 开刃 → 落柄, played by hand for every sword in the game.
+// Gestures, timing and drawing follow the approved sketch docs/collab/p01/forge-lab/claude/smelt-hammer.html.
+// craft-rules.js decides what a gesture does. This file draws it, sounds it and coaches.
 import * as C from '../../docs/collab/gemini/world/src/craft-rules.js';
 import { createStage } from './stage.js';
 import { snd } from './sound.js';
-import { HANDLES, hiltOf, steelAt, GRADES, swordPicture, bladeScale } from './blade.js';
-import { INK, clamp, ease, hash, heatColor, layer, lerp, rect } from './pixels.js';
+import { GL, GY, NC, SH, SW, halfWidth, partMiddle, steelAt, swordCells } from './sword.js';
+import { INK, clamp, hash, heatColor, pack } from './pixels.js';
 
-const FOLD_AT = 30, DUNK_AT = 34;
-const BRICK = ['#38222b', '#432a33', '#3e262f', '#50343c'];
+const CX = 90, BY = 196, PY = 102, PR = 70, EB = 197, FY = 156, W0 = 180, H0 = 264;
+const STEP = { smelt: 0, pour: 0, hammer: 1, quench: 1, grind: 2, fit: 3, done: 4 };
+const CARD = { smelt: ['熔炼', '把脏东西推出去'], hammer: ['锻打', '敲进那圈白线里'], grind: ['开刃', '贴着砂轮推过去'], fit: ['落柄', '看准正中，放手'] };
+const PART = ['护手', '握柄', '柄头'];
+const FINN = face => ({ id: 'finn', name: '芬恩', face });
 
-export function openBench({ craft: c, metrics, order = null, client = null, first = false, lesson = '', identity = null, save, commit, done, exit = null }) {
-  const st = createStage({ label: '锻造台', onExit: exit && (() => { st.close(); exit(); }) });
-  const { ps } = st, prof = C.profileOf(c), grip = prof.grip;
-  let mode = c.stage, age = 0, note = null, voice = null, geo, wall, melt, bar, blobs = [], seen = 0;
-  let disp = { w: [...c.w], len: C.lengthOf(c), heat: c.heat }, hit = null, folding = 0, flare = 0, burn = null, last = null, item = null;
-  let wind = 0, blowing = false, wiped = new Set(), sword = null, press = 0, rivets = [0, 0], side = 0, cam = 0, struck = 0, quenched = null;
-  const tech = () => C.shapeOf(c, metrics);
-  const keep = () => save?.(c);
-  const spare = () => (order?.minWeight ? C.weightOf(c) - order.minWeight : 9);
+export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, save, commit, done, exit = null }) {
+  const st = createStage({ label: '锻造台', steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => { st.close(); exit(); }) });
+  const { ps } = st, two = c.form === 'broad', wishes = C.wishesOf(metrics, order, c.profileId), seen = (c.seen ||= {});
+  let fb, img, bg, fx = 0, fy = 0, ox = 0, oy = 0, W = 1, H = 1;
+  let mode = c.stage, A = 0, blobs = [], hot = 0, wind = 0, blowing = false, disp, hit = null, note = null, voice = null, idle = 0, item = null;
+  let G = null, K = null, final = null, from = null;
 
-  /* ---------- words: one prompt, sometimes a remark from the client ---------- */
-  const MOOD = { calm: 'calm', watch: { brow: 'calm', eyes: 'down', mouth: 'press' }, worry: { brow: 'knit', eyes: 'wide', mouth: 'press' }, wince: { brow: 'grit', eyes: 'shut', mouth: 'grit' }, glad: { brow: 'up', eyes: 'calm', mouth: 'corner' }, joy: { brow: 'grin', eyes: 'calm', mouth: 'grin' } };
-  const simple = m => (client?.who === 'bran' ? MOOD[m] : m === 'glad' || m === 'joy' ? 'smile' : 'calm');
-  let mood = 'watch';
-  const feel = (m, ticks = 80) => { mood = m; feelFor = ticks; };
-  let feelFor = 0;
-  const remark = (text, m = 'glad') => { if (!client?.lines) return; voice = { text, till: st.tick + 105 }; feel(m, 105); };
-  const tell = (text, ticks = 90) => { note = { text, till: st.tick + ticks }; };
-  const heatChip = () => `<span class="chip" style="background:${heatColor(c.heat)}"></span>${C.heatWord(c.heat)}`;
-  const weightText = () => { const w = C.weightOf(c), low = order?.minWeight, high = order?.maxWeight, bad = (low && w < low) || (high && w > high); return `重 <i class="${bad ? 'bad' : ''}">${w.toFixed(1)}</i>${low ? `　要 ${low} 到 ${high}` : high ? `　要 ${high} 以内` : ''}`; };
-
-  function prompt() {
-    if (mode === 'smelt') {
-      const black = c.up.filter(k => !k).length + c.deep.filter(k => !k).length;
-      if (blowing && !c.deep.length) return '没渣了，再吹只烧铁';
-      if (c.took < (first ? 2 : 1)) return '把浮渣拨出锅沿';
-      if (c.up.length) return black ? '接着拨，拨不净会留黑点' : '灰渣里裹着好铁，留点也行';
-      if (c.deep.length) return '按住风箱，吹出底下的渣';
-      return '干净了，倒吧';
-    }
-    if (mode === 'pour') return '铁水入模';
-    if (mode === 'hammer') return C.hammerHint(c, tech()).text;
-    if (mode === 'clay') return C.clayDone(c) ? '抹满了。往下拖，入水' : '贴着剑脊往上抹。越宽越韧';
-    if (mode === 'quench') return c.quench.boil ? '太烫，水炸开了' : '听这一声';
-    if (mode === 'wipe') return '把焦泥擦掉';
-    if (mode === 'hone') return c.hone ? '两边都磨亮。发蓝就是过了' : '按着磨石，沿刃口推';
-    if (mode === 'grip') return c.grip === 'leather' ? '拉着皮条，左右绕过去' : c.grip === 'wood' ? '两颗铆钉，各敲一下' : client?.who === 'bran' && first ? '有皮子吗？下雨天，手滑' : '柄用什么';
-    if (mode === 'name') return '这炉，记谁的名字';
-    if (mode === 'stamp') return '按住钢印，压到底再松';
-    return '';
-  }
-  function talk() {
-    if (feelFor > 0) feelFor -= 1; else mood = mode === 'done' ? 'joy' : 'watch';
-    const face = client && { who: client.who, face: simple(mood) };
-    if (voice && st.tick < voice.till) return st.say(voice.text, client.name, face);
-    voice = null;
-    if (mode === 'done') return st.say(item?.customName || item?.patternName || '', '出炉', face);
-    if (note && st.tick < note.till) return st.say(note.text, '', face);
-    note = null;
-    const asks = mode === 'grip' && !c.grip && client?.who === 'bran' && first;
-    st.say(prompt(), asks ? client.name : '', face);
-  }
-
-  /* ---------- buttons ---------- */
-  function ui() {
-    const t = tech(), acts = [];
-    if (mode === 'smelt') acts.push({ id: 'fb-pour', text: C.slagLeft(c) ? '倒出来，剩下的不管了' : '倒出来', kind: C.slagLeft(c) && c.took < 3 ? 'btn-wood' : 'btn-gold', run: pour });
-    if (mode === 'hammer') {
-      acts.push({ id: 'fb-reheat', text: c.heat > 0.9 ? '回炉' : `回炉　重 -${Math.min(0.2, C.MAX_LOSS - c.loss).toFixed(1)}`, off: c.heat > 0.9, kind: c.heat < 0.25 && !t.formed ? 'btn-gold' : 'btn-wood', run: reheat });
-      if (c.cracks.length || c.folds) acts.push({ id: 'fb-fold', text: '对折', off: c.heat < 0.3, kind: c.cracks.length ? 'btn-gold' : 'btn-wood', run: fold });
-      if (t.formed && c.canClay) acts.push({ id: 'fb-clay', text: '抹河泥', kind: 'btn-teal', run: () => go('clay') });
-      if (t.formed) acts.push({ id: 'fb-dunk', text: '入水', kind: t.fit >= 88 && c.heat <= C.BOIL ? 'btn-gold' : 'btn-wood', run: dunk });
-    }
-    if (mode === 'clay') acts.push({ id: 'fb-clay-off', text: c.clay ? '擦掉重抹' : '不抹了', run: () => { if (c.clay) { c.clay = null; last = null; keep(); ui(); } else go('hammer'); } }, { id: 'fb-dunk', text: '入水', kind: 'btn-gold', off: !C.clayDone(c), run: dunk });
-    if (mode === 'hone') acts.push({ id: 'fb-honed', text: c.hone ? '磨好了' : '不磨，直接装柄', kind: C.honeScore(c) > 85 ? 'btn-gold' : 'btn-wood', run: () => go('grip') });
-    if (mode === 'grip' && !c.grip) for (const [k, text, kind] of [['leather', '缠皮条', 'btn-teal'], ['wood', '夹木柄', 'btn-wood']]) acts.push({ id: `fb-${k}`, text, kind, run: () => { c.grip = k; c.turns = 0; side = 0; keep(); remark(k === 'leather' ? '好，淋了雨也攥得住。' : '木头也行，干了就不滑。', k === 'leather' ? 'glad' : 'calm'); snd.wrap(); ui(); } });
-    if (mode === 'grip' && c.grip && !c.turns) acts.push({ id: 'fb-regrip', text: '换一种', run: () => { c.grip = null; ui(); } });
-    st.acts(acts);
-    st.fact(mode === 'smelt' ? weightText() : mode === 'hammer' || mode === 'clay' ? `${weightText()}${heatChip()}` : '');
-    talk();
-  }
-
-  /* ---------- geometry and backgrounds ---------- */
+  /* ---------- pixels ---------- */
+  const R = (x, y, w, h, col) => { x = Math.round(x + ox); y = Math.round(y + oy); const v = pack(col), x2 = Math.min(W, x + Math.round(w)), y2 = Math.min(H, y + Math.round(h)); for (let j = Math.max(0, y); j < y2; j++) for (let i = Math.max(0, x), o = j * W; i < x2; i++) fb[o + i] = v; };
+  const P = (x, y, col) => { x = Math.round(x + ox); y = Math.round(y + oy); if (x >= 0 && y >= 0 && x < W && y < H) fb[y * W + x] = pack(col); };
   function layout() {
-    const f = st.free, w = f.x1 - f.x0, h = f.y1 - f.y0, CX = Math.round((f.x0 + f.x1) / 2);
-    const trough = clamp(Math.round(h * 0.09), 16, 30), BY = f.y1 - trough - clamp(Math.round(h * 0.11), 22, 40), room = BY - f.y0 - 12;
-    const z = Math.min(room / 236, 1.12), wz = Math.min(z * 1.12, (w * 0.36) / 27);
-    geo = { ...f, w, h, CX, BY, z, wz, trough, PR: Math.floor(Math.min(w / 2 - 14, (h - 74) / 2, 84)) };
-    geo.PY = f.y0 + geo.PR + 14; geo.bellows = geo.PY + geo.PR + 22;
-    melt = layer(geo.PR * 2 + 20, geo.PR * 2 + 20); bar = layer(Math.ceil(30 * wz) * 2 + 24, room + 30);
-    wall = document.createElement('canvas'); wall.width = st.W; wall.height = st.H; const g = wall.getContext('2d');
-    rect(g, 0, 0, st.W, st.H, BRICK[0]);
-    for (let y = 0; y < st.H; y += 14) for (let x = -((y / 14 % 2) * 14); x < st.W; x += 28) { rect(g, x + 1, y + 1, 26, 12, hash(x, y) > 0.5 ? BRICK[1] : BRICK[2]); rect(g, x + 1, y + 1, 26, 1, BRICK[3]); }
-    sword = null;
-    blobs = blobs.length === c.up.length ? blobs.map(b => ({ ...b, ...spot() })) : c.up.map(kind => blob(kind));
+    ({ W, H } = st); const f = st.free; img = st.g.createImageData(W, H); fb = new Uint32Array(img.data.buffer);
+    fx = Math.round((f.x0 + f.x1) / 2) - CX; fy = f.y0 + Math.round((f.y1 - f.y0 - H0) / 2);
+    // Brick, a beam and hanging tools fill whatever the phone shows beyond the 180×264 bench.
+    ox = 0; oy = 0; R(0, 0, W, H, '#38222b');
+    for (let y = fy % 14 - 14; y < H; y += 14) for (let x = -((((y - fy) / 14) & 1) * 14); x < W; x += 28) { R(x + 1, y + 1, 26, 12, hash(x, y) > 0.5 ? '#432a33' : '#3e262f'); R(x + 1, y + 1, 26, 1, '#50343c'); }
+    ox = fx; oy = fy;
+    for (const [x, kind] of [[-26, 0], [-54, 1], [206, 1], [234, 0], [-82, 0], [262, 1]]) { R(x - 1, 30, 4, 6, '#8c93a0'); if (kind) { R(x - 1, 36, 5, 44, INK); R(x, 36, 3, 43, '#74452e'); R(x - 9, 74, 21, 13, INK); R(x - 8, 75, 19, 11, '#5e6675'); R(x - 8, 75, 19, 2, '#8e99ad'); } else for (const s of [-1, 1]) { R(x + s * 3, 36, 3, 50, INK); R(x + s * 3, 36, 2, 49, '#5e5a68'); R(x + s * 5, 84, 3, 12, '#5e5a68'); } }
+    bg = fb.slice(); if (!disp) disp = { w: [...c.w], len: C.lengthOf(c), heat: c.heat };
   }
-  const spot = () => { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * geo.PR * 0.62; return { x: geo.CX + Math.cos(a) * r, y: geo.PY + Math.sin(a) * r * 0.9 }; };
-  const blob = gray => ({ ...spot(), vx: 0, vy: 0, r: (gray ? 6 : 7 + Math.random() * 3.5) * clamp(geo.PR / 70, 0.8, 1.1), gray, id: Math.random() * 99, in: 0 });
-  const go = to => { mode = c.stage = to; age = 0; st.ptr = null; last = null; sword = null; keep(); if (to === 'grip' && c.grip && c.turns >= C.TURNS[c.grip]) return gripped(); ui(); };
+  const local = p => ({ x: p.x - fx, y: p.y - fy });
+  const keep = () => save?.(c);
+  const live = () => C.wishStatus(c, metrics, wishes);
 
-  /* ---------- crucible ---------- */
-  function pour() { if (mode !== 'smelt') return; blowing = false; C.pour(c); mode = 'pour'; age = 0; seen = c.spots.length; keep(); snd.pour(); feel('worry', 40); ui(); }
+  /* ---------- talk: Finn coaches, the client reacts, one line at a time ---------- */
+  const MOOD = { watch: { brow: 'calm', eyes: 'down', mouth: 'press' }, worry: { brow: 'knit', eyes: 'wide', mouth: 'press' }, wince: { brow: 'grit', eyes: 'shut', mouth: 'grit' }, glad: { brow: 'up', eyes: 'calm', mouth: 'corner' }, joy: 'grin' };
+  const remark = (text, mood = 'glad') => { if (client) voice = { text, who: { id: client.id, name: client.name, face: client.id === 'bran' ? MOOD[mood] : mood === 'worry' || mood === 'wince' ? 'frown' : 'smile' }, till: st.tick + 34 + text.length * 7 }; };
+  const tell = (text, face = 'calm') => { note = { text, face, till: st.tick + 40 + text.length * 7 }; };
+  // What to do now. `hand` is where the coach's finger goes, `spot` the only lit patch.
+  function guide() {
+    if (mode === 'smelt') {
+      const black = blobs.find(b => !b.gray), b = black || blobs[0];
+      if (c.took < 2 && b) { const dx = b.x - CX, dy = b.y - PY, n = Math.hypot(dx, dy) || 1; return { text: first ? (c.took ? '就这样！再推一块。' : '铁化开了！黑的是渣，手指一推就出锅。') : '把浮渣推出锅沿。灰的裹着好铁，推一块少一点料。', key: 'skim', face: 'grin', spot: [CX, PY, PR + 16], hand: k => [b.x + dx / n * (-6 + k * (PR - n + 22)), b.y + dy / n * (-6 + k * (PR - n + 22)), true] }; }
+      if (blowing && !c.deep.length) return { text: '没渣了，再吹就白烧铁了！', face: 'oh' };
+      if (black) return { text: '接着推。剩在锅里的，待会儿会变成黑点。', key: 'skim2' };
+      if (c.deep.includes(0)) return { text: '底下还沉着黑渣。按住风箱，吹上来！', key: 'blow', face: 'grin', spot: [90, 230, 46], hand: k => [90, 228 + (k > 0.3 ? 4 : 0), k > 0.3] };
+      if (blobs.length || c.deep.length) return { text: '剩下灰的裹着好铁，留着也行。倒吧！', key: 'pour', button: '#fb-pour' };
+      return { text: '一点渣都没了，倒吧！', key: 'pour', face: 'grin', button: '#fb-pour' };
+    }
+    if (mode === 'pour') return { text: '让一让，烫！', face: 'oh' };
+    if (mode === 'hammer') {
+      const h = C.hammerHint(c), T = C.FORM[c.form].T, d = c.w.map((v, i) => v - T[i]), i = d.indexOf(Math.max(...d)), y = BY - C.SEG_AT[i] * disp.len, up = k => [CX + 4, BY - 30 - k * 74, true], down = k => [CX + 4, BY - 70 + k * 64, true];
+      if (h.key === 'spot' || (c.spots.length && !seen.spot && first)) { const p = at(c.spots[0]); return { text: seen.spot ? h.text : '黑点就是没推净的渣。轻点两下，把它挤出来。', key: 'spot', spot: [p.x, p.y, 26], hand: k => [p.x, p.y, (k * 4 | 0) % 2 === 1] }; }
+      if (h.key === 'shape' && !seen.heavy) return { text: '要快就用重锤。按住不放，圈转满了再松。', key: 'heavy', spot: [CX, y, 34], hand: k => [CX, y, k > 0.2 && k < 0.85] };
+      if (h.key === 'fold') return { text: h.text, key: 'fold', face: 'oh', hand: up };
+      if (h.key === 'dunk' && C.fitOf(c) >= 88) return { text: h.text, key: 'dunk', face: 'grin', hand: down };
+      return { text: h.text, key: h.key, face: h.key === 'dead' ? 'oh' : 'calm', button: h.key === 'reheat' || h.key === 'dead' ? '#fb-reheat' : null, hand: h.key === 'shape' ? k => [CX, y, k > 0.4] : null };
+    }
+    if (mode === 'quench') return { text: c.quench.boil ? '太烫了，水炸开了！' : '嗤……', face: c.quench.boil ? 'oh' : 'grin' };
+    if (mode === 'grind') {
+      const E = C.edgeOf(c), slide = k => { const x = CX + G.side * 34, L = G.o.L; return [x, EB - 6 - k * (L - 10), true]; };
+      if (E.burr) return { text: '卷刃了，那段砍不动东西。磨平重来，少一点料。', face: 'oh', button: '#fb-regrind' };
+      if (G.red) return { text: '火星发红了！这一段快到头了。', face: 'oh' };
+      if (E.low > 0.75) return { text: '整条刃都亮了。再推一遍更利，也更不耐砍。', key: 'enough', face: 'grin', button: '#fb-ground' };
+      if (E.mean > 0.12) return { text: '开出亮边了。没磨到的地方还是钝的。', key: 'more', hand: slide };
+      return { text: '还裹着黑皮呢。按住砂轮，从剑根慢慢推到剑尖。', key: 'grind', spot: [CX, 110, 104], hand: slide };
+    }
+    if (mode === 'fit') {
+      if (K.st === 'ask') return client?.id === 'bran' ? { text: '有皮子吗？下雨天，手滑。', who: { id: 'bran', name: '布兰', face: { brow: 'up', eyes: 'down', mouth: 'calm' } } } : { text: '柄用皮缠，还是夹木头？' };
+      if (K.st === 'crook') { const s = Math.sign(c.off[c.part]), y = FY - (K.mid[c.part] - GY); return { text: `${PART[c.part]}歪了。从凸出来的那边敲一下。`, key: 'knock', face: 'oh', hand: k => [CX + s * (c.part ? 12 : 30), y, k > 0.4] }; }
+      if (K.st === 'rivet') return { text: c.good === 3 && !c.slipped ? '三件全正，严丝合缝！点一下，铆死它。' : '最后一锤，点一下，铆死柄头。', key: 'rivet', face: 'grin', hand: k => [CX, 40, k > 0.5] };
+      if (K.st === 'end') return { text: '成了！', face: 'grin' };
+      if (K.miss) return { text: '擦过去了。没事，捡起来再来。', face: 'oh' };
+      return { text: ['剑倒夹好了。护手晃到正中，点一下放手。', '咔！轮到握柄，晃得快一点了。', '最后是柄头，看准了。'][c.part], key: 'drop', hand: () => [CX + 34, 120, Math.abs(K.x) < 7] };
+    }
+    if (mode === 'done') return { text: '出炉了！', face: 'grin' };
+    return { text: '' };
+  }
+  let now = {};
+  function talk() {
+    if (note && st.tick >= note.till) note = null; if (voice && st.tick >= voice.till) voice = null;
+    now = guide(); if (voice) return st.say(voice.text, voice.who); if (note) return st.say(note.text, FINN(note.face));
+    st.say(now.text, now.who || FINN(now.face || 'calm'));
+  }
+  const learned = key => { seen[key] = 1; };
+
+  /* ---------- buttons and numbers ---------- */
+  function ui() {
+    const acts = [];
+    if (mode === 'smelt') acts.push({ id: 'fb-pour', text: '倒出铁水', kind: now.button === '#fb-pour' ? 'btn-gold' : 'btn-wood', run: pour });
+    if (mode === 'hammer') {
+      const out = c.reheats >= C.MAX_REHEATS, key = C.hammerHint(c).key;
+      acts.push(out ? { id: 'fb-reheat', text: '化掉重打', kind: key === 'dead' ? 'btn-gold' : 'btn-wood', run: remelt } : { id: 'fb-reheat', text: `回炉，剩 ${C.MAX_REHEATS - c.reheats} 次`, off: c.heat > 0.9, kind: key === 'reheat' ? 'btn-gold' : 'btn-wood', run: reheat });
+      if (c.cracks.length || c.folds) acts.push({ id: 'fb-fold', text: '对折', off: c.heat < 0.3, kind: key === 'fold' ? 'btn-gold' : 'btn-wood', run: fold });
+      acts.push({ id: 'fb-dunk', text: '入水', off: !C.formed(c), kind: key === 'dunk' ? 'btn-gold' : 'btn-wood', run: dunk });
+    }
+    if (mode === 'grind') { const E = C.edgeOf(c); acts.push({ id: 'fb-regrind', text: '磨平重来', off: E.mean < 0.2, kind: E.burr ? 'btn-gold' : 'btn-wood', run: () => { C.regrind(c); G.red = false; snd.hiss(0.15); keep(); ui(); } }, { id: 'fb-ground', text: '收手，去装柄', kind: E.low > 0.75 && !E.burr ? 'btn-gold' : 'btn-wood', off: E.mean < 0.08, run: startFit }); }
+    if (mode === 'fit' && K.st === 'crook') acts.push({ id: 'fb-leave', text: '歪着就歪着', run: () => { C.leavePart(c); next(); } });
+    if (mode === 'fit' && (K.st === 'ask' || (c.part === 1 && K.st === 'swing'))) for (const [h, text] of [['leather', '缠皮条'], ['wood', '夹木柄']]) acts.push({ id: `fb-${h}`, text, kind: K.st === 'ask' ? (h === 'leather' ? 'btn-teal' : 'btn-wood') : c.handle === h ? 'btn-teal' : 'btn-wood', run: () => { c.handle = h; c.asked = true; K.parts[1] = swordCells(K.o, h, { only: 'grip' }); if (K.st === 'ask') { swing(); remark(h === 'leather' ? '好，淋了雨也攥得住。' : '木头也成，擦干了照样使。'); } keep(); ui(); } });
+    st.acts(acts); st.stepTo(STEP[mode]);
+    if (mode !== 'done') st.need(mode === 'smelt' || mode === 'pour' ? wishes.map(w => (w.key === 'weight' ? live()[2] : { ...w, now: null })) : live());
+  }
+  const enter = to => { mode = to; A = 0; idle = 0; st.ptr = null; if (CARD[to]) st.card(...CARD[to]); ui(); };
+
+  /* ---------- 熔炼 ---------- */
+  const blob = (gray, slot = Math.random()) => { const a = slot * 6.28, r = 14 + Math.random() * 32; return { x: CX + Math.cos(a) * r, y: PY + Math.sin(a) * r * 0.9, vx: 0, vy: 0, r: gray ? 5.5 + Math.random() * 2 : 7 + Math.random() * 4, gray, age: 0, id: Math.random() * 99, in: 0 }; };
+  function pour() { if (mode !== 'smelt') return; blowing = false; C.pour(c); keep(); enter('pour'); snd.pour(); if (first) remark('嚯，亮得睁不开眼。', 'worry'); }
   function stepSmelt() {
-    if (blowing) {
-      wind += 1; if (wind % 26 === 1) snd.bellows();
-      if (wind % 22 === 16) { if (C.blow(c)) { blobs.push(blob(c.up.at(-1))); snd.bubble(); } keep(); ui(); }
-    }
+    hot = clamp(hot + (blowing ? 0.03 : -0.012), 0, 1);
+    if (blowing) { wind += 1; if (wind % 26 === 1) snd.bellows(); if (wind % 22 === 16) { if (C.blow(c)) { blobs.push(blob(c.up.at(-1))); snd.bubble(); learned('blow'); } keep(); ui(); } }
     for (let i = blobs.length - 1; i >= 0; i--) {
-      const b = blobs[i]; b.in = Math.min(1, b.in + 0.08);
-      const dx = b.x - geo.CX, dy = b.y - geo.PY; b.vx -= dy * 0.0003; b.vy += dx * 0.0003; b.x += b.vx; b.y += b.vy; b.vx *= 0.93; b.vy *= 0.93;
-      if (Math.hypot(dx, dy) < geo.PR - 1) continue;
-      blobs.splice(i, 1); const kind = C.skim(c, i); snd.scoop(b.gray); ps.burst(b.x, b.y, 12, b.gray ? ['#ffbd48', '#8b7468'] : ['#4a3230', '#f58a26'], 2.4);
-      if (kind === 'gray' && c.gray === 1) tell('灰渣带走了一点料');
-      keep(); ui();
+      const b = blobs[i]; b.age += 1; b.in = Math.min(1, b.in + 0.08); const dx = b.x - CX, dy = b.y - PY;
+      b.vx -= dy * 0.00035; b.vy += dx * 0.00035; b.x += b.vx; b.y += b.vy; b.vx *= 0.93; b.vy *= 0.93;
+      if (Math.hypot(dx, dy) > PR - 2) {
+        blobs.splice(i, 1); C.skim(c, i); idle = 0; ps.burst(b.x, b.y, 12, b.gray ? ['#ffbd48', '#8b7468'] : ['#4a3230', '#f58a26'], 2.4); snd.scoop(b.gray);
+        if (b.gray && !seen.gray) { learned('gray'); tell('灰的裹着好铁，料少了一点。', 'oh'); }
+        if (c.took === 2 && first) remark('这手法，是老铺子的路数。');
+        keep(); ui();
+      } else if (!first && b.age > 720 && !st.ptr) { blobs.splice(i, 1); C.sink(c, i); }
     }
   }
-  function drawSmelt(g) {
-    const { CX, PY, PR } = geo, t = st.tick * 0.035, m = PR + 9, hot = blowing ? 1 : 0;
-    rect(g, geo.x0, PY + PR - 6, geo.w, st.H, '#271820');
-    for (let x = geo.x0; x < geo.x1; x += 6) rect(g, x, PY + PR - 5 + hash(x, 3) * 4, 5, 7, hash(x, st.tick >> 3) > 0.62 - hot * 0.4 ? '#d3521d' : '#5b2a22');
-    melt.clear();
-    for (let y = -m; y <= m; y++) for (let x = -m; x <= m; x++) {
-      const d = Math.hypot(x, y); if (d > m) continue;
-      if (d > PR) { melt.dot(x + m, y + m, d > m - 2 ? INK : x + y < -20 ? '#8a8794' : x + y > 40 ? '#3b3642' : '#5e5a68'); continue; }
-      const v = Math.sin(x * 0.07 + t) + Math.sin(y * 0.09 - t * 0.8) + Math.sin((x + y) * 0.05 + t * 0.6) + Math.sin(d * 0.12 - t * 1.5) * 0.6;
-      melt.dot(x + m, y + m, heatColor(0.76 + hot * 0.1 + v * 0.055 - (d > PR - 4 ? 0.16 : 0)));
+  function drawSmelt() {
+    const t = st.tick * 0.035; R(-400, 186, 1000, 500, '#271820');
+    for (let x = -fx - fx % 6; x < W - fx; x += 6) R(x, 187 + hash(x, 3) * 4, 5, 6, hash(x, st.tick >> 3) > 0.6 - hot * 0.4 ? '#d3521d' : '#5b2a22');
+    for (let y = -PR - 9; y <= PR + 9; y++) for (let x = -PR - 9; x <= PR + 9; x++) {
+      const d = Math.hypot(x, y); if (d > PR + 9) continue;
+      if (d > PR) { P(CX + x, PY + y, d > PR + 7 ? INK : x + y < -20 ? '#8a8794' : x + y > 40 ? '#3b3642' : '#5e5a68'); continue; }
+      const v = Math.sin(x * 0.07 + t) + Math.sin(y * 0.09 - t * 0.8) + Math.sin((x + y) * 0.05 + t * 0.6) + Math.sin(d * 0.12 - t * 1.5) * 0.6; P(CX + x, PY + y, heatColor(0.74 + hot * 0.14 + v * 0.055 - (d > PR - 4 ? 0.16 : 0)));
     }
-    // Slag still at the bottom shows through as slow dark shapes.
-    c.deep.slice(0, 7).forEach((_, i) => { const a = i * 2.4 + t * 0.12, r = PR * 0.5; for (let y = -4; y <= 4; y++) for (let x = -7; x <= 7; x++) if (x * x / 49 + y * y / 16 < 1 && (x + y) % 2) melt.dot(Math.round(m + Math.cos(a) * r + x), Math.round(m + Math.sin(a) * r + y), '#a5331f'); });
+    // What still lies on the bottom shows through as slow dark patches.
+    c.deep.forEach((k, i) => { const a = i * 2.39 + t * 0.1, r = 22 + (i % 3) * 12; for (let y = -4; y <= 4; y++) for (let x = -7; x <= 7; x++) if (x * x / 49 + y * y / 16 < 1 && (x + y & 1)) P(CX + Math.cos(a) * r + x, PY + Math.sin(a) * r + y, k ? '#d3521d' : '#a5331f'); });
     for (const b of blobs) {
-      const r = b.r * b.in, n = Math.ceil(r + 1);
-      for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) {
-        const a = Math.atan2(y, x), e = r * (0.84 + 0.16 * Math.sin(a * 3 + b.id) + 0.08 * Math.sin(a * 7 + b.id * 2)), d = Math.hypot(x, y); if (d >= e) continue;
-        melt.dot(Math.round(b.x - CX + m + x), Math.round(b.y - PY + m + y), b.gray ? (d > e - 1.4 ? '#5d4a44' : hash(x + 20, y + (b.id | 0)) > 0.8 ? '#ffbd48' : x + y < 0 ? '#a3897a' : '#85695d') : (d > e - 1.4 ? '#140b0e' : x + y < -r * 0.4 ? '#5a3d3b' : '#2f1f23'));
-      }
+      const r = b.r * b.in, n = Math.ceil(r) + 1;
+      for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) { const a = Math.atan2(y, x), e = r * (0.84 + 0.16 * Math.sin(a * 3 + b.id) + 0.08 * Math.sin(a * 7 + b.id * 2)), d = Math.hypot(x, y); if (d < e) P(b.x + x, b.y + y, b.gray ? (d > e - 1.4 ? '#5d4a44' : hash(x + 20, y + (b.id | 0)) > 0.8 ? '#ffbd48' : x + y < 0 ? '#a3897a' : '#85695d') : (d > e - 1.4 ? '#140b0e' : x + y < -r * 0.4 ? '#5a3d3b' : '#2f1f23')); }
     }
-    g.drawImage(melt.flush(), CX - m, PY - m);
-    const p = st.ptr;
-    if (p && !blowing) { rect(g, p.x + 2, p.y - 2, 26, 5, INK); rect(g, p.x + 3, p.y - 1, 25, 3, '#8c93a0'); rect(g, p.x - 7, p.y - 6, 11, 12, INK); rect(g, p.x - 6, p.y - 5, 9, 10, '#77808f'); rect(g, p.x - 6, p.y - 5, 9, 2, '#c3ccd6'); }
-    const by = geo.bellows, sq = blowing ? Math.abs(Math.sin(wind * 0.13)) * 9 : 0, bw = 42;
-    rect(g, CX - 4, PY + PR + 4, 8, by - PY - PR + sq, '#5e5a68');
-    rect(g, CX - bw, by + sq, bw * 2, 6, INK); rect(g, CX - bw + 1, by + 1 + sq, bw * 2 - 2, 4, '#b5784b');
-    for (let i = 0; i < 4; i++) { const h = (20 - sq) / 4; rect(g, CX - bw + 6 - i % 2 * 2, by + 6 + sq + i * h, bw * 2 - 12 + i % 2 * 4, Math.max(1, h), i % 2 ? '#74452e' : '#4c2a20'); }
-    rect(g, CX - bw - 2, by + 26, bw * 2 + 4, 7, INK); rect(g, CX - bw - 1, by + 27, bw * 2 + 2, 5, '#9c6444');
-    if (!c.up.length && c.deep.length && st.tick % 50 < 32 && !blowing) { rect(g, CX - 2, by + 10, 4, 8, '#ffd98a'); rect(g, CX - 5, by + 16, 10, 2, '#ffd98a'); rect(g, CX - 3, by + 18, 6, 2, '#ffd98a'); }
-    // The very first gesture is shown by an arrow on the nearest slag, never by a paragraph.
-    if (first && !c.took && !p && blobs[0] && st.tick % 60 < 40) { const b = blobs[0], dx = b.x - CX, dy = b.y - PY, n = Math.hypot(dx, dy) || 1, k = 10 + (st.tick % 60) * 0.35; for (let i = 0; i < 4; i++) rect(g, b.x + dx / n * (k + i * 5), b.y + dy / n * (k + i * 5), 3, 3, '#fff1cf'); }
+    const sq = blowing ? Math.abs(Math.sin(wind * 0.13)) * 10 : 0;
+    R(86, 178, 8, 36 + sq, '#5e5a68'); R(50, 214 + sq, 80, 6, INK); R(51, 215 + sq, 78, 4, '#b5784b');
+    for (let i = 0; i < 5; i++) { const h = (26 - sq) / 5; R(56 - i % 2 * 2, 220 + sq + i * h, 68 + i % 2 * 4, Math.max(1, h), i % 2 ? '#74452e' : '#4c2a20'); }
+    R(48, 246, 84, 7, INK); R(49, 247, 82, 5, '#9c6444');
+    if (st.ptr && !blowing) { const p = local(st.ptr); R(p.x + 4, p.y - 2, 30, 5, INK); R(p.x + 5, p.y - 1, 29, 3, '#8c93a0'); R(p.x - 7, p.y - 6, 13, 12, INK); R(p.x - 6, p.y - 5, 11, 10, '#77808f'); R(p.x - 6, p.y - 5, 11, 2, '#c3ccd6'); }
   }
 
-  /* ---------- mould ---------- */
-  function drawPour(g) {
-    const { CX, BY, z, wz } = geo, L = disp.len * z, f = clamp((age - 12) / 48, 0, 1), hw = Math.ceil(27 * wz) + 6;
-    rect(g, CX - hw - 4, BY - L - 10, hw * 2 + 8, L + 24, '#4b3f3c'); rect(g, CX - hw - 4, BY - L - 10, hw * 2 + 8, 2, '#77665f'); rect(g, CX - hw, BY - L - 6, hw * 2, L + 16, '#6a5a52');
-    for (let y = 0; y < L; y++) { const w = Math.round((c.w[0] - y / L * 2) * wz); rect(g, CX - w - 1, BY - y, w * 2 + 2, 1, '#2f2322'); if (y < L * f) rect(g, CX - w, BY - y, w * 2, 1, heatColor(0.95 - hash(y, 3) * 0.08)); }
-    if (f > 0) for (const s of c.spots) { const p = at(s); if (BY - p.y < L * f) { rect(g, p.x - 3, p.y - 2, 7, 5, '#75282a'); rect(g, p.x - 2, p.y - 1, 5, 3, '#170c10'); } }
-    if (age < 62) { for (let y = geo.y0; y < BY - L * f; y++) rect(g, CX - 4 + Math.sin(y * 0.1 + age * 0.3) * 1.5, y, 8, 1, heatColor(0.93 + Math.sin(y * 0.3 - age) * 0.06)); if (age % 2) ps.burst(CX, BY - L * f, 2); }
+  /* ---------- 倒模 ---------- */
+  function drawPour() {
+    R(48, 14, 84, 206, '#4b3f3c'); R(48, 14, 84, 2, '#77665f'); R(52, 18, 76, 198, '#6a5a52'); for (let i = 0; i < 120; i++) P(52 + hash(i, 1) * 76, 18 + hash(i, 2) * 198, '#594a44');
+    const L = C.lengthOf(c), f = clamp((A - 8) / 32, 0, 1);
+    for (let y = 0; y < L; y++) { const w = 23 - y / L * 3; R(CX - w - 1, BY - y, w * 2 + 2, 1, '#2f2322'); if (y < L * f) R(CX - w, BY - y, w * 2, 1, heatColor(0.95 - hash(y, 3) * 0.08)); }
+    if (A < 40) for (let y = -fy; y < BY - L * f; y++) R(CX - 4 + Math.sin(y * 0.1 + A * 0.3) * 1.5, y, 8, 1, heatColor(0.93 + Math.sin(y * 0.3 - A) * 0.06));
+    if (A % 2) ps.burst(CX, BY - L * f, 2);
   }
-  function poured() {
-    snd.clang(true, 1); st.kick(3); go('hammer');
-    if (seen) remark(seen > 2 ? '黑点可不少。' : '这两个黑的，是渣？', 'worry'); else remark('干净。我还没见过这么干净的坯。', 'glad');
-    if (c.luck) tell('里头有个亮点，轻敲两下试试', 150);
+  function startHammer() {
+    disp = { w: [...c.w], len: C.lengthOf(c), heat: c.heat }; enter('hammer'); snd.clang(true, 1); st.kick(3);
+    if (c.luck && !first) tell('里头有个亮点！轻点两下，剑上会长花纹。', 'grin'); else if (first && !c.spots.length) remark('好干净的坯，一个黑点都没有。', 'joy');
   }
 
-  /* ---------- anvil ---------- */
-  const at = s => ({ x: geo.CX + s.u * C.widthAt(disp.w, s.t, grip) * geo.wz * 0.85, y: geo.BY - s.t * disp.len * geo.z });
-  function drawAnvil(g) {
-    const { CX, BY, x0, x1, y0, y1, trough } = geo, hw = Math.min(Math.ceil(30 * geo.wz) + 26, geo.w / 2 - 4), top = y0 + 4, h = BY - top + 12;
-    rect(g, CX - hw - 2, top - 2, hw * 2 + 4, h + 4, INK); rect(g, CX - hw, top, hw * 2, h, '#4c5468'); rect(g, CX - hw, top, hw * 2, 3, '#8e99ad'); rect(g, CX - hw, top, 3, h, '#6d7890');
-    for (let i = 0; i < 70; i++) rect(g, CX - hw + 5 + hash(i, 4) * (hw * 2 - 12), top + 8 + hash(i, 5) * (h - 14), 2 + hash(i, 6) * 3, 1, '#59627a');
-    drawTrough(g, y1 - trough, x0, x1);
+  /* ---------- 锻打 ---------- */
+  const at = s => { const p = C.placeOf(c, s, disp.w, disp.len); return { x: CX + p.x, y: BY - p.y }; };
+  function drawAnvil() {
+    R(30, 8, 120, 206, INK); R(32, 10, 116, 202, '#4c5468'); R(32, 10, 116, 3, '#8e99ad'); R(32, 10, 3, 202, '#6d7890'); for (let i = 0; i < 60; i++) R(36 + hash(i, 4) * 108, 16 + hash(i, 5) * 190, 2 + hash(i, 6) * 3, 1, '#59627a');
+    R(26, 216, 128, 500, INK); R(28, 218, 124, 500, '#74452e'); for (let x = 28; x < 152; x += 16) R(x, 218, 1, 500, '#432518'); R(28, 230, 124, 4, '#8c93a0'); R(32, 218, 116, 9, '#2e6c80'); for (let x = 32; x < 148; x += 9) R(x + Math.sin(st.tick * 0.06 + x) * 2, 220 + (x % 2) * 3, 5, 1, '#8fc7d3');
   }
-  function drawTrough(g, y, x0, x1) {
-    const w = Math.min(x1 - x0 - 8, 190), x = Math.round((x0 + x1 - w) / 2);
-    rect(g, x - 2, y - 1, w + 4, st.H, INK); rect(g, x, y + 1, w, st.H, '#74452e'); for (let i = 0; i < w; i += 16) rect(g, x + i, y + 1, 1, st.H, '#432518');
-    rect(g, x, y + 13, w, 3, '#8c93a0'); rect(g, x + 4, y + 1, w - 8, 8, '#2e6c80');
-    for (let i = 6; i < w - 10; i += 11) rect(g, x + i + Math.sin(st.tick * 0.06 + i) * 2, y + 3 + (i % 2) * 3, 5, 1, '#8fc7d3');
+  const tongs = () => { R(CX - 11, BY - 4, 5, 40, INK); R(CX + 6, BY - 4, 5, 40, INK); R(CX - 10, BY - 4, 3, 40, '#8c93a0'); R(CX + 7, BY - 4, 3, 40, '#8c93a0'); R(CX - 12, BY + 8, 24, 5, '#5e5a68'); };
+  function drawBar(q, goal = true) {
+    const L = disp.len, form = c.form, hits = c.light + c.heavy;
+    for (let y = -1; y <= L; y++) { const t = clamp(y / L, 0, 1), h = y < 0 || y >= L ? 0 : Math.round(C.widthAt(disp.w, t, form)); for (let d = -h - 1; d <= h + 1; d++) P(CX + d, BY - y, Math.abs(d) > h ? INK : heatColor(q * 0.9 + 0.06 - (Math.abs(d) > h - 2 ? 0.1 : 0) + (hash(d >> 1, (y >> 1) + hits) - 0.5) * 0.1 - (d > h * 0.5 ? 0.05 : 0))); }
+    if (goal) { const TL = C.fullLength(c); for (let y = 0; y < TL; y++) if (y % 5 < 3) { const w = Math.max(0, Math.round(C.ideal[form](y / TL))); P(CX - w - 1, BY - y, '#ffffff'); P(CX + w + 1, BY - y, '#ffffff'); } }
+    for (const s of c.spots) { const p = at(s), r = s.hp > 1 ? 4.6 : 3.2; for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y * 1.15); if (d < r + hash(x + 9, y + (s.t * 50 | 0)) * 1.2) P(p.x + x, p.y + y, d > r - 1 ? '#4c2a30' : '#170c10'); } }
+    for (const s of c.cracks) { const p = at(s); for (let x = -9; x <= 9; x++) R(p.x + x, p.y + Math.round(Math.sin(x * 1.3) * 2.4), 1, 2, '#120709'); }
+    if (c.luck && !c.luck.out) { const p = at(c.luck), b = st.tick % 30 < 15 ? 1 : 0; R(p.x - 3 - b, p.y, 7 + b * 2, 1, '#d9fbff'); R(p.x, p.y - 3 - b, 1, 7 + b * 2, '#d9fbff'); R(p.x - 1, p.y - 1, 3, 3, '#ffffff'); }
+    if (c.luck?.out) { const p = at(c.luck); for (let a = 0; a < 40; a++) for (const r of [5, 10]) { const X = Math.cos(a / 6.4) * r, Y = Math.sin(a / 6.4) * r; if (Math.abs(p.x + X - CX) < C.widthAt(disp.w, clamp((BY - p.y - Y) / L, 0, 1), form) - 1) P(p.x + X, p.y + Y, '#d9fbff'); } }
   }
-  // The billet: heat, outline, slag, cracks, bright spot and the dotted goal.
-  function paintBar({ pull = 0, cool = null, goal = false, skin = null } = {}) {
-    const { z, wz } = geo, L = Math.round(disp.len * z), cx = bar.w >> 1, by = bar.h - 16, q = disp.heat;
-    bar.clear();
-    for (let y = -1; y <= L; y++) {
-      let row = y; const t = clamp(y / L, 0, 1), w = y < 0 || y >= L ? 0 : C.widthAt(disp.w, t, grip) * wz, h = Math.max(y >= 0 && y < L ? 1 : 0, Math.round(w));
-      if (folding) { const k = ease(1 - folding / 18), mid = L * 0.5; if (y > mid) row = Math.round(mid + (y - mid) * Math.cos(k * Math.PI)); }
-      for (let d = -h - 1; d <= h + 1; d++) {
-        const out = Math.abs(d) > h, own = !out && skin?.(t, d, h);
-        const v = cool ? cool(t, d) : q * 0.9 + 0.06;
-        bar.dot(cx + d, by - row, out ? INK : own || heatColor(v - (Math.abs(d) > h - 2 ? 0.1 : 0) + (hash(d >> 1, (y >> 1) + c.light + c.heavy) - 0.5) * 0.1 - (d > h * 0.5 ? 0.05 : 0)));
-      }
-    }
-    const place = s => { const y = s.t * L; return { x: cx + Math.round(s.u * C.widthAt(disp.w, s.t, grip) * wz * 0.85), y: Math.round(by - y) }; };
-    if (!folding) {
-      const aim = st.ptr && !st.ptr.far && mode === 'hammer';
-      for (const s of c.spots) { const p = place(s), r = s.hp > 1 ? 4.6 : 3.2; for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) { const d = Math.hypot(x, y * 1.15); if (d < r + hash(x + 9, y + (s.t * 50 | 0)) * 1.2) bar.dot(p.x + x, p.y + y, d > r - 1 ? (aim ? '#ffd98a' : '#4c2a30') : '#170c10'); } }
-      for (const s of c.cracks) { const p = place(s); for (let x = -9; x <= 9; x++) for (const k of [0, 1, 2]) bar.dot(p.x + x, p.y + Math.round(Math.sin(x * 1.3) * 2.4) + k, k === 2 ? '#ffbd48' : '#120709'); }
-      if (c.luck && !c.luck.out) { const p = place(c.luck), b = st.tick % 30 < 15 ? 1 : 0; for (let i = -3 - b; i <= 3 + b; i++) { bar.dot(p.x + i, p.y, '#d9fbff'); bar.dot(p.x, p.y + i, '#d9fbff'); } for (let i = 0; i < 9; i++) bar.dot(p.x - 1 + i % 3, p.y - 1 + (i / 3 | 0), '#ffffff'); }
-      if (c.luck?.out) { const p = place(c.luck); for (let a = 0; a < 44; a++) for (const r of [5, 10]) { const X = Math.round(Math.cos(a / 7) * r), Y = Math.round(Math.sin(a / 7) * r); if (Math.abs(p.x + X - cx) < C.widthAt(disp.w, clamp((by - p.y - Y) / L, 0, 1), grip) * wz - 1) bar.dot(p.x + X, p.y + Y, '#d9fbff'); } }
-    }
-    if (goal) { const T = prof.targetW, TL = Math.round(prof.targetLen * (C.weightOf(c) / c.base) * z); for (let y = 0; y < TL; y++) if (y % 5 < 3) { const w = Math.round(C.widthAt(T, y / TL, grip) * wz); bar.dot(cx - w - 1, by - y, '#ffffff'); bar.dot(cx + w + 1, by - y, '#ffffff'); } }
-    st.g.drawImage(bar.flush(), geo.CX - cx, geo.BY - by + Math.round(pull));
+  function drawHammerHead() {
+    if (!hit) return; const k = hit.a, L = k < 4 ? 0 : (k - 3) * 5, x = hit.x + 8 + L, y = hit.y - 9 - L, s = hit.heavy ? 1.3 : 1;
+    if (k < 14) { R(x + 4, y + 4, 46, 6, INK); R(x + 4, y + 5, 46, 4, '#9a6238'); R(x - 13 * s, y - 6 * s, 20 * s, 24 * s, INK); R(x - 12 * s, y - 5 * s, 18 * s, 22 * s, '#77808f'); R(x - 12 * s, y - 5 * s, 18 * s, 4, '#c3ccd6'); }
+    if (k < 3) R(hit.x - 14 * s, hit.y - 8, 28 * s, 16, '#ffffff');
   }
-  function tongs(g, pull) { const { CX, BY } = geo, y = BY + pull; for (const x of [-11, 6]) { rect(g, CX + x, y - 4, 5, 60, INK); rect(g, CX + x + 1, y - 4, 3, 60, '#8c93a0'); } rect(g, CX - 12, y + 8, 24, 5, '#5e5a68'); }
-  function drawHammer(g) {
-    const p = st.ptr, pull = p && p.far > 8 ? clamp(p.y - p.y0, -14, 50) * 0.8 : 0;
-    drawAnvil(g); tongs(g, pull); paintBar({ pull, goal: !folding });
-    if (flare > 0) { const { CX, BY } = geo, h = disp.len * geo.z + 20; for (let x = -34; x < 34; x += 3) { const n = h * (0.3 + 0.7 * hash(x, st.tick >> 2)) * Math.min(1, flare / 14); rect(g, CX + x, BY + 10 - n, 3, n, hash(x, st.tick >> 1) > 0.5 ? '#f58a26' : '#ffbd48'); } }
-    if (pull > 6) { const y = geo.y1 - geo.trough + 1; rect(g, geo.CX - 60, y, 120, 8, pull > DUNK_AT * 0.8 ? '#8fc7d3' : '#2e6c80'); }
-    if (p && p.far < 8 && onBar(p)) {
-      // The strike gauge stays above the finger. White means the heavy blow is ready.
-      const k = clamp((performance.now() - p.at) / C.HEAVY_MS, 0, 1); for (let a = 0; a < 40 * k; a++) rect(g, p.x0 + Math.cos(a / 6.4 - 1.57) * 17, p.y0 + Math.sin(a / 6.4 - 1.57) * 17, 2, 2, k >= 1 ? '#ffffff' : '#ffd98a');
-      if (k >= 1 && !p.rang) { p.rang = true; snd.ready(); }
-    }
-    drawHit(g);
-  }
-  function drawHit(g) {
-    if (!hit) return; const k = hit.a, L = k < 4 ? 0 : (k - 3) * 5, x = hit.x + 8 + L, y = hit.y - 9 - L, s = hit.heavy ? 1.35 : 1;
-    if (k < 14) { rect(g, x + 4, y + 4, 46, 6, INK); rect(g, x + 4, y + 5, 46, 4, '#9a6238'); rect(g, x - 13 * s, y - 6 * s, 20 * s, 24 * s, INK); rect(g, x - 12 * s, y - 5 * s, 18 * s, 22 * s, '#77808f'); rect(g, x - 12 * s, y - 5 * s, 18 * s, 4, '#c3ccd6'); }
-    if (k < 3) rect(g, hit.x - 14 * s, hit.y - 7, 28 * s, 14, '#ffffff');
-  }
-  const onBar = p => { const L = disp.len * geo.z, t = (geo.BY - p.y0) / L; return t > -0.06 && t < 1.08 && Math.abs(p.x0 - geo.CX) < C.widthAt(disp.w, clamp(t, 0, 1), grip) * geo.wz + 18; };
-  const SAY = { crack: ['重锤砸在黑点上，裂了', '听着不对。', 'wince'], 'spot-soft': ['松动了，再轻点一下'], 'spot-out': ['黑点挤出来了', '出来了！', 'glad'], 'luck-soft': ['亮点软了，再轻点一下'], 'luck-out': ['亮点化开，剑上会有花纹', '这亮的是什么？', 'glad'], 'luck-lost': ['重锤把亮点砸散了'], thin: ['砸薄了，对折能补厚'] };
+  const SAY = { crack: '重锤砸在黑点上，裂了！', 'spot-soft': '松动了，再轻点一下。', 'spot-out': '挤出来了！', 'luck-soft': '亮点软了，再轻点一下。', 'luck-out': '化开了！这把剑会长出自己的花纹。', 'luck-lost': '哎呀，重锤把亮点砸散了。' };
   function smash(p, heavy) {
-    const L = disp.len * geo.z, t = clamp((geo.BY - p.y0) / L, 0.02, 0.98), u = clamp((p.x0 - geo.CX) / (C.widthAt(disp.w, t, grip) * geo.wz || 1), -1, 1);
-    const was = tech().fit, r = C.strike(c, t, u, heavy);
-    hit = { x: p.x0, y: p.y0, heavy, a: 0 }; snd.clang(heavy, c.heat); st.kick(heavy ? 5 : 2); ps.burst(p.x0, p.y0, Math.round((heavy ? 26 : 11) * (0.4 + c.heat)));
-    if (r === 'crack') snd.crack(); if (r === 'spot-out') ps.burst(p.x0, p.y0, 20, ['#170c10', '#4c2a30', '#f58a26']); if (r === 'luck-out') { snd.ding(); ps.burst(p.x0, p.y0, 30, ['#d9fbff', '#ffffff', '#8fd8ea']); }
-    const s = SAY[r]; if (s) { tell(s[0], 110); if (s[1] && client?.who === 'bran') feel(s[2], 90); }
-    if (!s && was < 88 && tech().fit >= 88) { snd.ding(); remark('有样子了。', 'glad'); }
+    const y = clamp(p.y, BY - disp.len, BY), before = C.fitOf(c), r = C.strike(c, p.x - CX, BY - y, heavy);
+    hit = { x: p.x, y, heavy, a: 0 }; snd.clang(heavy, c.heat); st.kick(heavy ? 5 : 2); ps.burst(p.x, y, Math.round((heavy ? 26 : 11) * (0.4 + c.heat))); note = null; idle = 0;
+    if (heavy) learned('heavy');
+    if (r) { tell(SAY[r], r === 'crack' || r === 'luck-lost' ? 'oh' : 'grin'); if (r === 'crack') { snd.crack(); if (first) remark('哎，这一声听着不对。', 'wince'); } if (r === 'spot-out') { learned('spot'); ps.burst(p.x, y, 22, ['#170c10', '#4c2a30', '#f58a26']); } if (r === 'luck-out') { snd.ding(); ps.burst(p.x, y, 30, ['#d9fbff', '#ffffff', '#8fd8ea']); } }
+    else if (before < 88 && C.fitOf(c) >= 88) { snd.ding(); if (first) remark('有样子了！', 'joy'); }
     keep(); ui();
   }
   function fold() {
-    const had = c.cracks.length, r = C.fold(c); if (r === 'cold') { tell('太冷，折不动。先回炉'); snd.no(); return ui(); }
-    folding = 18; snd.swing(true); tell(had ? '裂口焊上了，料少了一点' : r === 'mended' ? '黑点折掉大半，铁也厚了' : '折了一道，更韧，铁也厚了', 120); if (had) remark('哎，合上了！', 'joy'); keep(); ui();
+    const spots = c.spots.length, cracks = c.cracks.length; if (!C.fold(c)) { tell('太冷，折不动。先回炉。', 'oh'); snd.no(); return ui(); }
+    learned('fold'); hit = { x: CX, y: BY - disp.len / 2, heavy: true, a: 0 }; snd.clang(true, c.heat); st.kick(6); ps.burst(CX, BY - disp.len / 2, 46); disp.len *= 0.55; idle = 0;
+    tell(cracks ? '裂口焊回去了！铁也厚了，再敲敲。' : spots ? `黑点从 ${spots} 个剩 ${c.spots.length} 个，铁也厚了。` : '折了一道，更韧，铁也厚了。', 'grin'); if (cracks && first) remark('这也能救回来？', 'joy'); keep(); ui();
   }
-  function reheat() { if (!C.reheat(c)) return; flare = 34; snd.fire(); snd.bellows(); tell('烧亮了，接着敲'); keep(); ui(); }
+  function reheat() { if (!C.reheat(c)) return; snd.fire(); ps.burst(CX, 120, 40); tell('烧亮了！料少了一点，接着敲。', 'grin'); keep(); ui(); }
+  function remelt() { C.remelt(c); keep(); tell('化了重倒，从头再来。'); snd.pour(); enter('pour'); }
   function dunk() {
-    if (!tech().formed) { snd.no(); tell('还没成形，再收几锤'); feel('worry'); return ui(); }
-    if (c.clay && !C.clayDone(c)) return;
-    if (mode === 'hammer') c.clay = null;
-    C.quenchBlade(c); quenched = c.heat; mode = 'quench'; age = 0; st.ptr = null; keep(); ui();
+    if (!C.formed(c)) { snd.no(); tell('还没有剑的样子，再敲几锤。', 'oh'); return ui(); }
+    learned('dunk'); from = c.heat; C.quenchBlade(c); c.stage = 'grind'; keep(); enter('quench');
+    if (first) remark(c.quench.boil ? '这一声……不太对吧？' : c.quench.heat > 0.5 ? '好响！' : '声音闷，稳当。', c.quench.boil ? 'worry' : 'glad');
+  }
+  function drawHammer() {
+    drawAnvil(); disp.w = disp.w.map((v, i) => v + (c.w[i] - v) * 0.35); disp.len += (C.lengthOf(c) - disp.len) * 0.3; disp.heat += (c.heat - disp.heat) * 0.2;
+    const p = st.ptr, pull = p && p.far > 9 ? clamp(p.y - p.y0, -14, 60) : 0, keepY = oy; oy += pull * 0.8; tongs(); drawBar(disp.heat); oy = keepY;
+    if (pull > 5) R(32, 218, 116, 9, pull > 42 ? '#8fc7d3' : '#2e6c80');
+    if (p && p.far <= 9) { const k = clamp((performance.now() - p.at) / C.HEAVY_MS, 0, 1), q = local({ x: p.x0, y: p.y0 }); for (let a = 0; a < 32 * k; a++) R(q.x + Math.cos(a / 5.1 - 1.57) * 17, q.y + Math.sin(a / 5.1 - 1.57) * 17, 2, 2, k >= 1 ? '#ffffff' : '#ffd98a'); if (k >= 1 && !p.rang) { p.rang = true; snd.ready(); } }
+    drawHammerHead();
+  }
+  function drawQuench() {
+    drawAnvil(); const top = -fy + 8, lv = H - fy - (H - fy - top) * clamp(A / 14, 0, 1), k = clamp((A - 8) / 30, 0, 1); tongs(); drawBar(from * (1 - k), false);
+    const water = pack('#2e6c80'); for (let y = Math.max(0, Math.round(lv + oy)); y < H; y++) for (let x = y & 1; x < W; x += 2) fb[y * W + x] = water; R(-400, lv, 1000, 2, '#bfe6ea');
+    if (A > 6 && A < 42) { for (let i = 0; i < 2; i++) ps.add({ x: 50 + Math.random() * 80, y: 60 + Math.random() * 150, vx: (Math.random() - 0.5) * 0.5, vy: -1.1, life: 36, s: 3 + Math.random() * 3 | 0 }); if (A % 12 === 0) snd.hiss(0.2); }
+    if (c.quench.boil && A === 16) { st.kick(9); ps.burst(CX, 110, 60, ['#ffffff', '#bfe6ea']); snd.crack(); }
   }
 
-  /* ---------- water ---------- */
-  function drawQuench(g) {
-    drawAnvil(g); const drop = ease(age / 14) * 18; tongs(g, drop);
-    const lv = lerp(geo.y1 - geo.trough, geo.y0 + 6, ease((age - 4) / 26)), hold = c.clay ? 1 : 0;
-    paintBar({ pull: drop, skin: c.clay ? (t, d, h) => (Math.abs(d) <= clayAt(t) * h ? (age < 26 ? '#a35a35' : age < 60 ? '#7f4028' : '#5a4032') : null) : null, cool: (t, d) => { const y = geo.BY - t * disp.len * geo.z, k = clamp((age - 8 - (geo.y1 - y) / geo.h * 16) / (c.clay && Math.abs(d) < clayAt(t) * 20 ? 60 : 38), 0, 1); return (quenched * 0.9 + 0.06) * (1 - k * (0.94 - hold * 0.04)); } });
-    g.fillStyle = 'rgba(46,108,128,.45)'; g.fillRect(geo.x0, lv, geo.w, st.H); rect(g, geo.x0, lv, geo.w, 2, '#bfe6ea');
-    if (age > 8 && age < 74) { for (let i = 0; i < 2; i++) ps.add({ x: geo.CX - 40 + Math.random() * 80, y: lv + Math.random() * (geo.y1 - lv), vx: (Math.random() - 0.5) * 0.5, vy: -1.2, life: 34, s: 3 + Math.random() * 3 | 0 }); if (age % 15 === 9) snd.hiss(0.22 * (1 - age / 90)); }
-    if (c.quench.boil && age === 26) { st.kick(9); snd.crack(); ps.burst(geo.CX, geo.BY - 80, 60, ['#ffffff', '#bfe6ea']); feel('wince', 80); }
+  /* ---------- 开刃 ---------- */
+  function startGrind() { G = { o: C.lookOf(c), side: 1, rot: 0, y: 150, red: false }; G.o.th = c.edge; ps.clear(); enter('grind'); }
+  function stepGrind() {
+    G.rot += 1; const p = st.ptr; if (!p) { G.red = false; return; } idle = 0;
+    const q = local(p), L = G.o.L, t = (EB - q.y) / L; G.side = q.x >= CX ? 1 : -1; G.y = clamp(q.y, EB - L, EB - 2); if (t < -0.06 || t > 1.08 || Math.abs(q.x - CX) > 70) return;
+    p.edge ??= [...c.edge]; const v = C.grindAt(c, t, p.edge), red = v > G.o.lim - 0.45, x = CX + G.side * halfWidth(G.o, clamp(t, 0, 1)); G.red = red;
+    for (let i = 0; i < (red ? 2 : 4); i++) ps.add({ x, y: G.y, vx: -G.side * (0.5 + Math.random() * (red ? 1.6 : 3.6)), vy: 0.4 + Math.random() * 2.6, life: 8 + Math.random() * (red ? 8 : 18), c: red ? ['#ff6a3a', '#c7361f'][i % 2] : ['#ffffff', '#fff0a8', '#ffbd48'][i % 3], g: 0.12, s: 1 });
+    if (G.rot % 5 === 0) snd.grind(v, red); if (G.rot % 8 === 0) ui();
   }
-  const clayAt = t => { if (!c.clay) return 0; const x = t * (C.CLAY_CELLS - 1), i = Math.floor(x), a = c.clay[i] ?? 0, b = c.clay[i + 1] ?? a; return a + (b - a) * (x - i); };
-  function drawClay(g) {
-    drawAnvil(g); const p = st.ptr, pull = p?.dunk ? clamp(p.y - p.y0, 0, 50) * 0.8 : 0; tongs(g, pull);
-    paintBar({ pull, skin: (t, d, h) => { const i = Math.min(C.CLAY_CELLS - 1, Math.floor(t * C.CLAY_CELLS)); if (c.clay?.[i] == null) return null; const e = clayAt(t) * h; return Math.abs(d) <= e ? (Math.abs(d) > e - 1 ? '#6e4a30' : hash(d, Math.round(t * 200)) > 0.8 ? '#b98a5c' : hash(d, Math.round(t * 200)) > 0.25 ? '#8d6240' : '#7a5238') : null; } });
-    // The brush rides above and beside the finger, so the line being drawn stays in view.
-    const y = p && !p.dunk ? p.y - 20 : geo.BY - disp.len * geo.z * (0.2 + 0.6 * ((st.tick % 90) / 90)), t = (geo.BY - y) / (disp.len * geo.z);
-    if (p ? !p.dunk : !c.clay) { const w = p ? brush(p) * C.widthAt(disp.w, clamp(t, 0, 1), grip) * geo.wz : 9, x = geo.CX + w; rect(g, x - 1, y - 2, 7, 5, INK); rect(g, x, y - 1, 5, 3, '#d9b27a'); rect(g, x + 5, y - 2, 24, 5, INK); rect(g, x + 6, y - 1, 22, 3, '#9a6238'); }
+  const bench = () => { R(-400, 222, 1000, 500, '#5b3524'); R(-400, 222, 1000, 2, '#8a5637'); for (let x = -fx - (fx % 44); x < W; x += 44) R(x, 224, 1, 400, '#432518'); };
+  function drawGrind() {
+    bench(); const o = G.o;
+    for (let y = -1; y <= o.L; y++) { const t = clamp(y / (o.L - 1), 0, 1), h = y < 0 || y >= o.L ? -1 : Math.round(halfWidth(o, t)); for (let d = -h - 1; d <= h + 1; d++) { const col = Math.abs(d) > h ? INK : steelAt(o, t, d, h || 1, y, true); if (col) P(CX + d, EB - 1 - y, col); } }
+    R(CX - 4, EB, 9, 24, INK); R(CX - 3, EB, 7, 23, '#77808f'); R(CX - 3, EB, 2, 23, '#aab2be'); R(CX - 17, EB + 14, 35, 14, INK); R(CX - 16, EB + 15, 33, 12, '#74452e'); R(CX - 16, EB + 15, 33, 2, '#a56d49');
+    const rr = 17, x = CX + G.side * (halfWidth(o, clamp((EB - G.y) / o.L, 0, 1)) + rr + 1), y = G.y;
+    for (let j = -rr - 1; j <= rr + 1; j++) for (let i = -rr - 1; i <= rr + 1; i++) { const d = Math.hypot(i, j); if (d > rr + 1) continue; const a = Math.atan2(j, i) + G.rot * (st.ptr ? 0.5 : 0.12) * G.side; P(x + i, y + j, d > rr || d < 2.5 ? INK : d < 5 ? '#9a6238' : d > rr - 2 ? (i + j < 0 ? '#cbbfae' : '#8a7d72') : Math.sin(a * 3) > 0.93 ? '#8a7d72' : i + j < -6 ? '#b9ac9b' : '#a39686'); }
   }
-  const brush = p => clamp(Math.abs(p.x - geo.CX) / (C.widthAt(disp.w, clamp((geo.BY - p.y + 20) / (disp.len * geo.z), 0, 1), grip) * geo.wz + 6), 0.16, 0.92);
-  function layClay(p, y0) { const L = disp.len * geo.z, a = (geo.BY - y0 + 20) / L, b = (geo.BY - p.y + 20) / L, n = Math.max(1, Math.ceil(Math.abs(b - a) * C.CLAY_CELLS * 1.5)); for (let i = 0; i <= n; i++) { const t = lerp(a, b, i / n); if (t > -0.03 && t < 1.05) C.paintClay(c, clamp(t, 0, 0.999), brush(p)); } if (st.tick % 4 === 0) snd.mud(); }
 
-  /* ---------- steel: wipe, hone, hilt, mark ---------- */
-  const bladeLook = () => C.lookOf(c);
-  const steelK = () => bladeScale(grip, disp.len * geo.z, { len: disp.len });
-  function drawWipe(g) {
-    drawAnvil(g); tongs(g, 0); const L = disp.len * geo.z, f = steelAt(bladeLook(), GRADES[Math.min(3, tech().grade)].b, grip, L, geo.wz);
-    paintBar({ skin: (t, d, h) => (Math.abs(d) <= clayAt(t) * h + 1 && !wiped.has(cell(t, d)) ? (hash(d, Math.round(t * L)) > 0.7 ? '#7b5a43' : '#5a4032') : f(t, d, h)) });
-    if (!st.ptr && !wiped.size && st.tick % 60 < 40) { const y = geo.BY - L * 0.5 + Math.sin(st.tick * 0.2) * 24; rect(g, geo.CX - 8, y - 5, 16, 10, '#d9c8a4'); }
-    if (st.ptr) { const p = st.ptr; rect(g, p.x - 9, p.y - 26, 18, 12, INK); rect(g, p.x - 8, p.y - 25, 16, 10, '#d9c8a4'); }
-  }
-  const cell = (t, d) => Math.round(t * 60) * 100 + Math.round(d / 3) + 50;
-  function rub(p) {
-    const L = disp.len * geo.z; for (let y = -12; y <= 12; y += 2) for (let x = -12; x <= 12; x += 3) if (x * x + y * y < 150) { const t = (geo.BY - p.y + 18 - y) / L; if (t >= 0 && t <= 1) wiped.add(cell(t, p.x + x - geo.CX)); }
-    if (st.tick % 5 === 0) { snd.wipe(); ps.burst(p.x, p.y - 18, 2, ['#7b5a43', '#5a4032'], 1.4); }
-    let n = 0, k = 0; for (let t = 0.03; t < 1; t += 0.04) for (let d = -9; d <= 9; d += 3) if (Math.abs(d) < clayAt(t) * C.widthAt(disp.w, t, grip) * geo.wz) { n++; if (wiped.has(cell(t, d))) k++; }
-    if (k / (n || 1) > 0.8) { snd.ding(); remark('这道弯是你画的？', 'joy'); go(c.canHone ? 'hone' : 'grip'); if (!client) tell('你画的线，留在刃上了', 120); }
-  }
-  function drawHone(g) {
-    drawAnvil(g); tongs(g, 0); const L = disp.len * geo.z, f = steelAt(bladeLook(), GRADES[Math.min(3, tech().grade)].b, grip, L, geo.wz);
-    paintBar({ skin: (t, d, h) => { const v = c.hone?.[d < 0 ? 0 : 1][Math.min(C.HONE_CELLS - 1, Math.floor(t * C.HONE_CELLS))] || 0; if (Math.abs(d) >= h - 2) return v > 1.75 ? '#5b7fd0' : v >= 1 ? '#ffffff' : v > 0.3 ? '#c3ccd6' : '#59627a'; return f(t, d, h); } });
-    const p = st.ptr, s = p ? Math.sign(p.x - geo.CX) || 1 : 1, y = p ? clamp(p.y - 16, geo.BY - L, geo.BY) : geo.BY - L * (0.2 + 0.6 * Math.abs(((st.tick % 120) / 60) - 1)), x = geo.CX + s * (C.widthAt(disp.w, clamp((geo.BY - y) / L, 0, 1), grip) * geo.wz + 6);
-    if (p || !c.hone) { rect(g, x - 7, y - 13, 14, 26, INK); rect(g, x - 6, y - 12, 12, 24, '#8b7a68'); rect(g, x - 6, y - 12, 3, 24, '#b5a48e'); }
-  }
-  function grind(p) {
-    const L = disp.len * geo.z, y = p.y - 16, t = (geo.BY - y) / L; if (t < 0 || t > 1 || Math.abs(p.y - (p.gy ?? p.y0)) < L / C.HONE_CELLS * 0.6) return; p.gy = p.y;
-    const v = C.honeAt(c, p.x < geo.CX ? 0 : 1, t), x = geo.CX + Math.sign(p.x - geo.CX) * C.widthAt(disp.w, t, grip) * geo.wz; snd.stone(); ps.burst(x, y, v > 1.75 ? 14 : 4, v > 1.75 ? ['#5b7fd0', '#ffffff'] : undefined, 2); if (v > 1.75) tell('磨过了，刃口发蓝'); ui();
-  }
-  function bigSword(L, turns, mark, handle = c.grip || 'wood') { const key = [L, turns, mark, handle, item?.grade].join(); if (sword?.key !== key) sword = { key, ...swordPicture({ grade: item?.grade ?? Math.min(3, tech().grade), grip, handle, look: item?.look || bladeLook(), L, mark, turns }, true) }; return sword; }
-  // Camera: the hilt first, then the root of the blade where the mark goes.
-  function drawHilt(g) {
-    const L = Math.round(clamp(geo.h * 0.95, 150, 250)), s = L / 78, H = hiltOf(grip, s), mid = (geo.y0 + geo.y1) / 2;
-    cam += ((mode === 'grip' ? mid - (H.guard + H.grip / 2) : mid + L * 0.07) - cam) * (cam ? 0.14 : 1); const gy = Math.round(cam);
-    rect(g, geo.x0, geo.y0, geo.w, st.H, '#5b3524'); for (let y = 0; y < st.H; y += 26) rect(g, geo.x0, y, geo.w, 1, '#432518'); for (let i = 0; i < 40; i++) rect(g, geo.x0 + hash(i, 8) * geo.w, hash(i, 9) * st.H, 8 + hash(i, 7) * 14, 1, '#6b4230');
-    const full = c.turns / (C.TURNS[c.grip] || 1), pic = bigSword(L, c.grip === 'leather' ? full : c.grip ? 1 : 0, mode === 'stamped');
-    rect(g, geo.CX - 10, gy - L, 26, L, '#40241a'); g.drawImage(pic.canvas, geo.CX - pic.ax, gy - pic.ay);
-    const y0 = gy + H.guard, y1 = y0 + H.grip;
-    if (mode === 'grip' && c.grip === 'leather') {
-      const p = st.ptr, y = y1 - H.grip * full, T = HANDLES.leather, tx = p ? p.x : geo.CX + Math.cos(st.tick * 0.06) * 46, ty = p ? p.y : y + 6;
-      const n = Math.max(1, Math.round(Math.hypot(tx - geo.CX, ty - y))); for (let i = 0; i < n; i++) { const X = lerp(geo.CX, tx, i / n), Y = lerp(y, ty, i / n) + Math.sin(i / n * 3.1) * 5; rect(g, X - 3, Y - 3, 7, 7, INK); } for (let i = 0; i < n; i++) { const X = lerp(geo.CX, tx, i / n), Y = lerp(y, ty, i / n) + Math.sin(i / n * 3.1) * 5; rect(g, X - 2, Y - 2, 5, 5, i % 9 < 2 ? T[2] : T[1]); }
+  /* ---------- 落柄 ---------- */
+  function hang() { return 38 - (FY - (K.mid[c.part] - GY)); }
+  function readyFit() { const o = C.lookOf(c); o.off = [0, 0, 0]; K = { o, st: 'swing', ph: -1.57, x: -34, dy: 0, vy: 0, age: 0, h: [], rot: 0, miss: false, mid: partMiddle(c.form), blade: swordCells(o, c.handle, { only: 'blade' }), parts: C.PARTS.map(p => swordCells(o, c.handle, { only: p })) }; }
+  function startFit() { C.startFit(c, metrics); keep(); readyFit(); K.dy = hang(); enter('fit'); }
+  function swing() { K.st = 'swing'; K.ph = c.part % 2 ? 1.57 : -1.57; K.dy = hang(); K.vy = 0; K.age = 0; K.h = []; }
+  function next() { K.miss = false; keep(); if (c.part >= 3) K.st = 'rivet'; else if (c.part === 1 && first && !c.asked) { swing(); K.st = 'ask'; K.x = 0; } else swing(); ui(); }
+  function tapFit(p) {
+    idle = 0;
+    if (K.st === 'swing') { if (K.age < 12) return; learned('drop'); K.x = K.h.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)); K.st = 'fall'; K.vy = 1; snd.drop(); return; }
+    if (K.st === 'crook') {
+      const side = p.x >= CX ? 1 : -1, i = c.part, y = FY - (K.mid[i] - GY), r = C.knockPart(c, side); hit = { x: CX + side * (i ? 8 : 27), y, heavy: false, a: 0 }; snd.clang(false, 0.4); st.kick(2); ps.burst(CX + side * (i ? 6 : 25), y, 8);
+      if (r === 'true') { snd.snug(); next(); } else { tell(r === 'closer' ? '挪过来一点了，再敲一下。' : '敲反了！换另一边。', r === 'closer' ? 'calm' : 'oh'); keep(); ui(); } return;
     }
-    if (mode === 'grip' && c.grip === 'wood') rivetSpots(y0, y1).forEach((r, i) => { const on = rivets[i], b = !on && st.tick % 40 < 24; rect(g, r.x - 5, r.y - 5, 10, 10, INK); rect(g, r.x - 4, r.y - 4, 8, 8, on ? '#c9cdd4' : b ? '#ffd75e' : '#8c6a2c'); if (on) rect(g, r.x - 4, r.y - 4, 8, 2, '#ffffff'); });
-    if (mode === 'stamp') {
-      const y = gy - L * 0.075, k = ease(press), up = 58 - 46 * k, x = geo.CX;
-      if (st.tick % 40 < 26 && !st.ptr) for (const d of [-1, 1]) rect(g, x + d * 17 - 2, y - 2, 5, 5, '#ffd75e');
-      rect(g, x - 9, y - up - 62, 18, 66, INK); rect(g, x - 8, y - up - 61, 16, 60, '#5e5a68'); rect(g, x - 8, y - up - 61, 4, 60, '#8a8794'); rect(g, x - 11, y - up - 6, 22, 10, INK); rect(g, x - 10, y - up - 5, 20, 8, heatColor(0.45 + 0.4 * k));
-      for (let i = 0; i < 40 * press; i++) rect(g, x + Math.cos(i / 6.4 - 1.57) * 26, y + Math.sin(i / 6.4 - 1.57) * 26, 2, 2, press >= 1 ? '#ffffff' : '#ffd98a');
+    if (K.st === 'rivet') {
+      const y = FY - (K.mid[2] - GY) - 8, r = commit(c); if (!r?.ok) { snd.no(); tell(r?.reason === 'insufficient_materials' ? '料不够了，先回台面补料。' : '没能记下来，再敲一下。', 'oh'); return; }
+      item = r.item; K.st = 'end'; hit = { x: CX, y, heavy: true, a: 0 }; snd.clang(true, 0.2); st.kick(7); ps.burst(CX, y, 40); ui();
     }
-    drawHit(g);
   }
-  const rivetSpots = (y0, y1) => [0.27, 0.75].map(k => ({ x: geo.CX, y: lerp(y0, y1, k) }));
-  function gripped() { if (mode !== 'grip') return; snd.ding(); c.stage = 'stamp'; mode = identity?.needed() ? 'name' : 'stamp'; age = 0; press = 0; keep(); if (mode === 'name') askName(); ui(); }
-  function askName() {
-    const box = document.createElement('div'); let page = 0;
-    const paint = () => {
-      const now = identity.get(), pool = identity.names(now.gender);
-      box.innerHTML = `<div class="fb-id-pics">${[0, 1].map(k => `<button type="button" data-g="${k}" aria-pressed="${now.gender === k}" aria-label="${k ? '女铁匠' : '男铁匠'}"><canvas width="48" height="48"></canvas></button>`).join('')}</div><div class="fb-id-names">${pool.slice(page * 7, page * 7 + 7).map(n => `<button type="button" data-n="${n}" aria-pressed="${n === now.name}">${n}</button>`).join('')}<button type="button" class="more">换一批</button></div>`;
-      box.querySelectorAll('[data-g]').forEach((b, k) => { import('./people.js').then(m => m.facePicture(b.firstElementChild.getContext('2d'), k ? 'ella' : 'ryan', 'smile', 48)); b.onclick = () => { page = 0; identity.set({ gender: k }); paint(); }; });
-      box.querySelectorAll('[data-n]').forEach(b => { b.onclick = () => { identity.set({ name: b.dataset.n }); paint(); }; });
-      box.querySelector('.more').onclick = () => { page = (page + 1) % Math.ceil(pool.length / 7); paint(); };
-      st.acts([{ id: 'fb-name', text: `刻「${now.name}」`, kind: 'btn-gold', run: () => { identity.done(); st.panel(null); mode = 'stamp'; age = 0; ui(); } }]);
-    };
-    st.panel(box); paint();
+  function stepFit() {
+    if (K.st === 'swing') { K.ph += [0.028, 0.034, 0.04][c.part] * (first ? 0.86 : 1); K.x = Math.sin(K.ph) * 34; K.age += 1; K.h = [...K.h.slice(-3), K.x]; }
+    if (K.st === 'fall') {
+      K.vy += 0.75; K.dy += K.vy; const i = c.part, y = FY - (K.mid[i] - GY);
+      if (Math.abs(K.x) <= 14 && K.dy >= 0) { K.dy = 0; const r = C.dropPart(c, K.x); if (r === 'true') { snd.ding(); snd.clang(false, 0.2); st.kick(3); ps.burst(CX, y, 18, ['#ffffff', '#fff0a8', '#ffd56a']); if (first && i === 0) remark('咔的一下，真齐。'); next(); } else { K.st = 'crook'; snd.crooked(); st.kick(2); keep(); ui(); } }
+      else if (Math.abs(K.x) > 14 && K.dy > FY) { C.dropPart(c, K.x); swing(); K.miss = true; snd.miss(); keep(); ui(); }
+    }
+    if (K.st === 'end' && ++K.rot > 24) reveal();
   }
-  function stamp() {
-    const r = commit(c); if (!r?.ok) { snd.no(); tell(r?.reason === 'insufficient_materials' ? '料不够了，先回台面补' : '没能存下，再压一次', 200); press = 0; return ui(); }
-    item = r.item; mode = 'stamped'; age = 0; struck = st.tick; st.kick(8); snd.thud(); snd.clang(true, 0.4); ps.burst(geo.CX, cam - 14, 34); ui();
+  function drawFit() {
+    const part = (S, dx, dy) => { for (let y = 0; y < SH; y++) { const Y = FY - (y - GY) + dy; if (Y + oy < 0 || Y + oy >= H) continue; for (let x = 0; x < SW; x++) { const col = S[y * SW + x]; if (col) P(CX - 40 + x + dx, Y, col); } } }, gl = GL[c.form];
+    part(K.blade, 0, 0); for (let y = 0; y < gl + 9; y++) { const w = y > gl ? 1 : 3 - Math.floor(y / gl * 1.6); R(CX - w - 1, FY - y, w * 2 + 3, 1, INK); R(CX - w, FY - y, w * 2 + 1, 1, '#77808f'); R(CX - w, FY - y, 1, 1, '#c3ccd6'); }
+    R(-400, 226, 1000, 400, '#5b3524'); R(-400, 226, 1000, 2, '#8a5637'); R(CX - 34, 210, 69, 26, INK); R(CX - 33, 211, 67, 24, '#4c5468'); R(CX - 33, 211, 67, 3, '#8e99ad'); for (const s of [-1, 1]) { R(CX + s * 27 - 5, 215, 10, 12, INK); R(CX + s * 27 - 4, 216, 8, 10, '#77808f'); }
+    for (const i of [1, 2, 0]) if (i < c.part || (i === c.part && K.st === 'crook')) part(K.parts[i], c.off[i], 0);
+    if (['swing', 'fall', 'ask'].includes(K.st)) {
+      const x = CX + K.x, near = Math.abs(K.x) <= 5;
+      if (K.st !== 'fall') { for (let k = -fy; k < 38; k++) P(CX + K.x * clamp(k / 38, 0, 1), k, k % 4 < 2 ? '#c9a26a' : '#7d5a34'); R(CX - 7, 0, 15, 4, '#5e5a68'); }
+      for (let k = 58; k < FY - (c.part ? c.part * 8 : 0) - 4; k += 5) R(CX, k, near ? 2 : 1, 2, near ? '#ffe08a' : '#7a5a60'); part(K.parts[c.part], x - CX, K.dy);
+    }
+    drawHammerHead();
   }
+
+  /* ---------- the sword itself ---------- */
   function reveal() {
-    mode = 'done'; age = 0; ui(); feel('joy', 200);
-    const box = document.createElement('div'), t = item.technique || {}; box.className = 'fb-done';
-    box.innerHTML = `<dl><div><dt>重</dt><dd>${item.weight}</dd></div><div><dt>利</dt><dd>${Math.round(item.sharpness)}</dd></div><div><dt>韧</dt><dd>${Math.round(item.toughness)}</dd></div></dl>${(item.history || []).map(l => `<p>${l}</p>`).join('')}`;
-    if (t.durability) box.title = `耐久 ${t.durability}`; st.panel(box);
-    st.acts([{ id: 'fb-done', text: client && first ? `递给${client.name}` : '收下', kind: 'btn-gold', run: () => { st.close(); done(item); } }]); st.relayout();
+    mode = 'done'; A = 0; st.stepTo(4); final = swordCells(item.look, item.handle, { mark: !first }); snd.ding(); ps.clear();
+    st.need(C.wishStatus({ ...c }, metrics, wishes)); st.acts([]); talk();
   }
-  function drawReveal(g) {
-    const f = st.free, CX = Math.round((f.x0 + f.x1) / 2), h = f.y1 - f.y0, L = Math.round(clamp((h - 14) / (grip === 'two' ? 1.62 : 1.5), 70, 210)), H = hiltOf(grip, L / 78), tail = H.guard + H.grip + H.pommel * 2, pic = bigSword(L, 1, true);
-    const y = Math.round(f.y0 + (h - L - tail) / 2 + L + (1 - ease(age / 26)) * h * 0.7), cy = f.y0 + h / 2;
-    rect(g, f.x0, 0, st.W, st.H, '#2a1620');
-    for (let r = 0; r < 14; r++) { const a = r * 0.4488 + (st.calm ? 0 : st.tick * 0.0025); for (let l = 34; l < h * 0.62 * ease(age / 40); l += 4) rect(g, CX + Math.cos(a) * l, cy + Math.sin(a) * l, 2, 2, r % 2 ? '#8a4b32' : '#c98a3c'); }
-    g.drawImage(pic.canvas, CX - pic.ax, y - pic.ay);
-    const sweep = (age - 34) / 30; if (sweep > 0 && sweep < 1) { const yy = y - L * sweep; g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = -14; i < 14; i++) { const w = C.widthAt(item.look?.w || c.w, clamp(sweep, 0, 1), grip); if (Math.abs(i) < w * L / 212) g.fillRect(CX + i, Math.round(yy - i * 0.6), 1, 3); } }
-    if (age === 34) snd.ding(); if (age > 30 && age < 90 && age % 7 === 0) ps.add({ x: CX - 50 + Math.random() * 100, y: f.y0 + Math.random() * h, vy: -0.4, life: 26, c: '#ffe7a8', s: 2 });
+  function showResult() {
+    const box = document.createElement('div'), n = C.wishStatus(c, metrics, wishes).filter(w => w.ok).length; box.className = 'fb-done';
+    box.innerHTML = `<h3 class="px-big">${item.customName || item.patternName}</h3>${item.history.slice(0, 4).map(l => `<p>${l}</p>`).join('')}`; st.panel(box);
+    st.acts([{ id: 'fb-done', text: first ? '递给布兰试剑' : '收下这把剑', kind: 'btn-gold', run: () => { st.close(); done(item); } }]);
+    tell(n === 3 ? '三样全中！掌柜，这把真漂亮！' : n === 2 ? '三样中了两样，拿得出手！' : '能使。下一把会更好。', 'grin');
+  }
+  function drawDone() {
+    const f = st.free, h = f.y1 - f.y0, L = item.look.L + (two ? 90 : 62), top = f.y0 + Math.round((h - L) / 2) - fy, cy = f.y0 + h / 2 - fy, fall = A < 14 ? (14 - A) ** 2 * 0.4 : 0, k = A - 18;
+    R(-400, -fy, 1000, H, '#2a1620');
+    for (let r = 0; r < 16; r++) { const a = r * 0.3927 + (st.calm ? 0 : st.tick * 0.0015); for (let l = 26; l < Math.min(170, A * 7); l += 2) if (r % 2 || l % 4) P(CX + Math.cos(a) * l, cy + Math.sin(a) * l, r % 2 ? '#5a383d' : '#4c2f37'); }
+    for (let y = 0; y < SH; y++) { const Y = top + y - (GY - item.look.L) + fall; for (let x = 0; x < SW; x++) { let col = final[y * SW + x]; if (!col) continue; if (k > 0 && k < 44 && col !== INK && Math.abs((GY - y) + x * 0.5 - k * 5.4) < 7) col = '#ffffff'; P(CX - 40 + x, Y, col); } }
+    if (A === 60) showResult();
   }
 
-  /* ---------- one loop ---------- */
+  /* ---------- loop and hands ---------- */
   st.resized = layout;
   st.step = () => {
-    age += 1; if (flare > 0) flare -= 1;
-    if (hit && ++hit.a > 16) hit = null;
-    if (folding > 0 && --folding === 0) { snd.clang(true, c.heat); st.kick(6); ps.burst(geo.CX, geo.BY - disp.len * geo.z * 0.4, 46); disp.len *= 0.6; }
-    if (!folding) { disp.w = disp.w.map((v, i) => lerp(v, c.w[i], 0.35)); disp.len = lerp(disp.len, C.lengthOf(c), 0.25); }
-    disp.heat = lerp(disp.heat, c.heat, 0.12);
-    if (mode === 'smelt') stepSmelt();
-    if (mode === 'pour' && age > 74) poured();
-    if (mode === 'quench' && age > 88) { remark(c.quench.boil ? '这一声，不太对吧？' : c.quench.heat > 0.55 ? '好响！' : '声音闷，稳当。', c.quench.boil ? 'worry' : 'glad'); go(c.stage); }
-    if (mode === 'stamp' && st.ptr) { const was = press; press = Math.min(1, press + 1 / 32); if (press >= 1 && was < 1) snd.ready(); }
-    if (mode === 'stamped' && age > 46) reveal();
+    A += 1; idle = st.ptr ? 0 : idle + 1; if (hit && ++hit.a > 16) hit = null;
+    if (mode === 'smelt') stepSmelt(); else if (mode === 'pour' && A > 46) startHammer(); else if (mode === 'quench' && A > 50) startGrind(); else if (mode === 'grind') stepGrind(); else if (mode === 'fit') stepFit();
     talk();
   };
   st.draw = g => {
-    if (!geo) return; g.drawImage(wall, 0, 0);
-    if (mode === 'smelt') drawSmelt(g); else if (mode === 'pour') drawPour(g); else if (mode === 'hammer') drawHammer(g); else if (mode === 'clay') drawClay(g); else if (mode === 'quench') drawQuench(g);
-    else if (mode === 'wipe') drawWipe(g); else if (mode === 'hone') drawHone(g); else if (mode === 'done') drawReveal(g); else drawHilt(g);
+    if (!fb) return; fb.set(bg); ox = fx + st.sx; oy = fy + st.sy;
+    if (mode === 'smelt') drawSmelt(); else if (mode === 'pour') drawPour(); else if (mode === 'hammer') drawHammer(); else if (mode === 'quench') drawQuench(); else if (mode === 'grind') drawGrind(); else if (mode === 'fit') drawFit(); else drawDone();
+    ps.each(p => R(p.x, p.y, p.s, p.s, p.c)); g.putImageData(img, 0, 0); coach();
   };
-  st.down = p => {
-    if (mode === 'smelt' && p.y > geo.bellows - 8) { blowing = true; ui(); }
-    if (mode === 'pour') age = 80;
-    if (mode === 'quench' && age > 40) age = 90;
-    if (mode === 'clay') { const L = disp.len * geo.z, t = (geo.BY - p.y + 20) / L; if (C.clayDone(c) && (t < 0.12 || Math.abs(p.x - geo.CX) > 60)) p.dunk = true; else { p.dunk = t < 0; if (!p.dunk) { layClay(p, p.y); ui(); } } }
-    if (mode === 'wipe') rub(p);
-    if (mode === 'grip' && c.grip === 'wood') { const s = hiltOf(grip, Math.round(clamp(geo.h * 0.95, 150, 250)) / 78), y0 = cam + s.guard, i = rivetSpots(y0, y0 + s.grip).findIndex((r, k) => !rivets[k] && Math.hypot(r.x - p.x, r.y - p.y) < 26); if (i >= 0) { rivets[i] = 1; c.turns += 1; hit = { x: p.x, y: p.y, heavy: false, a: 0 }; snd.clang(false, 0.2); st.kick(2); ps.burst(p.x, p.y, 8); keep(); ui(); if (c.turns >= 2) setTimeout(gripped, 260); } }
-  };
+  // First time: the rest of the stage goes dim and a finger shows the move. Later it only helps someone who is stuck.
+  function coach() {
+    const wait = first && !seen[now.key] ? 40 : 480, busy = st.ptr || idle < wait || !['smelt', 'hammer', 'grind', 'fit'].includes(mode);
+    st.el.classList.toggle('nudge', !!now.button && idle > (first ? 30 : 240)); if (busy || (!now.hand)) return;
+    if (first && now.spot && !seen[now.key]) st.spot(now.spot[0] + fx, now.spot[1] + fy, now.spot[2], Math.min(0.5, (idle - wait) / 40));
+    const k = ((idle - wait) % 84) / 60; if (k <= 1) { const [x, y, pressed] = now.hand(k); st.hand(x + fx, y + fy, pressed); }
+  }
+  st.down = p => { const q = local(p); note = null; if (mode === 'smelt' && q.y > 200) blowing = true; if (mode === 'fit') tapFit(q); };
   st.move = (p, px, py) => {
-    if (mode === 'smelt' && !blowing) {
-      const dx = p.x - px, dy = p.y - py, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
-      for (let k = 1; k <= n; k++) for (const b of blobs) if (Math.hypot(b.x - px - dx * k / n, b.y - py - dy * k / n) < b.r + 9) { b.vx += (dx * 0.6 - b.vx) * 0.5; b.vy += (dy * 0.6 - b.vy) * 0.5; }
-      if (st.tick % 7 === 0) snd.scrape();
-    }
-    if (mode === 'clay' && !p.dunk) { layClay(p, py); ui(); }
-    if (mode === 'wipe') rub(p);
-    if (mode === 'hone') grind(p);
-    if (mode === 'grip' && c.grip === 'leather' && Math.abs(p.x - geo.CX) > 9) { const s = Math.sign(p.x - geo.CX); if (side && s !== side) { c.turns += 1; snd.wrap(); keep(); ui(); if (c.turns >= C.TURNS.leather) { side = s; return gripped(); } } side = s; }
+    if (mode !== 'smelt' || blowing) return; const dx = p.x - px, dy = p.y - py, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
+    for (let k = 1; k <= n; k++) for (const b of blobs) if (Math.hypot(b.x + fx - px - dx * k / n, b.y + fy - py - dy * k / n) < b.r + 7) { b.vx += (dx * 0.55 - b.vx) * 0.5; b.vy += (dy * 0.55 - b.vy) * 0.5; }
+    if (st.tick % 7 === 0) snd.scrape();
   };
   st.up = (p, cancelled) => {
-    if (blowing) { blowing = false; ui(); }
-    if (cancelled) { press = 0; return; }
-    if (mode === 'hammer' && !folding) { const dy = p.y - p.y0; if (p.far > 8) { if (dy < -FOLD_AT) fold(); else if (dy > DUNK_AT) dunk(); } else if (onBar(p)) smash(p, p.held >= C.HEAVY_MS); }
-    if (mode === 'clay') { if (p.dunk && p.y - p.y0 > DUNK_AT) dunk(); keep(); }
-    if (mode === 'hone') keep();
-    if (mode === 'stamp') { if (press >= 1) stamp(); else { press = 0; tell('再压久一点'); } }
+    blowing = false; if (mode === 'grind') { if (C.edgeOf(c).mean > 0.12) learned('grind'); keep(); ui(); }
+    if (mode !== 'hammer' || cancelled) return; const dy = p.y - p.y0, q = local({ x: p.x0, y: p.y0 });
+    if (p.far > 9) { if (dy < -32) fold(); else if (dy > 42) dunk(); return; }
+    if (Math.abs(q.x - CX) < 54 && q.y > BY - disp.len - 22 && q.y < BY + 16) smash(q, p.held >= C.HEAVY_MS);
   };
-  layout(); if (c.grip === 'wood') rivets = [c.turns > 0 ? 1 : 0, c.turns > 1 ? 1 : 0];
-  if (mode === 'stamp' && identity?.needed()) mode = 'name'; if (mode === 'name') askName();
-  if (lesson && c.stage === 'smelt' && !c.took) tell(lesson, 170);
-  ui(); st.el.bench = { craft: c, get mode() { return mode; }, get blobs() { return blobs; }, get geo() { return geo; }, get disp() { return disp; }, get k() { return st.k; }, get cam() { return cam; }, at, tech, stage: st };
-  return { close: () => st.close(), el: st.el, craft: c };
+  blobs = c.up.map((g, i) => blob(g, (i + 0.35) / c.up.length));
+  layout(); if (mode === 'grind') startGrind(); else if (mode === 'fit') { readyFit(); K.dy = hang(); if (c.off[c.part]) { K.st = 'crook'; } else next(); enter('fit'); } else enter(mode);
+  if (first && mode === 'smelt' && !c.took && !opened) remark('料给你了，我就在边上看着。');
+  st.el.bench = { craft: c, get mode() { return mode; }, get blobs() { return blobs; }, get disp() { return disp; }, get K() { return K; }, get G() { return G; }, get origin() { return [fx, fy]; }, at, stage: st };
+  return { close: () => st.close(), el: st.el };
 }

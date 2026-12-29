@@ -7,23 +7,28 @@ import { WORLD_STORAGE_KEY, getWorldPersistenceStatus, getWorldState, loadWorldS
 import { closeEpilogue, commissionMetrics, commissionStage, deliverCommission, finishCommissionSword, saveCommissionCraft, startCommission } from '../docs/collab/gemini/world/src/bran-commission.js';
 
 const metricsOf = counts => computeBilletMetrics(expandRecipeToSlots(counts));
-// The same hands every time: skim what floats, then hit whatever is thickest.
-function forge(counts, profileId, { dirty = false, easy = false, handle = 'leather' } = {}) {
-  const metrics = metricsOf(counts), c = C.newCraft({ metrics, profileId, seed: 11, easy });
+// Hit whatever is thickest, heavy while it is far from the line.
+function aim(c) {
+  const d = c.w.map((v, k) => v - C.FORM[c.form].T[k]), k = d.indexOf(Math.max(...d));
+  C.strike(c, 30, C.SEG_AT[k] * C.lengthOf(c), d[k] > 5);
+}
+// The same hands every time: skim what floats, hammer to the line, one pass on the wheel, a straight hilt.
+function forge(counts, profileId, { dirty = false, easy = false, handle = 'leather', heat = null, fit = true } = {}) {
+  const metrics = metricsOf(counts), c = C.newCraft({ metrics, profileId, seed: 11, easy, handle, luck: 0 });
   while (c.up.length && !dirty) C.skim(c, 0);
   C.pour(c);
-  for (let i = 0; i < 30 && C.shapeOf(c, metrics).fit < 88; i++) {
-    const d = c.w.map((v, k) => v - C.profileOf(c).targetW[k]), k = d.indexOf(Math.max(...d));
-    if (c.heat < 0.2) C.reheat(c);
-    C.strike(c, C.SEG_AT[k], -1, d[k] > 4);
-  }
-  C.quenchBlade(c);
-  c.grip = handle; c.turns = C.TURNS[handle]; c.stage = 'stamp';
+  for (let i = 0; i < 30 && C.fitOf(c) < 86; i++) { if (c.heat < 0.25) C.reheat(c); aim(c); }
+  if (heat !== null) c.heat = heat;
+  expect(C.quenchBlade(c)).toBe(true);
+  const start = [...c.edge];
+  for (let t = 0; t <= 1; t += 0.01) C.grindAt(c, t, start);
+  C.startFit(c, metrics);
+  if (fit) for (const x of [1, -2, 0]) C.dropPart(c, x);
   return { c, metrics };
 }
 function stock(counts, profileId, opId) {
   const { c, metrics } = forge(counts, profileId);
-  const r = commitForgedSword({ opId, metrics, technique: C.shapeOf(c, metrics), profileId, handleChoice: c.grip, look: C.lookOf(c), history: C.historyOf(c) });
+  const r = commitForgedSword({ opId, metrics, technique: C.shapeOf(c, metrics), profileId, handleChoice: c.handle, look: C.lookOf(c), history: C.historyOf(c) });
   return getWorldState().items[r.itemId];
 }
 
@@ -69,7 +74,8 @@ describe('grip', () => {
 
 describe('hands', () => {
   const metrics = metricsOf({ iron: 4, steel: 6 });
-  const fresh = () => { const c = C.newCraft({ metrics, profileId: 'armorPiercer', seed: 5 }); C.pour(c); return c; };
+  const fresh = (easy = false) => { const c = C.newCraft({ metrics, profileId: 'armorPiercer', seed: 5, easy, luck: 0 }); C.pour(c); return c; };
+  const on = (c, s) => { const p = C.placeOf(c, s); return [p.x, p.y]; };
   test('slag left in the pot becomes spots, and clean metal has none', () => {
     expect(fresh().spots.length).toBeGreaterThan(3);
     const c = C.newCraft({ metrics, profileId: 'armorPiercer', seed: 5 });
@@ -79,24 +85,46 @@ describe('hands', () => {
     expect(C.weightOf(c)).toBeLessThan(metrics.weight);
   });
   test('light blows squeeze a spot out, a heavy one splits it, a fold welds it', () => {
-    const a = fresh(), s = { ...a.spots[0] }, n = a.spots.length;
-    expect(C.strike(a, s.t, s.u, false)).toBe('spot-soft');
-    expect(C.strike(a, s.t, s.u, false)).toBe('spot-out');
+    const a = fresh(), n = a.spots.length, s = a.spots[0];
+    expect(C.strike(a, ...on(a, s), false)).toBe('spot-soft');
+    expect(C.strike(a, ...on(a, s), false)).toBe('spot-out');
     expect(a.spots.length).toBe(n - 1);
     const b = fresh();
-    expect(C.strike(b, s.t, s.u, true)).toBe('crack');
+    expect(C.strike(b, ...on(b, b.spots[0]), true)).toBe('crack');
     const worse = C.marksOf(b).tough, thin = b.w[1];
-    expect(C.fold(b)).toBe('mended');
+    expect(C.fold(b)).toBe(true);
     expect(b.cracks).toEqual([]);
     expect(b.w[1]).toBeGreaterThan(thin);
     expect(C.weightOf(b)).toBeLessThan(metrics.weight);
     expect(C.marksOf(b).tough).toBeGreaterThan(worse);
   });
   test('hot water cuts, cool water bends, boiling tears', () => {
-    const at = heat => { const c = fresh(); c.spots = []; c.heat = heat; C.quenchBlade(c); return { ...C.marksOf(c), boil: c.quench.boil }; };
+    const at = heat => { const { c } = forge({ iron: 4, steel: 6 }, 'armorPiercer', { heat }); return { ...C.marksOf(c), boil: c.quench.boil }; };
     expect(at(0.8).sharp).toBeGreaterThan(at(0.3).sharp);
     expect(at(0.3).tough).toBeGreaterThan(at(0.8).tough);
-    expect(at(0.95)).toMatchObject({ boil: true, cap: 0 });
+    expect(at(0.95)).toMatchObject({ boil: true, cap: 1 });
+  });
+  test('one push takes one layer, a thinner edge cuts better and too thin curls', () => {
+    const { c } = forge({ iron: 4, steel: 6 }, 'armorPiercer'), blunt = { ...c, edge: Array(32).fill(0) };
+    expect(Math.max(...c.edge)).toBeLessThanOrEqual(1);
+    expect(C.marksOf(c).sharp).toBeGreaterThan(C.marksOf(blunt).sharp + 4);
+    const thin = { ...c, edge: Array(32).fill(1.9) }, curled = { ...c, edge: Array(32).fill(3.2) };
+    expect(C.marksOf(thin).sharp).toBeGreaterThan(C.marksOf(c).sharp);
+    expect(C.marksOf(thin).tough).toBeLessThan(C.marksOf(c).tough);
+    expect(C.marksOf(curled).sharp).toBeLessThan(C.marksOf(c).sharp);
+  });
+  test('a crooked hilt part can be knocked straight, left alone, or picked up after a miss', () => {
+    const { c } = forge({ iron: 4, steel: 6 }, 'armorPiercer', { fit: false });
+    expect(C.dropPart(c, 22)).toBe('miss');
+    expect(C.dropPart(c, 12)).toBe('crooked');
+    expect(C.knockPart(c, -1)).toBe('worse');
+    expect(C.knockPart(c, 1)).toBe('closer');
+    while (C.knockPart(c, 1) !== 'true');
+    expect(c.part).toBe(1);
+    expect(C.dropPart(c, 2)).toBe('true');
+    expect(C.dropPart(c, 8)).toBe('crooked');
+    C.leavePart(c);
+    expect([c.part, C.fitBonus(c), C.lookOf(c).off]).toEqual([3, -1, [0, 0, 2]]);
   });
   test('two sets of hands on the same metal leave two different swords', () => {
     const a = forge({ iron: 4, steel: 6 }, 'armorPiercer'), b = forge({ iron: 4, steel: 6 }, 'armorPiercer', { dirty: true });
@@ -107,28 +135,26 @@ describe('hands', () => {
     for (let i = 0; i < 90; i++) C.blow(c);
     while (c.up.length) C.skim(c, 0);
     C.pour(c);
-    for (let i = 0; i < 12; i++) { c.heat = 0.5; C.fold(c); C.reheat(c); }
+    for (let i = 0; i < 6; i++) { c.heat = 0.5; C.fold(c); C.reheat(c); C.remelt(c); }
     expect(C.weightOf(c)).toBe(14);
   });
-  test('wild first-timers are at most a few guided blows from a sword', () => {
-    for (let seed = 0; seed < 40; seed++) {
-      const c = C.newCraft({ metrics, profileId: 'armorPiercer', seed, easy: true });
-      C.pour(c);
-      for (let i = 0; i < 12; i++) C.strike(c, ((seed * 7 + i * 37) % 90) / 100 + 0.05, 0, (i + seed) % 2 === 0);
+  test('there is always a way forward, however wild the blows', () => {
+    for (let seed = 0; seed < 40; seed++) for (const easy of [true, false]) {
+      const c = C.newCraft({ metrics, profileId: 'armorPiercer', seed, easy }); C.pour(c);
+      for (let i = 0; i < 14; i++) C.strike(c, 0, ((seed * 7 + i * 37) % 90) / 100 * C.lengthOf(c), (i + seed) % 2 === 0);
       let more = 0;
-      for (; !C.shapeOf(c, metrics).formed && more < 9; more++) {
-        const d = c.w.map((v, k) => v - C.profileOf(c).targetW[k]), k = d.indexOf(Math.max(...d));
-        if (c.heat < 0.2) C.reheat(c);
-        if (Math.min(...d) < -3.2) C.fold(c); else C.strike(c, C.SEG_AT[k], 0, true);
+      for (; !C.formed(c) && more < 60; more++) {
+        const { key } = C.hammerHint(c);
+        if (key === 'dead') C.remelt(c); else if (key === 'reheat') C.reheat(c); else if (key === 'fold') C.fold(c); else aim(c);
       }
-      expect(more, `seed ${seed} w ${c.w}`).toBeLessThan(9);
+      expect(C.formed(c), `seed ${seed} easy ${easy} w ${c.w}`).toBe(true);
     }
   });
   test('a billet survives a save in the middle', () => {
-    const c = fresh(); C.strike(c, 0.5, 0, true);
+    const c = fresh(); C.strike(c, 0, 40, true);
     const copy = JSON.parse(JSON.stringify(c));
     expect(C.validCraft(copy)).toBe(true);
-    for (const x of [c, copy]) { C.fold(x); C.strike(x, 0.3, 0.2, false); }
+    for (const x of [c, copy]) { C.fold(x); C.strike(x, 2, 30, false); C.remelt(x); }
     expect(copy).toEqual(c);
     expect(C.validCraft({ stage: 'smelt' })).toBe(false);
   });

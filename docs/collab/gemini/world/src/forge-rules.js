@@ -293,13 +293,13 @@ export function evaluateTechniqueOutcome({
   guardFold = 'standard', // 'standard' | 'inward'
   handle = 'wood',
   trimmedScrap = 0, // Only explicit scrap removal alters weight (NEVER lossless!)
-  craft = null, // Marks left by the hands-on forge: { sharp, tough } offsets, see craft-rules.js
+  craft = null, // Marks left by the hands-on forge: { fit, sharp, tough, cap }, see craft-rules.js
 }) {
   const prof = FORGE_PROFILES[profileId] || FORGE_PROFILES.light;
   let err = 0;
   for (let i = 0; i < 3; i++) err += Math.abs(w[i] - prof.targetW[i]);
   const lenErr = Math.abs(len - prof.targetLen) / 14;
-  const fit = Math.round(Math.max(25, Math.min(100, 100 - err * 3.4 - lenErr * 2.5)));
+  const fit = craft?.fit ?? Math.round(Math.max(25, Math.min(100, 100 - err * 3.4 - lenErr * 2.5)));
   const formed = fit >= 65;
 
   // Explainable physical geometry (F09):

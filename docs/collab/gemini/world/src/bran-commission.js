@@ -36,7 +36,7 @@ export function finishCommissionSword(craft) {
   const metrics = commissionMetrics();
   return commitForgedSword({
     opId: s.bran.commission.opId, metrics, technique: shapeOf(craft, metrics), profileId: craft.profileId,
-    handleChoice: craft.grip, look: lookOf(craft), history: historyOf(craft), commission: ORDER,
+    handleChoice: craft.handle, look: lookOf(craft), history: historyOf(craft), commission: ORDER,
   });
 }
 // Payment, receipt and ownership in one go. A second click finds the receipt and stops.

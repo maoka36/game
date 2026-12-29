@@ -1,85 +1,106 @@
-// One full-screen pixel stage for the opening scenes and the forge bench: a low-resolution
-// canvas, one line of text, one row of buttons. Portrait stacks them, landscape puts text aside.
+// One full-screen pixel stage for the opening scenes and the forge bench. A low-resolution canvas,
+// a dialogue box with a face, a row of numbers and a row of buttons. Landscape puts the text aside.
 import { sfx } from '../../docs/collab/gemini/audio/sfx.js';
-import { particles, rect } from './pixels.js';
+import { INK, particles, rect } from './pixels.js';
 import { snd } from './sound.js';
 import { facePicture } from './people.js';
 import './forge.css';
 
-export function createStage({ label, onExit = null, exitText = '先放下', parent = document.getElementById('world-app') }) {
+const HAND = ['...11.......', '..1221......', '..1221......', '..1221......', '..1221111...', '..1221221211', '.112212212221', '12122222222221', '122222222222 1', '.12222222222 1', '..1222222221', '...12222221.', '...12222221.', '...11111111.'].map(r => r.replace(/ /g, '2'));
+
+export function createStage({ label, steps = null, exit = null, skip = null, parent = document.getElementById('world-app') }) {
   const el = document.createElement('section');
   el.className = 'fb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
   el.innerHTML = `<canvas class="fb-cv" aria-label="${label}"></canvas>
-    <div class="fb-side"><div class="fb-top"><canvas class="fb-face" width="48" height="48" aria-hidden="true"></canvas>
-      <p class="fb-say" aria-live="polite"><b class="fb-who"></b><span class="px-big"></span></p>
-      <div class="fb-tools"><button type="button" class="fb-snd" aria-label="声音"></button>${onExit ? `<button type="button" class="fb-exit">${exitText}</button>` : ''}</div></div>
-      <div class="fb-bar"><p class="fb-fact"></p><div class="fb-acts"></div></div></div>`;
+    <div class="fb-side">
+      <div class="fb-top"><ol class="fb-steps">${(steps || []).map(s => `<li>${s}</li>`).join('')}</ol>
+        <div class="fb-tools">${skip ? '<button type="button" class="fb-skip">跳过</button>' : ''}<button type="button" class="fb-snd" aria-label="声音开关"></button>${exit ? '<button type="button" class="fb-exit">先放下</button>' : ''}</div></div>
+      <div class="fb-talk"><canvas class="fb-face" width="64" height="64" aria-hidden="true"></canvas><div class="fb-paper"><b class="fb-who"></b><p class="px-big" aria-live="polite"></p><i class="fb-next" hidden></i></div></div>
+      <div class="fb-gap"></div>
+      <div class="fb-bar"><div class="fb-need"></div><div class="fb-acts"></div></div>
+    </div><div class="fb-card" hidden><b class="px-big"></b><span class="px-big"></span></div>`;
   parent.append(el);
   const q = s => el.querySelector(s), cv = q('.fb-cv'), out = cv.getContext('2d'), low = document.createElement('canvas'), g = low.getContext('2d');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ps = particles();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ps = particles(), text = q('.fb-paper p');
+  let said = '', shown = null, buttons = null, needs = '', shake = 0, raf = 0, last = 0, debt = 0, typed = 0, line = '', cardTimer = 0;
   const st = {
-    el, g, ps, calm, W: 0, H: 0, tick: 0, k: 1, wide: false, free: { x0: 0, y0: 0, x1: 1, y1: 1 }, ptr: null,
+    el, g, ps, calm, W: 0, H: 0, tick: 0, k: 1, wide: false, free: { x0: 0, y0: 0, x1: 1, y1: 1 }, ptr: null, sx: 0, sy: 0,
     step: null, draw: null, down: null, move: null, up: null, resized: null, closed: false,
     kick(v) { shake = calm ? 0 : Math.max(shake, v); },
-    // One prompt at a time. A repeated text does not re-announce itself.
-    say(text, who = '', face = null) {
-      const id = who + text; if (id !== said) { said = id; q('.fb-who').textContent = who; q('.fb-who').hidden = !who; q('.fb-say span').textContent = text; el.classList.toggle('voiced', !!who); }
-      if (face !== null) st.face(face); measure();
+    // Who is speaking, in what mood. The same words never start typing twice.
+    say(words, who = null, { next = false } = {}) {
+      const id = (who?.name || '') + words; q('.fb-next').hidden = !next;
+      if (who) { const f = JSON.stringify([who.id, who.face]); if (f !== shown) { shown = f; const c = q('.fb-face').getContext('2d'); facePicture(c, who.id, who.face, 64); } }
+      if (id === said) return; said = id; line = words; typed = calm ? words.length : 0;
+      el.classList.toggle('silent', !words); q('.fb-who').textContent = who?.name || ''; el.dataset.speaker = who?.id || '';
+      text.innerHTML = [...words].map(c => `<span class="px-big">${c}</span>`).join(''); text.setAttribute('aria-label', words); if (calm) text.classList.add('all'); else text.classList.remove('all');
     },
-    face(spec) {
-      const key = spec ? JSON.stringify(spec) : ''; if (key === shown) return; shown = key;
-      const c = q('.fb-face'), f = c.getContext('2d'); f.clearRect(0, 0, 48, 48); el.classList.toggle('faceless', !spec);
-      if (spec) facePicture(f, spec.who, spec.face, 48);
+    get typing() { return typed < line.length; },
+    finishLine() { typed = line.length; text.classList.add('all'); },
+    stepTo(i) { el.querySelectorAll('.fb-steps li').forEach((li, k) => { li.className = k === i ? 'on' : k < i ? 'past' : ''; }); },
+    // A chapter card crosses the stage once and never blocks a finger.
+    card(title, sub) { const c = q('.fb-card'); c.querySelector('b').textContent = title; c.querySelector('span').textContent = sub; c.hidden = true; void c.offsetWidth; c.hidden = false; clearTimeout(cardTimer); cardTimer = setTimeout(() => { c.hidden = true; }, calm ? 900 : 1250); },
+    need(list) {
+      const html = list ? list.map(w => `<div class="${w.now == null ? '' : w.ok ? 'ok' : ''}"><span>${w.name}</span><b class="px-big">${w.now ?? '·'}</b><small>${w.sign > 0 ? '至少' : '不超'} ${w.goal}</small></div>`).join('') : '';
+      if (html !== needs) { needs = html; q('.fb-need').innerHTML = html; }
     },
-    fact(html) { if (html !== facts) { facts = html; q('.fb-fact').innerHTML = html; q('.fb-fact').hidden = !html; measure(); } },
     acts(list) {
       const id = list.map(a => [a.id, a.text, a.off, a.kind].join()).join('|'); if (id === buttons) return; buttons = id;
       q('.fb-acts').replaceChildren(...list.map(a => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = `btn ${a.kind || 'btn-wood'}`; b.id = a.id; b.textContent = a.text; b.disabled = !!a.off;
+        const b = document.createElement('button'); b.type = 'button'; b.className = `btn px-big ${a.kind || 'btn-wood'}`; b.id = a.id; b.textContent = a.text; b.disabled = !!a.off;
         b.onclick = () => { snd.wake(); a.run(); }; return b;
       }));
-      measure();
     },
-    panel(node) { q('.fb-panel')?.remove(); if (node) { node.classList.add('fb-panel'); q('.fb-bar').prepend(node); } measure(); },
-    close() { if (st.closed) return; st.closed = true; cancelAnimationFrame(raf); watch.disconnect(); el.remove(); },
+    panel(node) { q('.fb-panel')?.remove(); el.classList.toggle('paneled', !!node); if (node) { node.classList.add('fb-panel'); q('.fb-bar').prepend(node); } measure(); },
+    // The coach's finger, drawn over everything. Tip of the finger at (x, y).
+    hand(x, y, pressed = false) { const o = pressed ? 1 : 0; x = Math.round(x) - 3; y = Math.round(y) + o; HAND.forEach((r, j) => [...r].forEach((c, i) => { if (c === '1' || c === '2') rect(g, x + i, y + j, 1, 1, c === '1' ? INK : i > 9 || j > 11 ? '#e9b98c' : '#ffe3c0'); })); if (pressed) for (const [a, b] of [[-5, -3], [9, -3], [2, -7]]) rect(g, x + a, y + b, 3, 2, '#fff0a8'); },
+    // Dim everything but one round patch. Drawn as a coarse dither so it stays pixel art.
+    spot(x, y, r, a = 0.5) { g.fillStyle = `rgba(20,8,18,${a})`; for (let j = 0; j < st.H; j += 2) { const d = j - y, w = Math.abs(d) < r ? Math.sqrt(r * r - d * d) : 0; if (w) { g.fillRect(0, j, Math.max(0, Math.round((x - w) / 2) * 2), 2); g.fillRect(Math.round((x + w) / 2) * 2, j, st.W, 2); } else g.fillRect(0, j, st.W, 2); } },
+    close() { if (st.closed) return; st.closed = true; cancelAnimationFrame(raf); clearTimeout(cardTimer); watch.disconnect(); el.remove(); },
   };
-  let said = '', shown = null, facts = '', buttons = null, shake = 0, raf = 0, last = 0, debt = 0;
-  const mute = () => { q('.fb-snd').textContent = sfx.isMuted() ? '静' : '响'; q('.fb-snd').setAttribute('aria-pressed', !sfx.isMuted()); };
+  const mute = () => { q('.fb-snd').textContent = sfx.isMuted() ? '静音' : '有声'; };
   q('.fb-snd').onclick = () => { sfx.toggleMute(); mute(); snd.ding(); }; mute();
-  if (onExit) q('.fb-exit').onclick = onExit;
+  if (exit) q('.fb-exit').onclick = exit;
+  if (skip) q('.fb-skip').onclick = skip;
 
   function measure() {
     const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
-    const d = window.devicePixelRatio || 1, wide = w > h * 1.1; el.classList.toggle('wide', wide);
-    const k = Math.max(1, Math.floor(Math.min(w * d / (wide ? 380 : 160), h * d / (wide ? 236 : 262)))), W = Math.ceil(w * d / k), H = Math.ceil(h * d / k);
+    const d = window.devicePixelRatio || 1, wide = w > h * 1.1;
+    el.classList.toggle('wide', wide); el.classList.toggle('short', !wide && h < 620);
+    // Text a little larger than the interface font, but still a whole number of device pixels per font pixel.
+    el.style.setProperty('--fb-text', `${12 * Math.max(1, Math.round((d === 1 ? 14 : 18) * d / 12)) / d}px`);
+    const box = el.getBoundingClientRect(), gap = q('.fb-gap').getBoundingClientRect(), side = q('.fb-side').getBoundingClientRect();
+    const room = wide ? { x: side.right - box.left, y: 0, w: w - (side.right - box.left), h } : { x: 0, y: gap.top - box.top, w, h: gap.height };
+    const k = Math.max(1, Math.floor(Math.min(room.w * d / 178, room.h * d / 256))), W = Math.ceil(w * d / k), H = Math.ceil(h * d / k), a = v => v * d / k;
     if (cv.width !== W * k || cv.height !== H * k) { cv.width = W * k; cv.height = H * k; cv.style.width = W * k / d + 'px'; cv.style.height = H * k / d + 'px'; }
     if (low.width !== W || low.height !== H) { low.width = W; low.height = H; }
-    const box = el.getBoundingClientRect(), a = v => v * d / k, top = q('.fb-top').getBoundingClientRect(), bar = q('.fb-bar').getBoundingClientRect();
-    const free = wide ? { x0: Math.ceil(a(top.right - box.left)), y0: 0, x1: W, y1: H } : { x0: 0, y0: Math.ceil(a(top.bottom - box.top)), x1: W, y1: Math.floor(a(bar.top - box.top)) };
-    // The play area only shrinks inside one step, so a longer sentence cannot move the sword under a finger.
-    const old = st.free, same = st.W === W && st.H === H && st.lock;
-    Object.assign(st, { W, H, k, wide, free: same ? { x0: old.x0, x1: old.x1, y0: Math.max(old.y0, free.y0), y1: Math.min(old.y1, free.y1) } : free }); st.lock = true;
-    const f = st.free; if (f.x0 !== old.x0 || f.y0 !== old.y0 || f.x1 !== old.x1 || f.y1 !== old.y1) st.resized?.();
+    const free = { x0: Math.ceil(a(room.x)), y0: Math.ceil(a(room.y)), x1: Math.floor(a(room.x + room.w)), y1: Math.floor(a(room.y + room.h)) }, o = st.free;
+    const same = st.W === W && st.H === H && ['x0', 'y0', 'x1', 'y1'].every(p => o[p] === free[p]);
+    Object.assign(st, { W, H, k, wide, free }); if (!same) st.resized?.();
   }
-  st.relayout = () => { st.lock = false; measure(); };
-  const watch = new ResizeObserver(() => { st.lock = false; measure(); }); watch.observe(el);
+  st.measure = measure;
+  const watch = new ResizeObserver(measure); watch.observe(el); watch.observe(q('.fb-gap'));
 
   const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * st.W / r.width, y: (e.clientY - r.top) * st.H / r.height }; };
-  cv.onpointerdown = e => { if (st.ptr) return; snd.wake(); const p = pt(e); try { cv.setPointerCapture(e.pointerId); } catch {} st.ptr = { id: e.pointerId, x0: p.x, y0: p.y, x: p.x, y: p.y, at: performance.now(), far: 0 }; st.down?.(st.ptr); };
+  cv.onpointerdown = e => { if (st.ptr) return; snd.wake(); const p = pt(e); try { cv.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ } st.ptr = { id: e.pointerId, x0: p.x, y0: p.y, x: p.x, y: p.y, at: performance.now(), far: 0 }; st.down?.(st.ptr); };
   cv.onpointermove = e => { const p = st.ptr; if (!p || p.id !== e.pointerId) return; const n = pt(e), px = p.x, py = p.y; p.x = n.x; p.y = n.y; p.far = Math.max(p.far, Math.hypot(n.x - p.x0, n.y - p.y0)); st.move?.(p, px, py); };
   const drop = e => { const p = st.ptr; if (!p || p.id !== e.pointerId) return; st.ptr = null; p.held = performance.now() - p.at; st.up?.(p, e.type === 'pointercancel'); };
   cv.onpointerup = drop; cv.onpointercancel = drop; cv.oncontextmenu = e => e.preventDefault();
+  q('.fb-talk').onclick = () => { if (st.typing) st.finishLine(); else st.talkTap?.(); };
 
+  // Sixty steps a second on every screen, as in the sketch.
   raf = requestAnimationFrame(function loop(now) {
     if (st.closed) return; raf = requestAnimationFrame(loop);
-    debt = Math.min(5, debt + (last ? now - last : 16) / 16.667); last = now; if (debt < 1) return;
-    while (debt >= 1 && !st.closed) { debt -= 1; st.tick += 1; ps.step(); st.step?.(); shake = shake > 0.3 ? shake * 0.78 : 0; }
+    debt = Math.min(4, debt + (last ? now - last : 16.667) / 16.667); last = now; if (debt < 0.99) return;
+    while (debt >= 0.99 && !st.closed) {
+      debt -= 1; st.tick += 1; ps.step(); st.step?.(); shake = shake > 0.3 ? shake * 0.78 : 0;
+      if (typed < line.length && st.tick % 2 === 0) { text.children[typed]?.classList.add('in'); typed += 1; if (typed % 3 === 1) snd.type(el.dataset.speaker); }
+    }
     if (st.closed || !st.W) return;
-    const sx = Math.round((Math.random() - 0.5) * shake), sy = Math.round((Math.random() - 0.5) * shake);
-    g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, sx, sy); st.draw?.(g); ps.draw(g); g.setTransform(1, 0, 0, 1, 0, 0);
+    st.sx = Math.round((Math.random() - 0.5) * shake); st.sy = Math.round((Math.random() - 0.5) * shake);
+    g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, st.sx, st.sy); st.draw?.(g); g.setTransform(1, 0, 0, 1, 0, 0);
     out.imageSmoothingEnabled = false; out.drawImage(low, 0, 0, cv.width, cv.height);
   });
   measure();
   return st;
 }
-export { rect };

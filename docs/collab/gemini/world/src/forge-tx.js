@@ -133,9 +133,9 @@ export function commitForgedSword({
     st.items[itemId] = newItem;
     st.forge.forgeCount = (st.forge.forgeCount || 0) + 1;
     st.forge.firstIronDone = true;
-    // One new thing per sword: clay for the second, the whetstone for the third.
+    // Every forge now quenches and grinds by hand. The flags stay for older screens and saves.
     st.forge.quenchUnlocked = true;
-    if (st.forge.forgeCount >= 2) {
+    if (st.forge.forgeCount >= 2 || (technique.quenchScore || 0) > 0) {
       st.forge.honeUnlocked = true;
     }
     if (!commission) {

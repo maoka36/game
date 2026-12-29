@@ -1,27 +1,36 @@
 /* The forge stage. Colours and cut corners come from pixel-ui.css. */
-.fb { position: absolute; inset: 0; z-index: 88; background: #1a1018; color: #fff1cf; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.fb { --fb-text: 18px; position: absolute; inset: 0; z-index: 88; background: #1a1018; color: #fff1cf; overflow: hidden; user-select: none; -webkit-user-select: none; animation: fb-in .3s steps(5); }
+@keyframes fb-in { from { opacity: 0; } }
 .fb-cv { position: absolute; left: 0; top: 0; image-rendering: pixelated; touch-action: none; -webkit-touch-callout: none; cursor: pointer; }
-.fb-side { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
-.fb-top { display: grid; grid-template-columns: 48px 1fr; gap: 0 10px; align-items: center; min-height: 76px; padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px; background: #2a1620; box-shadow: inset 0 -2px #1a0c14, inset 0 -4px #8a4b32; }
-.fb.faceless .fb-top { grid-template-columns: 1fr; } .fb.faceless .fb-face { display: none; }
-.fb-face { width: 48px; height: 48px; image-rendering: pixelated; box-shadow: 0 0 0 2px #c98a3c; }
-.fb-say { margin: 0; min-width: 0; padding-right: 44px; } .fb-say span { font-size: 24px; line-height: 28px; display: block; text-wrap: pretty; }
-.fb-who { display: block; line-height: 14px; color: #ffd75e; }
-.fb-tools { position: absolute; right: 8px; top: calc(6px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
-.fb-tools button { min-width: 36px; min-height: 32px; padding: 0 6px; border: 0; background: #4a2a34; color: #ffeccb; clip-path: var(--cut2); cursor: pointer; }
-.fb-bar { padding: 0 8px calc(10px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
-.fb-fact { margin: 0 0 6px; line-height: 16px; text-align: center; color: #ffeccb; } .fb-fact i { color: #ffd75e; } .fb-fact .bad { color: #ff9a86; } .fb-fact .chip { display: inline-block; width: 10px; height: 10px; margin: 0 4px -1px 10px; box-shadow: 0 0 0 1px #1a0c14; }
-.fb-acts { display: flex; gap: 8px; justify-content: center; pointer-events: auto; } .fb-acts:empty { display: none; }
-.fb-acts .btn { flex: 1; max-width: 320px; min-height: 48px; } .fb-acts .btn:disabled { opacity: .45; }
-.fb .fb-panel { pointer-events: auto; max-width: 420px; margin: 0 auto 8px; padding: 14px; background: #f6dfae; color: #3a1c1e; clip-path: var(--cut2); box-shadow: inset 0 0 0 2px #2a1620, inset 0 0 0 4px #c98a3c; }
-.fb-panel p { margin: 0 0 6px; line-height: 18px; }
+.fb-side { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.fb-gap { flex: 1; min-height: 0; }
+.fb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 38px; padding: 0 8px; background: #2a1620; }
+.fb-steps { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; } .fb-steps li { padding: 5px 8px 7px; color: #a08378; background: #3a222c; line-height: 14px; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%, 6px 50%); padding-left: 12px; }
+.fb-steps li.on { background: #f0ae3e; color: #3a1a12; } .fb-steps li.past { background: #1c7f78; color: #f2fff4; }
+.fb-tools { display: flex; gap: 4px; margin-left: auto; pointer-events: auto; } .fb-tools button { min-height: 30px; padding: 0 8px; border: 0; background: #4a2a34; color: #ffeccb; clip-path: var(--cut2); cursor: pointer; }
+/* the speaking person and the paper they speak from */
+.fb-talk { position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 0 12px; height: 88px; padding: 10px 10px 8px; background: #2a1620; box-shadow: 0 2px #1a0c14; pointer-events: auto; cursor: pointer; }
+.fb-face { width: 64px; height: 64px; image-rendering: pixelated; box-shadow: 0 0 0 2px #2a1620, 0 0 0 4px #c98a3c; }
+.fb-paper { position: relative; min-width: 0; padding: 14px 10px 4px; background: #f6dfae; color: #3a1c1e; clip-path: none; box-shadow: 0 0 0 2px #8a4b32, inset 0 2px #fff4d2; }
+.fb-paper::before { content: ''; position: absolute; left: -8px; top: 26px; border: 6px solid transparent; border-left: 0; border-right: 8px solid #f6dfae; }
+.fb-who { position: absolute; left: 6px; top: -7px; padding: 0 8px; line-height: 16px; background: #1c7f78; color: #f2fff4; } .fb[data-speaker=bran] .fb-who { background: #b8382f; } .fb[data-speaker=lea] .fb-who { background: #3d6a8f; } .fb-who:empty { display: none; }
+.fb-paper p { margin: 0; font-size: var(--fb-text); line-height: calc(var(--fb-text) + 3px); text-wrap: pretty; } .fb-paper p span { font-size: var(--fb-text) !important; visibility: hidden; } .fb-paper p span.in, .fb-paper p.all span { visibility: visible; }
+.fb-next { position: absolute; right: 6px; bottom: 4px; width: 0; height: 0; border: 6px solid transparent; border-top: 8px solid #b8382f; border-bottom: 0; animation: fb-bob .6s steps(2) infinite; } .fb-next[hidden] { display: none; } @keyframes fb-bob { 50% { transform: translateY(-3px); } }
+.fb.silent .fb-talk { visibility: hidden; }
+.fb-bar { padding: 6px 8px 10px; background: #2a1620; box-shadow: 0 -2px #1a0c14; }
+.fb-need { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-height: 40px; } .fb-need div { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; padding: 4px 8px; background: #4a2a34; color: #ebd3a6; } .fb-need b { grid-row: span 2; grid-column: 2; grid-row-start: 1; justify-self: end; font-size: 24px !important; line-height: 28px; color: #fff1cf; } .fb-need span, .fb-need small { line-height: 14px; } .fb-need .ok { background: #1a625f; color: #d8fff0; box-shadow: inset 0 -2px #45b0a5; }
+.fb-acts { display: flex; gap: 8px; justify-content: center; min-height: 48px; margin-top: 6px; pointer-events: auto; } .fb-acts .btn { flex: 1; max-width: 320px; min-height: 48px; padding: 4px 6px; } .fb-acts .btn { font-size: var(--fb-text) !important; } .fb-acts .btn:disabled { opacity: .42; }
+.fb.nudge .fb-acts .btn-gold { animation: px-next .7s steps(2) infinite; }
+/* a chapter card that crosses the stage */
+.fb-card { position: absolute; left: 0; right: 0; top: 46%; z-index: 2; padding: 12px 0; text-align: center; background: #b8382f; box-shadow: 0 -2px #1a0c14, 0 2px #1a0c14, 0 -6px #f0ae3e, 0 6px #f0ae3e; pointer-events: none; animation: fb-card 1.25s steps(12) both; } .fb-card[hidden] { display: none; } .fb-card b { display: block; font-size: 36px !important; line-height: 42px; color: #ffe7ae; } .fb-card span { font-size: var(--fb-text) !important; color: #fff1cf; }
+@keyframes fb-card { 0% { clip-path: inset(-8px 100% -8px 0); } 18%, 78% { clip-path: inset(-8px 0 -8px 0); } 100% { clip-path: inset(-8px 0 -8px 100%); } }
+.fb .fb-panel { pointer-events: auto; max-width: 420px; margin: 4px auto 8px; padding: 12px 14px; background: #f6dfae; color: #3a1c1e; clip-path: var(--cut2); box-shadow: inset 0 0 0 2px #2a1620, inset 0 0 0 4px #c98a3c; animation: pc-up .3s steps(5); }
+.fb-panel p { margin: 0; line-height: 18px; } .fb-panel h3 { margin: 0 0 4px; font-size: 24px !important; line-height: 28px; color: #7a1f1c; } .fb-done { text-align: center; }
 .fb button:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
-.fb.wide .fb-side { right: auto; width: min(38%, 330px); background: #2a1620; box-shadow: inset -2px 0 #1a0c14, inset -4px 0 #8a4b32; padding-left: env(safe-area-inset-left, 0px); }
-.fb.wide .fb-top { box-shadow: none; align-items: start; background: none; } .fb.wide .fb-bar { padding-right: 12px; } .fb.wide .fb-acts { flex-wrap: wrap; } .fb.wide .fb-acts .btn { flex: 1 1 40%; }
+.fb.short .fb-top { height: 34px; } .fb.short .fb-talk { height: 82px; padding: 8px 8px 6px; } .fb.short .fb-paper { padding-top: 11px; } .fb.short .fb-bar { padding: 4px 6px 6px; } .fb.short .fb-need { min-height: 34px; gap: 4px; } .fb.short .fb-need div { padding: 2px 5px; gap: 0 2px; } .fb.short .fb-need span, .fb.short .fb-need small { line-height: 13px; } .fb.short .fb-acts { min-height: 44px; margin-top: 4px; } .fb.short .fb-acts .btn { min-height: 44px; }
+.fb.wide .fb-side { right: auto; width: min(40%, 340px); background: #2a1620; box-shadow: 2px 0 #1a0c14, 4px 0 #8a4b32; padding-left: env(safe-area-inset-left, 0px); } .fb.wide .fb-talk { box-shadow: none; height: auto; min-height: 104px; } .fb.wide .fb-paper { min-height: 84px; } .fb.wide .fb-bar { box-shadow: none; } .fb.wide .fb-acts { flex-wrap: wrap; } .fb.wide .fb-card { left: min(40%, 340px); } .fb.wide .fb-steps li { padding: 5px 5px 7px 9px; }
+@media (max-width: 350px) { .fb-steps li { padding-left: 9px; padding-right: 6px; } .fb-tools button { padding: 0 5px; } }
 /* choosing the name that goes on the mark */
 .fb-id-pics { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; } .fb-id-pics button { padding: 4px; border: 0; background: #dcc08a; cursor: pointer; } .fb-id-pics canvas { width: 48px; height: 48px; display: block; image-rendering: pixelated; } .fb-id-pics [aria-pressed=true] { background: #1c7f78; }
-.fb-id-names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .fb-id-names button { min-height: 40px; border: 0; padding: 0 2px; background: #fff0c8; color: #3a1c1e; cursor: pointer; } .fb-id-names [aria-pressed=true] { background: #1c7f78; color: #f2fff4; } .fb-id-names .more { background: #dcc08a; }
-/* what the hands did */
-.fb-done { text-align: center; } .fb-done h3 { margin: 0 0 6px; font-size: 24px !important; line-height: 28px; color: #7a1f1c; } .fb-done dl { display: flex; justify-content: center; gap: 14px; margin: 0 0 6px; } .fb-done dl div { display: flex; gap: 4px; align-items: baseline; } .fb-done dt, .fb-done dd { margin: 0; } .fb-done dd { font-size: 24px !important; line-height: 28px; color: #7a1f1c; }
-@media (max-width: 350px) { .fb-top { min-height: 72px; } .fb-id-names button { min-height: 36px; } }
-@media (max-height: 420px) { .fb-panel { padding: 10px; } .fb-id-names button { min-height: 30px; } .fb.wide .fb-acts .btn { min-height: 42px; } }
+.fb-id-names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .fb-id-names button { min-height: 38px; border: 0; padding: 0 2px; background: #fff0c8; color: #3a1c1e; cursor: pointer; } .fb-id-names [aria-pressed=true] { background: #1c7f78; color: #f2fff4; } .fb-id-names .more { background: #dcc08a; }
+@media (max-height: 420px) { .fb-panel { padding: 8px 10px !important; } .fb-id-names button { min-height: 30px; } .fb.wide .fb-acts .btn, .fb.wide .fb-acts { min-height: 42px; } }
