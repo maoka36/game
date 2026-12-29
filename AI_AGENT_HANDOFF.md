@@ -1548,3 +1548,14 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 - **试过没用**　以酒馆老板娘和买菜女子的四分之三侧脸为底，远侧眼被切掉一半，仍显歪；中分露额，脸又显长。
 - **Liblib**　只查了连接状态，没有生成，没有花积分。
 - **状态**　候选图，游戏里仍是旧脸。[大头](docs/collab/claude/next-blade/nora/faces.png)，[街景](docs/collab/claude/next-blade/nora/street.png)，画法 `capital/next-blade/tools/nora_heads.py`。九项精修仍未开始。
+
+## 36. Claude · 诺拉新脸接入与十八种表情（2026-12-29，分支 `claude/p1-next-blade`）
+
+- **主创决定**　选 P 栗色侧马尾，要求多做表情。随后指出头和脖子衔接不自然。
+- **颈部重画**　原因是脖子比下巴偏右两格半、没有轮廓线、右侧漏背景，侧脸的下巴和脖子断开，后颈成方块。现在头落低两格，脖子收窄对准下巴，加下巴阴影，衬衫领立起，颈后补头发接进马尾。
+- **三面**　正脸、侧脸、背面都以艾琳同角度原画为底。走路跑步用真侧脸，背影有后脑和另一侧的马尾，跑动时张嘴喊人。
+- **十八种表情**　微笑、平静、说话、温柔、开心、大笑、眨眼、喊人、惊讶、斜看、得意、低头看、思考、担心、不好意思、嗔怪、认真、闭眼。[总图](docs/collab/claude/next-blade/nora/moods.png)。
+- **工具**　`capital/next-blade/tools/nora_face.py` 出立绘和说话贴脸，`cast.py` 出动作帧，`closeups.py` 出扉页，按此顺序运行。`nora_cell.png` 是换脸前原格，只取身体。`nora_heads.py` 留头发画法和落选两版。
+- **接入**　`folk.png`、`faces.png/json`、`cast.png/json`、`close.png`。`capital/a09/cast/nora/acts.js` 让正式游戏里初见、重逢、道别各有神情，平时仍不挂笑。`guild.js` 给台阶、带路、后屋每句话配表情，带路站住说话时会转过脸。
+- **验证**　`npm test` 109 项，`test-stage.mjs` 15 项，`npm run build` 和样片打包通过。390×844、320×568、844×390 从出大厅走到梅芙桌前均走通。贴脸与立绘逐像素一致。正式游戏里与诺拉对话没有在浏览器里实走。
+- **已知**　横屏时带路气泡会挡住诺拉的脸。根目录 `index.html` 未刷新。九项精修仍未开始。

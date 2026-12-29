@@ -105,10 +105,10 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL }) {
       const n = A.nora; n.on = false; const low = { brow: 'worry', eyes: 'down', mouth: 'press' }; show.face('down'); show.look({ face: low, head: [0, 2] }); show.shot(w => (w ? [1030, 356] : [1006, 336]), { rate: 2.6 }); snd.thud(); await s.wait(0.3); await s.walk([[974, 386]], { speed: 0.42 }); await s.wait(0.25);
       n.at('capital', 1330, 504); n.side = 'front'; n.solid = true; snd.step(); s.line('喂！', { id: 'nora', name: '有人喊', face: 'off', picture: (g, k) => { g.fillStyle = '#46333b'; g.fillRect(0, 0, k, k); } }); show.look({ face: { brow: 'up', eyes: 'left', mouth: 'open' }, head: null }); const run = n.go([[1122, 480], [1052, 406]], { speed: calm ? 260 : 196, run: true, clock: s.until });
       await s.wait(0.32); show.face('side', 1); await s.until(() => n.x < 1090); s.hush(); await run; n.turn('side', -1); snd.scrape(); if (!calm) await s.run(0.22, k => { n.dy = -Math.round(Math.sin(k * 3.14) * 3); }); show.look({ face: { brow: 'up', eyes: 'calm', mouth: 'open' } });
-      pose(n, 'nora_talk'); await s.say('七号铺！我画的那把锤子，你认出来没有？', NORA('talk'), 0.9); pose(n, 'nora_grin');
+      pose(n, 'nora_talk'); await s.say('七号铺！我画的那把锤子，你认出来没有？', NORA('grin'), 0.9); pose(n, 'nora_tender');
       show.look({ face: 'calm', over: (g, x, y) => prop(g, 'seal', x + 13, y - 44) }); await s.say('铺子找到了。金狮没收我。', HERO({ brow: 'worry', eyes: 'calm', mouth: 'corner' }), 0.8);
-      pose(n, 'nora_oh'); await s.say('你头一家就挑了金狮啊？', NORA('oh'), 0.8); pose(n, 'nora_glance'); s.hush(); await s.wait(0.4);
-      await s.insert(folder, async p => { Object.assign(p, { slip: 0, one: 0 }); snd.paper(); await s.run(0.4, k => { p.slip = ease(k); }); const line = s.say('巧了，街灯公会的梅芙今早让我找个铁匠。只做一把。走，我带你去。', NORA('grin'), 0.9); await s.wait(1.5); await s.run(0.3, k => { p.one = ease(k); }); await line; });
+      pose(n, 'nora_oh'); await s.say('你头一家就挑了金狮啊？', NORA('oh'), 0.8); pose(n, 'nora_worry'); s.hush(); await s.wait(0.45); pose(n, 'nora_think'); await s.wait(0.4);
+      await s.insert(folder, async p => { Object.assign(p, { slip: 0, one: 0 }); snd.paper(); await s.run(0.4, k => { p.slip = ease(k); }); const line = s.say('巧了，街灯公会的梅芙今早让我找个铁匠。只做一把。走，我带你去。', NORA('wink'), 0.9); await s.wait(1.5); await s.run(0.3, k => { p.one = ease(k); }); await line; });
       show.look({ over: null, face: 'smile' }); pose(n, 'nora_one'); await s.wait(0.4); s.hush(); await n.go([[1080, 432]], { speed: 118, clock: s.until }); n.turn('side', -1); for (let i = 0; i < 4; i++) { pose(n, 'nora_wave' + (i % 2)); await s.wait(0.17); }
     }, () => {
       const n = A.nora; n.at('capital', 1080, 432).turn('side', -1); n.dy = 0; n.solid = true; n.side = 'front'; if (show.area === 'capital') show.put(974, 386); show.face('side', 1); show.shot(null); T.phase = 'nora'; setGoal(GOAL.nora); lead = { at: 'way', path: WAY.map(p => [...p]), hold: 0.2, said: {} };
@@ -122,19 +122,19 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL }) {
     if (narrow && n.wait > 0.5) n.solid = false; else if (!n.solid && show.apart(n, m) > 58) n.solid = true;
     if (L.at === 'way' && !n.path && !L.path.length) arrive(ahead && Math.hypot(m.x - 1837, m.y - 189) < 60);
     else if (L.at === 'way') {
-      if (!L.said.arch && ns > 30) { L.said.arch = true; L.hold = 1.1; show.talk('nora', '过这道拱，贴着河走。闻到了吗？', 3.6); }
-      if (!L.said.bun && ns > LEN[5] + 50 && d < 230 && hs < LEN[7]) { L.said.bun = true; show.talk('nora', '第一炉奶油包。再晚一点，就只剩我不爱吃的葡萄干了。', 5); }
+      if (!L.said.arch && ns > 30) { L.said.arch = true; L.hold = 1.1; L.mood = 'proud'; show.talk('nora', '过这道拱，贴着河走。闻到了吗？', 3.6); }
+      if (!L.said.bun && ns > LEN[5] + 50 && d < 230 && hs < LEN[7]) { L.said.bun = true; L.mood = 'pout'; show.talk('nora', '第一炉奶油包。再晚一点，就只剩我不爱吃的葡萄干了。', 5); }
       const go = L.hold <= 0 && (ahead || d < (n.path ? 210 : 140) || (narrow && d < 330));
       if (go) { if (!n.path) { n.path = L.path; n.sprite = null; } n.speed = ahead ? 190 : d < 84 ? 152 : 126; }
-      else { if (n.path) { L.path = n.path; n.path = null; n.turn('side', Math.sign(m.x - n.x) || -1); L.look = 0; } const f = Math.sign(m.x - n.x) || 1; if (Math.abs(m.x - n.x) > 14 && n.gait.pose.face !== f) n.turn('side', f); L.look = (L.look || 0) + dt; if (L.hold <= 0) n.sprite = L.look > 1.6 && L.look % 3.4 < 0.7 ? 'nora_wave' + (Math.floor(L.look * 6) % 2) : null; if (!n.sprite && Math.abs(m.x - n.x) <= 14) n.sprite = m.y > n.y ? 'nora_down' : 'nora_up'; }
+      else { if (n.path) { L.path = n.path; n.path = null; n.turn('side', Math.sign(m.x - n.x) || -1); L.look = 0; } const f = Math.sign(m.x - n.x) || 1; if (Math.abs(m.x - n.x) > 14 && n.gait.pose.face !== f) n.turn('side', f); L.look = (L.look || 0) + dt; if (L.hold <= 0) n.sprite = L.look > 1.6 && L.look % 3.4 < 0.7 ? 'nora_wave' + (Math.floor(L.look * 6) % 2) : null; n.flip = f > 0; if (!n.sprite && Math.abs(m.x - n.x) <= 14) n.sprite = m.y > n.y ? 'nora_down' : 'nora_up'; if (show.chat?.who === 'nora' && L.mood) { n.sprite = 'nora_' + L.mood; n.flip = f > 0; } }
       if (n.path) L.path = n.path;
-    } else if (L.at === 'post' && !n.path) { const f = Math.sign(m.x - n.x) || 1; if (n.gait.pose.face !== f || n.gait.pose.dir !== 'side') n.turn('side', f); if (d > 260 && !L.said.back) L.said.back = true; else if (d < 120 && L.said.back) { L.said.back = false; if (!show.chat) show.talk('nora', '绿灯底下，这边。', 2); } }
+    } else if (L.at === 'post' && !n.path) { const f = Math.sign(m.x - n.x) || 1; if (show.chat?.who === 'nora' && L.mood) { n.sprite = 'nora_' + L.mood; n.flip = f > 0; } else { n.sprite = null; if (n.gait.pose.face !== f || n.gait.pose.dir !== 'side') n.turn('side', f); } if (d > 260 && !L.said.back) L.said.back = true; else if (d < 120 && L.said.back) { L.said.back = false; if (!show.chat) { L.mood = 'wink'; show.talk('nora', '绿灯底下，这边。', 2); }; } }
   }
   async function arrive(first) {
     const n = A.nora, L = lead; L.at = 'door'; const still = () => T.phase === 'nora' && lead === L && n.area === 'capital'; const line = '别进正门，进去了咱俩都得买一袋。绿灯底下，这边。';
     if (!first) { await show.until(() => !still() || Math.hypot(n.x - show.me.x, n.y - show.me.y) < 200); if (!still()) return; n.turn('up'); for (let i = 0; i < 4; i++) { pose(n, 'nora_knock' + (i % 2)); if (i % 2) snd.knock(); await show.wait(0.17); if (!still()) return; } }
     // Aside on whichever side the player has left open.
-    const m = show.me, spot = POST[m.x < n.x + 6 && m.x > 1730 ? 1 : 0]; n.go(show.way(n, ...spot), { speed: 92 }); let k = 0; await show.until(dt => (k += dt) > 4 || !n.path || !still()); if (!still()) return; n.path = null; n.turn('side', Math.sign(m.x - n.x) || 1); show.talk('nora', line, 4.6); L.at = 'post';
+    const m = show.me, spot = POST[m.x < n.x + 6 && m.x > 1730 ? 1 : 0]; n.go(show.way(n, ...spot), { speed: 92 }); let k = 0; await show.until(dt => (k += dt) > 4 || !n.path || !still()); if (!still()) return; n.path = null; n.turn('side', Math.sign(m.x - n.x) || 1); L.mood = 'shy'; show.talk('nora', line, 4.6); L.at = 'post';
   }
 
   /* ---------- E: a chair, then the metal ---------- */
@@ -148,8 +148,8 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL }) {
     await show.play('一把就够', async s => {
       const n = A.nora, m = A.maeve; n.on = false; n.path = null; n.solid = true; n.side = null; let still = 0, y0 = 0; await s.until(dt => { still = Math.abs(show.me.y - y0) < 0.05 ? still + dt : 0; y0 = show.me.y; return still > 0.18 && show.me.y < 296; });
       show.shot(w => (w ? [162, 200] : [160, 216]), { rate: 3 }); await s.goto(136, 273, { speed: 0.6 }); show.face('up'); snd.step(); n.at(LAMP, 200, 310); await n.go([[187, 290], [222, 284]], { speed: 104, clock: s.until }); n.turn('side', -1);
-      pose(n, 'nora_talk'); const call = s.say('梅芙！你要的铁匠。', NORA('grin'), 0.7); await s.wait(0.45); pose(m, 'maeve_greet'); await call;
-      pose(n, 'nora_grin'); await s.say('这回你先问过人家肯不肯了吧？', MAEVE('greet'), 0.8); pose(n, 'nora_glance'); show.face('side', 1); show.look({ face: { brow: 'up', eyes: 'calm', mouth: 'corner' } }); await s.wait(0.35); await s.say('……现在问也来得及。', NORA('oh'), 0.8); s.hush(); pose(n, 'nora_grin'); show.look({ face: 'calm' });
+      pose(n, 'nora_talk'); const call = s.say('梅芙！你要的铁匠。', NORA('proud'), 0.7); await s.wait(0.45); pose(m, 'maeve_greet'); await call;
+      pose(n, 'nora_proud'); await s.say('这回你先问过人家肯不肯了吧？', MAEVE('greet'), 0.8); pose(n, 'nora_oh'); show.face('side', 1); show.look({ face: { brow: 'up', eyes: 'calm', mouth: 'corner' } }); await s.wait(0.35); pose(n, 'nora_shy'); await s.say('……现在问也来得及。', NORA('shy'), 0.8); s.hush(); pose(n, 'nora_tender'); show.look({ face: 'calm' });
 
       // Book shut, sack off the stool, stool to the guest.
       T.ledger = 'shut'; snd.snug(); await s.wait(0.2); show.face('up'); m.pack = 'cast'; await m.go([[118, 213], [180, 213]], { speed: 92, clock: s.until }); m.turn('down'); const bag = T.bag, st = T.stool; await s.run(0.18, k => { m.dy = Math.round(3 * k); }); snd.paper();

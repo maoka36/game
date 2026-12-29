@@ -157,12 +157,12 @@ steps()
 # ---------- 扉页：登记处。诺拉把系着「七」字木牌的钥匙推过来 ----------
 def cover():
     import json as J; from PIL import ImageFont
-    from nora_face import face; from cast import ROOT, raw
+    from nora_face import front; from cast import ROOT
     hall = Image.open(ROOT/'halls/play/art/royal-hall.png').convert('RGBA').crop((192, 236, 362, 351)); im = Image.new('RGBA', (W, H), hx('#2a1a26')); im.alpha_composite(hall.resize((W, H), 0)); q = im.load()
     for y in range(H):
         for x in range(W):
             r, g, b, a = q[x, y]; d = math.hypot((x-150)/170, (y-70)/130); k = max(.34, min(1, 1.12 - math.floor(d*7 + ((x ^ y) & 1)*.4)/9)); q[x, y] = (int(r*k*1.04), int(g*k*.9), int(b*k*.82), 255)
-    n = face(raw, 'up', 'calm', 'smile'); n = n.resize((n.width*2, n.height*2), 0); im.alpha_composite(n.crop((0, 0, n.width, 150)), (112, 26))
+    n = front('tender'); n = n.resize((n.width*2, n.height*2), 0); im.alpha_composite(n.crop((0, 0, n.width, 150)), (112, 26))
     p = Pad(W, H, 0, 0); p.im.alpha_composite(im); planks(p, 0, 152, W, H, ('#a8683f', '#8a4f34', '#6f3b29', '#3f2019'), 26); p.line([(0, 152), (W, 152)], 3, '#d99a5c'); p.line([(0, 150), (W, 150)], 1.6, '#2a1620')
     K = Pad(W, H, 0, 0)  # 钥匙和木牌
     K.oval(196, 188, 13, 13, GOLD[2]); K.oval(195, 187, 11, 11, GOLD[1]); K.oval(196, 188, 6, 6, '#000001'); K.line([(208, 189), (246, 193)], 6, GOLD[1]); K.line([(208, 187.6), (246, 191.6)], 2, GOLD[0]); K.poly([(234, 194), (240, 195), (239, 205), (233, 204)], GOLD[1]); K.poly([(243, 195), (248, 196), (247, 203), (242, 202)], GOLD[1])

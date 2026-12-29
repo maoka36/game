@@ -1,4 +1,5 @@
-"""诺拉第三轮新脸：P 栗色侧马尾 Q 橙色长发 R 酒红短发。待主创挑选，未接进游戏。
+"""诺拉第三轮新脸：P 栗色侧马尾 Q 橙色长发 R 酒红短发。主创选了 P，成品和表情在 nora_face.py，这里留画法和另外两版。
+nora_cell.png 是换脸前的原格，只取身体。
 脸和发顶以游戏原画艾琳正面为底，瞳色、眼睛、嘴、刘海、长发另画。
 python3 nora_heads.py 在当前目录出 sheet5.png"""
 from PIL import Image, ImageDraw, ImageFilter
@@ -6,7 +7,7 @@ import math, sys
 import json
 from pathlib import Path
 ROYAL=Path(__file__).resolve().parents[2]
-FOLK=str(ROYAL/'royal/play/art/folk.png')
+FOLK=str(Path(__file__).resolve().parent/'nora_cell.png')
 W,H,Z=64,122,8
 OX,OY=4,10
 hx=lambda s:tuple(int(s[i:i+2],16) for i in (1,3,5))+(255,)
@@ -104,7 +105,7 @@ def bow(l,x,y,c=('#0f5558','#1f8a84','#6fd6c0')):
 def quant(im,n=40):
     a=im.getchannel('A'); q=im.convert('RGB').quantize(n,method=Image.MEDIANCUT,dither=0).convert('RGBA'); q.putalpha(a); return q
 def body():
-    c=Image.open(FOLK).convert('RGBA').crop((75,0,130,112)); p=c.load(); o=Image.new('RGBA',(W,H)); q=o.load()
+    c=Image.open(FOLK).convert('RGBA'); p=c.load(); o=Image.new('RGBA',(W,H)); q=o.load()
     for y in range(37,112):
         for x in range(55):
             if y<44:

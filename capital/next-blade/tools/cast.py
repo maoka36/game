@@ -4,7 +4,7 @@ python3 cast.py  →  ../art/cast.png + cast.json"""
 import json, math
 from pathlib import Path
 from PIL import Image, ImageDraw
-from nora_face import face, hx
+from nora_face import MOOD, body as nora_body, cell as nora_cell, front, hx, profile, rearhead, tail, torso
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'next-blade/art'
 INK = hx('#261622')
@@ -90,10 +90,9 @@ def still(name, cell, cfg):
 
 # ---------- 诺拉 ----------
 NORA = dict(ay=109, hem=91, waist=58, cx=29, hip=0, stride=60, boot=('#a85a22', '#8a4a20', '#5e2a20'), skin='#12304a', cuff=.3)
-raw = F.crop((75, 0, 130, 112)); nora = {
-    '': face(raw), '_talk': face(raw, 'calm', 'calm', 'talk'), '_call': face(raw, 'up', 'wide', 'call'), '_glance': face(raw, 'calm', 'right', 'corner'), '_grin': face(raw, 'up', 'joy', 'grin'), '_low': face(raw, 'calm', 'down', 'corner'), '_oh': face(raw, 'up', 'wide', 'oh'), '_blink': face(raw, 'calm', 'shut', 'smile')}
+nora = {'_' + m: front(m) for m in MOOD}; nora[''] = nora['_smile']
 for k, c in nora.items(): still('nora' + k, c, NORA)
-still('nora_side', nora[''], NORA); still('nora_down', nora[''], NORA)
+still('nora_side', profile(), NORA); still('nora_side_blink', profile('shut'), NORA); still('nora_down', nora[''], NORA)
 def nora_arm(cell, up):
     """手从口袋里抽出来：up 时举手打招呼或敲门"""
     c = cell.copy(); p = c.load()
@@ -115,34 +114,25 @@ def back(cell, cx, hair_rows, tex, fill, skirt_from):
             if q[x, y][3]: p[x, y] = tex(x, y, q)
     return c
 def is_hair(c): r, g, b, a = c; return a and r > g*1.55 and g > b*1.05 and r > 100 and not (r > 235 and g > 170)
-def nora_tex(x, y, q):
-    c = q[x, y]
-    if c[:3] == INK[:3] and (x < 12 or x > 48 or y < 5 or y > 33): return c
-    # 后脑的卷发：几圈错开的弧线
-    base = [hx(v) for v in ('#e5771d', '#d46f1f', '#c4600f', '#a54109', '#8a3608')]
-    k = 0
-    for cx, cy, r in ((18, 14, 8), (31, 10, 9), (43, 16, 8), (14, 24, 7), (27, 23, 9), (41, 27, 9), (20, 33, 8), (33, 35, 8)):
-        d = math.hypot(x-cx, (y-cy)*1.05); 
-        if d < r: k = max(k, 1 + (1 if y - cy < -1 else 0) + (1 if x < cx and y < cy else 0)); 
-        if abs(d - r) < .75 and y > cy - 1: return base[4] if y > 14 else base[3]
-    shade = (x - 28)/40 + (y - 18)/34; i = 2 + (1 if shade > .35 else 0) - (1 if shade < -.1 else 0) - (1 if k > 2 else 0)
-    return base[max(0, min(3, i))]
 def nora_fill(p, q):
-    for y in range(35, 58):
-        for x in range(21, 38):
+    for y in range(38, 58):
+        a = {38: 99, 39: 99, 40: 23, 41: 22}.get(y, 21)      # 肩线斜下去
+        for x in range(a, 59 - a):
             if y < 56: p[x, y] = hx('#0c4852') if (x + y) % 9 else hx('#0a3a46')
-            if x in (21, 37): p[x, y] = hx('#08262e')
-    for y in range(38, 56): p[29, y] = hx('#08262e')
+            if x in (a, 58 - a): p[x, y] = hx('#08262e')
+    for y in range(42, 56): p[29, y] = hx('#08262e')
     for x in range(24, 35): p[x, 54] = hx('#08262e'); p[x, 55] = hx('#11606a')
-nb = back(nora[''], 29, 38, nora_tex, nora_fill, 58); still('nora_up', nb, NORA)
+nb = Image.new('RGBA', (64, 122)); nb.paste(back(nora_cell(torso()), 29, 41, lambda x, y, q: (0, 0, 0, 0), nora_fill, 58), (4, 10)); nb.alpha_composite(torso('rear').crop((24, 45, 41, 51)), (24, 45))
+for t in (tail('rear')[0], rearhead(), tail('rear')[1]): nb.alpha_composite(t)
+nb = nora_cell(nb); still('nora_up', nb, NORA)
 LB, RB = (12, 90, 29, 110), (31, 90, 46, 112)
 UPB = [((31, 90, 46, 112), 0), ((13, 90, 29, 112), 0)]
 front_walk('nora_up', nb, NORA, UPB); 
 for i in range(12): pass
-side_walk('nora_side', nora[''], NORA); side_walk('nora_run', nora['_call'], NORA, n=10, run=True); front_walk('nora_down', nora[''], NORA, [(LB, 0), (RB, 0)])
+side_walk('nora_side', profile(), NORA); side_walk('nora_run', profile('call'), NORA, n=10, run=True); front_walk('nora_down', nora[''], NORA, [(LB, 0), (RB, 0)])
 # 招手、敲门：袖子举起来
-def raised(cell, hand, elbow=(48, 51), shoulder=(39.5, 42.5), finger=False):
-    c = nora_arm(cell, True); im = Image.new('RGBA', (W, H)); im.alpha_composite(c, (OX - NORA['cx'], OY - NORA['ay'])); dx, dy = OX - NORA['cx'], OY - NORA['ay']; p = im.load()
+def raised(mood, hand, elbow=(48, 51), shoulder=(39.5, 42.5), finger=False):
+    c = nora_arm(front(mood, hair=False), True); im = Image.new('RGBA', (W, H)); im.alpha_composite(c, (OX - NORA['cx'], OY - NORA['ay'])); dx, dy = OX - NORA['cx'], OY - NORA['ay']; p = im.load()
     for y in range(41, 62):        # 原来的手臂
         for x in range(36, 48):
             r, g, b, a = p[x+dx, y+dy]
@@ -158,8 +148,10 @@ def raised(cell, hand, elbow=(48, 51), shoulder=(39.5, 42.5), finger=False):
     hand_ = shape(bits)
     q = arm.load()
     for x, y in ((elbow[0]-2, elbow[1]-1), (elbow[0], elbow[1]-4), (shoulder[0]+3, shoulder[1]+3)): q[round(x)+dx, round(y)+dy] = hx('#2f2a3a'); q[round(x)+dx+1, round(y)+dy] = hx('#2f2a3a')   # 袖口的墨点
-    im.alpha_composite(outline(hand_)); im.alpha_composite(outline(arm)); return im
-frames['nora_wave0'] = raised(nora['_grin'], (53, 35)); frames['nora_wave1'] = raised(nora['_grin'], (59, 38)); frames['nora_one'] = raised(nora['_talk'], (53, 36), finger=True); frames['nora_knock0'] = raised(nora['_glance'], (55, 39)); frames['nora_knock1'] = raised(nora['_glance'], (57, 37))
+    im.alpha_composite(outline(hand_)); im.alpha_composite(outline(arm))
+    for t in tail(): im.alpha_composite(t.crop((4, 10, 64, 122)), (dx, dy))      # 马尾搭在举起的袖子前面
+    return im
+frames['nora_wave0'] = raised('laugh', (53, 35)); frames['nora_wave1'] = raised('laugh', (59, 38)); frames['nora_one'] = raised('wink', (53, 36), finger=True); frames['nora_knock0'] = raised('glance', (55, 39)); frames['nora_knock1'] = raised('glance', (57, 37))
 
 # ---------- 粮商 ----------
 TR = dict(ay=106, hem=95, waist=60, cx=32, hip=2, stride=46, boot=('#7a3528', '#5b2320', '#33141a'), skin='#f09c90', cuff=.72, shaft=3.2, big=0, skip=lambda x, y: y > 93 and 24 < x < 47)
