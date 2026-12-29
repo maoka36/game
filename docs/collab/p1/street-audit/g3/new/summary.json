@@ -1,0 +1,1155 @@
+{
+  "label": "new",
+  "root": "/tmp/g3-worktrees/new",
+  "seed": 20261230,
+  "elapsedMs": 152393,
+  "movement": "walkStreet+slide",
+  "samples": {
+    "grid": 149156,
+    "walkFront": 41587,
+    "walkBack": 14547,
+    "walkBoth": 12165,
+    "floodReached": 44656,
+    "reverseHome": 44656,
+    "randomBare": 19200,
+    "randomFolk": 9600,
+    "tunnel8": 3,
+    "tunnel16": 12,
+    "interiors": {
+      "shop": 28050,
+      "royal-hall": 45796,
+      "lamp-backroom": 13924,
+      "bakery-front": 13924,
+      "kettle-tavern": 16402
+    }
+  },
+  "layers": {
+    "frontWalkCells": 41587,
+    "backWalkCells": 14547,
+    "bothWalkCells": 12165
+  },
+  "landmarks": [
+    {
+      "id": "shop-door",
+      "name": "七号铺门口",
+      "x": 160,
+      "y": 362,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 160,
+        "y": 362
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "guild-door",
+      "name": "金狮大厅门口",
+      "x": 948.8,
+      "y": 328.1,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 948.8,
+        "y": 328.1
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "arch",
+      "name": "拱门通道",
+      "x": 1217,
+      "y": 342,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 1217,
+        "y": 342
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "arch-back",
+      "name": "拱门后河岸",
+      "x": 1217,
+      "y": 300,
+      "side": "back",
+      "snapped": {
+        "side": "back",
+        "x": 1217,
+        "y": 300
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "river",
+      "name": "河岸步道",
+      "x": 1300,
+      "y": 250,
+      "side": "back",
+      "snapped": {
+        "side": "back",
+        "x": 1300,
+        "y": 250
+      },
+      "onFront": false,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "lamp-door",
+      "name": "绿灯后屋门口",
+      "x": 1833.4,
+      "y": 183.7,
+      "side": "back",
+      "snapped": {
+        "side": "back",
+        "x": 1833.4,
+        "y": 183.7
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "bakery",
+      "name": "市场面包房",
+      "x": 2257.3,
+      "y": 179,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 2257.3,
+        "y": 179
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "tavern",
+      "name": "市场酒馆",
+      "x": 2721.3,
+      "y": 106.7,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 2721.3,
+        "y": 106.7
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "north-gate",
+      "name": "北门",
+      "x": 430,
+      "y": 302,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 430,
+        "y": 302
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "north-inside",
+      "name": "北门内侧回城点",
+      "x": 430,
+      "y": 329,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 430,
+        "y": 329
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "square",
+      "name": "金狮广场",
+      "x": 868,
+      "y": 540,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 868,
+        "y": 540
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    }
+  ],
+  "routes": [
+    {
+      "id": "guild-door",
+      "name": "金狮大厅门口",
+      "go": {
+        "ok": true,
+        "steps": 230,
+        "end": [
+          948.7,
+          336.5,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 229,
+        "end": [
+          168.2,
+          363,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "arch",
+      "name": "拱门通道",
+      "go": {
+        "ok": true,
+        "steps": 284,
+        "end": [
+          1218.5,
+          350.7,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 284,
+        "end": [
+          166.7,
+          362.7,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "arch-back",
+      "name": "拱门后河岸",
+      "go": {
+        "ok": true,
+        "steps": 295,
+        "end": [
+          1217.6,
+          306.7,
+          "back"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 295,
+        "end": [
+          166.7,
+          362.7,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "river",
+      "name": "河岸步道",
+      "go": {
+        "ok": true,
+        "steps": 312,
+        "end": [
+          1292.4,
+          251.3,
+          "back"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 312,
+        "end": [
+          166.7,
+          362.7,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "lamp-door",
+      "name": "绿灯后屋门口",
+      "go": {
+        "ok": true,
+        "steps": 416,
+        "end": [
+          1825.9,
+          183.2,
+          "back"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 415,
+        "end": [
+          166.2,
+          362.6,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "bakery",
+      "name": "市场面包房",
+      "go": {
+        "ok": true,
+        "steps": 522,
+        "end": [
+          2249.5,
+          179.6,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 520,
+        "end": [
+          169.2,
+          363.1,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "tavern",
+      "name": "市场酒馆",
+      "go": {
+        "ok": true,
+        "steps": 638,
+        "end": [
+          2713.9,
+          106.2,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 636,
+        "end": [
+          168.1,
+          363,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "north-gate",
+      "name": "北门",
+      "go": {
+        "ok": true,
+        "steps": 66,
+        "end": [
+          423.8,
+          302.9,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 64,
+        "end": [
+          167.5,
+          362.2,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "north-inside",
+      "name": "北门内侧回城点",
+      "go": {
+        "ok": true,
+        "steps": 66,
+        "end": [
+          423.9,
+          328,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 64,
+        "end": [
+          167.7,
+          362.2,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "square",
+      "name": "金狮广场",
+      "go": {
+        "ok": true,
+        "steps": 175,
+        "end": [
+          859.8,
+          540,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 173,
+        "end": [
+          168,
+          362.8,
+          "front"
+        ]
+      }
+    }
+  ],
+  "altRoutes": {
+    "archOut": true,
+    "eastOut": true,
+    "archBack": true,
+    "eastBack": true,
+    "detail": {
+      "viaArch": {
+        "ok": true,
+        "end": {
+          "side": "front",
+          "x": 1218.5368827334473,
+          "y": 326.743776958838
+        }
+      },
+      "viaArch2": {
+        "ok": true,
+        "end": {
+          "side": "back",
+          "x": 1292.7962032761475,
+          "y": 251.26906722008619
+        }
+      },
+      "viaEast": {
+        "ok": true,
+        "end": {
+          "side": "front",
+          "x": 1491.5841211045472,
+          "y": 359.44919373424926
+        }
+      },
+      "viaEast2": {
+        "ok": true,
+        "end": {
+          "side": "back",
+          "x": 1307.2614813782482,
+          "y": 250.7547705865868
+        }
+      }
+    }
+  },
+  "pockets": {
+    "count": 0,
+    "sample": []
+  },
+  "random": {
+    "bare": {
+      "nWalk": 240,
+      "nStep": 80,
+      "samples": 19200,
+      "returned": 240,
+      "walkedBack": 24,
+      "walkBackTried": 24,
+      "fail": 0
+    },
+    "folk": {
+      "nWalk": 120,
+      "nStep": 80,
+      "samples": 9600,
+      "returned": 120,
+      "walkedBack": 24,
+      "walkBackTried": 24,
+      "fail": 0
+    }
+  },
+  "tunnels": {
+    "step8": 3,
+    "step16": 12,
+    "sample8": [
+      {
+        "side": "front",
+        "from": [
+          630,
+          580
+        ],
+        "to": [
+          622,
+          588
+        ],
+        "at": [
+          628,
+          582
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          1140,
+          480
+        ],
+        "to": [
+          1132,
+          472
+        ],
+        "at": [
+          1132.7,
+          472.7
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1250,
+          360
+        ],
+        "to": [
+          1258,
+          352
+        ],
+        "at": [
+          1250.7,
+          359.3
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowUp"
+      }
+    ]
+  },
+  "interiors": {
+    "shop": {
+      "samples": 28050,
+      "walkable": 6619,
+      "reachable": 6619,
+      "entryOn": true,
+      "doorOn": true,
+      "toDoor": {
+        "ok": true,
+        "x": 212,
+        "y": 534,
+        "steps": 16
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 212,
+        "y": 492,
+        "steps": 16
+      },
+      "furniture": {
+        "anvil": false,
+        "bench": false,
+        "crates": false,
+        "buckets": false
+      }
+    },
+    "royal-hall": {
+      "id": "royal-hall",
+      "samples": 45796,
+      "walkable": 6378,
+      "reachable": 6377,
+      "entryOn": true,
+      "exitOn": true,
+      "toExit": {
+        "ok": true,
+        "x": 376.4174010248835,
+        "y": 557.6870353985342,
+        "steps": 6
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 370.38259897511654,
+        "y": 548.4129646014658,
+        "steps": 6
+      },
+      "people": [
+        {
+          "key": "greven",
+          "at": [
+            285.6,
+            418
+          ],
+          "onFloor": false
+        },
+        {
+          "key": "clerk",
+          "at": [
+            380,
+            369
+          ],
+          "onFloor": false
+        },
+        {
+          "key": "trader",
+          "at": [
+            423,
+            448.2
+          ],
+          "onFloor": true
+        },
+        {
+          "key": "carrier",
+          "at": [
+            456.6,
+            490.1
+          ],
+          "onFloor": true
+        }
+      ],
+      "points": {
+        "entry": {
+          "at": [
+            366.6,
+            542.6
+          ],
+          "on": true
+        },
+        "exit": {
+          "at": [
+            380.2,
+            563.5
+          ],
+          "on": true
+        },
+        "greven": {
+          "at": [
+            257.7,
+            465.6
+          ],
+          "on": true
+        },
+        "register": {
+          "at": [
+            356.6,
+            449.6
+          ],
+          "on": true
+        },
+        "blades": {
+          "at": [
+            211.7,
+            498.4
+          ],
+          "on": true
+        },
+        "crest": {
+          "at": [
+            201.4,
+            424.3
+          ],
+          "on": true
+        }
+      }
+    },
+    "lamp-backroom": {
+      "id": "lamp-backroom",
+      "samples": 13924,
+      "walkable": 1206,
+      "reachable": 1206,
+      "entryOn": true,
+      "exitOn": true,
+      "toExit": {
+        "ok": true,
+        "x": 187.6370195143123,
+        "y": 290.41399425412243,
+        "steps": 1
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 189.9629804856877,
+        "y": 293.98600574587755,
+        "steps": 1
+      },
+      "people": [
+        {
+          "key": "maeve",
+          "at": [
+            111,
+            227.6
+          ],
+          "onFloor": true
+        },
+        {
+          "key": "cat",
+          "at": [
+            113.7,
+            299.7
+          ],
+          "onFloor": false
+        }
+      ],
+      "points": {
+        "entry": {
+          "at": [
+            186,
+            287.9
+          ],
+          "on": true
+        },
+        "exit": {
+          "at": [
+            191.6,
+            296.5
+          ],
+          "on": true
+        },
+        "maeve": {
+          "at": [
+            163,
+            262.2
+          ],
+          "on": true
+        },
+        "rack": {
+          "at": [
+            199.3,
+            201.6
+          ],
+          "on": true
+        },
+        "window": {
+          "at": [
+            151.9,
+            203
+          ],
+          "on": true
+        },
+        "chair": {
+          "at": [
+            143.7,
+            284.3
+          ],
+          "on": true
+        }
+      }
+    },
+    "bakery-front": {
+      "id": "bakery-front",
+      "samples": 13924,
+      "walkable": 617,
+      "reachable": 617,
+      "entryOn": true,
+      "exitOn": true,
+      "toExit": {
+        "ok": true,
+        "x": 240.3370195143123,
+        "y": 272.91399425412243,
+        "steps": 1
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 242.6629804856877,
+        "y": 276.48600574587755,
+        "steps": 1
+      },
+      "people": [
+        {
+          "key": "baker",
+          "at": [
+            191,
+            209.9
+          ],
+          "onFloor": false
+        }
+      ],
+      "points": {
+        "entry": {
+          "at": [
+            238.7,
+            270.4
+          ],
+          "on": true
+        },
+        "exit": {
+          "at": [
+            244.3,
+            279
+          ],
+          "on": true
+        },
+        "counter": {
+          "at": [
+            196,
+            253.2
+          ],
+          "on": true
+        },
+        "oven": {
+          "at": [
+            156,
+            259.7
+          ],
+          "on": true
+        },
+        "inner": {
+          "at": [
+            139.3,
+            282.4
+          ],
+          "on": true
+        }
+      }
+    },
+    "kettle-tavern": {
+      "id": "kettle-tavern",
+      "samples": 16402,
+      "walkable": 839,
+      "reachable": 830,
+      "entryOn": true,
+      "exitOn": true,
+      "toExit": {
+        "ok": true,
+        "x": 231.555152588854,
+        "y": 251.04023626661262,
+        "steps": 2
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 231.244847411146,
+        "y": 250.55976373338737,
+        "steps": 2
+      },
+      "people": [
+        {
+          "key": "barkeep",
+          "at": [
+            241.9,
+            186
+          ],
+          "onFloor": false
+        },
+        {
+          "key": "patron",
+          "at": [
+            99.7,
+            216.5
+          ],
+          "onFloor": true
+        }
+      ],
+      "points": {
+        "entry": {
+          "at": [
+            228.3,
+            246
+          ],
+          "on": true
+        },
+        "exit": {
+          "at": [
+            234.5,
+            255.6
+          ],
+          "on": true
+        },
+        "hearth": {
+          "at": [
+            159.3,
+            211
+          ],
+          "on": true
+        },
+        "shelf": {
+          "at": [
+            219.1,
+            228.6
+          ],
+          "on": true
+        }
+      }
+    }
+  },
+  "stuckCount": 0
+}
