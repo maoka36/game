@@ -1,0 +1,1860 @@
+{
+  "seed": 20261230,
+  "n": 120,
+  "items": [
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "afterStep": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "onFloor": true,
+      "walkBest": 1.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2542,
+        114.2
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2542,
+        114.2
+      ],
+      "afterStep": [
+        "front",
+        2542,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "afterStep": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "onFloor": true,
+      "walkBest": 1.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2542,
+        114.2
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2542,
+        114.2
+      ],
+      "afterStep": [
+        "back",
+        2542,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "front",
+        2543.5,
+        116
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2543.5,
+        116
+      ],
+      "afterStep": [
+        "front",
+        2543.5,
+        116
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "back",
+        2543.5,
+        116
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2543.5,
+        116
+      ],
+      "afterStep": [
+        "back",
+        2543.5,
+        116
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "front-1",
+      "from": [
+        "front",
+        798.1,
+        518.5
+      ],
+      "to": [
+        "front",
+        818.9,
+        432.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "front-1",
+      "from": [
+        "front",
+        798.1,
+        474.5
+      ],
+      "to": [
+        "front",
+        785.6,
+        632.9
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "front-2",
+      "from": [
+        "front",
+        799.1,
+        587.7
+      ],
+      "to": [
+        "front",
+        818.8,
+        442.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "front-2",
+      "from": [
+        "front",
+        799.1,
+        563.7
+      ],
+      "to": [
+        "front",
+        793.5,
+        726.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "back-1",
+      "from": [
+        "back",
+        1227,
+        272.1
+      ],
+      "to": [
+        "back",
+        1236.3,
+        224
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "back-1",
+      "from": [
+        "back",
+        1227,
+        248.1
+      ],
+      "to": [
+        "front",
+        1221.4,
+        410.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1664.2,
+        238.9
+      ],
+      "to": [
+        "back",
+        1469.4,
+        233.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1620.2,
+        238.9
+      ],
+      "to": [
+        "front",
+        1815,
+        244.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        250.9
+      ],
+      "to": [
+        "back",
+        1661,
+        190.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        260.9
+      ],
+      "to": [
+        "back",
+        1663,
+        189.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        226.9
+      ],
+      "to": [
+        "front",
+        1636.6,
+        389.6
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        216.9
+      ],
+      "to": [
+        "front",
+        1635.5,
+        378.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1664.2,
+        238.9
+      ],
+      "to": [
+        "back",
+        1469.4,
+        233.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1620.2,
+        238.9
+      ],
+      "to": [
+        "front",
+        1815,
+        244.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        250.9
+      ],
+      "to": [
+        "back",
+        1661,
+        190.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        260.9
+      ],
+      "to": [
+        "back",
+        1663,
+        189.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        226.9
+      ],
+      "to": [
+        "front",
+        1636.6,
+        389.6
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        216.9
+      ],
+      "to": [
+        "front",
+        1635.5,
+        378.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2232.8,
+        282.2
+      ],
+      "to": [
+        "front",
+        2038,
+        276.9
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2188.8,
+        282.2
+      ],
+      "to": [
+        "front",
+        2377.3,
+        274.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2210.8,
+        294.2
+      ],
+      "to": [
+        "front",
+        2243.6,
+        178.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2210.8,
+        304.2
+      ],
+      "to": [
+        "front",
+        2224.6,
+        195.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2210.8,
+        270.2
+      ],
+      "to": [
+        "front",
+        2180,
+        317.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2210.8,
+        260.2
+      ],
+      "to": [
+        "front",
+        2171,
+        318.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2232.8,
+        282.2
+      ],
+      "to": [
+        "front",
+        2038,
+        276.9
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2188.8,
+        282.2
+      ],
+      "to": [
+        "front",
+        2377.3,
+        274.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2210.8,
+        294.2
+      ],
+      "to": [
+        "front",
+        2243.6,
+        178.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2210.8,
+        304.2
+      ],
+      "to": [
+        "front",
+        2224.6,
+        195.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2210.8,
+        270.2
+      ],
+      "to": [
+        "front",
+        2180,
+        317.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2210.8,
+        260.2
+      ],
+      "to": [
+        "front",
+        2171,
+        318.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-b",
+      "from": [
+        "front",
+        2333.7,
+        153.3
+      ],
+      "to": [
+        "front",
+        2341.3,
+        122.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-b",
+      "from": [
+        "front",
+        2333.7,
+        163.3
+      ],
+      "to": [
+        "front",
+        2340.1,
+        122.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-b",
+      "from": [
+        "front",
+        2333.7,
+        129.3
+      ],
+      "to": [
+        "front",
+        2321.1,
+        283.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-b",
+      "from": [
+        "back",
+        2333.7,
+        153.3
+      ],
+      "to": [
+        "front",
+        2341.3,
+        122.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-b",
+      "from": [
+        "back",
+        2333.7,
+        163.3
+      ],
+      "to": [
+        "front",
+        2340.1,
+        122.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-b",
+      "from": [
+        "back",
+        2333.7,
+        129.3
+      ],
+      "to": [
+        "front",
+        2321.1,
+        283.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-d",
+      "from": [
+        "front",
+        2793.4,
+        102.8
+      ],
+      "to": [
+        "front",
+        2652,
+        132.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-d",
+      "from": [
+        "front",
+        2771.4,
+        114.8
+      ],
+      "to": [
+        "front",
+        2803,
+        89.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-d",
+      "from": [
+        "front",
+        2771.4,
+        124.8
+      ],
+      "to": [
+        "front",
+        2778.1,
+        93.6
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-d",
+      "from": [
+        "back",
+        2793.4,
+        102.8
+      ],
+      "to": [
+        "front",
+        2652,
+        132.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-d",
+      "from": [
+        "back",
+        2771.4,
+        114.8
+      ],
+      "to": [
+        "front",
+        2803,
+        89.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "lamp-d",
+      "from": [
+        "back",
+        2771.4,
+        124.8
+      ],
+      "to": [
+        "front",
+        2778.1,
+        93.6
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1604,
+        272
+      ],
+      "to": [
+        "back",
+        1744.7,
+        177.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-1",
+      "from": [
+        "front",
+        798.1,
+        508.5
+      ],
+      "to": [
+        "front",
+        819.6,
+        434.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-1",
+      "from": [
+        "front",
+        798.1,
+        518.5
+      ],
+      "to": [
+        "front",
+        818.2,
+        432.6
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-2",
+      "from": [
+        "front",
+        798.1,
+        484.5
+      ],
+      "to": [
+        "front",
+        772.7,
+        749
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-1",
+      "from": [
+        "front",
+        798.1,
+        474.5
+      ],
+      "to": [
+        "front",
+        769.7,
+        749.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-1",
+      "from": [
+        "front",
+        799.1,
+        587.7
+      ],
+      "to": [
+        "front",
+        813.2,
+        433.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-2",
+      "from": [
+        "front",
+        799.1,
+        563.7
+      ],
+      "to": [
+        "front",
+        785,
+        747
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-3",
+      "from": [
+        "front",
+        1163.8,
+        398.1
+      ],
+      "to": [
+        "back",
+        1223.6,
+        226.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-3",
+      "from": [
+        "front",
+        1163.8,
+        408.1
+      ],
+      "to": [
+        "back",
+        1237.1,
+        224.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "front-3",
+      "from": [
+        "front",
+        1163.8,
+        374.1
+      ],
+      "to": [
+        "front",
+        1110.2,
+        625.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "back-1",
+      "from": [
+        "back",
+        1227,
+        272.1
+      ],
+      "to": [
+        "back",
+        1262.6,
+        220
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "back-1",
+      "from": [
+        "back",
+        1227,
+        248.1
+      ],
+      "to": [
+        "front",
+        1212.9,
+        547
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1654.2,
+        238.9
+      ],
+      "to": [
+        "back",
+        1252.5,
+        238.9
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1630.2,
+        238.9
+      ],
+      "to": [
+        "front",
+        2025.6,
+        252.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-3",
+      "from": [
+        "front",
+        1642.2,
+        250.9
+      ],
+      "to": [
+        "back",
+        1642.2,
+        161.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        260.9
+      ],
+      "to": [
+        "back",
+        1646.6,
+        161.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        226.9
+      ],
+      "to": [
+        "front",
+        1642.2,
+        572.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        216.9
+      ],
+      "to": [
+        "front",
+        1642.2,
+        562.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1654.2,
+        238.9
+      ],
+      "to": [
+        "back",
+        1252.5,
+        238.9
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1630.2,
+        238.9
+      ],
+      "to": [
+        "front",
+        2025.6,
+        252.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-3",
+      "from": [
+        "back",
+        1642.2,
+        250.9
+      ],
+      "to": [
+        "back",
+        1642.2,
+        161.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        260.9
+      ],
+      "to": [
+        "back",
+        1646.6,
+        161.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        226.9
+      ],
+      "to": [
+        "front",
+        1642.2,
+        572.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        216.9
+      ],
+      "to": [
+        "front",
+        1642.2,
+        562.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-1",
+      "from": [
+        "front",
+        1986.7,
+        227.6
+      ],
+      "to": [
+        "front",
+        2022.2,
+        175.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-1",
+      "from": [
+        "front",
+        1986.7,
+        203.6
+      ],
+      "to": [
+        "front",
+        1923.7,
+        356.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-1",
+      "from": [
+        "front",
+        1986.7,
+        193.6
+      ],
+      "to": [
+        "front",
+        1965.7,
+        350.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-1",
+      "from": [
+        "back",
+        1986.7,
+        227.6
+      ],
+      "to": [
+        "front",
+        2022.2,
+        175.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-1",
+      "from": [
+        "back",
+        1986.7,
+        203.6
+      ],
+      "to": [
+        "front",
+        1923.7,
+        356.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-1",
+      "from": [
+        "back",
+        1986.7,
+        193.6
+      ],
+      "to": [
+        "front",
+        1965.7,
+        350.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-2",
+      "from": [
+        "front",
+        2019.1,
+        234.9
+      ],
+      "to": [
+        "back",
+        1623.5,
+        247.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-2",
+      "from": [
+        "front",
+        1975.1,
+        234.9
+      ],
+      "to": [
+        "front",
+        2370.8,
+        247.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-2",
+      "from": [
+        "front",
+        1997.1,
+        246.9
+      ],
+      "to": [
+        "front",
+        2036.1,
+        173.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-2",
+      "from": [
+        "front",
+        1997.1,
+        222.9
+      ],
+      "to": [
+        "front",
+        1983.1,
+        348.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-2",
+      "from": [
+        "back",
+        2019.1,
+        234.9
+      ],
+      "to": [
+        "back",
+        1623.5,
+        247.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-2",
+      "from": [
+        "back",
+        1975.1,
+        234.9
+      ],
+      "to": [
+        "front",
+        2370.8,
+        247.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-2",
+      "from": [
+        "back",
+        1997.1,
+        246.9
+      ],
+      "to": [
+        "front",
+        2036.1,
+        173.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-2",
+      "from": [
+        "back",
+        1997.1,
+        222.9
+      ],
+      "to": [
+        "front",
+        1983.1,
+        348.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-3",
+      "from": [
+        "front",
+        1631.6,
+        178.7
+      ],
+      "to": [
+        "front",
+        2027.3,
+        191.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "both-3",
+      "from": [
+        "back",
+        1631.6,
+        178.7
+      ],
+      "to": [
+        "front",
+        2027.3,
+        191.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2222.8,
+        282.2
+      ],
+      "to": [
+        "front",
+        1821,
+        282.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2198.8,
+        282.2
+      ],
+      "to": [
+        "front",
+        2581.5,
+        242.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2210.8,
+        294.2
+      ],
+      "to": [
+        "front",
+        2291.1,
+        171.9
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2210.8,
+        304.2
+      ],
+      "to": [
+        "front",
+        2273.4,
+        173.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2210.8,
+        270.2
+      ],
+      "to": [
+        "front",
+        2152.1,
+        321.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "front",
+        2210.8,
+        260.2
+      ],
+      "to": [
+        "front",
+        2177.2,
+        317.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2222.8,
+        282.2
+      ],
+      "to": [
+        "front",
+        1821,
+        282.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2198.8,
+        282.2
+      ],
+      "to": [
+        "front",
+        2581.5,
+        242.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2210.8,
+        294.2
+      ],
+      "to": [
+        "front",
+        2291.1,
+        171.9
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2210.8,
+        304.2
+      ],
+      "to": [
+        "front",
+        2273.4,
+        173.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2210.8,
+        270.2
+      ],
+      "to": [
+        "front",
+        2152.1,
+        321.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "sign",
+      "from": [
+        "back",
+        2210.8,
+        260.2
+      ],
+      "to": [
+        "front",
+        2177.2,
+        317.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-a",
+      "from": [
+        "front",
+        2376.5,
+        282.5
+      ],
+      "to": [
+        "front",
+        1981.1,
+        269.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-a",
+      "from": [
+        "front",
+        2352.5,
+        282.5
+      ],
+      "to": [
+        "front",
+        2722.5,
+        216.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-a",
+      "from": [
+        "back",
+        2376.5,
+        282.5
+      ],
+      "to": [
+        "front",
+        1981.1,
+        269.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-a",
+      "from": [
+        "back",
+        2352.5,
+        282.5
+      ],
+      "to": [
+        "front",
+        2722.5,
+        216.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-b",
+      "from": [
+        "front",
+        2345.7,
+        141.3
+      ],
+      "to": [
+        "front",
+        2306.3,
+        132.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-b",
+      "from": [
+        "front",
+        2321.7,
+        141.3
+      ],
+      "to": [
+        "front",
+        2723.5,
+        141.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-b",
+      "from": [
+        "front",
+        2333.7,
+        153.3
+      ],
+      "to": [
+        "front",
+        2341.2,
+        123.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "tree-a",
+      "from": [
+        "front",
+        2333.7,
+        129.3
+      ],
+      "to": [
+        "front",
+        2334.6,
+        292
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-b",
+      "from": [
+        "back",
+        2345.7,
+        141.3
+      ],
+      "to": [
+        "front",
+        2306.3,
+        132.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-b",
+      "from": [
+        "back",
+        2321.7,
+        141.3
+      ],
+      "to": [
+        "front",
+        2723.5,
+        141.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-b",
+      "from": [
+        "back",
+        2333.7,
+        153.3
+      ],
+      "to": [
+        "front",
+        2341.2,
+        123.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "tree-a",
+      "from": [
+        "back",
+        2333.7,
+        129.3
+      ],
+      "to": [
+        "front",
+        2334.6,
+        292
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-c",
+      "from": [
+        "front",
+        2796.9,
+        214.2
+      ],
+      "to": [
+        "front",
+        2407.8,
+        240.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-c",
+      "from": [
+        "front",
+        2772.9,
+        214.2
+      ],
+      "to": [
+        "front",
+        2956.4,
+        183.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-c",
+      "from": [
+        "back",
+        2796.9,
+        214.2
+      ],
+      "to": [
+        "front",
+        2407.8,
+        240.5
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-c",
+      "from": [
+        "back",
+        2772.9,
+        214.2
+      ],
+      "to": [
+        "front",
+        2956.4,
+        183.4
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-d",
+      "from": [
+        "front",
+        2783.4,
+        102.8
+      ],
+      "to": [
+        "front",
+        2400.7,
+        142.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-d",
+      "from": [
+        "front",
+        2759.4,
+        102.8
+      ],
+      "to": [
+        "front",
+        2952.2,
+        178.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-d",
+      "from": [
+        "back",
+        2783.4,
+        102.8
+      ],
+      "to": [
+        "front",
+        2400.7,
+        142.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "5fps",
+      "name": "lamp-d",
+      "from": [
+        "back",
+        2759.4,
+        102.8
+      ],
+      "to": [
+        "front",
+        2952.2,
+        178.2
+      ]
+    }
+  ]
+}
