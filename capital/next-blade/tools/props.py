@@ -128,6 +128,21 @@ def seal():
     p.dot(-1, 3, '#fff0a8', 2, 1); p.ink().save('seal')
 seal()
 
+def stool():
+    p = Pad(60, 60, 30, 50); [p.line([(x, -22), (x + d, 0)], 4, c) for x, d, c in ((-9, -4, '#6d4027'), (9, 4, '#6d4027'), (-2, -1, '#54301f'), (3, 1, '#54301f'))]; p.line([(-11, -9), (11, -9)], 2, '#54301f'); p.oval(0, -23, 16, 6.4, '#6d4027'); p.oval(0, -25, 16, 6.4, '#a8683f'); m = p.mask(); p.oval(-2, -26, 11, 3.6, '#c98f5a', clip=m); p.ink().save('stool')
+stool()
+def flour():
+    p = Pad(60, 60, 30, 50); p.poly([(-13, -3), (-16, -13), (-12, -25), (-5, -30), (5, -30), (12, -25), (16, -13), (13, -3), (0, 0)], '#d8c4a0'); m = p.mask(); p.oval(-4, -16, 9, 12, '#efe0c0', clip=m); p.oval(-6, -20, 4, 6, '#fdf4dc', clip=m); p.line([(10, -24), (13, -12), (10, -3)], 3, '#b39a72', clip=m); p.poly([(-7, -37), (0, -34), (7, -38), (5, -29), (-5, -29)], '#efe0c0'); p.line([(-6, -30), (6, -30)], 3, '#8a5a36'); p.dot(-3, -13, '#b39a72', 6, 1); p.ink().save('flour')
+flour()
+def orders():
+    p = Pad(40, 40, 20, 20); p.poly([(-9, -7), (8, -9), (10, 6), (-7, 8)], '#c9a56a'); p.poly([(-9, -9), (8, -11), (10, 3), (-7, 5)], '#fbefcf'); m = p.mask(); p.line([(-8, 0), (9, -2)], 2.4, '#2f58a0', clip=m); p.dot(0, -2, '#f0ae3e', 2, 2); p.ink().save('orders')
+orders()
+def ledger(op):
+    p = Pad(50, 40, 25, 24)
+    if op: p.poly([(-17, -7), (0, -10), (17, -13), (19, -2), (1, 2), (-15, 5)], '#5a2a1c'); p.poly([(-15, -7), (0, -9), (1, 0), (-13, 3)], '#fbefcf'); p.poly([(1, -10), (16, -12), (17, -3), (2, 0)], '#f0deb0'); [p.line([(-12, y), (-3, y-1.6)], 1, '#a08060') for y in (-4, -1)]
+    else: p.poly([(-9, -6), (8, -9), (10, 1), (-7, 4)], '#7a2c34'); p.line([(-9, -6), (8, -9)], 1.6, '#b04a50'); p.line([(-7, 5), (10, 2)], 1.6, '#f0deb0')
+    p.ink().save('ledger_open' if op else 'ledger_shut')
+ledger(True); ledger(False)
 def pack():
     items = []
     for n, (im, ox, oy) in frames.items(): b = im.getbbox(); items.append((n, im.crop(b), ox-b[0], oy-b[1]))

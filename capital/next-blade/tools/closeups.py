@@ -7,7 +7,7 @@ from cast import hx, INK, OUT, dark, outline
 frames.clear(); W, H = 340, 230
 MARK = ['1.....1', '11...11', '121.121', '.12321.', '..131..', '...1...']
 GLOVE = ('#a86b42', '#7d4a2e', '#54301f', '#c48a5c'); SKIN = ('#ffe6cf', '#f3c5a2', '#c98a6c', '#fff4e6'); FAIR = ('#fff0e2', '#f8d5bd', '#d49c86', '#ffffff'); STEEL = ('#9fa9b6', '#69727f', '#3d4450', '#dfe7ee')
-SLEEVE = {'finn': ('#f7e6bd', '#dcc08a', '#b08f5c'), 'hero': ('#ffffff', '#d9dde8', '#a4abc0'), 'old': ('#5f8f86', '#3c5a5e', '#24383e'), 'greven': ('#3b4f9a', '#26346e', '#161d44'), 'maeve': ('#ffffff', '#e6dccb', '#b9a78f')}
+SLEEVE = {'finn': ('#f7e6bd', '#dcc08a', '#b08f5c'), 'hero': ('#ffffff', '#d9dde8', '#a4abc0'), 'old': ('#5f8f86', '#3c5a5e', '#24383e'), 'greven': ('#3b4f9a', '#26346e', '#161d44'), 'maeve': ('#ffffff', '#e6dccb', '#b9a78f'), 'trader': ('#a8263a', '#7c1428', '#4c0c1c'), 'nora': ('#ffffff', '#ece4d8', '#bcae9c')}
 POSE = {  # 手腕在原点，前臂朝下，指尖朝上：先画的在后面
  'point': dict(back=[], palm=(0, -10, 11, 12), front=[[(10, -15), (11, -21), (9, -12)], [(6, -18), (7, -25), (5, -14)], [(1, -20), (1, -27), (0, -16)], [(-5, -17), (-6, -31), (-6, -44)], [(-8, -4), (-11, -13), (-3, -19)]]),
  'pinch': dict(back=[[(9, -15), (14, -25), (12, -33)], [(4, -18), (7, -30), (4, -39)]], palm=(0, -10, 11, 12), front=[[(-4, -18), (-6, -30), (-1, -40)], [(-8, -5), (-14, -18), (-7, -34)]]),
@@ -39,6 +39,8 @@ STRAP = ('#8a5a36', '#6b4028', '#432518')
 hand('point', GLOVE, 'finn', -24, 'finn_point', cuff=STRAP); hand('pinch', GLOVE, 'finn', 28, 'finn_pinch', cuff=STRAP)
 hand('pinch', GLOVE, 'hero', -14, 'hero_pinch', cuff=STRAP); hand('palm', GLOVE, 'hero', -30, 'hero_palm', cuff=STRAP); hand('flat', GLOVE, 'hero', -30, 'hero_rest', cuff=STRAP)
 hand('palm', SKIN, 'old', -26, 'old_palm', cuff=STEEL[0:1]+STEEL[1:3]); hand('flat', STEEL, 'greven', 158, 'greven_push', cuff=GOLD[1:4]); hand('pinch', SKIN, 'greven', 200, 'greven_turn', cuff=GOLD[1:4]); hand('flat', FAIR, 'maeve', 162, 'maeve_flat'); hand('pinch', FAIR, 'maeve', 196, 'maeve_pinch')
+
+hand('flat', FAIR, 'trader', -26, 'trader_rest', cuff=('#c8925c', '#94603a', '#5c3822')); hand('pinch', FAIR, 'nora', 24, 'nora_pinch', cuff=('#ffffff', '#e2d8ca', '#b4a694')); hand('point', FAIR, 'nora', -16, 'nora_point', cuff=('#ffffff', '#e2d8ca', '#b4a694'))
 
 # ---------- 底图 ----------
 rnd = random.Random(7)
@@ -134,6 +136,23 @@ paper('order_one', 62, 82, t_order, seal=False)
 def folder():
     p = Pad(80, 70, 40, 35); p.poly([(-30, -26), (30, -26), (32, 26), (-32, 26)], '#0c4852'); p.poly([(-28, -24), (28, -24), (29, 22), (-29, 22)], '#11606a'); p.oval(0, -22, 7, 3, GOLD[1]); p.ink().save('folder')
 folder()
+
+def folder_open():
+    p = Pad(230, 150, 115, 75); p.poly([(-104, -56), (0, -62), (104, -56), (106, 58), (0, 64), (-106, 58)], '#0c4852'); p.poly([(-100, -53), (-2, -58), (-2, 60), (-102, 54)], '#11606a'); p.poly([(2, -58), (100, -53), (102, 54), (2, 60)], '#177482'); p.ink()
+    p.poly([(-90, -44), (-12, -48), (-12, 50), (-92, 45)], '#e9d3a0'); [p.line([(-82, y), (-24 - (y % 3)*9, y-2)], 1.6, '#a08060') for y in range(-32, 40, 12)]; p.oval(-50, 58, 8, 4, GOLD[1]); p.line([(0, -60), (0, 62)], 2, '#083038'); p.ink().save('folder_open')
+folder_open()
+def grain_book():
+    p = Pad(120, 90, 60, 45); p.poly([(-40, -26), (38, -30), (42, 24), (-36, 30)], '#6b4a2a'); p.poly([(-40, -30), (38, -34), (42, 18), (-36, 24)], '#a8743c'); m = p.mask(); p.line([(-40, -29), (38, -33)], 2, '#d9a562', clip=m); p.line([(-30, -30), (-26, 24)], 3, '#7a5028', clip=m); p.line([(-34, 26), (42, 21)], 3, '#fbefcf')
+    p.line([(4, 14), (6, -20)], 2, '#ffe08a'); [p.oval(5 + d*6, y, 4.4, 2.6, '#ffd05a') for y in (-20, -13, -6, 1) for d in (-1, 1)]; p.ink().save('grain_book')
+grain_book()
+def steps():   # 公会门前的石阶，斜着铺
+    p = Pad(W, H, 0, 0); p.poly([(0, 0), (W, 0), (W, H), (0, H)], '#6d6a86'); r = random.Random(4)
+    for j in range(-1, 6):
+        for i in range(-1, 6):
+            x = i*78 + (j % 2)*36; y = j*46; p.poly([(x+2, y+2), (x+75, y+2), (x+75, y+43), (x+2, y+43)], r.choice(('#7d7a96', '#86839f', '#75728e'))); p.line([(x+3, y+3), (x+74, y+3)], 1.6, '#a3a0b8'); p.line([(x+3, y+43), (x+75, y+43)], 2, '#4c4966')
+            if r.random() < .4: a = x+20+r.random()*30; p.line([(a, y+12), (a+8, y+20), (a+5, y+29)], 1, '#5b5874')
+    shade(p, (.5, .45, .4, 7)); p.save('bg_steps')
+steps()
 
 # ---------- 扉页：登记处。诺拉把系着「七」字木牌的钥匙推过来 ----------
 def cover():

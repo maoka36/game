@@ -149,7 +149,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     // 光
     g.globalCompositeOperation = 'lighter'; const fl = calm ? 0.5 : 0.5 + 0.25 * Math.sin(t * 6.1) + 0.25 * Math.sin(t * 10.3 + 1); for (const G of r.lights) glow(g, G[0] + ox, G[1] + oy, G[2] * (0.96 + 0.06 * fl), G[3], G[4] * o1 * (0.85 + 0.3 * fl)); g.globalCompositeOperation = 'source-over'; if (!calm && open > 0.5) motes(cx, cy, vw, vh, t, r, ox, oy);
     if (!cross) for (const q of Q) if (q.label && (q.lead || Math.hypot(q.x - lx, q.y - ly) < 62) && Math.hypot(q.x - lx, q.y - ly) < 150 && !(speech && Math.hypot(q.x - ox - speech.x, q.y - oy - speech.y) < 8)) q.C.label(q, t);
-    if (!cross) { const e = r.points.exit.at; if (Math.hypot(lx - ox - e[0], ly - oy - e[1]) < 90) { const ax = Math.round(e[0] + ox + (area === 'royal-hall' ? 4 : 3)), ay = Math.round(e[1] + oy + 24 + (Math.sin(t * 5) > 0 ? 1 : 0)); arrow(g, ax, ay); inkText(g, r.points.exit.text, ax, ay + 22, '#ffe7ae'); } }
+    if (!cross && !stage?.locked) { const e = r.points.exit.at; if (Math.hypot(lx - ox - e[0], ly - oy - e[1]) < 90) { const ax = Math.round(e[0] + ox + (area === 'royal-hall' ? 4 : 3)), ay = Math.round(e[1] + oy + 24 + (Math.sin(t * 5) > 0 ? 1 : 0)); arrow(g, ax, ay); inkText(g, r.points.exit.text, ax, ay + 22, '#ffe7ae'); } }
     if (speech) bubble(g, { ...speech, x: speech.x + ox, y: speech.y + oy }, t, cx, cy, vw); stage?.over(area, g, cx, cy, vw, vh, t); if (card) closeup(cx, cy, vw, vh);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, vw * k, vh * k); ctx.restore();
   };

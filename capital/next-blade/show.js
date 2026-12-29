@@ -39,7 +39,7 @@ export const SPACE = 52;
 const SKIP = Symbol('skip');
 
 export function createShow({ calm }) {
-  const actors = new Map(), life = [], heroes = {}, things = [], stats = { min: {}, stuck: 0 };
+  const actors = new Map(), life = [], heroes = {}, things = [], stats = { min: {}, free: {}, stuck: 0 };
   let core, engine, rooms, area = null, time = 0, locked = false, mute = null, scene = null, chat = null, view = { vw: 260, vh: 540 }, look = null;
   let shot = null, pos = null, dim = null;
   const state = () => core.getWorldState(), here = () => state().location.area;
@@ -76,6 +76,19 @@ export function createShow({ calm }) {
     a.x += mx; a.y += my; a.gait.move(mx, my / 0.86); const beat = Math.floor(a.gait.pose.phase * 2); if (beat !== a.beat) { a.beat = beat; if (Math.abs(a.x - me.x) < 200) snd.step(); }
   }
 
+  // A short way over free floor that keeps its distance from everyone standing around.
+  function way(a, tx, ty) {
+    const G = 6, where = a.area, crowd = others(a).concat(a === me || me.area !== where ? [] : [me]), ok = (x, y) => floor(where, x, y) && crowd.every(o => { const d = apart({ x, y }, o); return d >= SPACE || d > apart(a, o); });
+    const sx = a.x, sy = a.y, K = (i, j) => i * 1000 + j, at = (i, j) => [sx + i * G, sy + j * G], q = [[0, 0, 0]], cost = new Map([[K(0, 0), 0]]), from = new Map(); let end = null, n = 0;
+    while (q.length && n++ < 5000) {
+      let b = 0; for (let i = 1; i < q.length; i++) if (q[i][0] < q[b][0]) b = i; const [, i, j] = q.splice(b, 1)[0], [x, y] = at(i, j); if (Math.hypot(x - tx, y - ty) < G) { end = [i, j]; break; }
+      for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) { if (!u && !v) continue; const p = i + u, m = j + v, [px, py] = at(p, m); if (!ok(px, py)) continue; const c = cost.get(K(i, j)) + Math.hypot(u, v); if (c < (cost.get(K(p, m)) ?? 1e9)) { cost.set(K(p, m), c); from.set(K(p, m), [i, j]); q.push([c + Math.hypot(px - tx, py - ty) / G, p, m]); } }
+    }
+    if (!end) return [[tx, ty]]; const p = [[tx, ty]]; for (let c = end; c; c = from.get(K(...c))) p.unshift(at(...c)); p[p.length - 2] && p.splice(p.length - 2, 1);
+    const clear = ([x0, y0], [x1, y1]) => { const m = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3); for (let i = 1; i <= m; i++) if (!ok(x0 + (x1 - x0) * i / m, y0 + (y1 - y0) * i / m)) return false; return true; };
+    const o = []; let i = 0; while (i < p.length - 1) { let j = p.length - 1; while (j > i + 1 && !clear(p[i], p[j])) j--; o.push(p[j]); i = j; } return o;
+  }
+
   /* ---------- clocks ---------- */
   const add = (list, fn) => { const job = { fn }; const p = new Promise((done, fail) => Object.assign(job, { done, fail })); p.catch(() => {}); list.push(job); return p; };
   const run = (list, dt) => { for (const j of [...list]) if (j.fn(dt)) { const i = list.indexOf(j); if (i >= 0) list.splice(i, 1); j.done(); } };
@@ -97,6 +110,7 @@ export function createShow({ calm }) {
       line: (text, who) => st.say(text, who),
       hush: () => st.say(''),
       walk(points, { speed = 0.72 } = {}) { heroPath.path = points.map(p => [...p]); heroPath.speed = speed; heroPath.wait = 0; return S.until(() => !heroPath.path); },
+      goto(x, y, o) { return S.walk(way(me, x, y), o); },
       async cover(s = 0.28) { await S.run(calm ? 0.12 : s, k => { S.wipe = k; }); }, async reveal(s = 0.32) { await S.run(calm ? 0.12 : s, k => { S.wipe = 1 - k; }); },
       async insert(paint, body2) { const p = S.panel = { paint, k: 0, t: 0 }; S.run(calm ? 0.05 : 0.2, k => { p.k = ease(k); }); await body2(p); await S.run(calm ? 0.05 : 0.16, k => { p.k = 1 - ease(k); }); S.panel = null; },
       tapped: () => { const v = tap; tap = false; return v; },
@@ -122,7 +136,10 @@ export function createShow({ calm }) {
     const f = st.free, W = Math.min(340, st.W - 8), H = 230, x = Math.round((f.x0 + f.x1 - W) / 2), y = Math.round(st.wide ? Math.max(6, (f.y1 - H) / 2) : Math.max(f.y0 + 4, (f.y0 + f.y1 - H) / 2 - 8)), h = Math.max(2, Math.round(H * p.k)), y0 = y + ((H - h) >> 1);
     g.fillStyle = `rgba(16,8,18,${(0.62 * p.k).toFixed(2)})`; g.fillRect(-9, -9, st.W + 18, st.H + 18);
     g.fillStyle = '#1a0c14'; g.fillRect(x - 4, y0 - 4, W + 8, h + 8); g.fillStyle = '#f0d79c'; g.fillRect(x - 2, y0 - 2, W + 4, h + 4); g.fillStyle = '#1a0c14'; g.fillRect(x - 1, y0 - 1, W + 2, h + 2);
-    g.save(); g.beginPath(); g.rect(x, y0, W, h); g.clip(); g.translate(x - ((340 - W) >> 1), y); p.paint(g, p); g.restore();
+    g.save(); g.beginPath(); g.rect(x, y0, W, h); g.clip(); 
+    // Lying phones: the words cover the lower part, so the picture slides up while someone speaks.
+    const up = st.wide && !st.el.classList.contains('silent') ? p.rise ?? 46 : 0; p.up = Math.round((p.up || 0) + clamp(up - (p.up || 0), -6, 6)); g.fillStyle = '#2a1620'; g.fillRect(x, y0, W, h);
+    g.translate(x - ((340 - W) >> 1), y - p.up); p.paint(g, p); g.restore();
   }
   function lock(on) { locked = on; document.body.classList.toggle('nb-lock', on); if (on) { heroPath.path = null; heroes.now?.stopNow(); } else { for (const h of Object.values(heroes)) h.stopNow(); mute = { fresh: false }; } }
 
@@ -138,7 +155,7 @@ export function createShow({ calm }) {
       if (locked || api.held) { v = drive(dt); if (where === 'shop' || where === 'capital') this.doorCooldown = Math.max(this.doorCooldown, 0.3); }
       else if (mute) { if (Math.hypot(v.x, v.y) < 0.05 || mute.fresh) mute = null; else v = { x: 0, y: 0 }; }
       const now = here(); if (now !== where) return; step.call(this, dt, v, s, where, seq);
-      for (const a of actors.values()) if (a.on && a.solid && a.area === here()) for (const b of [me, ...others(a)]) if (b === me || a.id < b.id) { const k = [a.id, b.id].sort().join('/'), d = apart(a, b); if (!(stats.min[k] <= d)) stats.min[k] = Math.round(d * 10) / 10; }
+      for (const a of actors.values()) if (a.on && a.solid && a.area === here()) for (const b of [me, ...others(a)]) if (b === me || a.id < b.id) { const k = [a.id, b.id].sort().join('/'), d = apart(a, b), m = locked ? stats.min : stats.free; if (!(m[k] <= d)) m[k] = Math.round(d * 10) / 10; }
       api.each?.(dt);
     };
     E.findNearestInteractable = function (s) { if (locked || api.held) return null; const q = near.call(this, s); return q && api.offer ? api.offer(q, s) : q; };
@@ -168,7 +185,8 @@ export function createShow({ calm }) {
       const hide = api.hide?.(where) || []; for (let i = Q.length - 1; i >= 0; i--) if (hide.includes(Q[i].label)) Q.splice(i, 1);
       const ox = k.ox || 0, oy = k.oy || 0; api.ground?.(where, k.g, k.t, k);
       for (const a of actors.values()) if (a.on && a.area === where && !(where === 'capital' && a.side === 'back' && k.fade < 0.5)) Q.push({ C: null, id: a.id, x: Math.round(a.x + ox), y: Math.round(a.y + oy), r: a.r, top: 112, label: a.label && !locked ? a.label : '', solid: a.solid, body: 26, fn: (x, y) => a.draw(k.g, x, y, k.t) });
-      for (const p of things) if (p.area === where) Q.push({ x: Math.round(p.x + ox), y: Math.round(p.y + oy), r: p.r || 0, top: p.top || 40, label: '', solid: false, flat: !p.r, fn: (x, y) => p.draw(k.g, x, y, k.t) });
+      for (const p of things) if (p.area === where) Q.push({ x: Math.round(p.x + ox), y: Math.round(p.y + oy), r: p.r || 0, top: p.top || 40, label: '', solid: !!p.solid, body: p.body || 18, flat: !p.r, fn: (x, y) => p.draw(k.g, x, y, k.t) });
+      if (locked) for (const q of Q) q.label = '';
       for (const q of Q) q.C ||= { label: o => o.label && inkText(k.g, o.label, o.x, o.y - (o.top || 112) - 4, '#fff1cf') };
     },
     hero(g, who, pose, x, y, t) {
@@ -177,7 +195,7 @@ export function createShow({ calm }) {
       figure.draw(g, n, x + (look?.dx || 0), y + (look?.dy || 0), { flip: pose.dir === 'side' ? pose.face * (P[n].face || 1) < 0 : !!look?.flip, face: look?.face || null, arm: look?.arm || null, head: look?.head || null, t, seed: 1, calm }); look?.over?.(g, x, y, t); return true;
     },
     over(where, g, cx, cy, vw, vh, t) {
-      api.air?.(where, g, t);
+      { const o = rooms[where]?.origin; if (o) { g.save(); g.translate(o[0], o[1]); } api.air?.(where, g, t); if (o) g.restore(); }
       if (dim) { const { x, y, r, a } = dim; g.fillStyle = `rgba(14,6,20,${(a / 4).toFixed(3)})`; for (let i = 0; i < 4; i++) { const R = r * (0.6 + i * 0.45); for (let j = Math.floor(cy); j < cy + vh; j += 2) { const d = j - y, w = Math.abs(d) < R ? Math.round(Math.sqrt(R * R - d * d) / 2) * 2 : 0; if (w) { if (x - w > cx) g.fillRect(cx, j, x - w - cx, 2); if (x + w < cx + vw) g.fillRect(x + w, j, cx + vw - x - w, 2); } else g.fillRect(cx, j, vw, 2); } } }
       if (chat && chat.area === where) { const o = rooms[where]?.origin || [0, 0], p = chat.who === 'hero' ? me : actors.get(chat.who); if (p) bubble(g, { lines: [chat.text], i: 0, x: p.x + o[0], y: p.y + o[1], over: 112 }, t, cx, cy, vw); }
     },
@@ -188,7 +206,7 @@ export function createShow({ calm }) {
     const a = Math.max(c.top, f.top), b = Math.min(c.bottom, f.bottom); return [0.5, clamp(((a + b) / 2 - c.top) / c.height, 0.3, 0.72)];
   }
   const api = {
-    stage, install, actor, actors, things, play, until, wait, stats, me, apart, floor: (x, y, a = here()) => floor(a, x, y),
+    stage, install, actor, actors, things, play, until, wait, stats, me, apart, way, floor: (x, y, a = here()) => floor(a, x, y),
     each: null, entered: null, offer: null, hide: null, ground: null, air: null, held: false,
     get locked() { return locked; }, get engine() { return engine; }, get area() { return here(); }, get time() { return time; }, get scene() { return scene; }, get view() { return view; }, get chat() { return chat; },
     shot(at, { cut = false, rate = 4.5, side } = {}) { shot = at ? { at, cut, rate, side, area: here() } : null; if (!at && cut) pos = null; },

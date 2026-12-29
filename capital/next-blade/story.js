@@ -5,7 +5,8 @@ import { swordUp, plainLook } from '../forge/sword.js';
 import { inkText } from '../pixel/pixel-text.js';
 import { mutateWorld } from '../../docs/collab/gemini/world/src/state.js';
 import { artReady, clamp, close, ease, lerp, prop } from './show.js';
-import { titlePage, chapterCard, createTag, notePage, lastPage } from './ui.js';
+import { createGuild } from './guild.js';
+import { titlePage, chapterCard, createTag, notePage } from './ui.js';
 
 export const GOAL = { guild: '申请入会 · 金狮公会', out: '走出大厅', nora: '跟上诺拉 · 去见梅芙' };
 const BRAN = face => ({ id: 'bran', name: '布兰', face }), FINN = face => ({ id: 'finn', name: '芬恩', face });
@@ -13,7 +14,7 @@ const SIGN = [114, 196], DOORWAY = [[148, 222], [179, 216], [179, 318], [148, 32
 
 export function createTale(show, { calm, query }) {
   const T = { phase: 'title', sign: 0.19, door: 0, card: 0, dim: 0, stay: false, goal: '' };
-  let core, scenery, quiet = query.has('quiet'), sword = null, tag = null;
+  let G, core, scenery, quiet = query.has('quiet'), sword = null, tag = null;
   const A = {}, S = () => core.getWorldState(), wide = () => innerWidth > innerHeight * 1.1;
   const heroId = () => (S().smith.gender ? 'ella' : 'ryan'), HERO = face => ({ id: heroId(), name: S().smith.name, face });
   const setGoal = g => { T.goal = g; tag?.set(g); };
@@ -28,25 +29,26 @@ export function createTale(show, { calm, query }) {
   }
   function join(c, sc, more) {
     core = c; scenery = sc; A.finn = show.actor('finn', { who: 'finn', pack: 'people', r: 17, on: false, area: 'shop', stride: 50, label: '芬恩' }); A.bran = show.actor('bran', { who: 'bran', pack: 'people', r: 26, on: false, area: 'shop', stride: 62, label: '布兰' });
-    show.hide = where => (where === 'shop' ? ['莉雅', '布兰', ...(A.finn.on && A.finn.area === 'shop' ? ['芬恩'] : [])] : where === 'capital' ? ['诺拉', '布兰', '莉雅'] : []);
+    G = createGuild(show, T, { A, calm, setGoal, HERO, GOAL, quiet: () => quiet }); show.each = G.each; show.hide = where => G.hide(where) ||  (where === 'shop' ? ['莉雅', '布兰', ...(A.finn.on && A.finn.area === 'shop' ? ['芬恩'] : [])] : where === 'capital' ? ['诺拉', '布兰', '莉雅'] : []);
     show.offer = offer; show.ground = ground; show.air = air; show.entered = entered;
     return { ...sc, story: () => false, opening: () => {}, preferredOrder: () => undefined, hud: s => { sc.hud(s); return hint(s); }, interact, inspect: s => ({ ...sc.inspect(s), next: inspect() }) };
   }
-  function inspect() { return { phase: T.phase, goal: T.goal, sign: T.sign, locked: show.locked, stats: show.stats, chat: show.chat?.text || null, actors: Object.fromEntries([...show.actors.values()].filter(a => a.on).map(a => [a.id, { area: a.area, x: Math.round(a.x), y: Math.round(a.y) }])) }; }
+  function inspect() { return { phase: T.phase, goal: T.goal, sign: T.sign, locked: show.locked, stats: show.stats, chat: show.chat?.text || null, cards: T.cards || 0, last: T.last || 0, actors: Object.fromEntries([...show.actors.values()].filter(a => a.on).map(a => [a.id, { area: a.area, x: Math.round(a.x), y: Math.round(a.y) }])) }; }
   function hint(s) {
-    const a = s.location.area; if (T.phase === 'walk') return a === 'shop' ? '往下出门，沿街往右' : a === 'capital' ? '沿街往右，找蓝底金狮' : '';
+    const a = s.location.area; if (T.phase === 'walk') return a === 'shop' ? '往下出门，沿街往右' : a === 'capital' ? '沿街往右，找蓝底金狮' : a === 'royal-hall' ? '柜台前排着队' : '';
+    if (T.phase === 'rejected') return '走出大厅'; if (T.phase === 'nora') return a === 'capital' ? (s.location.x > 1640 ? '绿灯底下那扇门' : '跟着诺拉，过拱门沿河走') : '诺拉在外面等着';
     return `${s.smith.name} · 铁匠街七号`;
   }
   // The counter has no order and the old errands are not part of this trial.
   function offer(q) {
-    if (['npc-bran-world', 'npc-lea-world', 'nora', 'npc-eileen-patrol', 'shop-bran'].includes(q.id)) return null;
+    const g = G.offer(q); if (g !== undefined) return g; if (['npc-bran-world', 'npc-lea-world', 'nora', 'npc-eileen-patrol', 'shop-bran'].includes(q.id)) return null;
     if (q.id === 'shop-counter') return { ...q, label: '看看柜台', action: 'nb-counter' };
     if (q.id === 'guild-door') return { ...q, label: '申请加入金狮公会' };
     return q;
   }
   function interact(q, engine) {
     if (q.action === 'nb-counter') { show.talk('hero', '台面空着，一张单子也没有。'); return true; }
-    if (q.id === 'guild-door' && T.end) { T.end(); return true; }
+    if (G.interact(q)) return true;
     return sc0(q, engine);
   }
   const sc0 = (q, e) => scenery.interact(q, e);
@@ -150,16 +152,15 @@ export function createTale(show, { calm, query }) {
   }
 
   /* ---------- walking on ---------- */
-  function entered(where) { T.visits = (T.visits || 0) + 1; }
-  function openNote() { show.held = true; const past = ['布兰的双手重剑，已交。', '布兰说：他们驮队每个月都去金狮订剑，入了会才能接。']; notePage({ goal: T.goal, story: past, onCard: () => { chapterCard({ calm, again: true }).then(() => { show.held = false; }); }, onClose: () => { show.held = false; } }); }
+  function entered(where) { T.visits = (T.visits || 0) + 1; G.entered(where); }
+  function openNote() { show.held = true; const past = ['布兰的双手重剑，已交。', '布兰说：他们驮队每个月都去金狮订剑，入了会才能接。', ...G.notes()]; notePage({ goal: T.goal, story: past, onCard: () => { chapterCard({ calm, again: true }).then(() => { show.held = false; }); }, onClose: () => { show.held = false; } }); }
   function setQuiet(q) { quiet = q; document.body.classList.toggle('nb-quiet', q); }
 
   async function begin() {
     show.held = true; document.getElementById('btn-dock-notebook').addEventListener('click', e => { e.stopImmediatePropagation(); openNote(); }, true);
     tag = createTag({ onOpen: openNote }); await Promise.all([artReady(), peopleReady(), document.fonts.load('12px PX', '第一章下一把剑申请入会铺')]); T.ready = true;
-    const parts = { list: [['b', '空钩与金狮旗'], ['walk', '直接出门去公会']], run: k => start(k) };
-    const start = k => { show.held = false; if (k === 'walk') { T.phase = 'walk'; T.sign = 0; T.hooks = true; T.card = 1; show.put(214, 494); show.face('down'); setGoal(GOAL.guild); } else sceneB(); };
-    T.end = () => { show.held = true; lastPage({ title: '第一段到这里', text: ['推门以后，是金狮柜台前的那条队。', '排队、让位和诺拉带路正在接着做。'], onAgain: () => location.reload(), onStay: () => { show.held = false; } }); };
+    const parts = { list: [['walk', '直接出门'], ['c', '金狮大厅'], ['d', '门外台阶'], ['e', '绿灯后屋']], run: k => start(k) };
+    const start = k => { show.held = false; T.hooks = true; if (k === 'b') { sceneB(); return; } T.sign = 0; T.card = 1; T.phase = 'walk'; show.put(214, 494); show.face('down'); setGoal(GOAL.guild); G.jump(k); };
     if (query.get('part')) { setQuiet(quiet); start(query.get('part')); } else titlePage({ quiet, onStart: q => { setQuiet(q); start('b'); }, onPart: { ...parts, run: k => start(k) } });
   }
   return { seed, join, begin, T, A };
