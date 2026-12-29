@@ -131,6 +131,16 @@ node docs/collab/p1/forge-audit/run.mjs --quick --group H --seed 104729
 - 建议：`recordCash` 与归属/收据放进同一次持久化，失败则整笔回滚。
 - 副作用：重试路径要改成识别“已付款未交货”，避免界面显示已付清却还能再交一次。
 
+### H9 寄售先入账，剑仍留在仓库
+
+- 最短复现：`node docs/collab/p1/forge-audit/h/consign-partial-write.mjs`。原始输出：`crosscheck/consign-partial-write-repro.json`。
+- 代码：`forge-tx.js` `applyItemDestination` 寄售分支约 266–288 行，先 `recordCash`，再 `mutateWorld` 改归属。`recordCash` 自己会 `saveWorldState`。
+- 原始输入：仓库十份轻铁剑，寄售前金币 80、归属 `warehouse`。寄售开始后第 2 次 `localStorage.setItem` 抛 `QuotaExceededError`。
+- 期望：寄售款和 `consigned:guild` 一起落盘，或一起失败。实际：函数返回 `ok: true, paid: 83`；盘上金币 `163`，剑仍 `warehouse`，寄售记录 0 条，流水已有 `guild_consignment +83`。重载后仍是这组状态。再寄售返回 `duplicate_op`，剑继续留在仓库。
+- 标签：有证据。本组自己跑了这条轨迹，没有把 D 的 knownFailures 摘要当成证据。
+- 建议：入账和改归属放进同一次持久化；失败则回滚金币。重试要能识别“已入账未改归属”。
+- 副作用：修好后，已经撕裂的旧档需要一次对账，把已收款的剑补成寄售或退回金币。
+
 ## 仅推断
 
 - 柜台 UI 会重算订单，H1 在当前柜台点击路径上可能走不到。
@@ -140,7 +150,7 @@ node docs/collab/p1/forge-audit/run.mjs --quick --group H --seed 104729
 
 ## 未完成
 
-- D 运行器已补跑 quick。`d/random.mjs --n 100000` 未跑。寄售部分写入只看到 D 复跑输出，本组没有另写独立寄售复现。
+- D 运行器已补跑 quick。`d/random.mjs --n 100000` 未跑。
 - B/F 只复跑了 quick，没有复跑 full / 10000 条。
 - C 只复跑了 quick 8 条，没有复跑 full 四工序和第二炉。
 - E 的 `mix.mjs` 全量结果本轮没有另存独立枚举器重算，只复跑了 `boundary.mjs`。

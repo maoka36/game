@@ -17,3 +17,5 @@
 B/F/C 的 quick 通过，不能覆盖本组事务层四条反例。那些反例用真实 `commitForgedSword` / `applyItemDestination` 另跑，见 `crosscheck/tx-repro.json`。
 
 E 复跑打印的 7 条里，本组又用真实规则入口核对了最低重量损耗：`6` 铁 `4` 钢坯重 14，预览可交，`trimmedScrap: 0.4` 后重量 13.6，交货 `tooLight`。手记 `bookPlans` 预览把 `grip` 写成订单握法，见 `recipe-book.js` 约 38–40 行。
+
+寄售部分写入由本组独立复现，不用 D 的 harness：`node docs/collab/p1/forge-audit/h/consign-partial-write.mjs`。盘上金币 163、剑仍 `warehouse`，重试 `duplicate_op`。

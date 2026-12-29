@@ -1,0 +1,44 @@
+{
+  "input": {
+    "failOnNthSetItemAfterConsignStarts": 2,
+    "destination": "consign:guild",
+    "before": {
+      "gold": 80,
+      "owner": "warehouse",
+      "consignments": 0,
+      "itemId": "sw-forged-my8k2tcv-sud"
+    }
+  },
+  "consign": {
+    "ok": true,
+    "owner": "consigned:guild",
+    "paid": 83,
+    "ledgerId": "led-1"
+  },
+  "disk": {
+    "gold": 163,
+    "owner": "warehouse",
+    "consignments": 0,
+    "ledger": [
+      {
+        "kind": "init",
+        "delta": 0,
+        "refId": null
+      },
+      {
+        "kind": "guild_consignment",
+        "delta": 83,
+        "refId": "consign-sw-forged-my8k2tcv-sud"
+      }
+    ]
+  },
+  "reload": {
+    "gold": 163,
+    "owner": "warehouse",
+    "consignments": 0
+  },
+  "retry": {
+    "ok": false,
+    "reason": "duplicate_op"
+  }
+}
