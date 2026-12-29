@@ -7,6 +7,7 @@
 在仓库根目录：
 
 ```sh
+node docs/collab/p1/forge-audit/run.mjs --quick --group B --seed 104729
 node docs/collab/p1/forge-audit/b/run.mjs --quick --seed 104729
 ```
 
@@ -15,7 +16,10 @@ node docs/collab/p1/forge-audit/b/run.mjs --quick --seed 104729
 大批量：
 
 ```sh
+node docs/collab/p1/forge-audit/run.mjs --full --group B --seed 104729 --samples 10000 --jobs 2
 node docs/collab/p1/forge-audit/b/run.mjs --full --seed 104729 --samples 10000 --jobs 2
 ```
+
+结论见 [FINDINGS.md](FINDINGS.md)，压缩统计见 [full-summary.json](full-summary.json)。
 
 同一 `seed` 作为 `newCraft` 起点。样本差异来自操作序列；重复哈希不计独立样本。

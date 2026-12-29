@@ -806,7 +806,7 @@ async function deliverOnce(seed) {
       toughness: s.items[made.itemId].toughness,
       grip: s.items[made.itemId].grip,
     } : made,
-    paid,
+    paid: { ok: !!paid.ok, paid: paid.paid ?? 0, reason: paid.reason ?? null },
     gold0,
     gold1: s.gold,
     owner: made.ok ? s.items[made.itemId].owner : null,
@@ -846,6 +846,20 @@ async function main() {
     stuckTotal += played[name].summary.stuck;
   }
   const delivery = opt.chunk === 0 ? await deliverOnce(opt.seed) : null;
+  const ids = samplesForChunk(opt.samples, opt.chunk, opt.chunks);
+  const bySample = {};
+  for (const name of STRATEGIES) {
+    bySample[name] = new Map(played[name].rows.map((r) => [r.sample, r]));
+  }
+  const traces = ids.map((i) => {
+    const row = { i };
+    for (const name of STRATEGIES) {
+      const hit = bySample[name].get(i);
+      row[name] = hit ? { seq: hit.seq, stuck: hit.stuck, eligible: hit.eligible, grade: hit.grade, weight: hit.weight } : null;
+    }
+    return row;
+  });
+  const digest = traces.map((t) => STRATEGIES.map((s) => t[s]?.seq || '').join(':')).join('|');
   const needUnique = opt.mode === 'full' ? Math.min(opt.samples, 10000) : opt.samples;
   const passed = uniqueOk && STRATEGIES.every((s) => (strategies[s].unique >= Math.min(needUnique, strategies[s].n)));
   const summary = {
@@ -856,6 +870,8 @@ async function main() {
     boundaries,
     strategies,
     delivery,
+    traces,
+    digest,
     notes: [
       '同一 seed 作为 newCraft 起点；样本差异来自操作序列，重复哈希不计独立样本。',
       '跳过开场不改炉内规则；skip_tutorial 表示倒掉未教的浮渣并提前收手。',
