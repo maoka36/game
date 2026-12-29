@@ -32,16 +32,36 @@ const CODE_ROOTS = [
   'docs/collab/p1/forge-audit',
 ];
 
+const GENERATED_DIRS = new Set([
+  'node_modules',
+  '.cache',
+  'cache',
+  'results',
+  'screens',
+  'browser-out',
+  'crosscheck',
+  'preview-ui',
+]);
+
+function isGeneratedFile(abs) {
+  const name = abs.split('/').pop();
+  return name.endsWith('.sample.json')
+    || name.endsWith('-result.json')
+    || name === 'browser-results.json'
+    || /^suite-.*\.json$/.test(name);
+}
+
 function walk(abs, acc) {
   if (!existsSync(abs)) return acc;
   const st = statSync(abs);
   if (st.isDirectory()) {
     for (const name of readdirSync(abs).sort()) {
-      if (name === 'node_modules' || name === '.cache' || name === 'cache') continue;
+      if (GENERATED_DIRS.has(name)) continue;
       walk(join(abs, name), acc);
     }
     return acc;
   }
+  if (isGeneratedFile(abs)) return acc;
   if (/\.(js|mjs|py|css|json|md)$/.test(abs)) acc.push(abs);
   return acc;
 }

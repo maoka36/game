@@ -4,7 +4,7 @@
  *   node docs/collab/p1/forge-audit/run.mjs --quick --group A --seed 104729
  */
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,21 +33,44 @@ function parseGroupStdout(text) {
   return null;
 }
 
+function readCaptured(path) {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch {
+    return '';
+  }
+}
+
 function runGroupProcess(script, args) {
   return new Promise((resolve) => {
+    // Capture to files so a large summary is not truncated when a group
+    // writes JSON and immediately calls process.exit() on a pipe.
+    const dir = mkdtempSync(join(tmpdir(), 'p1-forge-audit-stdio-'));
+    const stdoutPath = join(dir, 'stdout');
+    const stderrPath = join(dir, 'stderr');
+    const stdoutFd = openSync(stdoutPath, 'w');
+    const stderrFd = openSync(stderrPath, 'w');
+    let settled = false;
+    const finish = (payload) => {
+      if (settled) return;
+      settled = true;
+      try { closeSync(stdoutFd); } catch { /* already closed */ }
+      try { closeSync(stderrFd); } catch { /* already closed */ }
+      const stdout = payload.stdout ?? readCaptured(stdoutPath);
+      const stderr = payload.stderr ?? readCaptured(stderrPath);
+      rmSync(dir, { recursive: true, force: true });
+      resolve({ ...payload, stdout, stderr });
+    };
     const child = spawn(process.execPath, [script, ...args], {
       cwd: REPO,
       env: process.env,
+      stdio: ['ignore', stdoutFd, stderrFd],
     });
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', (d) => { stdout += d; });
-    child.stderr.on('data', (d) => { stderr += d; });
     child.on('error', (err) => {
-      resolve({ status: 1, signal: null, pid: child.pid, stdout, stderr: String(err), spawnError: true });
+      finish({ status: 1, signal: null, pid: child.pid, stdout: '', stderr: String(err), spawnError: true });
     });
     child.on('close', (status, signal) => {
-      resolve({ status, signal, pid: child.pid, stdout, stderr });
+      finish({ status, signal, pid: child.pid });
     });
   });
 }

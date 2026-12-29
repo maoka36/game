@@ -892,8 +892,8 @@ async function main() {
     passed,
     summary,
   };
-  process.stdout.write(`${JSON.stringify(out)}\n`);
-  process.exit(passed ? 0 : 1);
+  const code = passed ? 0 : 1;
+  process.stdout.write(`${JSON.stringify(out)}\n`, () => process.exit(code));
 }
 
 main().catch((err) => {
@@ -901,6 +901,5 @@ main().catch((err) => {
   process.stdout.write(`${JSON.stringify({
     group: 'B', mode: 'quick', seed: 104729, samples: 0, strategyVersion: 'four-process-v1',
     strategyParams: {}, chunk: 0, chunks: 1, passed: false, summary: { error: String(err) },
-  })}\n`);
-  process.exit(1);
+  })}\n`, () => process.exit(1));
 });
