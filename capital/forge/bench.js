@@ -14,7 +14,13 @@ const PART = ['护手', '握柄', '柄头'];
 const FINN = face => ({ id: 'finn', name: '芬恩', face });
 
 export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, save, commit, done, exit = null }) {
-  const st = createStage({ label: '锻造台', steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => { st.close(); exit(); }) });
+  const st = createStage({ label: '锻造台', steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => leave()) });
+  function leave() {
+    if (!exit.drop) return exit.keep();
+    const box = document.createElement('div'); box.innerHTML = '<p>料还没扣。先放着，下次接着打。</p>'; box.style.textAlign = 'center'; st.panel(box); paused = true;
+    st.acts([{ id: 'fb-keep-hot', text: '先放着', kind: 'btn-gold', run: () => exit.keep() }, { id: 'fb-drop', text: '不打了', run: () => exit.drop() }, { id: 'fb-back', text: '接着打', run: () => { paused = false; st.panel(null); ui(); } }]);
+  }
+  let paused = false;
   const { ps } = st, two = c.form === 'broad', wishes = C.wishesOf(metrics, order, c.profileId), seen = (c.seen ||= {});
   let fb, img, bg, fx = 0, fy = 0, ox = 0, oy = 0, W = 1, H = 1;
   let mode = c.stage, A = 0, blobs = [], hot = 0, wind = 0, blowing = false, disp, hit = null, note = null, voice = null, idle = 0, item = null;
@@ -95,7 +101,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     if (mode === 'smelt') acts.push({ id: 'fb-pour', text: '倒出铁水', kind: now.button === '#fb-pour' ? 'btn-gold' : 'btn-wood', run: pour });
     if (mode === 'hammer') {
       const out = c.reheats >= C.MAX_REHEATS, key = C.hammerHint(c).key;
-      acts.push(out ? { id: 'fb-reheat', text: '化掉重打', kind: key === 'dead' ? 'btn-gold' : 'btn-wood', run: remelt } : { id: 'fb-reheat', text: `回炉，剩 ${C.MAX_REHEATS - c.reheats} 次`, off: c.heat > 0.9, kind: key === 'reheat' ? 'btn-gold' : 'btn-wood', run: reheat });
+      acts.push(out ? { id: 'fb-reheat', text: '化掉重打', kind: key === 'dead' ? 'btn-gold' : 'btn-wood', run: remelt } : { id: 'fb-reheat', text: `回炉 ×${C.MAX_REHEATS - c.reheats}`, off: c.heat > 0.9, kind: key === 'reheat' ? 'btn-gold' : 'btn-wood', run: reheat });
       if (c.cracks.length || c.folds) acts.push({ id: 'fb-fold', text: '对折', off: c.heat < 0.3, kind: key === 'fold' ? 'btn-gold' : 'btn-wood', run: fold });
       acts.push({ id: 'fb-dunk', text: '入水', off: !C.formed(c), kind: key === 'dunk' ? 'btn-gold' : 'btn-wood', run: dunk });
     }
@@ -197,6 +203,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   function remelt() { C.remelt(c); keep(); tell('化了重倒，从头再来。'); snd.pour(); enter('pour'); }
   function dunk() {
     if (!C.formed(c)) { snd.no(); tell('还没有剑的样子，再敲几锤。', 'oh'); return ui(); }
+    if (first && c.heat > C.BOIL && !seen.hot) { learned('hot'); snd.no(); return tell('等等！白亮着入水会炸。轻敲两下，等它暗到橙黄。', 'oh'); }
     learned('dunk'); from = c.heat; C.quenchBlade(c); c.stage = 'grind'; keep(); enter('quench');
     if (first) remark(c.quench.boil ? '这一声……不太对吧？' : c.quench.heat > 0.5 ? '好响！' : '声音闷，稳当。', c.quench.boil ? 'worry' : 'glad');
   }
@@ -294,6 +301,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   /* ---------- loop and hands ---------- */
   st.resized = layout;
   st.step = () => {
+    if (paused) return;
     A += 1; idle = st.ptr ? 0 : idle + 1; if (hit && ++hit.a > 16) hit = null;
     if (mode === 'smelt') stepSmelt(); else if (mode === 'pour' && A > 46) startHammer(); else if (mode === 'quench' && A > 50) startGrind(); else if (mode === 'grind') stepGrind(); else if (mode === 'fit') stepFit();
     talk();
@@ -310,13 +318,14 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     if (first && now.spot && !seen[now.key]) st.spot(now.spot[0] + fx, now.spot[1] + fy, now.spot[2], Math.min(0.5, (idle - wait) / 40));
     const k = ((idle - wait) % 84) / 60; if (k <= 1) { const [x, y, pressed] = now.hand(k); st.hand(x + fx, y + fy, pressed); }
   }
-  st.down = p => { const q = local(p); note = null; if (mode === 'smelt' && q.y > 200) blowing = true; if (mode === 'fit') tapFit(q); };
+  st.down = p => { if (paused) return; const q = local(p); note = null; if (mode === 'smelt' && q.y > 200) blowing = true; if (mode === 'fit') tapFit(q); };
   st.move = (p, px, py) => {
     if (mode !== 'smelt' || blowing) return; const dx = p.x - px, dy = p.y - py, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
     for (let k = 1; k <= n; k++) for (const b of blobs) if (Math.hypot(b.x + fx - px - dx * k / n, b.y + fy - py - dy * k / n) < b.r + 7) { b.vx += (dx * 0.55 - b.vx) * 0.5; b.vy += (dy * 0.55 - b.vy) * 0.5; }
     if (st.tick % 7 === 0) snd.scrape();
   };
   st.up = (p, cancelled) => {
+    if (paused) return;
     blowing = false; if (mode === 'grind') { if (C.edgeOf(c).mean > 0.12) learned('grind'); keep(); ui(); }
     if (mode !== 'hammer' || cancelled) return; const dy = p.y - p.y0, q = local({ x: p.x0, y: p.y0 });
     if (p.far > 9) { if (dy < -32) fold(); else if (dy > 42) dunk(); return; }

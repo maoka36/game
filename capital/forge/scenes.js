@@ -38,7 +38,7 @@ export async function loadScenes({ shop, street }) {
 
 /* ---------- a tiny director ---------- */
 function director({ label, skip = null, exit = null }) {
-  const st = createStage({ label, skip, exit, room: [246, 290] }), jobs = [];
+  const st = createStage({ label, skip, exit, room: [246, 290], cover: 448 }), jobs = [];
   st.el.classList.add('scene'); let tap = false;
   st.down = () => { tap = true; }; st.talkTap = () => { tap = true; };
   const D = {
@@ -55,7 +55,7 @@ function director({ label, skip = null, exit = null }) {
   st.step = () => { D.t += 1; D.each?.(); for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i][0]()) { const [[, done]] = jobs.splice(i, 1); done(); } if (D.rain && D.t % 70 === 1) snd.rain(); };
   // Camera: a point of the painting sits in the middle of whatever the interface leaves free.
   st.draw = g => {
-    const f = st.free, [bw, bh] = D.size, fit = (at, room, all) => Math.round(all >= room ? clamp(at, room - all, 0) : (room - all) / 2), cx = fit((f.x0 + f.x1) / 2 - D.cam[0], st.W, bw), cy = fit((f.y0 + f.y1) / 2 - D.cam[1], st.H, bh);
+    const f = st.free, [bw, bh] = D.size, fit = (at, room, all) => Math.round(all >= room ? clamp(at, room - all, 0) : (room - all) / 2), cx = fit((f.x0 + f.x1) / 2 - D.cam[0], st.W, bw), cy = fit((f.y0 + f.y1) / 2 - D.cam[1] + (st.wide ? 44 : 0), st.H, bh);
     rect(g, -9, -9, st.W + 18, st.H + 18, '#1a1018'); g.save(); g.translate(cx, cy); D.view = { x0: -cx, y0: -cy, x1: st.W - cx, y1: st.H - cy }; D.paint?.(g); g.restore();
     if (D.rain) drops(g, st, D);
     if (D.wipe > 0) { const n = 16; g.fillStyle = D.wipeColor; for (let j = 0; j * n < st.H; j++) for (let i = 0; i * n < st.W; i++) { const q = clamp(D.wipe * 2.2 - (i + j) * n / (st.W + st.H) * 1.2, 0, 1), z = Math.ceil(n * q); if (z) g.fillRect(i * n + ((n - z) >> 1), j * n + ((n - z) >> 1), z, z); } }

@@ -44,7 +44,7 @@ export function installInterface({ people, meta, hooks }) {
     el.setAttribute('role','status');
     const touch = matchMedia('(pointer:coarse)').matches;
     el.innerHTML = '<strong>铁匠街七号 · 开张头一天</strong><span>' +
-      (touch ? '按住地面往下拖，靠近后点金色按钮' : '方向键或 WASD 移动，靠近后按 E') + '</span>';
+      (touch ? '按住地面拖着走，靠近后点金色按钮' : '方向键或 WASD 移动，靠近后按 E') + '</span>';
     root.append(el);
     cue = {el,x,y};
   }

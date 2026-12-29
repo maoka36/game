@@ -7,7 +7,7 @@ import { facePicture } from './people.js';
 
 const HAND = ['...11.......', '..1221......', '..1221......', '..1221......', '..1221111...', '..1221221211', '.112212212221', '12122222222221', '122222222222 1', '.12222222222 1', '..1222222221', '...12222221.', '...12222221.', '...11111111.'].map(r => r.replace(/ /g, '2'));
 
-export function createStage({ label, steps = null, exit = null, skip = null, room: need = [178, 256], parent = document.getElementById('world-app') }) {
+export function createStage({ label, steps = null, exit = null, skip = null, room: need = [178, 256], cover = 0, parent = document.getElementById('world-app') }) {
   const el = document.createElement('section');
   el.className = 'fb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
   el.innerHTML = `<canvas class="fb-cv" aria-label="${label}"></canvas>
@@ -69,8 +69,9 @@ export function createStage({ label, steps = null, exit = null, skip = null, roo
     // Text a little larger than the interface font, but still a whole number of device pixels per font pixel.
     el.style.setProperty('--fb-text', `${12 * Math.max(1, Math.round((d === 1 ? 14 : 18) * d / 12)) / d}px`);
     const box = el.getBoundingClientRect(), gap = q('.fb-gap').getBoundingClientRect(), side = q('.fb-side').getBoundingClientRect();
-    const room = wide ? { x: side.right - box.left, y: 0, w: w - (side.right - box.left), h } : { x: 0, y: gap.top - box.top, w, h: gap.height };
-    const k = Math.max(1, Math.floor(Math.min(room.w * d / need[0], room.h * d / need[1]))), W = Math.ceil(w * d / k), H = Math.ceil(h * d / k), a = v => v * d / k;
+    const beside = side.width < w - 1, room = beside ? { x: side.right - box.left, y: 0, w: w - (side.right - box.left), h } : { x: 0, y: gap.top - box.top, w, h: gap.height };
+    // A painted room always reaches both edges of the screen.
+    const k = Math.max(1, cover ? Math.ceil(w * d / cover) : 0, Math.floor(Math.min(room.w * d / need[0], room.h * d / need[1]))), W = Math.ceil(w * d / k), H = Math.ceil(h * d / k), a = v => v * d / k;
     if (cv.width !== W * k || cv.height !== H * k) { cv.width = W * k; cv.height = H * k; cv.style.width = W * k / d + 'px'; cv.style.height = H * k / d + 'px'; }
     if (low.width !== W || low.height !== H) { low.width = W; low.height = H; }
     const free = { x0: Math.ceil(a(room.x)), y0: Math.ceil(a(room.y)), x1: Math.floor(a(room.x + room.w)), y1: Math.floor(a(room.y + room.h)) }, o = st.free;

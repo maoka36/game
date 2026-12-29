@@ -2,6 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import argparse, json, shutil, time
+from bench import Bench
 
 src = Path(__file__).resolve().parent.parent
 args = argparse.ArgumentParser()
@@ -41,6 +42,7 @@ page.on("pageerror", lambda e: errors.append(e.stack[:400]))
 page.on("console", lambda m: errors.append(m.text[:200]) if m.type=="error" else None)
 page.on("response", lambda r: errors.append(str(r.status)+r.url[:110]) if r.status>=400 else None)
 wait = page.wait_for_timeout
+bench = Bench(page, lambda selector: tap(selector))
 
 def snap():
     return page.evaluate("() => __WORLD_TEST__.getSnapshot()")
@@ -278,32 +280,54 @@ def read_quote(expected):
         });
     }""")
 
-def forge_sword(prefix=""):
+def new_sword(s):
+    return max((i for i in s["items"].values() if i["itemId"].startswith("sw-forged-")),key=lambda i:i.get("forgeSeq",0))
+
+def forge_sword(prefix="",handle=None):
     tap("#wf-start")
-    assert page.locator(".wf-anvil").evaluate("el=>el.scrollHeight<=el.clientHeight+1 && el.scrollWidth<=el.clientWidth+1")
-    if opt.route=="first":
-        initial=snap()
-        tap("#wf-finish")
-        failed=record("unformed")
-        assert page.locator("#wf-do-stamp").is_disabled()
-        assert page.locator('[data-stamp-blocked="unformed"]').is_visible()
-        assert failed["materials"]==initial["materials"] and failed["items"]==initial["items"]
-        assert failed["expressions"]["smith"]=="frown"
-        tap("#wf-back-anvil")
-    record(prefix+"hammer")
-    for i in range(9):
-        tap('[data-seg="%s"]'%(i%3))
-        if i==5:
-            tap("#wf-correct")
-            reload()
-            act("open-forge")
-            record(prefix+"resumed")
-    tap("#wf-finish")
-    record(prefix+"stamp")
-    tap("#wf-do-stamp")
+    bench.ready()
+    record(prefix+"smelt")
+    bench.play(handle)
     s=record(prefix+"sword")
-    sw=next(item for item in s["items"].values() if item["itemId"].startswith("sw-forged-") and item["owner"]=="warehouse")
-    return s,sw
+    return s,new_sword(s)
+
+def opening():
+    """Rain, Bran's order, the bench, his trial, the first mark and the slip under the door."""
+    page.wait_for_selector(".fb-skip",timeout=20000)
+    wait(500)
+    record("rain")
+    tap(".fb-skip")
+    bench.ready()
+    start=snap()
+    record("first-smelt")
+    bench.smelt()
+    page.reload()
+    ready()
+    bench.ready()
+    assert bench.see()["mode"]=="hammer","the opening forge must resume where it stopped"
+    bench.hammer(); bench.grind(); bench.hilt()
+    record("first-sword")
+    assert snap()["gold"]==start["gold"]
+    tap("#fb-done")
+    page.wait_for_selector("#fb-mark",timeout=30000)
+    wait(500)
+    if opt.route!="wander":
+        tap('.fb-id-pics [data-g="1"]')
+        assert page.locator('.fb-id-pics [data-g="1"]').get_attribute("aria-pressed")=="true"
+    record("mark")
+    tap("#fb-mark")
+    page.wait_for_selector("#fb-coin",timeout=15000)
+    tap("#fb-coin")
+    page.wait_for_selector("#fb-keep",timeout=30000)
+    record("slip")
+    tap("#fb-keep")
+    page.wait_for_function("()=>!document.querySelector('.fb')")
+    wait(490)
+    s=snap()
+    sword=new_sword(s)
+    assert s["licensed"] and s["smithGender"]==int(opt.route!="wander")
+    assert s["gold"]==start["gold"]+15 and s["materials"]==start["materials"]
+    assert sword["owner"]=="sold:bran" and sword["grip"]=="two" and sword["creatorName"]==s["smithName"]
 
 def interrupt():
     def drag(kind, *points):
@@ -318,13 +342,6 @@ def interrupt():
           const r=cv.getBoundingClientRect();
           return Math.abs(cv.width-2*r.width)<=2 && Math.abs(cv.height-2*r.height)<=2;
         }""")
-
-    def key(i):
-        b = page.locator(f'[data-seg="{i}"]').bounding_box()
-        return b["x"]+b["width"]/2, b["y"]+b["height"]/2
-
-    def strikes():
-        return snap()["forge"]["draftState"]["sim"]["strikes"]
 
     cx, cy = width/2, height*.51
     drag("touchStart", (cx, cy))
@@ -346,41 +363,29 @@ def interrupt():
     act("open-forge")
     start=record("iron")
     tap("#wf-start")
-    drag("touchStart", key(0))
-    wait(350)
-    rotate(height, width)
-    drag("touchEnd")
-    assert strikes()==0 and not page.locator("[data-power]").count()
+    bench.ready()
+    tap(".fb-exit"); tap("#fb-drop")
+    assert snap()["forge"]["draftState"] is None and snap()["materials"]==start["materials"]
+    if not page.locator("#wf-start").count(): act("open-forge")
+    tap("#wf-start")
+    bench.ready(); bench.smelt()
+    # A turned phone lets go of the hammer without a blow.
+    before=bench.see()
+    bench.at(before,90,150); page.mouse.down(); wait(350)
+    rotate(height,width)
+    page.mouse.up()
     record("hammer-turned")
-    rotate(width, height)
-
-    root, middle = key(0), key(1)
-    drag("touchStart",root)
-    drag("touchMove",middle)
-    drag("touchEnd")
-    assert strikes()==0
-    drag("touchStart",root)
-    drag("touchStart",root,middle)
-    page.wait_for_selector('[data-seg="0"][data-power="heavy"]')
-    assert page.locator('[data-power]').count()==1
-    assert "松手重锤" in page.locator("#wf-info").inner_text()
-    record("charged")
-    drag("touchCancel")
-    assert strikes()==0
-    drag("touchStart",root)
-    page.wait_for_selector('[data-seg="0"][data-power="heavy"]')
-    drag("touchEnd")
-    assert strikes()==1 and snap()["forge"]["draftState"]["sim"]["heavyStrikes"]==1
-    tap("#wf-correct")
-    tap("#btn-dock-notebook")
-    tap("#nb-close")
+    rotate(width,height)
+    assert bench.see()["w"]==before["w"]
+    bench.press(90,150,300)
+    struck=bench.see()["w"]
+    assert struck!=before["w"]
+    tap(".fb-exit"); tap("#fb-keep-hot")
+    reload()
     act("open-forge")
-    assert strikes()==1
-    for i in range(9):
-        tap(f'[data-seg="{i%3}"]')
-    assert strikes()==10
-    tap("#wf-finish")
-    tap("#wf-do-stamp")
+    bench.ready()
+    assert bench.see()["w"]==struck
+    bench.hammer(); bench.grind(); bench.hilt(); tap("#fb-done"); wait(400)
     tap("#wf-keep-rack")
     assert snap()["forge"]["draftState"] is None
     # A discarded forge must not be able to write its old draft on blur.
@@ -389,7 +394,7 @@ def interrupt():
     after=record("one-sword")
     assert after["forge"]["draftState"] is None
     assert len(after["items"])==len(start["items"])+1
-    assert after["materials"]["iron"]==start["materials"]["iron"]-10
+    assert sum(after["materials"].values())==sum(start["materials"].values())-10
     assert after["gold"]==start["gold"]
 
 def plans():
@@ -492,12 +497,12 @@ def first():
     point(206,369)
     act("open-forge")
     before=record("starter")
-    assert page.locator('[data-forge-mode="beginner"]').is_visible()
-    assert not page.locator(".fb-tabs").count()
-    tap("#wf-beginner-repair")
-    assert snap()["items"]["sw-starter-01"]["tuned"]
+    assert page.locator(".fb-tabs").is_visible()
+    tap('[data-page="presets"]')
+    tap('[data-wb="iron"]')
+    tap('[data-page="mix"]')
     result,sword=forge_sword()
-    assert sword["formed"] and sword["weight"]==10 and "十份轻铁" in sword["label"]
+    assert sword["formed"] and 8<sword["weight"]<=10
     assert result["materials"]["iron"]==before["materials"]["iron"]-10
     assert result["gold"]==before["gold"] and len(result["items"])==len(before["items"])+1
     assert not page.locator("[data-reel-g]").first.is_visible()
@@ -511,9 +516,6 @@ def first():
     reload()
     assert snap()["items"][sword["itemId"]]==sword
     assert not page.locator(".opening-guide").count()
-    act("open-forge")
-    record("unlocked")
-    assert page.locator(".fb-tabs").is_visible() and not page.locator(".fb-help").count()
 
 def trade():
     counter()
@@ -522,7 +524,6 @@ def trade():
         assert page.locator("#cnt-take-slip").get_attribute("data-take-slip")=="smallGuildBatch"
     if opt.route in ("consign","equip"):
         assert page.locator("#cnt-take-slip").get_attribute("data-take-slip")=="whiteFeather"
-        assert page.locator(tab).count()==0
     else:
         tap(tab)
     record("slip")
@@ -538,7 +539,6 @@ def trade():
     act("open-forge")
     before=record("materials")
     assert not page.locator(".opening-guide").count()
-    assert page.locator(".fb-help").is_visible()
     assert page.locator(".fb-area").evaluate("el=>el.scrollHeight<=el.clientHeight+1")
     assert "铁砧" in page.locator("#hud-sub").inner_text()
     assert not page.locator(".pc-note:visible").count()
@@ -584,11 +584,11 @@ def trade():
     assert s["materials"]["iron"]==before["materials"]["iron"]-(10-steel)
     assert s["materials"]["steel"]==before["materials"]["steel"]-steel
     if opt.steel is not None:
-        assert sw["pureSteel"]==steel and sw["weight"]==10+steel and sw["materialCost"]==60+12*steel
+        assert sw["pureSteel"]==steel and 8+steel<sw["weight"]<=10+steel and sw["materialCost"]==60+12*steel
         assert sw["handle"]=="wood" and sw["formed"]
         print("production",json.dumps({k:sw[k] for k in ("materialCounts","materialCost","handle","weight","grade","sharpness","toughness")}),flush=True)
     if mismatch:
-        assert sw["formed"] and sw["weight"]==10
+        assert sw["formed"] and 8<sw["weight"]<=10
         if opt.route=="equip":
             tap("#wf-equip-self")
             owner="equipped:smith"
@@ -952,13 +952,13 @@ def savedata():
         page.reload()
         ready()
         assert not snap()["canSave"]
-        tap("#wlic-stamp")
+        page.wait_for_selector(".fb-skip")
         assert page.evaluate("keys=>keys.map(k=>localStorage.getItem(k))",keys)==old+[raw]
         record("temp-"+str(i))
     page.evaluate("()=>localStorage.removeItem('forge_world_v01')")
     page.reload()
     ready()
-    tap("#wlic-stamp")
+    opening()
     reload()
     assert page.evaluate("keys=>keys.map(k=>localStorage.getItem(k))",keys[:2])==old
     assert snap()["canSave"] and snap()["licensed"]
@@ -993,30 +993,13 @@ def field(escort=False):
 try:
     page.goto(opt.url)
     ready()
-    record("sign")
-    rect=page.locator("#wlic-stamp").bounding_box()
-    assert rect["y"]+rect["height"]<=height
-    tap('[data-g="0"]' if opt.route=="wander" else '[data-g="1"]')
-    tap("#wlic-stamp")
-    wait(490)
+    opening()
     record("shop")
     cue=page.locator(".opening-guide")
     assert cue.is_visible() and "按住地面" in cue.inner_text()
-    assert "金狮公会" in page.locator("#hud-sub").inner_text()
+    assert "莉雅" in page.locator("#hud-sub").inner_text()
     assert cue.evaluate("el=>getComputedStyle(el).pointerEvents==='none' && el.getBoundingClientRect().bottom<=document.querySelector('.bottom-dock').getBoundingClientRect().top")
     if opt.route in ("trade","escort","tip"):
-        point(213,373)
-        point(158,321)
-        point(200,273)
-        point(220,281)
-        record("bran")
-        act("talk-bran")
-        for _ in range(3): tap("#btn-bran-hit")
-        assert record("repair")["expressions"]["bran"]=="grin"
-        if snap()["modalOpen"]: tap("#ov-close")
-        point(160,321)
-        point(210,370)
-        point(212,420)
         if opt.route=="escort":
             point(212,474)
             field(True)

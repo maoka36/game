@@ -1,5 +1,6 @@
 """Measure a moving camera in the actual shipped page, one browser at a time."""
 from playwright.sync_api import sync_playwright
+from bench import open_shop
 import argparse, json, shutil
 
 args = argparse.ArgumentParser()
@@ -18,7 +19,7 @@ def trial(browser,w,h,slow):
     page.goto(opt.url)
     page.wait_for_function("()=>!document.getElementById('load') && !!window.__WORLD_TEST__")
     ready=page.evaluate("performance.now()")
-    page.locator("#wlic-stamp").tap()
+    open_shop(page)
     page.wait_for_timeout(450)
     page.keyboard.down("ArrowDown")
     page.wait_for_function("()=>__WORLD_TEST__.getSnapshot().area==='capital'")

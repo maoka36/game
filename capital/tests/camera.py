@@ -4,6 +4,7 @@ No state writes. Drag from the center to both walls and compare against the old 
 import argparse,json,shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from bench import open_shop
 p=argparse.ArgumentParser()
 p.add_argument('url')
 p.add_argument('size')
@@ -40,7 +41,8 @@ with sync_playwright() as pw:
     }
  }""")
  page.goto(args.url)
- page.locator('#wlic-stamp').tap()
+ page.wait_for_function("()=>window.__WORLD_TEST__&&!document.getElementById('load')")
+ open_shop(page)
  page.wait_for_timeout(700)
  cdp=page.context.new_cdp_session(page)
  def touch(kind,dx=0,dy=0):

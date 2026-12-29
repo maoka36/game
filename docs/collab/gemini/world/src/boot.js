@@ -449,10 +449,11 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
   });
 });
 
-function endStory() {
+function endStory(firstDay) {
   engine.syncEquippedStats();
   closeOverlay();
   syncHudUI();
+  if (firstDay) scenery.opening?.();
 }
 
 function openLicenseIfNeeded() {

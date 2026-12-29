@@ -26,20 +26,20 @@ export function createStory(art) {
     if (!['none', 'forging', 'ready', 'epilogue'].includes(stage)) return false;
     if (!asked && !fresh && !['ready', 'epilogue'].includes(stage)) return false;
     running = true;
-    const leave = () => { running = false; onDone(); };
+    const leave = first => { running = false; onDone(first); };
     (async () => {
       await Promise.all([peopleReady(), loadScenes(art)]);
       if (s.settings.skipAnim) startCommission();
       if (commissionStage(getWorldState()) === 'none') await new Promise(done => playOpening({ gender: getWorldState().smith.gender, short: !fresh, onDone: done }));
       startCommission();
-      if (commissionStage(getWorldState()) === 'forging') { if (!await forgeForBran(fresh)) return leave(); }
+      if (commissionStage(getWorldState()) === 'forging') { if (!await forgeForBran(fresh)) return leave(false); }
       const now = getWorldState(), item = now.items[now.bran.commission.itemId], at = commissionStage(now);
       await new Promise(done => playEnding({
         item, wishes: wishesFor(item), from: at === 'epilogue' ? 'epilogue' : 'trial', smith: now.smith,
         onMark: signCommission, onPay: async () => { deliverCommission(); }, onDone: done,
       }));
       closeEpilogue();
-      leave();
+      leave(!asked);
     })();
     return true;
   };
