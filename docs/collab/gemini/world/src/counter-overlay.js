@@ -15,6 +15,7 @@ import {
   findReadyMaevePatrolSword,
   finishMaevePatrolSword,
   isMaevePatrolSword,
+  isPatrolOrderSettled,
   patrolSupplyMetrics,
   patrolSupplySpec,
   patrolSupplyStage,
@@ -165,7 +166,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
     const alreadyDelivered = isWF
       ? !!s.lea.deliveredItemId
       : (slipMeta.orderId === 'order-small-guild-01'
-        ? !!sg.smallOrderDone
+        ? isPatrolOrderSettled(s)
         : s.receipts.some((r) => r.orderId === slipMeta.orderId));
     const storedOrderStatus = s.forge.orderStates?.[slipMeta.orderId];
     const orderStatus = alreadyDelivered

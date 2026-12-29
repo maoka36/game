@@ -60,9 +60,6 @@ export function isMaevePatrolSword(item) {
 
 export function isPatrolOrderSettled(state) {
   if (!state || typeof state !== 'object') return false;
-  if (state.social?.smallGuild?.smallOrderDone) return true;
-  if (state.forge?.orderStates?.[MAEVE_PATROL_ORDER_ID] === 'settled') return true;
-  if (Array.isArray(state.receipts) && state.receipts.some((r) => r && r.orderId === MAEVE_PATROL_ORDER_ID)) return true;
   return verifyOrderDelivery(state, MAEVE_PATROL_ORDER_ID).verified === true;
 }
 

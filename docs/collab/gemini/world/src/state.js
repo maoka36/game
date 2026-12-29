@@ -722,6 +722,50 @@ export function sanitizeWorldState(parsed) {
   if (!isPlainObj(merged.social)) { merged.social = def.social; repairedFields.push('social'); }
   if (!isPlainObj(merged.social.sparringTrial)) { merged.social.sparringTrial = { ...def.social.sparringTrial }; repairedFields.push('social.sparringTrial'); }
   if (!isPlainObj(merged.social.smallGuild)) { merged.social.smallGuild = { ...def.social.smallGuild }; repairedFields.push('social.smallGuild'); }
+  // Reconcile Maeve single-sword patrol supply strictly from real receipt -> real Maeve item -> valid forging draft.
+  // NEVER fabricates signed/delivered state, NEVER touches bran.commission, and migrates legacy saves cleanly.
+  {
+    const ps = isPlainObj(merged.social.smallGuild.patrolSupply) ? merged.social.smallGuild.patrolSupply : {};
+    const patrolReceipt = merged.receipts.find((r) => isPlainObj(r) && r.orderId === 'order-small-guild-01');
+    const patrolLedger = patrolReceipt?.ledgerId
+      ? merged.ledger.find((e) => isPlainObj(e) && e.id === patrolReceipt.ledgerId && (!e.refId || e.refId === 'order-small-guild-01'))
+      : null;
+    const patrolItem = patrolReceipt?.itemId ? merged.items[patrolReceipt.itemId] : null;
+    const verifiedPaid = Boolean(
+      patrolReceipt
+      && patrolLedger
+      && isPlainObj(patrolItem)
+      && patrolItem.kind === 'sword'
+      && patrolItem.formed === true
+      && patrolItem.owner === 'sold:hark'
+    );
+    const maeveMadeItem = Object.values(merged.items).find(
+      (x) => isPlainObj(x) && x.kind === 'sword' && x.suppliedBy === 'maeve' && x.commissionOrderId === 'order-small-guild-01'
+    ) || null;
+    const readyItem = !verifiedPaid && maeveMadeItem && maeveMadeItem.owner === 'reserved' && maeveMadeItem.formed === true
+      ? maeveMadeItem
+      : null;
+    const VALID_CRAFT_STAGES = new Set(['smelt', 'hammer', 'grind', 'fit']);
+    const validCraftObj = isPlainObj(ps.craft)
+      && ps.craft.v === 1
+      && VALID_CRAFT_STAGES.has(ps.craft.stage)
+      && Array.isArray(ps.craft.w) && ps.craft.w.length === 3 && ps.craft.w.every(Number.isFinite)
+      && Number.isFinite(ps.craft.heat)
+      && [ps.craft.deep, ps.craft.up, ps.craft.spots, ps.craft.cracks, ps.craft.off].every(Array.isArray)
+      && (ps.craft.stage !== 'grind' || (Array.isArray(ps.craft.edge) && ps.craft.edge.length === 32));
+    const isMaeveDelivered = Boolean(
+      verifiedPaid && (patrolReceipt.suppliedBy === 'maeve' || (maeveMadeItem && patrolReceipt.itemId === maeveMadeItem.itemId))
+    );
+    const isForging = !verifiedPaid && !readyItem && ps.state === 'forging';
+    merged.social.smallGuild.patrolSupply = {
+      state: isMaeveDelivered ? 'delivered' : readyItem ? 'ready' : isForging ? 'forging' : 'none',
+      craft: isForging && validCraftObj ? ps.craft : null,
+      opId: (isForging || readyItem || isMaeveDelivered) && typeof ps.opId === 'string' ? ps.opId : null,
+      itemId: isMaeveDelivered ? patrolReceipt.itemId : readyItem ? readyItem.itemId : null,
+      ledgerId: isMaeveDelivered ? patrolReceipt.ledgerId : null,
+      receiptNo: isMaeveDelivered ? (patrolReceipt.receiptNo || null) : null,
+    };
+  }
   if (!isPlainObj(merged.social.guardBracer)) { merged.social.guardBracer = { ...def.social.guardBracer }; repairedFields.push('social.guardBracer'); }
   if (!Array.isArray(merged.social.guildConsignments)) merged.social.guildConsignments = [];
   if (!Array.isArray(merged.social.retroGrantsClaimed)) merged.social.retroGrantsClaimed = [];

@@ -72,8 +72,31 @@
   - `npm test` → 退出码 `0`（15 个测试文件 / 119 项全部通过）
   - `npm run build` → 退出码 `0`（`tsc --noEmit` + `capital/build.mjs` 成功构建 `dist/capital/index.html`）
   - `node capital/tests/order-economy.mjs` → 退出码 `0`（其他订单基础售价与经济统计无变动）
-- S02 代码提交：本提交（推后回填远端 SHA 于下一段）
+- S02 远端提交 SHA：`77266422ef4bcb6682da90a246e5d1bb30f90eae`
+
+---
+
+## S03 · 存档韧性、全阶段中断/刷新/连点与旧档草稿隔离（已完成）
+
+### 1. 本段改动清单
+- `docs/collab/gemini/world/src/state.js`：新增基于真实事实链（`receipts` + `ledger` + `items(owner==='sold:hark')` → 未交客供实剑 `owner==='reserved'` → 合法 `forging` 草稿）的 `social.smallGuild.patrolSupply` 读档对账与清洗：
+  - 绝不信任裸布尔/伪造 `delivered` 状态；
+  - 即使旧档缺 `patrolSupply` 字段或元数据丢失，仍可平滑迁移并按真实 `reserved` 客供剑找回未交成品；
+  - 损坏的半成品 `craft` 字段安全归空而不破坏存档可写性；
+  - 与 `bran.commission`、`forge.activeOrderSlip`、`forge.draftSlots`/`draftState` 完全隔离。
+- `docs/collab/gemini/world/src/patrol-supply.js`、`docs/collab/gemini/world/src/counter-overlay.js`：将 `order-small-guild-01` 已结清判断统一锚定于 `verifyOrderDelivery(state, 'order-small-guild-01').verified`，彻底消除伪造已签收状态风险。
+- `capital/city-supply.test.mjs`：新增 S03 四大专项用例（累计 19 项），覆盖：
+  - 开炉/熔炼/锻打/开刃/落柄/出炉待交/交单后**每道中断刷新**，叠加开炉连点、收锤连点、交剑三连点；
+  - 已出炉客供剑禁止放弃、元数据剥离后读档找回；
+  - 伪造 `delivered` 与损坏 `craft` 读档防伪造验证；
+  - 缺 `patrolSupply` 旧档加载 + 同步持有 `whiteFeather` 活动单、自有铁砧 `draftState`/`draftSlots`/`lockedSlotIndices`/`lastForgeSnapshot` 及真实已结布兰首单（`order-bran-first-01`）与掌柜炉印零覆盖验证。
+
+### 2. S03 验证命令与结果
+- 命令：
+  - `npm test` → 退出码 `0`（15 个测试文件 / 123 项全部通过）
+  - `npm run build` → 退出码 `0`（`tsc --noEmit` + `capital/build.mjs` 成功构建 `dist/capital/index.html`）
+  - `node capital/tests/order-economy.mjs` → 退出码 `0`
+- S03 代码提交：本提交（推后回填远端 SHA 于下一段）
 
 ### 3. 当前未验证项
-- S03 读档清洗与全阶段中断/刷新/连点/旧档/草稿隔离回归尚未加固与补充专项单测。
-- S04 `dist` 本地服务与 `320×568` / `390×844` 真机尺寸模拟实测及截图尚未执行。
+- S04 `dist` 本地服务与 `320×568` / `390×844` 真机尺寸模拟真实按钮路径、双顺序核对（先艾琳后剑架 / 先剑架后艾琳）及截图尚未执行。

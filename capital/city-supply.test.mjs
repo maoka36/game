@@ -4,7 +4,8 @@ import { ORDER_SLIPS, TEN_SLOT_SAMPLES, expandRecipeToSlots } from '../docs/coll
 import { computeBilletMetrics, checkForgeMaterialAvailability, evaluateCraftOrder } from '../docs/collab/gemini/world/src/forge-rules.js';
 import { commitForgedSword, applyItemDestination } from '../docs/collab/gemini/world/src/forge-tx.js';
 import { bookPlans } from '../docs/collab/gemini/world/src/recipe-book.js';
-import { WORLD_STORAGE_KEY, getWorldState, loadWorldState, mutateWorld, verifyCashInvariant } from '../docs/collab/gemini/world/src/state.js';
+import { WORLD_STORAGE_KEY, getWorldPersistenceStatus, getWorldState, loadWorldState, mutateWorld, verifyCashInvariant } from '../docs/collab/gemini/world/src/state.js';
+import { closeEpilogue, deliverCommission, finishCommissionSword, startCommission } from '../docs/collab/gemini/world/src/bran-commission.js';
 import { getBagMatCount, getWarehouseMatCount, syncMaterialsView } from '../docs/collab/gemini/world/src/inventory.js';
 import { verifyOrderDelivery, queryGuildRoomDisplays, queryCityLifeSummary } from '../docs/collab/gemini/world/src/city-life-facts.js';
 import {
@@ -78,7 +79,7 @@ function setStock({ whIron = 0, whSteel = 0, bagIron = 0, bagSteel = 0 }) {
 }
 
 let store;
-beforeEach(() => {
+  beforeEach(() => {
   const values = new Map();
   store = {
     getItem: (k) => values.get(k) ?? null,
@@ -90,9 +91,6 @@ beforeEach(() => {
   loadWorldState();
   mutateWorld((st) => {
     st.smith.licensed = true;
-    st.bran.repaired = true;
-    st.bran.commission.state = 'delivered';
-    st.bran.commission.epilogue = true;
     st.notebook.known = ['basic_iron_sword', 'standard_steel_sword'];
   });
 });
@@ -128,6 +126,7 @@ describe('S01 baseline audit: in-city patrol order material scenarios & official
     clearWarehouseSwords();
     setStock({ whIron: 0, whSteel: 0, bagIron: 0, bagSteel: 0 });
     mutateWorld((st) => {
+      st.bran.repaired = true;
       st.chapter1.maeveDecision = 'guided_small_guild';
       st.social.smallGuild.smallOrderAccepted = true;
     });
@@ -148,6 +147,7 @@ describe('S01 baseline audit: in-city patrol order material scenarios & official
     clearWarehouseSwords();
     setStock({ whIron: 12, whSteel: 0, bagIron: 0, bagSteel: 0 });
     mutateWorld((st) => {
+      st.bran.repaired = true;
       st.chapter1.maeveDecision = 'guided_small_guild';
       st.social.smallGuild.smallOrderAccepted = true;
     });
@@ -172,6 +172,7 @@ describe('S01 baseline audit: in-city patrol order material scenarios & official
     clearWarehouseSwords();
     setStock({ whIron: 0, whSteel: 0, bagIron: 8, bagSteel: 2 });
     mutateWorld((st) => {
+      st.bran.repaired = true;
       st.chapter1.maeveDecision = 'guided_small_guild';
       st.social.smallGuild.smallOrderAccepted = true;
     });
@@ -203,6 +204,7 @@ describe('S01 baseline audit: in-city patrol order material scenarios & official
   test('4) 已存合格剑: zero materials but eligible warehouse sword already settles order-small-guild-01 normally', () => {
     setStock({ whIron: 0, whSteel: 0, bagIron: 0, bagSteel: 0 });
     mutateWorld((st) => {
+      st.bran.repaired = true;
       st.chapter1.maeveDecision = 'guided_small_guild';
       st.social.smallGuild.smallOrderAccepted = true;
     });
@@ -301,7 +303,7 @@ describe('S02 Maeve single-sword patrol supply: triggers, crafting, isolation & 
     });
   }
 
-  test('triggers ONLY when all 4 conditions hold (용尽 & 只缺精钢 yes; declined/settled/warehouse-sword/bag-stock no)', () => {
+  test('triggers ONLY when all 4 conditions hold (用尽 & 只缺精钢 yes; declined/settled/warehouse-sword/bag-stock no)', () => {
     // 1) 用尽 + Maeve guaranteed -> eligible
     setupShortage({ whIron: 0, whSteel: 0, bagIron: 0, bagSteel: 0 });
     let offer = evaluateMaevePatrolSupplyOffer(getWorldState());
@@ -369,7 +371,7 @@ describe('S02 Maeve single-sword patrol supply: triggers, crafting, isolation & 
   test.each([
     ['leather', 98, 0, 14],
     ['wood', 108, 10, 24],
-  ])('Maeve supplied billet (%s handle): 0 inventory touch, non-sellable, +%i net labor fee, formal Hark receipt & Eileen verify', (handle, gross, tip, netLabor) => {
+  ])('Maeve supplied billet (%s handle, gross %i, tip %i): 0 inventory touch, non-sellable, +%i net labor fee, formal Hark receipt & Eileen verify', (handle, gross, tip, netLabor) => {
     setupShortage({ whIron: 3, whSteel: 0, bagIron: 1, bagSteel: 0 });
     const before = structuredClone(getWorldState());
     expect(startMaevePatrolSupply().ok).toBe(true);
@@ -548,6 +550,7 @@ describe('S02 Maeve single-sword patrol supply: triggers, crafting, isolation & 
     clearWarehouseSwords();
     setStock({ whIron: 8, whSteel: 2, bagIron: 0, bagSteel: 0 });
     mutateWorld((st) => {
+      st.bran.repaired = true;
       st.chapter1.maeveDecision = 'guided_small_guild';
       st.social.smallGuild.smallOrderAccepted = true;
     });
@@ -562,5 +565,264 @@ describe('S02 Maeve single-sword patrol supply: triggers, crafting, isolation & 
     const del = applyItemDestination(made.itemId, 'deliver:order', { orderId: PATROL.orderId, evalRes });
     expect(del).toMatchObject({ ok: true, paid: 108, grossTotal: 108, suppliedDeduction: 0 });
     expect(getWorldState().gold).toBe(beforeGold + 108);
+  });
+});
+
+describe('S03 save durability, interruptions, rapid double-click, legacy saves & draft isolation', () => {
+  function setupShortageWithOwnDraft() {
+    // Complete Bran's real opening commission first so bran.commission is genuinely delivered with receipt & ledger!
+    startCommission();
+    const { c: branCraft } = forgeHand({ iron: 4, steel: 6 }, 'armorPiercer', 'leather');
+    expect(finishCommissionSword(branCraft).ok).toBe(true);
+    expect(deliverCommission().ok).toBe(true);
+    closeEpilogue();
+    clearWarehouseSwords();
+    setStock({ whIron: 4, whSteel: 0, bagIron: 1, bagSteel: 0 });
+    mutateWorld((st) => {
+      st.chapter1.maeveDecision = 'guided_small_guild';
+      st.social.smallGuild.smallOrderAccepted = true;
+      // Active other order (White Feather) + player's own in-progress anvil draft + lastForgeSnapshot!
+      st.forge.activeOrderSlip = { ...ORDER_SLIPS.whiteFeather, slipKey: 'whiteFeather', accepted: true };
+      st.forge.orderStates['order-white-feather-01'] = 'carried';
+      st.forge.draftSlots = expandRecipeToSlots({ iron: 10 });
+      st.forge.lockedSlotIndices = [0, 9];
+      st.forge.draftState = {
+        phase: 'anvil',
+        slots: expandRecipeToSlots({ iron: 10 }),
+        lockedSlotIndices: [0, 9],
+        profileId: 'light',
+        handleChoice: 'leather',
+        keepRidge: true,
+        guardFold: 'inward',
+        sim: { w: [20, 18, 16], len: 170, temp: 82, strikes: 3 },
+      };
+      st.forge.lastForgeSnapshot = { itemId: 'sw-prev-own', label: '自有试坯', weight: 10 };
+    });
+  }
+
+  test('reload at every stage (start, smelt, hammer, grind, fit, ready, delivered) loses zero progress and keeps own drafts/orders intact', () => {
+    setupShortageWithOwnDraft();
+    const initial = structuredClone(getWorldState());
+    const ownDraftSlots = structuredClone(initial.forge.draftSlots);
+    const ownDraftState = structuredClone(initial.forge.draftState);
+    const ownLocks = structuredClone(initial.forge.lockedSlotIndices);
+    const ownSlip = structuredClone(initial.forge.activeOrderSlip);
+    const ownSnapshot = structuredClone(initial.forge.lastForgeSnapshot);
+    const ownBran = structuredClone(initial.bran);
+    const ownSmith = structuredClone(initial.smith);
+
+    // 1) Start + rapid double-click start + reload
+    const s1 = startMaevePatrolSupply();
+    const s2 = startMaevePatrolSupply();
+    expect(s1.ok && s2.ok).toBe(true);
+    expect(s2.opId).toBe(s1.opId);
+    loadWorldState();
+    expect(patrolSupplyStage(getWorldState())).toBe('forging');
+    expect(getWorldState().social.smallGuild.patrolSupply.opId).toBe(s1.opId);
+
+    // 2) Smelt interruption + reload
+    const metrics = patrolSupplyMetrics();
+    const c = C.newCraft({ metrics, profileId: 'light', seed: 77, easy: false, handle: 'wood', luck: 0 });
+    C.skim(c, 0);
+    C.skim(c, 0);
+    saveMaevePatrolCraft(c);
+    loadWorldState();
+    let loadedCraft = getWorldState().social.smallGuild.patrolSupply.craft;
+    expect(C.validCraft(loadedCraft)).toBe(true);
+    expect(loadedCraft).toMatchObject({ stage: 'smelt', took: 2 });
+
+    // 3) Hammer interruption + reload
+    C.pour(loadedCraft);
+    for (let i = 0; i < 6; i++) {
+      const d = loadedCraft.w.map((v, k) => v - C.FORM[loadedCraft.form].T[k]);
+      const k = d.indexOf(Math.max(...d));
+      C.strike(loadedCraft, 30, C.SEG_AT[k] * C.lengthOf(loadedCraft), d[k] > 5);
+    }
+    saveMaevePatrolCraft(loadedCraft);
+    loadWorldState();
+    loadedCraft = getWorldState().social.smallGuild.patrolSupply.craft;
+    expect(C.validCraft(loadedCraft)).toBe(true);
+    expect(loadedCraft.stage).toBe('hammer');
+    expect(loadedCraft.light + loadedCraft.heavy).toBe(6);
+
+    // 4) Finish hammer -> quench -> partial grind interruption + reload
+    for (let i = 0; i < 30 && C.fitOf(loadedCraft) < 88; i++) {
+      if (loadedCraft.heat < 0.25) C.reheat(loadedCraft);
+      const d = loadedCraft.w.map((v, k) => v - C.FORM[loadedCraft.form].T[k]);
+      const k = d.indexOf(Math.max(...d));
+      C.strike(loadedCraft, 30, C.SEG_AT[k] * C.lengthOf(loadedCraft), d[k] > 5);
+    }
+    expect(C.quenchBlade(loadedCraft)).toBe(true);
+    const startEdge = [...loadedCraft.edge];
+    for (let t = 0; t <= 0.5; t += 0.02) C.grindAt(loadedCraft, t, startEdge);
+    saveMaevePatrolCraft(loadedCraft);
+    loadWorldState();
+    loadedCraft = getWorldState().social.smallGuild.patrolSupply.craft;
+    expect(C.validCraft(loadedCraft)).toBe(true);
+    expect(loadedCraft.stage).toBe('grind');
+    expect(C.edgeOf(loadedCraft).mean).toBeGreaterThan(0.2);
+
+    // 5) Finish grind -> partial fit interruption (switch handle + drop 2 parts) + reload
+    const edge2 = [...loadedCraft.edge];
+    for (let t = 0; t <= 1; t += 0.01) C.grindAt(loadedCraft, t, edge2);
+    C.startFit(loadedCraft, metrics);
+    loadedCraft.handle = 'wood';
+    expect(C.dropPart(loadedCraft, 0)).toBe('true');
+    expect(C.dropPart(loadedCraft, 0)).toBe('true');
+    saveMaevePatrolCraft(loadedCraft);
+    loadWorldState();
+    loadedCraft = getWorldState().social.smallGuild.patrolSupply.craft;
+    expect(C.validCraft(loadedCraft)).toBe(true);
+    expect(loadedCraft).toMatchObject({ stage: 'fit', part: 2, handle: 'wood' });
+
+    // 6) Final part + rapid triple-click commit -> strictly ONE item, recoverable across reload!
+    expect(C.dropPart(loadedCraft, 0)).toBe('true');
+    const c1 = finishMaevePatrolSword(loadedCraft);
+    const c2 = finishMaevePatrolSword(loadedCraft);
+    const c3 = finishMaevePatrolSword(loadedCraft);
+    expect(c1.ok && c2.ok && c3.ok).toBe(true);
+    expect(c2.itemId).toBe(c1.itemId);
+    expect(c3.itemId).toBe(c1.itemId);
+    expect(Object.keys(getWorldState().items).length).toBe(Object.keys(initial.items).length + 1);
+
+    // Cannot abandon once sword is already forged!
+    expect(abandonMaevePatrolSupply()).toMatchObject({ ok: false, reason: 'already_ready' });
+
+    loadWorldState();
+    expect(patrolSupplyStage(getWorldState())).toBe('ready');
+    expect(findReadyMaevePatrolSword(getWorldState())?.itemId).toBe(c1.itemId);
+    expect(getWorldState().items[c1.itemId].look).toEqual(C.lookOf(loadedCraft));
+
+    // 7) Rapid triple-click deliver -> strictly ONE payout (+24g), ONE receipt, ONE ledger entry!
+    const evalRes = evaluateCraftOrder(PATROL, getWorldState().items[c1.itemId]);
+    const d1 = applyItemDestination(c1.itemId, 'deliver:order', { orderId: PATROL.orderId, slipKey: 'smallGuildBatch', evalRes });
+    const d2 = applyItemDestination(c1.itemId, 'deliver:order', { orderId: PATROL.orderId, slipKey: 'smallGuildBatch', evalRes });
+    const d3 = applyItemDestination(c1.itemId, 'deliver:order', { orderId: PATROL.orderId, slipKey: 'smallGuildBatch', evalRes });
+    expect(d1).toMatchObject({ ok: true, paid: 24, grossTotal: 108, suppliedDeduction: 84 });
+    expect(d2.ok).toBe(false);
+    expect(d3.ok).toBe(false);
+
+    // 8) Reload after delivery -> everything consistent & player's own drafts, active slip, Bran & Smith 100% untouched!
+    loadWorldState();
+    const finalState = getWorldState();
+    expect(getWorldPersistenceStatus().canSave).toBe(true);
+    expect(finalState.gold).toBe(initial.gold + 24);
+    expect(finalState.materials).toEqual(initial.materials);
+    expect(finalState.warehouseMaterials).toEqual(initial.warehouseMaterials);
+    expect(finalState.bag).toEqual(initial.bag);
+    expect(finalState.receipts.filter((r) => r.orderId === PATROL.orderId)).toHaveLength(1);
+    expect(finalState.ledger.length).toBe(initial.ledger.length + 1);
+    expect(verifyCashInvariant().ok).toBe(true);
+    expect(patrolSupplyStage(finalState)).toBe('delivered');
+    expect(finalState.social.smallGuild.patrolSupply).toMatchObject({
+      state: 'delivered',
+      itemId: c1.itemId,
+      receiptNo: d1.receiptNo,
+      ledgerId: d1.ledgerId,
+    });
+    expect(verifyOrderDelivery(finalState, PATROL.orderId).verified).toBe(true);
+
+    // Strict isolation checks: own draft, other active slip, Bran opening commission, smith identity untouched!
+    expect(finalState.forge.draftSlots).toEqual(ownDraftSlots);
+    expect(finalState.forge.draftState).toEqual(ownDraftState);
+    expect(finalState.forge.lockedSlotIndices).toEqual(ownLocks);
+    expect(finalState.forge.activeOrderSlip).toEqual(ownSlip);
+    expect(finalState.forge.lastForgeSnapshot).toEqual(ownSnapshot);
+    expect(finalState.bran).toEqual(ownBran);
+    expect(finalState.smith).toEqual(ownSmith);
+  });
+
+  test('legacy save without patrolSupply loads cleanly, preserves own drafts, and recovers undelivered Maeve sword even if metadata stripped', () => {
+    setupShortageWithOwnDraft();
+    // Simulate legacy save missing `social.smallGuild.patrolSupply` completely
+    const rawLegacy = JSON.parse(store.getItem(WORLD_STORAGE_KEY));
+    delete rawLegacy.social.smallGuild.patrolSupply;
+    store.setItem(WORLD_STORAGE_KEY, JSON.stringify(rawLegacy));
+
+    loadWorldState();
+    const s0 = getWorldState();
+    expect(getWorldPersistenceStatus().canSave).toBe(true);
+    expect(s0.social.smallGuild.patrolSupply).toEqual({
+      state: 'none', craft: null, opId: null, itemId: null, ledgerId: null, receiptNo: null,
+    });
+    expect(s0.forge.draftState.phase).toBe('anvil');
+    expect(s0.forge.activeOrderSlip.orderId).toBe('order-white-feather-01');
+
+    // Forge Maeve sword, then strip `patrolSupply` metadata from storage to test recovery from physical item!
+    expect(startMaevePatrolSupply().ok).toBe(true);
+    const { c } = forgeHand({ iron: 8, steel: 2 }, 'light', 'leather');
+    const made = finishMaevePatrolSword(c);
+    expect(made.ok).toBe(true);
+
+    const stripped = JSON.parse(store.getItem(WORLD_STORAGE_KEY));
+    stripped.social.smallGuild.patrolSupply = { state: 'none', craft: null, opId: null, itemId: null };
+    store.setItem(WORLD_STORAGE_KEY, JSON.stringify(stripped));
+
+    loadWorldState();
+    const recovered = getWorldState();
+    expect(patrolSupplyStage(recovered)).toBe('ready');
+    expect(recovered.social.smallGuild.patrolSupply).toMatchObject({
+      state: 'ready',
+      itemId: made.itemId,
+    });
+    expect(findReadyMaevePatrolSword(recovered)?.itemId).toBe(made.itemId);
+  });
+
+  test('fabricated delivered flags or corrupted craft never fabricate receipts or break persistence', () => {
+    setupShortageWithOwnDraft();
+    const tampered = JSON.parse(store.getItem(WORLD_STORAGE_KEY));
+    tampered.social.smallGuild.smallOrderDone = true;
+    tampered.social.smallGuild.patrolSupply = {
+      state: 'delivered',
+      craft: { stage: 'smelt' }, // invalid partial craft
+      itemId: 'sw-fake-01',
+      receiptNo: 'OD-FAKE',
+      ledgerId: 'led-fake',
+    };
+    store.setItem(WORLD_STORAGE_KEY, JSON.stringify(tampered));
+
+    loadWorldState();
+    const s = getWorldState();
+    expect(getWorldPersistenceStatus().canSave).toBe(true);
+    // Must NEVER trust fabricated delivered status without real receipt + sold:hark item + ledger!
+    expect(verifyOrderDelivery(s, PATROL.orderId)).toMatchObject({
+      verified: false,
+      reason: 'unverified_flag_only',
+    });
+    expect(queryGuildRoomDisplays(s).byKey['lamp-backroom/rack'].state).toBe('empty');
+    expect(s.social.smallGuild.patrolSupply).toEqual({
+      state: 'none', craft: null, opId: null, itemId: null, ledgerId: null, receiptNo: null,
+    });
+    expect(evaluateMaevePatrolSupplyOffer(s).eligible).toBe(true);
+
+    // Corrupted forging craft sanitizes craft to null cleanly while keeping state='forging'
+    const badCraftSave = JSON.parse(store.getItem(WORLD_STORAGE_KEY));
+    badCraftSave.social.smallGuild.patrolSupply = { state: 'forging', opId: 'op-1', craft: { stage: 'grind', edge: [] } };
+    store.setItem(WORLD_STORAGE_KEY, JSON.stringify(badCraftSave));
+    loadWorldState();
+    expect(getWorldState().social.smallGuild.patrolSupply).toMatchObject({
+      state: 'forging',
+      opId: 'op-1',
+      craft: null,
+    });
+  });
+
+  test('abandoning mid-forge before finish reloads cleanly to none without touching own draftSlots or activeOrderSlip', () => {
+    setupShortageWithOwnDraft();
+    const ownDraft = structuredClone(getWorldState().forge.draftState);
+    const ownSlip = structuredClone(getWorldState().forge.activeOrderSlip);
+    expect(startMaevePatrolSupply().ok).toBe(true);
+    const c = C.newCraft({ metrics: patrolSupplyMetrics(), profileId: 'light', seed: 9, handle: 'wood' });
+    saveMaevePatrolCraft(c);
+    loadWorldState();
+    expect(patrolSupplyStage(getWorldState())).toBe('forging');
+
+    expect(abandonMaevePatrolSupply().ok).toBe(true);
+    loadWorldState();
+    const after = getWorldState();
+    expect(patrolSupplyStage(after)).toBe('none');
+    expect(after.forge.draftState).toEqual(ownDraft);
+    expect(after.forge.activeOrderSlip).toEqual(ownSlip);
+    expect(evaluateMaevePatrolSupplyOffer(after).eligible).toBe(true);
   });
 });
