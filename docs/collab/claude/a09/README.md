@@ -35,6 +35,39 @@ fig.draw(g, frame, x, y, { flip, ...p, t, seed, calm, walking });   // x、y 是
 - `key` 填物品或收据 ID。同一个 key 只演一次。读档前后用 `stage.seen()` / `stage.remember(list)`，换场景用 `stage.leave()`，单独复位用 `stage.reset(ID)`。
 - 剑不在图里：双手托剑的位置是脚底上方 46 像素，画完人再画剑。
 
+## 艾琳
+
+`cast/eileen/` 是二号短发的街上小人，高 113 像素，和正式版同尺寸。身体、左右手臂、盾、三种右手手势各是一层，剑不在图里。
+
+```js
+import { createEileen, createGuard } from './kit/eileen.js';
+const eileen = createEileen(img, json), guard = createGuard(json.stride);
+guard.move(dx, dy);      // 这一帧实际走出的像素；没走就 guard.rest(dt)
+guard.tick(dt);          // 每帧都要，管转身过渡
+guard.look('down');      // 站着时要她看向哪边：down / up / side（第二个参数 true 是朝右）
+const gait = guard.gait;
+eileen.draw(g, x, y, { gait, pose: stage.pose('eileen', { walking: gait.phase != null || gait.view !== 'down' }), t, calm, armed: hasSword(weapon, delivered), shield: true, sword(g, a) { /* 自己画剑 */ } });
+```
+
+`sword(g, a)` 每帧最多调一次，没剑时不调。`a.kind`：`hip` 挂腰上、`hand` 举着、`tilt` 斜着看；`a.view`：`side`、`up`、`front`；`a.x, a.y`：挂腰上时是护手，举着时是手心，原点都是脚底中心；`a.sway` 0–2 是鞘的晃动。朝右时画布已经整张翻转，剑跟着翻。
+
+**谁盖住谁**（先画的在后）：
+
+| 样子 | 顺序 |
+|---|---|
+| 朝左 | 右臂 → 身体 → 剑 → 左臂 → 盾 |
+| 朝右 | 盾 → 左臂 → 剑 → 身体 → 右臂 |
+| 正面 | 身体 → 剑 → 左臂 → 盾 → 右臂 |
+| 背面 | 盾 → 剑 → 左臂 → 右臂 → 身体 |
+| 扶剑、抚胸 | 身体 → 剑 → 左臂 → 盾 → 右手 |
+| 举剑 | 身体 → 左臂 → 盾 → 剑身 → 右手 |
+
+**数字**：每个方向 12 帧，走 50 像素一个循环，只认走过的距离，不按时间播。样片走速每秒 46 像素，约 0.09 秒一帧。转身每个过渡面 0.075 秒，停步先并脚，披风再晃两下，共 0.27 秒。脚底中心是每帧的 `ax, ay`。锚点在 `art.json` 的 `hip`、`hand`、`walk`。
+
+改表情改 `cast/eileen/parts.py`，改手势改 `arms.json`，换衣服换 `raw/ei_*.png` 和 `../eileen/raw/`，然后运行 `python tools/eileen.py`（约 20 秒）。只改演法就只动 `acts.js`。
+
+和正式版 `drawEileenPatrolCanvas` 的对应：`facing > 0` 是 `flip: true`；`dir` 是 `view`；`phase` 不变；`weapon`、`hasDeliveredSword` 合成 `armed`；`gesture:'hilt'` 改发 `eileen.hilt`。
+
 ## 事件表
 
 | 事件 ID | 何时发 | 要带的 | 谁会动 |
@@ -53,10 +86,26 @@ fig.draw(g, frame, x, y, { flip, ...p, t, seed, calm, walking });   // x、y 是
 
 ```sh
 python docs/collab/claude/a09/tools/cast.py smith bran
+python docs/collab/claude/a09/tools/props.py
+python docs/collab/claude/a09/tools/eileen.py
 node docs/collab/claude/a09/play/test-stage.mjs
 node docs/collab/claude/a09/play/build.mjs dist/a09/index.html
 node docs/collab/claude/a09/play/test.cjs dist/a09/index.html
 node docs/collab/claude/a09/play/shots.cjs dist/a09/index.html dist/a09/sheets
+node docs/collab/claude/a09/play/sheet-eileen.cjs dist/a09/index.html dist/a09/sheets
+node docs/collab/claude/a09/play/clip.cjs dist/a09/index.html dist/a09/eileen.mp4 eileen
 ```
 
 Python 需要 numpy、opencv、Pillow；浏览器检查需要 Playwright 和 Chromium。
+
+`test.cjs` 后面可以只写一组：`faces`、`walk`、`panel`、`windows`、`eileen`。录像需要 ffmpeg。
+
+## 来源
+
+- 旧底图：`../pixel`、`../royal`、`../halls`、`../market`、`../faces`、`../eileen`，都是这个仓库前几轮做的，取自 `e518119`，只读。
+- `raw/` 的手势底稿：用本机运行的 FLUX.2 klein 4B（Apache-2.0）以旧底图为参考画的，只取手臂；`ei_turn.png` 是整张四分之三身。眉眼嘴全部手工落像素。
+- `cast/props/` 是占位剑，正式版请用自己的打造剑。没有用外部素材或字体。
+
+## 接入时不要带走的
+
+`play/` 整个目录、`sheets/`、`raw/`、`tools/`。样片里的场景切换、速度、近看窗、对话面板、有剑没剑、有盾没盾、上一轮对比，都是演示控件。艾琳的巡逻路线也是样片自己的，正式版用原来的路线。

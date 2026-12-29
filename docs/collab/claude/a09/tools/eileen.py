@@ -6,7 +6,12 @@ import numpy as np,cv2,rig; from rig import *; from px import quant; from PIL im
 RAWS=(UP+'eileen/raw/',H+'/../raw/'); OUTDIR=H+'/../cast/eileen/'
 K=113/570; N=12; STRIDE=50; NAVY=((18,20,44),(34,40,76),(54,62,108)); INK=(10,6,14)
 def art(name,cx,gy,k=K,fix=None):
-    rig.RAW=next(r for r in RAWS if os.path.exists(r+name+'.png')); return Art(name,k,cx,gy,W=150,H=150,fix=fix)
+    def clean(t):   # 抠底残留的洋红
+        a=t.a; z=(a[...,0]>a[...,1]+45)&(a[...,2]>a[...,1]+18)&(a[...,2]>a[...,0]*.42)&(a[...,0]>a[...,2]*1.12); a[z]=(30,24,46)
+        if fix: fix(t)
+    rig.RAW=next(r for r in RAWS if os.path.exists(r+name+'.png')); return Art(name,k,cx,gy,W=150,H=150,fix=clean)
+def big(m):
+    n,l,st,_=cv2.connectedComponentsWithStats(m.astype('uint8')); return l==1+st[1:,4].argmax()
 def fillp(t,P,c,only=None):
     z=np.zeros(t.m.shape,'uint8'); cv2.fillPoly(z,[np.array(P,'int32')],1); z=z>0
     if only is not None: z&=only
@@ -35,7 +40,7 @@ def shoe_foot(p,A,f):
     else: u=(p-ST)/(1-ST); x=lerp(-A,A,.5-.5*cos(pi*u)); l=22*sin(pi*u)**1.3
     return ang,x,l
 BOB=[1,1,0,0,0,0]; LAG=[0,1,1,0,0,-1]
-def side(t,p,amt=1.,near=1,arms=1.):
+def side(t,p,amt=1.,drift=0.):
     """amt 步幅 0–1：停步时收小。返回 {body,l,r}；l 近侧（左臂），r 远侧（右臂），各出近、远两版明暗"""
     q=(p*2)%1; bob=round(BOB[int(q*6+.01)%6]*(amt>.5)); lag=LAG[int(q*6+.01)%6]*amt; b=(0,bob); A=STRIDE*ST/2/t.k*amt; ank=(265,566); ah=601-566; c=Cel(t)
     def leg(pp,off,dark):
@@ -43,7 +48,7 @@ def side(t,p,amt=1.,near=1,arms=1.):
         hp=(262+off*.4,370+bob/t.k); K_,F=ik(hp,(X,Y),92,106,-1); sh=deg(atan2(K_[0]-F[0],F[1]-K_[1])); d=dark if dark==1 else (dark,dark*.98,dark*1.1)
         c.limb([hp,K_],(62,48),[tuple(v*dark for v in q) for q in NAVY]); c.put(t.legs['shoe'],ank,F,ang,dark=d); c.put(t.legs['shaft'],ank,F,sh+4,dark=d)
     w=sin(4*pi*(p-.10)); open_=abs(cos(2*pi*p))*amt
-    c.put(t.cloak,warp=sway(t,lambda X,Y:(np.clip(Y-330,0,200)*(.05*amt+.045*w*amt),np.clip(Y-440,0,90)*-.05*max(0,w)*amt)),px=b)
+    c.put(t.cloak,warp=sway(t,lambda X,Y:(np.clip(Y-330,0,200)*(.05*amt+.045*w*amt+drift),np.clip(Y-440,0,90)*-.05*max(0,w)*amt)),px=b)
     leg(p+.5,-3,.68); leg(p,3,1)
     c.put(t.skirt,warp=sway(t,lambda X,Y:(np.clip(Y-310,0,140)*np.clip((X-245)/55,-1,1)*(.16*open_)+np.clip(Y-310,0,140)*.02*w*amt,0*X)),px=b)
     c.put(t.top,warp=sway(t,lambda X,Y:(np.clip((X-292)/30,0,1)*np.clip((Y-90)/60,0,1)*(Y<172)*lag*4,-np.clip((X-292)/30,0,1)*np.clip((Y-90)/60,0,1)*(Y<172)*lag*4)),px=b)
@@ -67,9 +72,9 @@ def down_art():
 def up_art():
     t=art('back',252,602); m=t.m; aL=[(140,262),(176,240),(184,262),(178,300),(170,330),(160,368),(154,398),(147,420),(126,396),(126,352),(138,298)]
     t.armL=t.poly(aL); t.armR=t.poly(mirror(aL,253)); body=t.drop(t.drop(m,aL),mirror(aL,253)); body|=t.poly([(140,262),(176,190),(200,205),(190,238),(176,246)])|t.poly(mirror([(140,262),(176,190),(200,205),(190,238),(176,246)],253)); t.top=t.poly([(0,0),(512,0),(512,300),(0,300)],body)
-    t.skirt=t.poly([(120,290),(386,290),(390,536),(118,536)],body)&~(t.poly([(174,527),(216,532),(216,560),(174,560)],body)|t.poly([(288,532),(332,527),(332,560),(288,560)],body))
+    t.skirt=big(t.poly([(120,290),(386,290),(390,536),(118,536)],body))&~(t.poly([(174,527),(216,532),(216,560),(174,560)],body)|t.poly([(288,532),(332,527),(332,560),(288,560)],body))
     b=[(174,524),(216,530),(210,570),(208,606),(156,606),(158,572),(180,562)]; t.boots=[t.poly(b),t.poly([(286,530),(332,524),(328,562),(354,574),(352,606),(294,606),(296,570)])]; return t
-def depth_(t,p,up=False,amt=1.):
+def depth_(t,p,up=False,amt=1.,drift=0.):
     q=(p*2)%1; bob=round(BOB[int(q*6+.01)%6]*(amt>.5)); lag=LAG[int(q*6+.01)%6]*amt; sx=(1 if .10<p<.40 else -1 if .60<p<.90 else 0)*(amt>.5)*0; b=(sx,bob); s=-1 if up else 1; F=4.6/t.k*amt; c=Cel(t); w=sin(2*pi*(p-.05))*amt; w2=sin(4*pi*(p-.1))*amt
     def leg(i,pp):
         pp%=1; cx,cy=((210,470),(295,470))[i] if not up else ((195,530),(310,530))[i]
@@ -81,10 +86,10 @@ def depth_(t,p,up=False,amt=1.):
     legs=sorted([leg(0,p),leg(1,p+.5)],key=lambda q:q[0])
     if not up: c.put(t.lin,(252,440),None,0,1,1.0,warp=sway(t,lambda X,Y:(np.clip(Y-440,0,90)*.10*w,np.clip(Y-440,0,90)*.05*w2)),px=b)
     for _,g in legs: g()
-    y0=320 if not up else 300; c.put(t.skirt,warp=sway(t,lambda X,Y:(np.clip(Y-y0,0,220)*(.05*w)+np.clip(Y-y0,0,220)*np.sign(X-252)*.012*w2,np.clip(Y-y0,0,220)*-.02*abs(w))),px=b)
+    y0=320 if not up else 300; c.put(t.skirt,warp=sway(t,lambda X,Y:(np.clip(Y-y0,0,220)*(.05*w)+np.clip(Y-y0,0,220)*np.sign(X-252)*(.012*w2+drift),np.clip(Y-y0,0,220)*-.02*abs(w))),px=b)
     c.put(t.top,warp=sway(t,lambda X,Y:(0*X,-np.clip((np.abs(X-252)-52)/24,0,1)*np.clip((Y-110)/50,0,1)*(Y<188)*lag*5)),px=b)
     def arm(m,cape,pp,o,gain):
-        v=cos(2*pi*(pp-.03))*amt*gain; S=(182 if o<0 else 323,238); near=v*s; e=Cel(t); ang=-o*(-v*10 if v>0 else -v*4)*-1; sy=1-.12*abs(v)
+        v=cos(2*pi*(pp-.03))*amt*gain; S=(182 if o<0 else 323,238); near=v*s; e=Cel(t); ang=o*(-4.5*v if v>0 else -2*v)*s; sy=1-.13*abs(v)
         e.put(m,S,None,ang,1,sy,dark=1 if near>-.3 else .86,px=b)
         if cape is not None: e.put(cape,px=b)
         hx,hy=(145 if o<0 else 360),385; vx,vy=hx-S[0],(hy-S[1])*sy; a=rad(ang); e.hand=(S[0]+vx*cos(a)-vy*sin(a),S[1]+vx*sin(a)+vy*cos(a)+bob/t.k); vy=(335-S[1])*sy; vx=(158 if o<0 else 347)-S[0]; e.fore=(S[0]+vx*cos(a)-vy*sin(a),S[1]+vx*sin(a)+vy*cos(a)+bob/t.k); e.ang=ang; return e
@@ -96,3 +101,50 @@ def shields():
     for n,sx,ang,dark in (('side',1,10.8,1),('far',.96,10.8,.74),('down',.62,8,1),('up',.42,12,.62),('guard',1,9,1)):
         c=Cel(t); c.put(m,(444,445),(425,400),ang,sx,1,dark=dark if dark==1 else (dark,dark,dark*1.12)); out['shield_'+n]=c
     return out
+
+# ── 手势：只取右臂和右肩披肩 ───────────────────────
+CAPE_R=[(206,195),(224,214),(214,228),(150,272),(158,246),(174,214),(190,198)]
+GEST=dict(hold=[(134,204),(155,199),(168,206),(167,228),(160,238),(161,248),(176,262),(182,284),(192,276),(202,262),(204,284),(192,300),(186,312),(172,318),(158,314),(146,300),(136,270),(130,240)])
+FORE=(4,1.32)     # 扶剑：小臂往剑柄那边伸一点
+ANCH=dict(hold=(152,216),hilt=(258,312),salute=(250,250))
+if os.path.exists(OUTDIR+'arms.json'): GEST.update({k:[tuple(q) for q in v] for k,v in json.load(open(OUTDIR+'arms.json')).items()})
+def gestures(d):
+    out={}; c=Cel(d); c.put(d.armR,(182,238),None,-5,1,.76); c.put(d.capeR); out['reach']=c
+    for n,P in GEST.items():
+        if n.endswith('_fore'): continue
+        t=art('ei_'+n,252,600); c=Cel(d); c.put(t.poly(P),art=t); n+'_fore' in GEST and c.put(t.poly(GEST[n+'_fore']),(143,292),None,FORE[0],FORE[1],1,art=t); None if n=='salute' else c.put(d.capeR) if n!='hold' else c.put(d.capeR&~d.poly([(100,150),(178,150),(178,300),(100,300)])); out[n]=c
+    return out
+def main():
+    from cast import Pack,load,trim
+    import strokes as S_
+    s,d,u,sh=side_art(),down_art(),up_art(),shields(); tr=art('ei_turn',245,604,k=113/573); L={}; W=dict(side=[],down=[],up=[]); r1=lambda t,p:[round((p[0]-t.cx)*t.k,1),round((p[1]-t.gy)*t.k,1)]
+    def take(name,dirn,f,t):
+        if dirn=='side':
+            for k,q in (('',f['body']),('_nl',f['nearS']),('_nr',f['near']),('_fl',f['farS']),('_fr',f['far'])): L[name+k]=q
+            return dict(bob=f['bob'][1],nl=r1(t,f['nearS'].fore),fl=r1(t,f['farS'].fore),nr=r1(t,f['near'].hand),fr=r1(t,f['far'].hand))
+        for k,q in (('',f['body']),('_l',f['lS']),('_r',f['r'])): L[name+k]=q
+        return dict(bob=f['bob'][1],l=r1(t,f['lS'].fore),r=r1(t,f['r'].hand))
+    for i in range(N): W['side'].append(take(f'side{i}','side',side(s,i/N),s)); W['down'].append(take(f'down{i}','down',depth_(d,i/N),d)); W['up'].append(take(f'up{i}','up',depth_(u,i/N,True),u))
+    still=dict(side=take('side','side',side(s,.25,0),s),down=take('down','down',depth_(d,0,amt=0),d),up=take('up','up',depth_(u,0,True,0),u))
+    for i,v in enumerate((-.13,.05)): L[f'side_stop{i}']=side(s,.25,0,v)['body']; L[f'down_stop{i}']=depth_(d,0,False,0,-v*.35)['body']; L[f'up_stop{i}']=depth_(u,0,True,0,-v*.35)['body']
+    c=Cel(tr); c.put(tr.m); L['turn']=c; L.update({'arm_'+k:v for k,v in gestures(d).items()}); L.update(sh)
+    P=np.concatenate([q.c[::6,::6][q.al[::6,::6]>0] for q in L.values()]).astype('float32'); quant(P[::max(1,len(P)//50000)],80); pal=quant.pal; pk=Pack(); F={}; IM={}
+    for n,q in L.items(): a=q.done(pal); IM[n]=a; t,x,y=trim(a); F[n]=dict(i=pk.add(t),w=t.shape[1],h=t.shape[0],ax=int(a.shape[1]//2-x),ay=int(a.shape[0]-FOOT-y))
+    for n in sh: F[n]['ay']-=round(200*113/718)     # 盾以自己的中心为锚点
+    views={}; faces=load('eileen','parts')
+    if faces:
+        for v,sl in faces.VIEWS.items():
+            base=IM[v]; V=views[v]=dict(brow={},eyes={},mouth={})
+            for slot in V:
+                for n,ops in sl[slot].items():
+                    b=S_.paint(base,ops); df=(b!=base).any(-1)
+                    if not df.any(): V[slot][n]=0; continue
+                    p=np.zeros_like(b); p[df]=b[df]; t,x,y=trim(p); V[slot][n]=dict(i=pk.add(t),w=t.shape[1],h=t.shape[0],ax=int(75-x),ay=int(150-FOOT-y))
+    pos=pk.save(OUTDIR+'art.png',W=512)
+    def fill(o):
+        if isinstance(o,dict):
+            if 'i' in o: o['x'],o['y']=pos[o.pop('i')]
+            for q in o.values(): fill(q)
+    J=dict(id='eileen',height=113,faces_left=True,steps=N,stride=STRIDE,frames=F,walk=W,still=still,views=views,hand={k:r1(d,ANCH[k]) for k in ANCH},hip=dict(side=r1(s,(232,322)),down=r1(d,(292,338)),up=r1(u,(176,338)),turn=[2,-50]))
+    fill(J); json.dump(J,open(OUTDIR+'art.json','w'),separators=(',',':'),default=int); print(len(pk.im),'块',os.path.getsize(OUTDIR+'art.png'),'字节'); return IM
+if __name__=='__main__': main()

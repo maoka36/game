@@ -1463,3 +1463,15 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **工具**：Git、Shell、Node、Vite、Playwright/Chromium、Python（numpy、opencv、Pillow）、本机运行的 FLUX.2 klein 4B 画手势底稿（只取手臂）。没有调用外部生成服务。
 - **检查**：`test-stage.mjs` 15 项通过；`test.cjs` 的 faces、walk、panel、windows 四组通过（1430 种贴片组合没有伸出轮廓；320×568、390×844、844×390 三种窗口）。途中查出并改掉两处：打出好剑时四个人会同时笑；关掉对话面板后人物收不了尾。
 - **没做**：没有改正式版，没有改 `faces`、`market`、`halls`、`pixel`、`royal`、`eileen`；没有在真机上看。样片里布兰和莉雅的站位为了看清动作挪过，正式站位以 Codex 为准；托在手上的剑是占位图。
+
+---
+
+## A09 第二批 · 艾琳上街（分支 `claude/a09-expressions`）
+
+- **做了什么**：二号短发的街上小人，高 113 像素。侧、正、背各 12 帧，走 50 像素一个循环，只认走过的距离；四分之三过渡面；停步先并脚、披风再晃两下。右手三种手势：扶剑、举剑、抚胸礼。小人也有眉眼嘴，平常不笑。
+- **三个时刻**：第一次握到新剑（低头看 → 举起 → 往外斜着看剑身 → 收回腰间，嘴角动一下）；平常执勤（扶剑左右看）；再次遇到掌柜（看过来、点头、嘴角松一点）。另有认出炉印：摸到剑柄的印 → 低头确认 → 抬头 → 抚胸点头，这时才笑。
+- **决定**：盾一直在左手，剑挂左腰、右手用。朝左盾在身前，朝右盾和剑退到身后，背面盾从左手边露出一条。剑不画进图，由外部按锚点画，没有交付的剑就一次都不画。
+- **新增文件**：`a09/tools/eileen.py`、`a09/cast/eileen/{art.png,art.json,parts.py,arms.json}`、`a09/kit/eileen.js`、`a09/play/{eileen-scene.js,sheet-eileen.cjs,clip.cjs}`、`a09/sheets/eileen-walk.png`、`eileen-moments.png`、`eileen.mp4`、`shop.mp4`。接法和遮挡表在 `a09/README.md`。
+- **工具**：Shell、Node、Vite、Playwright/Chromium、ffmpeg、Python、本机 FLUX.2 klein 4B。扶剑第一稿画成左手叉腰、抚胸礼第一稿多出一只手，两张都重画了。
+- **检查**：`test.cjs` 的 eileen 组 18 项通过（走满一圈没有朝向一闪而过、停步顺序、遮挡、手和剑柄对得上、有剑只画一次、三个时刻演完接着巡逻、同一把剑只认一次、减少动态不动）。
+- **没做**：侧面转到背面没有中间面，是直接换的；没有真机；艾琳的样片巡逻路线不是正式路线。

@@ -30,7 +30,7 @@ export function createStage({ acts, calm = false, log = 60 } = {}) {
   function pose(who, { walking = false } = {}) {
     const a = on.get(who); let k = idleOf(who);
     if (a) { if (reduced) k = a.act.still || a.act.keys[0][1]; else { k = a.act.keys[0][1]; for (const [t, q] of a.act.keys) if (a.t >= t) k = q; } }
-    const p = { act: a?.name || null, face: k.face ?? { brow: k.brow, eyes: k.eyes, mouth: k.mouth }, arm: k.arm || null, chest: k.chest || 0, head: k.head || null, front: !!(k.arm || k.front), use: k.use || null, extra: k.extra || null };
+    const p = { act: a?.name || null, face: k.face ?? { brow: k.brow, eyes: k.eyes, mouth: k.mouth }, arm: k.arm || null, chest: k.chest || 0, head: k.head || null, front: !!(k.arm || k.front), use: k.use || null, sword: k.sword || a?.act.sword || null, extra: k.extra || null };
     if (walking) { p.arm = null; p.chest = 0; p.head = null; p.front = false; p.use = null; if (!(a?.act.carry)) p.face = typeof idleOf(who).face === 'string' ? idleOf(who).face : {}; }
     return p;
   }
