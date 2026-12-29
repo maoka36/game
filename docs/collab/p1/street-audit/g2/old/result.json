@@ -1,0 +1,448 @@
+{
+  "ver": "old",
+  "sha": "90b05bb3f46b8607a6ca1fd75600937810ff02f9",
+  "seed": 20261230,
+  "dt": 0.016666666666666666,
+  "circuits": 2,
+  "loopSec": 20.0703,
+  "sampleCount": 2410,
+  "bbox": {
+    "minX": 715.2,
+    "maxX": 868.8,
+    "minY": 523.6,
+    "maxY": 538.8
+  },
+  "props": {
+    "clerk": [
+      737.8,
+      529.9
+    ],
+    "lampCenter": [
+      799.1,
+      575.7
+    ],
+    "fountainCenter": [
+      1201.8,
+      590.2
+    ],
+    "lionWestBase": [
+      [
+        877.3,
+        508.3
+      ],
+      [
+        902,
+        504.3
+      ]
+    ],
+    "lionEastBase": [
+      [
+        1130.3,
+        467.2
+      ],
+      [
+        1155,
+        463.2
+      ]
+    ]
+  },
+  "simClearance": {
+    "clerk": {
+      "d": 8.2602,
+      "t": 19.6167,
+      "gx": 737.856,
+      "gy": 538.16,
+      "target": [
+        737.8,
+        529.9
+      ]
+    },
+    "lamp": {
+      "d": 30.577,
+      "inside": false,
+      "hit": [
+        800.1,
+        569.2
+      ],
+      "t": 38.4333,
+      "gx": 800.352,
+      "gy": 538.624
+    },
+    "fountain": {
+      "d": 255.1471,
+      "inside": false,
+      "hit": [
+        1116,
+        586.8
+      ],
+      "t": 11.0333,
+      "gx": 868.8,
+      "gy": 523.616
+    },
+    "noticeBoard": {
+      "d": 29.82,
+      "inside": false,
+      "hit": [
+        759.6,
+        508.5
+      ],
+      "t": 39.25,
+      "gx": 759.648,
+      "gy": 538.32
+    },
+    "lionWestBase": {
+      "d": 17.5026,
+      "t": 11.05,
+      "gx": 868.8,
+      "gy": 523.6,
+      "base": [
+        [
+          877.3,
+          508.3
+        ],
+        [
+          902,
+          504.3
+        ]
+      ]
+    },
+    "lionEastBase": {
+      "d": 267.513,
+      "t": 11.05,
+      "gx": 868.8,
+      "gy": 523.6,
+      "base": [
+        [
+          1130.3,
+          467.2
+        ],
+        [
+          1155,
+          463.2
+        ]
+      ]
+    },
+    "lionWestSolid": {
+      "d": null,
+      "absent": true
+    },
+    "lionEastSolid": {
+      "d": null,
+      "absent": true
+    },
+    "overall": {
+      "d": 8.2602,
+      "name": "clerk",
+      "t": 19.6167,
+      "gx": 737.856,
+      "gy": 538.16
+    }
+  },
+  "offFloor": 0,
+  "journal": {
+    "worldPin": {
+      "id": "eileenPatrol",
+      "name": "晨曦广场 · 巡哨艾琳",
+      "x": 1120,
+      "y": 3312
+    },
+    "streetPin": {
+      "x": 772.8,
+      "y": 538.32
+    },
+    "pinOnFloor": true,
+    "closestTalkMetric": 0.1731,
+    "closestTalkAt": {
+      "t": 18.9167,
+      "gx": 772.704,
+      "gy": 538.416
+    },
+    "canTalkFromPin": true
+  },
+  "clerkWithin27": 642,
+  "clerkTalkClash": {
+    "samples": 791,
+    "eileenStealsClerkTalk": 761,
+    "first": {
+      "t": 0,
+      "gx": 715.2,
+      "gy": 538,
+      "dE": 25.659,
+      "clerk": [
+        737.8,
+        529.9
+      ]
+    }
+  },
+  "facing": {
+    "setPausedMatchesStreetSide": true,
+    "samples": [
+      {
+        "phase": 0,
+        "playerX": 679.2,
+        "guardX": 715.2,
+        "look": 1022.5,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 0,
+        "playerX": 751.2,
+        "guardX": 715.2,
+        "look": 1097.5,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 3.4,
+        "playerX": 679.2,
+        "guardX": 715.2,
+        "look": 1022.5,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 3.4,
+        "playerX": 751.2,
+        "guardX": 715.2,
+        "look": 1097.5,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 6.2,
+        "playerX": 789.6,
+        "guardX": 825.6,
+        "look": 1137.5,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 6.2,
+        "playerX": 861.6,
+        "guardX": 825.6,
+        "look": 1212.5,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 10.1,
+        "playerX": 812.832,
+        "guardX": 848.832,
+        "look": 1161.7,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 10.1,
+        "playerX": 884.832,
+        "guardX": 848.832,
+        "look": 1236.7,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 14.4,
+        "playerX": 832.8,
+        "guardX": 868.8,
+        "look": 1182.5,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 14.4,
+        "playerX": 904.8,
+        "guardX": 868.8,
+        "look": 1257.5,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 18.9,
+        "playerX": 737.568,
+        "guardX": 773.568,
+        "look": 1083.3,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 18.9,
+        "playerX": 809.568,
+        "guardX": 773.568,
+        "look": 1158.3,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      }
+    ],
+    "streetSpriteLooksDownWhenPaused": true
+  },
+  "sword": {
+    "emptyVerified": false,
+    "flagOnly": {
+      "verified": false,
+      "status": "unverified_flag_only"
+    },
+    "delivered": {
+      "verified": true,
+      "itemId": "sw-1",
+      "patternId": "standard_steel_sword"
+    },
+    "source": {
+      "interactUsesSimPoint": true,
+      "drawUsesGuardX": true,
+      "hasDrawOffset": true,
+      "swordFromVerifiedDelivery": true,
+      "armedFromWeapon": true,
+      "pausedLooksDown": true,
+      "talkPausesWithLook": true,
+      "patrolLookConvertsStreetX": true,
+      "newCollisionPresent": false
+    }
+  },
+  "guideWrong": {
+    "count": 0,
+    "samples": 1205,
+    "first": null
+  },
+  "draw": {
+    "playerCount": 377,
+    "drawSamples": 454285,
+    "drawnOffFloor": 14421,
+    "firstOff": {
+      "t": 0,
+      "sim": [
+        715.2,
+        538
+      ],
+      "drawn": [
+        668.586,
+        538
+      ],
+      "player": [
+        720,
+        500
+      ],
+      "off": -46.614
+    },
+    "firstInside": null,
+    "worst": {
+      "clerk": {
+        "d": 8.1198,
+        "t": 0,
+        "sim": [
+          715.2,
+          538
+        ],
+        "drawn": [
+          738.3665,
+          538
+        ],
+        "player": [
+          688,
+          580
+        ],
+        "off": 23.1665
+      },
+      "lamp": {
+        "d": 30.4053,
+        "inside": false,
+        "t": 25.6667,
+        "sim": [
+          824.736,
+          538.8
+        ],
+        "drawn": [
+          800.6659,
+          538.8
+        ],
+        "player": [
+          855.6658,
+          529.1409
+        ],
+        "off": -24.0701
+      },
+      "fountain": {
+        "d": 202.9672,
+        "t": 14.4667,
+        "sim": [
+          868.128,
+          523.84
+        ],
+        "drawn": [
+          923.0448,
+          523.84
+        ],
+        "player": [
+          868.0451,
+          528.3314
+        ],
+        "off": 54.9168
+      },
+      "lionWestBase": {
+        "d": 15.3049,
+        "t": 11.0667,
+        "sim": [
+          868.8,
+          523.6
+        ],
+        "drawn": [
+          877.6885,
+          523.6
+        ],
+        "player": [
+          824,
+          564
+        ],
+        "off": 8.8885
+      },
+      "lionEastBase": {
+        "d": 214.7922,
+        "t": 11.0667,
+        "sim": [
+          868.8,
+          523.6
+        ],
+        "drawn": [
+          923.0448,
+          523.6
+        ],
+        "player": [
+          868.0451,
+          528.3314
+        ],
+        "off": 54.2448
+      },
+      "overall": {
+        "d": 8.1198,
+        "name": "clerk",
+        "t": 0,
+        "sim": [
+          715.2,
+          538
+        ],
+        "drawn": [
+          738.3665,
+          538
+        ],
+        "player": [
+          688,
+          580
+        ],
+        "off": 23.1665
+      }
+    }
+  },
+  "failureCount": 5
+}
