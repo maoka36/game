@@ -202,6 +202,21 @@ def smith(name):
     return im
 for n in BM:
     if n.startswith('bran') and not n.endswith('blink'): frames['old' + n[4:]] = smith(n)
+def calm_mouth(im, ax, ay):      # 老铁匠平时合着嘴。原来借的姿势一直咬着牙
+    p = im.load(); X, Y = OX - ax, OY - ay; hair = [hx(c) for c in ('#d8d4d2', '#b4b0b4', '#8d8a92')]
+    for y in range(33, 38):
+        for x in range(18, 28): p[X+x, Y+y] = hair[(x*2 + y*3) % 7 % 3 if (x + y) % 3 else 0]
+    for x in range(18, 28): p[X+x, Y+33] = hx('#3a343c')
+    for x in range(20, 26): p[X+x, Y+34] = hx('#a8604f')
+    for x in range(19, 27): p[X+x, Y+32] = hair[0 if x % 3 else 1]
+for n, im in frames.items():        # 围裙底下透出来的扣子反光，散成几粒白点，抹掉
+    if n.startswith('old') and 'up' not in n:
+        p = im.load(); b = im.getbbox()
+        for y in range(b[1] + 50, b[1] + 86):
+            for x in range(OX - 12, OX + 11):
+                c = p[x, y]
+                if c[3] and min(c[:3]) > 150 and max(c[:3]) - min(c[:3]) < 40: p[x, y] = hx('#6a4230')
+b = frames['old'].getbbox(); calm_mouth(frames['old'], OX - b[0], OY - b[1])
 
 # ---------- 打包 ----------
 def pack():

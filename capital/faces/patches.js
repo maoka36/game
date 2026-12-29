@@ -4,6 +4,8 @@ import smith from '../a09/cast/smith/art.json';
 import smithUrl from '../a09/cast/smith/art.png?inline';
 import bran from '../a09/cast/bran/art.json';
 import branUrl from '../a09/cast/bran/art.png?inline';
+import finn from '../a09/cast/finn/art.json';
+import finnUrl from '../a09/cast/finn/art.png?inline';
 import {createFigures} from '../a09/kit/figure.js';
 import {createMoods} from './moods.js';
 
@@ -18,8 +20,8 @@ async function load(src,json) {
   return {img,json};
 }
 export async function facesReady() {
-  const [old,smithPack,branPack] = await Promise.all([load(url,atlas),load(smithUrl,smith),load(branUrl,bran)]);
-  art = {old,packs:{smith:smithPack,bran:branPack}};
+  const [old,smithPack,branPack,finnPack] = await Promise.all([load(url,atlas),load(smithUrl,smith),load(branUrl,bran),load(finnUrl,finn)]);
+  art = {old,packs:{smith:smithPack,bran:branPack,finn:finnPack}};
 }
 function figures(sheet,meta) {
   if (!art || !sheet || (sheet.complete === false)) return;

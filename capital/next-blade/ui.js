@@ -18,7 +18,7 @@ export function titlePage({ quiet, onStart, onPart }) {
   // The picture reaches both edges in portrait: a whole number of device pixels, cropped at the sides.
   const fit = () => { const w = el.clientWidth, h = el.clientHeight, wide = w > h * 1.1; el.classList.toggle('wide', wide); const d = window.devicePixelRatio || 1, k = Math.max(1, wide ? Math.min(Math.floor(w * 0.52 * d / 340), Math.floor((h - 16) * d / 230)) : Math.min(Math.ceil(w * d / 340), Math.max(1, Math.floor(h * 0.46 * d / 230)))), c = el.querySelector('canvas'); c.style.width = 340 * k / d + 'px'; c.style.height = 230 * k / d + 'px'; };
   fit(); const watch = new ResizeObserver(fit); watch.observe(el);
-  const parts = el.querySelector('.nb-parts'); for (const [key, text] of onPart.list) { const b = make('', text, 'button'); b.type = 'button'; b.dataset.part = key; b.onclick = () => go(() => onPart.run(key)); parts.append(b); }
+  const parts = el.querySelector('.nb-parts'); for (const [key, text] of onPart.list) { const b = make('', text, 'button'); b.type = 'button'; b.dataset.part = key; b.onclick = () => go(q => onPart.run(key, q)); parts.append(b); }
   const go = f => { snd.wake(); const q = el.querySelector('input').checked; watch.disconnect(); el.remove(); f(q); };
   el.querySelector('.nb-go').onclick = () => go(onStart); el.querySelector('.nb-go').focus({ preventScroll: true });
 }

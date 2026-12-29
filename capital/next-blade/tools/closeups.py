@@ -35,6 +35,29 @@ def hand(kind, pal, sleeve, deg, name, ringed=False, cuff=None, w=8.4):
     over(q)
     for i, f in enumerate(P['front']): finger(f, i)
     q = layer(); q.poly(R([(-11.5, 1), (11.5, 1), (12.5, 11), (-12.5, 11)]), cuff[1] if cuff else A); m = q.mask(); q.poly(R([(-11.5, 1), (11.5, 1), (11.6, 4), (-11.6, 4)]), cuff[0] if cuff else hx and '#ffffff' if sleeve in ('hero', 'maeve') else A, clip=m); q.poly(R([(-12, 8), (12, 8), (12.5, 11), (-12.5, 11)]), cuff[2] if cuff else B, clip=m); over(q); p.save(name)
+def swing():      # 布兰的前臂连着锤子：原点在肘，往上依次是袖子、铁护腕、握着锤柄的拳头、锤头；敲的那一面朝左
+    p = Pad(120, 270, 60, 240); q = Pad(120, 270, 60, 240); A, B, C = '#9a5c34', '#7a4526', '#54301e'; hi, mid, lo, top = SKIN
+    def put(q): q.ink(); p.im.alpha_composite(q.im)
+    q.poly([(-4.5, -208), (4.5, -208), (5.5, -96), (-5.5, -96)], '#a8703e'); m = q.mask(); q.poly([(-4.5, -208), (-1.5, -208), (-2, -96), (-5.5, -96)], '#d29a5e', clip=m); q.poly([(3, -208), (5, -208), (6, -96), (3.4, -96)], '#6e4224', clip=m); put(q)
+    q = Pad(120, 270, 60, 240); q.poly([(-24, -207), (18, -207), (27, -199), (27, -189), (18, -181), (-24, -181), (-27, -184), (-27, -204)], '#7b8696'); m = q.mask(); q.poly([(-27, -207), (30, -207), (30, -200), (-27, -200)], '#c3ced9', clip=m); q.poly([(-27, -187), (30, -187), (30, -180), (-27, -180)], '#4b5463', clip=m); q.poly([(-28, -208), (-21, -208), (-21, -180), (-28, -180)], '#e6eef5', clip=m); q.line([(-19, -207), (-19, -181)], 1.6, '#4b5463', clip=m); q.line([(-14, -203), (10, -203)], 1.4, '#eef4f8', clip=m); put(q)
+    q = Pad(120, 270, 60, 240); q.poly([(-13, -82), (13, -82), (21, 26), (-21, 26)], B); m = q.mask(); q.poly([(-13, -82), (-4, -82), (-8, 26), (-21, 26)], A, clip=m); q.poly([(8, -82), (13, -82), (21, 26), (13, 26)], C, clip=m)
+    for y in (-52, -30, -6): q.line([(-9, y), (4, y+5), (16, y+1)], 1.6, C, clip=m)
+    put(q); q = Pad(120, 270, 60, 240); q.oval(1, -104, 15, 17, mid); m = q.mask(); q.oval(4, -98, 13, 16, lo, clip=m); q.oval(-1, -105, 12, 14, mid, clip=m); put(q)
+    for y in (-118, -109, -100, -92): f = Pad(120, 270, 60, 240); f.line([(-9, y+1), (8, y-1)], 8.6, mid); f.oval(-10, y+1, 4.4, 4.3, mid); f.oval(8, y-1, 4.3, 4.3, mid); m = f.mask(); f.line([(-10, y-1), (6, y-3)], 3, hi, clip=m); f.line([(-8, y+4), (9, y+2.6)], 1.8, lo, clip=m); put(f)
+    f = Pad(120, 270, 60, 240); f.line([(12, -92), (15, -104), (9, -115)], 8, mid); [f.oval(x, y, 4, 4, mid) for x, y in ((12, -92), (15, -104), (9, -115))]; m = f.mask(); f.line([(10, -93), (13, -104), (7, -115)], 2.6, hi, clip=m); put(f)
+    q = Pad(120, 270, 60, 240); q.poly([(-15, -88), (15, -88), (18, -62), (-18, -62)], '#6d7b92'); m = q.mask(); q.poly([(-15, -88), (-6, -88), (-8, -62), (-18, -62)], '#c4ceda', clip=m); q.poly([(9, -88), (15, -88), (18, -62), (11, -62)], '#3a4460', clip=m); q.line([(-17, -83), (17, -83)], 1.6, '#e6eef5', clip=m); q.line([(-19, -67), (19, -67)], 1.8, '#3a4460', clip=m); put(q); p.save('bran_swing')
+swing()
+def sign_big():   # 七号铺的大招牌：原点在左上角那颗老钉子
+    p = Pad(230, 90, 14, 12); p.poly([(-8, -6), (202, -6), (204, 58), (-8, 58)], '#9c6238'); m = p.mask(); p.poly([(-8, -6), (204, -6), (204, 0), (-8, 0)], '#c98f5a', clip=m); p.poly([(-8, 50), (204, 50), (204, 60), (-8, 60)], '#6d4027', clip=m); r = random.Random(3)
+    for _ in range(46): x = r.randint(-6, 180); y = r.randint(3, 48); p.line([(x, y), (x + r.randint(8, 40), y)], 1, r.choice(('#8a5530', '#8a5530', '#b0743f')), clip=m)
+    for x, y in ((38, 40), (150, 12)): p.oval(x, y, 5, 3, '#7a4828', clip=m); p.oval(x, y, 2.4, 1.4, '#5a321e', clip=m)
+    p.ink(); t = Image.open(OUT.parent/'tools/sign_text.png').convert('L'); w = t.load(); q = p.im.load(); ox, oy = 14 + (196 - t.width)//2, 12 + 26 - t.height//2
+    for a, b, c in ((2, 2, '#4a2614'), (0, 0, '#ffe7ae')):
+        for y in range(t.height):
+            for x in range(t.width):
+                if w[x, y] > 128: q[ox+x+a, oy+y+b] = hx(c)
+    p.oval(0, 0, 4.4, 4.4, '#3a3440'); p.oval(-.6, -.6, 3.2, 3.2, '#9aa4b2'); p.oval(-1.4, -1.4, 1.2, 1.2, '#eef4f8'); p.save('sign_big')
+sign_big()
 STRAP = ('#8a5a36', '#6b4028', '#432518')
 hand('point', GLOVE, 'finn', -24, 'finn_point', cuff=STRAP); hand('pinch', GLOVE, 'finn', 28, 'finn_pinch', cuff=STRAP)
 hand('pinch', GLOVE, 'hero', -14, 'hero_pinch', cuff=STRAP); hand('palm', GLOVE, 'hero', -30, 'hero_palm', cuff=STRAP); hand('flat', GLOVE, 'hero', -30, 'hero_rest', cuff=STRAP)

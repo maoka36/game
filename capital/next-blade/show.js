@@ -4,6 +4,7 @@ import P from '../pixel/art/people.json';
 import { figure } from '../forge/people.js';
 import { createFigures } from '../a09/kit/figure.js';
 import { createGait, walkTracks } from '../pixel/motion.js';
+import { createMoves, dress } from '../a09/kit/moves.js';
 import { createStage } from '../forge/stage.js';
 import { snd } from '../forge/sound.js';
 import { viewScale } from '../pixel/pixel-shop.js';
@@ -47,11 +48,12 @@ export function createShow({ calm }) {
   /* ---------- people ---------- */
   const floor = (a, x, y) => (a === 'shop' ? walkable(x, y) : a === 'capital' ? onFloor('front', x, y) || onFloor('back', x, y) : onRoom(rooms[a], x, y));
   const others = me => [...actors.values()].filter(a => a !== me && a.on && a.solid && a.area === me.area);
-  const me = { id: 'hero', on: true, solid: true, get area() { return here(); }, get x() { return state().location.x; }, get y() { return state().location.y; } };
+  const me = { id: 'hero', fx: null, get who() { return state().smith.gender ? 'ella' : 'ryan'; }, view: () => { const p = heroes.now?.gait.pose || { dir: 'down', face: 1 }; return { dir: p.dir, flip: p.dir === 'side' && p.face > 0 }; }, on: true, solid: true, get area() { return here(); }, get x() { return state().location.x; }, get y() { return state().location.y; } };
   const blockedBy = (a, x, y) => [...others(a), ...(a === me ? [] : me.area === a.area ? [me] : [])].find(o => { const n = apart({ x, y }, o); return n < SPACE && n < apart(a, o) - 1e-6; });
   function actor(id, o = {}) {
     const a = { id, who: id, pack: 'cast', label: '', r: 20, area: null, x: 0, y: 0, on: true, solid: true, face: null, sprite: null, flip: false, dy: 0, arm: null, speed: 96, run: false, path: null, seed: id.length, gait: createGait(o.stride), under: null, over: null, ...o };
     a.turn = (dir, face = a.gait.pose.face) => { a.gait.stop(); a.gait.pose.dir = dir; a.gait.pose.face = face; a.sprite = null; return a; };
+    a.view = () => { const p = a.gait.pose; return { dir: p.dir, flip: p.dir === 'side' && p.face * (PACK[a.pack].P[a.who + '_side']?.face || 1) < 0 }; };
     a.at = (where, x, y) => { Object.assign(a, { area: where, x, y, path: null, on: true }); a.gait.stop(); return a; };
     a.go = (points, { speed = 96, run = false, clock = null } = {}) => { a.path = points.map(p => [...p]); a.speed = speed; a.run = run; a.sprite = null; a.wait = 0; return (clock || scene?.until || until)(() => !a.path); };
     a.draw = (g, x, y, t) => {
@@ -59,7 +61,8 @@ export function createShow({ calm }) {
       if (pose.walking) { name = a.run && pose.dir === 'side' && K.P[a.who + '_run0'] ? `${a.who}_run${Math.floor(pose.phase * 10) % 10}` : K.frame(a.who, pose); if ((pose.via || pose.dir) === 'side') flip = pose.face * (K.P[name]?.face || 1) < 0; }
       if (!name && a.sprite) { name = a.sprite; flip = a.flip; }
       if (!name) { name = [`${a.who}_${pose.dir}`, a.who + '_down', a.who].find(n => K.P[n]); if (pose.dir === 'side') flip = pose.face * (K.P[name].face || 1) < 0; }
-      a.under?.(g, x, y, t); K.fig.draw(g, name, x, y + a.dy, { flip, face: a.face, arm: a.arm, t, seed: a.seed, walking: pose.walking, calm }); a.over?.(g, x, y, t);
+      const body = () => { a.under?.(g, x, y, t); dress(g, a, x, y + a.dy, pose.dir, flip, o => K.fig.draw(g, name, x + (o.dx || 0), y + a.dy + (o.dy || 0), { flip, face: o.face || a.face, head: o.head, chest: o.chest, cut: o.cut, arm: a.arm, t, seed: a.seed, walking: pose.walking, calm }), { walking: pose.walking }); a.over?.(g, x, y, t); };
+      if (a.clip) { g.save(); a.clip(g); g.clip(); body(); g.restore(); } else body();
     };
     actors.set(id, a); return a;
   }
@@ -93,6 +96,9 @@ export function createShow({ calm }) {
   const add = (list, fn) => { const job = { fn }; const p = new Promise((done, fail) => Object.assign(job, { done, fail })); p.catch(() => {}); list.push(job); return p; };
   const run = (list, dt) => { for (const j of [...list]) if (j.fn(dt)) { const i = list.indexOf(j); if (i >= 0) list.splice(i, 1); j.done(); } };
   const until = fn => add(life, fn), wait = s => { let k = 0; return until(dt => (k += dt) >= s); };
+
+  // 动作库：剧情里跟着这一场的时钟走（跳过时一起停），平时跟着走路的时钟走
+  const moves = createMoves({ until: fn => (scene ? scene.until(fn) : until(fn)), calm });
 
   /* ---------- a locked scene ---------- */
   const heroPath = { path: null, wait: 0 };
@@ -129,7 +135,7 @@ export function createShow({ calm }) {
     heroPath.path = null; for (const a of actors.values()) if (a.path && a.area === here()) { a.path = null; }
     settle?.(skipped);
     if (skipped || S.wipe > 0) await new Promise(done => { let k = 1; const f = () => { S.wipe = k; if (k <= 0) done(); else { k -= 0.14; setTimeout(f, 24); } }; f(); });
-    window.removeEventListener('keydown', key, true); st.close(); scene = null; look = null; lock(false); return skipped;
+    window.removeEventListener('keydown', key, true); st.close(); scene = null; look = null; me.fx = null; lock(false); return skipped;
   }
   // A close view, like one panel of a comic page laid over the room.
   function panel(g, st, p) {
@@ -190,9 +196,9 @@ export function createShow({ calm }) {
       for (const q of Q) q.C ||= { label: o => o.label && inkText(k.g, o.label, o.x, o.y - (o.top || 112) - 4, '#fff1cf') };
     },
     hero(g, who, pose, x, y, t) {
-      if (!locked && !look) return false; if (pose.walking) { look?.under?.(g, x, y, t); figure.draw(g, PACK.people.frame(who, pose) || who + '_side', x, y, { flip: (pose.via || pose.dir) === 'side' && pose.face * (P[who + '_side'].face || 1) < 0, face: look?.face || null, t, walking: true, calm }); look?.over?.(g, x, y, t); return true; }
-      const name = pose.dir === 'down' ? who + '_down' : who + '_' + pose.dir, n = P[name] ? name : who; look?.under?.(g, x, y, t);
-      figure.draw(g, n, x + (look?.dx || 0), y + (look?.dy || 0), { flip: pose.dir === 'side' ? pose.face * (P[n].face || 1) < 0 : !!look?.flip, face: look?.face || null, arm: look?.arm || null, head: look?.head || null, t, seed: 1, calm }); look?.over?.(g, x, y, t); return true;
+      if (!locked && !look && !me.fx) return false; if (look?.gone) return true; if (pose.walking) { look?.under?.(g, x, y, t); figure.draw(g, PACK.people.frame(who, pose) || who + '_side', x, y, { flip: (pose.via || pose.dir) === 'side' && pose.face * (P[who + '_side'].face || 1) < 0, face: look?.face || null, t, walking: true, calm }); look?.over?.(g, x, y, t); return true; }
+      const name = pose.dir === 'down' ? who + '_down' : who + '_' + pose.dir, n = P[name] ? name : who; look?.under?.(g, x, y, t); const flip = pose.dir === 'side' ? pose.face * (P[n].face || 1) < 0 : !!look?.flip;
+      dress(g, me, x, y, pose.dir, flip, o => figure.draw(g, n, x + (look?.dx || 0) + (o.dx || 0), y + (look?.dy || 0) + (o.dy || 0), { flip, face: o.face || look?.face || null, arm: look?.arm || null, head: o.head || look?.head || null, chest: o.chest, cut: o.cut, t, seed: 1, calm })); look?.over?.(g, x, y, t); return true;
     },
     over(where, g, cx, cy, vw, vh, t) {
       { const o = rooms[where]?.origin; if (o) { g.save(); g.translate(o[0], o[1]); } api.air?.(where, g, t); if (o) g.restore(); }
@@ -206,7 +212,7 @@ export function createShow({ calm }) {
     const a = Math.max(c.top, f.top), b = Math.min(c.bottom, f.bottom); return [0.5, clamp(((a + b) / 2 - c.top) / c.height, 0.3, 0.72)];
   }
   const api = {
-    stage, install, actor, actors, things, play, until, wait, stats, me, apart, way, floor: (x, y, a = here()) => floor(a, x, y),
+    stage, install, actor, actors, things, play, until, wait, moves, stats, me, apart, way, floor: (x, y, a = here()) => floor(a, x, y),
     each: null, entered: null, offer: null, hide: null, ground: null, air: null, held: false,
     get locked() { return locked; }, get engine() { return engine; }, get area() { return here(); }, get time() { return time; }, get scene() { return scene; }, get view() { return view; }, get chat() { return chat; },
     shot(at, { cut = false, rate = 4.5, side } = {}) { shot = at ? { at, cut, rate, side, area: here() } : null; if (!at && cut) pos = null; },
