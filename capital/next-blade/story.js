@@ -12,7 +12,7 @@ import street0 from '../royal/play/art/front0.png?inline';
 import street1 from '../royal/play/art/front1.png?inline';
 import { titlePage, chapterCard, createTag, notePage, lastPage } from './ui.js';
 
-export const GOAL = { guild: '申请入会 · 金狮公会', out: '走出大厅', nora: '跟上诺拉 · 去见梅芙' };
+export const GOAL = { guild: '申请入会 · 金狮公会', out: '走出大厅', square: '去喷泉边歇口气', nora: '跟上诺拉 · 去见梅芙' };
 const BRAN = face => ({ id: 'bran', name: '布兰', face }), FINN = face => ({ id: 'finn', name: '芬恩', face });
 const SIGN = [114, 196], NAIL = [170, 201], DOORWAY = [[113, 232], [179, 220], [179, 327], [113, 341]];
 // 门口几个人的位置：门洞正前方一直空着
@@ -42,7 +42,7 @@ export function createTale(show, { calm, query }) {
   function inspect() { return { phase: T.phase, goal: T.goal, sign: T.sign, locked: show.locked, stats: show.stats, chat: show.chat?.text || null, cards: T.cards || 0, last: T.last || 0, actors: Object.fromEntries([...show.actors.values()].filter(a => a.on).map(a => [a.id, { area: a.area, x: Math.round(a.x), y: Math.round(a.y) }])) }; }
   function hint(s) {
     const a = s.location.area; if (T.phase === 'walk') return a === 'shop' ? '往下出门，沿街往右' : a === 'capital' ? '沿街往右，找蓝底金狮' : a === 'royal-hall' ? '柜台前排着队' : '';
-    if (T.phase === 'rejected') return '走出大厅'; if (T.phase === 'nora') return a === 'capital' ? (s.location.x > 1640 ? '绿灯底下那扇门' : '跟着诺拉，过拱门沿河走') : '诺拉在外面等着';
+    if (T.phase === 'rejected') return '走出大厅'; if (T.phase === 'steps') return a === 'capital' ? '喷泉边人少，去歇口气' : '走出大厅'; if (T.phase === 'nora') return a === 'capital' ? (s.location.x > 1640 ? '绿灯底下那扇门' : '跟着诺拉，过拱门沿河走') : '诺拉在外面等着';
     return `${s.smith.name} · 铁匠街七号`;
   }
   // The counter has no order and the old errands are not part of this trial.
@@ -62,7 +62,7 @@ export function createTale(show, { calm, query }) {
   /* ---------- things painted on the ground layer and above everyone ---------- */
   function ground(where, g, t) {
     if (where === 'shop' && T.hooks) { prop(g, 'hooks', 249, 173); if (T.ticket) prop(g, 'ticket', 258, 181); }
-    if (where === 'capital') { sign(g, T.sign); if (T.door > 0) doorway(g, T.door); }
+    if (where === 'capital') { sign(g, T.sign); if (T.door > 0) doorway(g, T.door); G.ground(where, g); }
   }
   function sign(g, tilt) {
     if (!sign.c) { const c = document.createElement('canvas'); c.width = 66; c.height = 22; const q = c.getContext('2d'), r = (x, y, w, h, k) => { q.fillStyle = k; q.fillRect(x, y, w, h); }; r(0, 0, 66, 22, '#2a1620'); r(1, 1, 64, 20, '#9c6238'); r(1, 1, 64, 2, '#c98f5a'); r(1, 18, 64, 3, '#6d4027'); for (const [x, y, w] of [[5, 6, 12], [40, 5, 14], [22, 9, 10], [46, 12, 9], [8, 14, 9]]) r(x, y, w, 1, '#8a5530'); inkText(q, '七号铺', 33, 15, '#ffe7ae'); for (const x of [4, 60]) r(x, 4, 2, 2, '#e4e9f2'); if (document.fonts.check('12px PX', '七号铺')) sign.c = c; else sign.tmp = c; }
@@ -212,7 +212,7 @@ export function createTale(show, { calm, query }) {
   async function begin() {
     show.held = true; document.getElementById('btn-dock-notebook').addEventListener('click', e => { e.stopImmediatePropagation(); openNote(); }, true);
     tag = createTag({ onOpen: openNote }); await Promise.all([artReady(), peopleReady(), document.fonts.load('12px PX', '第一章下一把剑申请入会铺')]); T.ready = true;
-    const parts = { list: [['walk', '直接出门'], ['c', '金狮大厅'], ['d', '门外台阶'], ['e', '绿灯后屋'], ['a05', '布兰抱箱'], ['moves', '动作总览']] };
+    const parts = { list: [['walk', '直接出门'], ['c', '金狮大厅'], ['d', '台阶到喷泉'], ['e', '绿灯侧门'], ['a05', '布兰抱箱'], ['moves', '动作总览']] };
     const start = k => { if (k === 'a05') { crateShow(); return; } show.held = false; T.hooks = true; if (k === 'b') { sceneB(); return; } if (k === 'moves') { movesShow(); return; } T.sign = 0; T.card = 1; T.phase = 'walk'; show.put(214, 494); show.face('down'); setGoal(GOAL.guild); G.jump(k); };
     if (query.get('part')) { setQuiet(quiet); start(query.get('part')); } else titlePage({ quiet, onStart: q => { setQuiet(q); start('b'); }, onPart: { ...parts, run: (k, q) => { setQuiet(q); start(k); } } });
   }

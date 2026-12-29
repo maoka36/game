@@ -13,6 +13,8 @@ import { bubble } from '../royal/play/pixel-district.js';
 import { inkText } from '../pixel/pixel-text.js';
 import { camLimit, onFloor } from '../market/play/scene.js';
 import { onRoom } from '../halls/play/walk.js';
+import townMeta from '../market/play/art/town.json';
+import townURL from '../market/play/art/town.png?inline';
 import castMeta from './art/cast.json';
 import castURL from './art/cast.png?inline';
 import crewMeta from '../halls/play/art/people.json';
@@ -23,11 +25,12 @@ import closeMeta from './art/close.json';
 import closeURL from './art/close.png?inline';
 
 const load = src => Object.assign(new Image(), { src });
-export const img = { cast: load(castURL), crew: load(crewURL), props: load(propURL), close: load(closeURL) };
+export const img = { cast: load(castURL), crew: load(crewURL), town: load(townURL), props: load(propURL), close: load(closeURL) };
 export const artReady = () => Promise.all(Object.values(img).map(i => i.decode()));
 const PACK = {
   people: { P, fig: figure },
   cast: { P: castMeta, fig: createFigures({ meta: castMeta, sheets: () => img.cast }) },
+  town: { P: townMeta, fig: createFigures({ meta: townMeta, sheets: () => img.town }) },
   crew: { P: crewMeta, fig: createFigures({ meta: crewMeta, sheets: () => img.crew }) },
 };
 for (const p of Object.values(PACK)) p.frame = walkTracks(p.P);
@@ -47,7 +50,8 @@ export function createShow({ calm }) {
 
   /* ---------- people ---------- */
   const floor = (a, x, y) => (a === 'shop' ? walkable(x, y) : a === 'capital' ? onFloor('front', x, y) || onFloor('back', x, y) : onRoom(rooms[a], x, y));
-  const others = me => [...actors.values()].filter(a => a !== me && a.on && a.solid && a.area === me.area);
+  // 街上本来就有的人（卫兵、文书、巡逻的艾琳）也算在内：剧情里的人一样要绕开他们
+  const others = me => [...actors.values()].filter(a => a !== me && a.on && a.solid && a.area === me.area).concat(api.bystanders?.(me.area) || []);
   const me = { id: 'hero', fx: null, get who() { return state().smith.gender ? 'ella' : 'ryan'; }, view: () => { const p = heroes.now?.gait.pose || { dir: 'down', face: 1 }; return { dir: p.dir, flip: p.dir === 'side' && p.face > 0 }; }, on: true, solid: true, get area() { return here(); }, get x() { return state().location.x; }, get y() { return state().location.y; } };
   const blockedBy = (a, x, y) => [...others(a), ...(a === me ? [] : me.area === a.area ? [me] : [])].find(o => { const n = apart({ x, y }, o); return n < SPACE && n < apart(a, o) - 1e-6; });
   function actor(id, o = {}) {
@@ -161,7 +165,7 @@ export function createShow({ calm }) {
       if (locked || api.held) { v = drive(dt); if (where === 'shop' || where === 'capital') this.doorCooldown = Math.max(this.doorCooldown, 0.3); }
       else if (mute) { if (Math.hypot(v.x, v.y) < 0.05 || mute.fresh) mute = null; else v = { x: 0, y: 0 }; }
       const now = here(); if (now !== where) return; step.call(this, dt, v, s, where, seq);
-      for (const a of actors.values()) if (a.on && a.solid && a.area === here()) for (const b of [me, ...others(a)]) if (b === me || a.id < b.id) { const k = [a.id, b.id].sort().join('/'), d = apart(a, b), m = locked ? stats.min : stats.free; if (!(m[k] <= d)) m[k] = Math.round(d * 10) / 10; }
+      for (const a of actors.values()) if (a.on && a.solid && a.area === here()) for (const b of [me, ...others(a)]) if (b === me || (b.id && a.id < b.id)) { const k = [a.id, b.id].sort().join('/'), d = apart(a, b), m = locked ? stats.min : stats.free; if (!(m[k] <= d)) m[k] = Math.round(d * 10) / 10; }
       api.each?.(dt);
     };
     E.findNearestInteractable = function (s) { if (locked || api.held) return null; const q = near.call(this, s); return q && api.offer ? api.offer(q, s) : q; };
@@ -169,6 +173,7 @@ export function createShow({ calm }) {
   }
   // Whatever was held during a scene stays ignored until it is let go or a new finger comes down.
   document.getElementById('game-cv').addEventListener('pointerdown', () => { if (mute) mute.fresh = true; }, true);
+  window.addEventListener('keydown', e => { if (mute && !e.repeat) mute.fresh = true; }, true);
   function drive(dt) {
     const h = heroPath; if (!h.path) return { x: 0, y: 0 }; if (!h.path.length) { h.path = null; return { x: 0, y: 0 }; }
     const [tx, ty] = h.path[0], dx = tx - me.x, dy = ty - me.y, d = Math.hypot(dx, dy), last = h.path.length === 1;
@@ -193,7 +198,9 @@ export function createShow({ calm }) {
       for (const a of actors.values()) if (a.on && a.area === where && !(where === 'capital' && a.side === 'back' && k.fade < 0.5)) Q.push({ C: null, id: a.id, x: Math.round(a.x + ox), y: Math.round(a.y + oy), r: a.r, top: 112, label: a.label && !locked ? a.label : '', solid: a.solid, body: 26, fn: (x, y) => a.draw(k.g, x, y, k.t) });
       for (const p of things) if (p.area === where) Q.push({ x: Math.round(p.x + ox), y: Math.round(p.y + oy), r: p.r || 0, top: p.top || 40, label: '', solid: !!p.solid, body: p.body || 18, flat: !p.r, fn: (x, y) => p.draw(k.g, x, y, k.t) });
       if (locked) for (const q of Q) q.label = '';
-      for (const q of Q) q.C ||= { label: o => o.label && inkText(k.g, o.label, o.x, o.y - (o.top || 112) - 4, '#fff1cf') };
+      // 名牌：剧情里的人只亮离主角最近的那一块；还挤在一起的往上错开
+      let best = 1e9, who = null; for (const q of Q) if (q.id && q.label) { const d = Math.hypot(q.x - ox - me.x, q.y - oy - me.y); if (d < best) { best = d; who = q; } } for (const q of Q) if (q.id && q !== who) q.label = '';
+      const tags = []; for (const q of Q) { const C = q.C, put = C ? (o, t) => C.label(o, t) : o => o.label && inkText(k.g, o.label, o.x, o.y - (o.top || 112) - 4, '#fff1cf'); q.C = { label(o, t) { if (!o.label) { put(o, t); return; } const w = o.label.length * 12 + 8; let top = o.top || 112; for (let i = 0; i < 6 && tags.some(b => Math.abs(b.x - o.x) < (b.w + w) / 2 && Math.abs(b.y - o.y + top) < 14); i++) top += 14; tags.push({ x: o.x, y: o.y - top, w }); put({ ...o, top }, t); } }; }
     },
     hero(g, who, pose, x, y, t) {
       if (!locked && !look && !me.fx) return false; if (look?.gone) return true; if (pose.walking) { look?.under?.(g, x, y, t); figure.draw(g, PACK.people.frame(who, pose) || who + '_side', x, y, { flip: (pose.via || pose.dir) === 'side' && pose.face * (P[who + '_side'].face || 1) < 0, face: look?.face || null, t, walking: true, calm }); look?.over?.(g, x, y, t); return true; }
@@ -203,7 +210,12 @@ export function createShow({ calm }) {
     over(where, g, cx, cy, vw, vh, t) {
       { const o = rooms[where]?.origin; if (o) { g.save(); g.translate(o[0], o[1]); } api.air?.(where, g, t); if (o) g.restore(); }
       if (dim) { const { x, y, r, a } = dim; g.fillStyle = `rgba(14,6,20,${(a / 4).toFixed(3)})`; for (let i = 0; i < 4; i++) { const R = r * (0.6 + i * 0.45); for (let j = Math.floor(cy); j < cy + vh; j += 2) { const d = j - y, w = Math.abs(d) < R ? Math.round(Math.sqrt(R * R - d * d) / 2) * 2 : 0; if (w) { if (x - w > cx) g.fillRect(cx, j, x - w - cx, 2); if (x + w < cx + vw) g.fillRect(x + w, j, cx + vw - x - w, 2); } else g.fillRect(cx, j, vw, 2); } } }
-      if (chat && chat.area === where) { const o = rooms[where]?.origin || [0, 0], p = chat.who === 'hero' ? me : actors.get(chat.who); if (p) bubble(g, { lines: [chat.text], i: 0, x: p.x + o[0], y: p.y + o[1], over: 112 }, t, cx, cy, vw); }
+      if (chat && chat.area === where) { const o = rooms[where]?.origin || [0, 0], p = chat.who === 'hero' ? me : actors.get(chat.who); if (p || chat.at) {
+          const [x, y] = chat.at || [p.x + o[0], p.y + o[1]], w = Math.min(chat.text.length, 16) * 12 + 18, h = Math.ceil(chat.text.length / 15) * 16 + 20, low = !chat.at && y - 112 - h < cy + 52;
+          // 躺着的手机头顶放不下：气泡挪到身边，离主角远的那一侧，不盖住脸
+          const s = low ? (p !== me && me.x + o[0] > x ? -1 : 1) * (x + (p !== me && me.x + o[0] > x ? -1 : 1) * (w + 44) > cx + 6 && x + (p !== me && me.x + o[0] > x ? -1 : 1) * (w + 44) < cx + vw - 6 ? 1 : -1) : 0;
+          bubble(g, { lines: [chat.text], i: 0, x: x + s * (w / 2 + 38), y, over: chat.at ? 0 : 112 }, t, cx, cy, vw);
+        } }
     },
   };
   // The middle of the picture that the words leave free, as a share of the game canvas.
@@ -213,14 +225,14 @@ export function createShow({ calm }) {
   }
   const api = {
     stage, install, actor, actors, things, play, until, wait, moves, stats, me, apart, way, floor: (x, y, a = here()) => floor(a, x, y),
-    each: null, entered: null, offer: null, hide: null, ground: null, air: null, held: false,
+    each: null, bystanders: null, entered: null, offer: null, hide: null, ground: null, air: null, held: false,
     get locked() { return locked; }, get engine() { return engine; }, get area() { return here(); }, get time() { return time; }, get scene() { return scene; }, get view() { return view; }, get chat() { return chat; },
     shot(at, { cut = false, rate = 4.5, side } = {}) { shot = at ? { at, cut, rate, side, area: here() } : null; if (!at && cut) pos = null; },
     dim(d) { dim = d; }, look(o) { look = o ? { ...look, ...o } : null; },
     face(dir, f) { for (const h of Object.values(heroes)) { h.gait.stop(); h.gait.pose.dir = dir; if (f) h.gait.pose.face = f; h.gait.pose.still = 0.2; } if (f) state().location.facing = f; },
     put(x, y) { const L = state().location; L.x = x; L.y = y; heroPath.path = null; for (const h of Object.values(heroes)) h.stopNow(); },
     enter(to, x, y) { shot = null; pos = null; heroPath.path = null; engine.enterArea(to, x, y); engine.doorCooldown = 0.6; },
-    talk(who, text, s = 1.8 + text.length * 0.13) { chat = { who, text, t: s, area: here() }; return wait(s); },
+    talk(who, text, s = 1.8 + text.length * 0.13, at = null) { chat = { who, text, t: s, at, area: here() }; return wait(s); },
     // A face for the dialogue box, from any sheet.
     portrait: (pack, name, dy = 3) => (g, size) => { const K = PACK[pack], c = K.fig.cell(name, null); g.imageSmoothingEnabled = false; g.fillStyle = '#46333b'; g.fillRect(0, 0, size, size); if (c) g.drawImage(c.c, Math.round(size / 2 - c.ax), dy); },
   };

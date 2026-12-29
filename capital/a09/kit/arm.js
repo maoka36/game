@@ -4,18 +4,20 @@ const INK = [38, 22, 34], hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 
 const BRAN = { len: [19, 21], r: [6, 4.6], hand: 4.6, cloth: ['#9a5c34', '#7a4526', '#54301e'], cuff: ['#c4ceda', '#6d7b92', '#3a4460'], skin: ['#ffe2c8', '#f5c3a2', '#cf8a70'], bare: 1 };
 const HERO = { len: [16, 17], r: [6, 3.9], hand: 4.6, cloth: ['#ffffff', '#ece8e4', '#b9b6c6'], cuff: ['#8a5030', '#6b3a24', '#43241a'], skin: ['#8a4c2c', '#6b3622', '#432016'], arm: ['#ffe2c8', '#f7c5a4', '#d08c70'], bare: 0.5 };
 const FINN = { len: [13, 15], r: [5.4, 3.5], hand: 4.4, cloth: ['#fdf2c6', '#f0dfa6', '#c0a878'], cuff: ['#7a5a40', '#5e4430', '#3a2a20'], skin: ['#7d6048', '#5e4634', '#3a2a22'], arm: ['#ffe2c8', '#f7c5a4', '#d08c70'], bare: 0.5 };
+const NORA = { len: [11, 12], r: [4.2, 3.2], hand: 3.4, cloth: ['#ffffff', '#ece4d6', '#b9ab98'], cuff: ['#ffffff', '#e2d8ca', '#b4a694'], skin: ['#ffeede', '#f8d5bd', '#d49c86'], bare: 0.9 };
 // L / R：画面左、右那只手。at 肩，cut 是要让开的那条垂着的胳膊（几块矩形，x0,y0,x1,y1）
 export const RIG = {
   bran: { ...BRAN, down: { L: { at: [-22, -67], cut: [[-40, -68, -17, -53], [-40, -53, -20, -30]] }, R: { at: [23, -67], cut: [[18, -68, 40, -53], [21, -53, 40, -30]] } }, up: { L: { at: [-22, -67], cut: [[-40, -68, -17, -53], [-40, -53, -22, -30]] }, R: { at: [23, -67], cut: [[17, -68, 40, -53], [22, -53, 40, -30]] } }, side: { at: [-11, -64] } },
   finn: { ...FINN, down: { L: { at: [-14, -50], cut: [[-30, -51, -12, -16]] }, R: { at: [15, -50], cut: [[13, -51, 30, -16]] } }, up: { L: { at: [-14, -50], cut: [[-30, -50, -12, -14]] }, R: { at: [14, -50], cut: [[13, -50, 30, -14]] } }, side: { at: [-4, -48] } },
   ryan: { ...HERO, down: { L: { at: [-16, -61], cut: [[-30, -60, -13, -24]] }, R: { at: [18, -61], cut: [[16, -60, 34, -24]] } }, up: { L: { at: [-15, -60], cut: [[-30, -60, -13, -24]] }, R: { at: [16, -60], cut: [[14, -60, 30, -24]] } }, side: { at: [-7, -58] } },
+  nora: { ...NORA, up: { R: { at: [11, -65], cut: [[10, -69, 19, -47], [5, -51, 13, -41]] } } },       // 她左手总拿着单子，只有背对我们时才用右手敲门
 };
 RIG.ella = RIG.ryan;
 // 手的常用位置，单位是「一条胳膊的长度」：x 往前（正面、背面是往外），y 往下
 export const SPOT = { rest: [0.12, 0.96], belt: [-0.12, 0.72], chest: [-0.2, 0.32], heart: [-0.42, 0.22], chin: [-0.42, -0.12], front: [0.82, 0.2], offer: [0.94, 0.26], out: [0.93, 0.02], high: [0.34, -0.9], top: [0.02, -0.98], brow: [0.05, -0.5], low: [0.5, 0.82] };
 // 侧身时伸的是远的那只手，贴着身子的动作要往前挪一点，才不会全被身子挡住
 const SIDE = { chin: [0.34, -0.3], chest: [0.42, 0.3], heart: [0.36, 0.12], belt: [0.2, 0.66], brow: [0.4, -0.55], rest: [0.16, 0.9] };
-export const armOf = (who, dir, side = 'R') => { const r = RIG[who]?.[dir]; return !r ? null : dir === 'side' ? { ...r, out: -1 } : { ...r[side], out: side === 'R' ? 1 : -1 }; };
+export const armOf = (who, dir, side = 'R') => { const r = RIG[who]?.[dir]; return !r ? null : dir === 'side' ? { ...r, out: -1 } : { ...(r[side] || r.R), out: r[side] && side === 'L' ? -1 : 1 }; };
 export function spot(who, dir, side, p) { const a = armOf(who, dir, side); if (!a) return null; const q = typeof p === 'string' ? (dir === 'side' && SIDE[p]) || SPOT[p] : p, L = RIG[who].len[0] + RIG[who].len[1]; return [a.at[0] + q[0] * L * a.out, a.at[1] + q[1] * L]; }
 // 两段骨头的肘：够不着就伸直，肘朝下、朝外
 export function elbow([sx, sy], [tx, ty], [a, b], out) {
