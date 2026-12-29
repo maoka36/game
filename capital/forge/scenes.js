@@ -138,7 +138,7 @@ export async function playOpening({ gender = 0, short = false, onDone }) {
   };
   D.reveal(14); await bran.to(D, 236, 470, 1.7); await bran.to(D, 262, 424, 1.7); bran.dir = 'down'; bran.face = { brow: 'grit', eyes: 'down', mouth: 'grit' }; await D.wait(8);
   carry = false; box = { x: 212, y: 392, open: 0, lid: 0 }; await D.run(9, k => { box.x = lerp(268, 214, k); box.y = lerp(344, 444, k * k); }); snd.thud(); st.kick(6); st.ps.burst(214, 444, 22, ['#8a7468', '#b59c86', '#5d4a48'], 2.2); hop = 1; finn.dir = 'down'; bran.face = calmFace; await D.wait(22); hop = 0;
-  await D.say('掌柜的，给我打把重剑。明早我得押麦车。', BRAN(calmFace));
+  await D.say('掌柜的，给我打把双手重剑。明早我得押麦车。', BRAN(calmFace));
   bran.face = { brow: 'knit', eyes: 'calm', mouth: 'press' }; await D.say('碰上石甲兽，第一剑得劈得开，第二剑得抬得起来。', BRAN(bran.face));
   st.say('料我带来了。', BRAN({ brow: 'up', eyes: 'calm', mouth: 'corner' })); bran.face = { brow: 'up', eyes: 'down', mouth: 'corner' }; snd.clang(false, 0.3); D.run(26, k => { box.lid = k; }).then(() => { box.lid = 0; }); box.open = 1; smith.dir = 'side'; smith.flip = P[hero + '_side'].face < 0;
   for (let i = 0; i < 10; i++) { const b = { i, steel: i > 3, on: true, x: 214, y: 418 }, col = i < 4 ? i : (i - 4) % 6, tx = i < 4 ? 184 + col * 20 : 164 + col * 20, ty = i < 4 ? 402 : 384; bars.push(b); if (i % 2 === 0) snd.ding(); D.run(20, k => { const e = ease(k); b.x = lerp(214, tx, e); b.y = lerp(418, ty, e) - Math.sin(e * 3.14) * 18; }); await D.wait(4); }
@@ -223,8 +223,8 @@ export async function playEnding({ item, wishes, smith, from = 'trial', onMark, 
   D.paint = g => { g.drawImage(art.room.day, 0, 0); flames(g, D.t); finn.draw(g, D.t, st.calm); hero.draw(g, D.t, st.calm); if (slip) { const y = Math.round(lerp(566, 508, slip)), x = Math.round(214 + Math.sin(slip * 5) * 3); rect(g, x - 10, y - 7, 20, 14, INK); rect(g, x - 9, y - 6, 18, 12, '#f6e6bd'); for (let i = 0; i < 3; i++) rect(g, x - 7, y - 4 + i * 3, 10 + (i % 2) * 3, 1, '#a08060'); rect(g, x + 4, y + 1, 4, 4, '#b8382f'); } };
   await D.reveal(16); await D.wait(24); snd.paper(); await D.run(30, k => { slip = ease(k); }); finn.face = 'oh'; await D.say('掌柜的，门缝里塞进来一张单子。', FINN('oh'), 30);
   const paper = document.createElement('div'); paper.className = 'fb-slip'; paper.innerHTML = '<h3 class="px-big">运钢单 · 退回</h3><p>收货　铁匠街七号</p><p>货物　精钢</p><p class="blank">担保人　<u></u></p><i class="px-big">退</i>'; st.panel(paper); snd.paper();
-  await D.wait(20); st.say('担保人那一栏……是空的。', FINN({ brow: 'calm' }) && FINN('oh'));
-  st.acts([{ id: 'fb-keep', text: '收进抽屉', kind: 'btn-gold', run: async () => { st.acts([]); st.panel(null); await D.cover(14); finish(); } }]);
+  await D.wait(20); st.say('没人担保，赊不到钢。去金狮公会问问？', FINN('oh'));
+  st.acts([{ id: 'fb-keep', text: '带上退单', kind: 'btn-gold', run: async () => { st.acts([]); st.panel(null); await D.cover(14); finish(); } }]);
 }
 
 // The first mark: whose hands made this. Name and looks are chosen here, because here they mean something.

@@ -13,6 +13,7 @@ import { bookPlans, discoveredMaterials } from './recipe-book.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { renderWeaponUnifiedSVG } from './art-theme.js';
+import { slipJournal } from './returned-slip.js';
 import { queryCityLifeSummary } from './city-life-facts.js';
 import { sfx } from '../../audio/sfx.js';
 
@@ -44,6 +45,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
 
   function render() {
     const s = getWorldState();
+    const clSummary = tab === 'journal' ? queryCityLifeSummary(s) : null;
     const allSwords = Object.values(s.items).filter((x) => x.kind === 'sword');
     if (!swordA || !s.items[swordA]) swordA = allSwords[0]?.itemId || null;
     if (!swordB || !s.items[swordB]) swordB = allSwords[Math.min(1, allSwords.length - 1)]?.itemId || swordA;
@@ -249,6 +251,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
 
         ${tab === 'journal' ? `
           <div style="max-height:min(290px, calc(100vh - 190px));overflow-y:auto;font-size:11.5px;line-height:1.5;margin-bottom:8px">
+            ${slipJournal(s, clSummary)}
             <!-- F30 & R12/R19: Spoiler-Free Pinned Next Goal (uses player's real saved sketches, real friends met & known routes!) -->
             <div style="padding:7px 9px;border-radius:7px;background:#f5e4be;border:1.5px solid #966435;margin-bottom:8px" id="nb-pinned-goal">
               <b>📌 出门前钉一件下次想做的事（无倒计时 · 无离线惩罚）</b><br>
@@ -266,19 +269,18 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
             <!-- C12 & L09–L11: Encountered Chapter 1, Capital Street Clues & Verified Patrol Sword Revisit (strictly zero opening spoilers!) -->
             ${(() => {
               const c1 = s.chapter1 || {};
-              const clSummary = queryCityLifeSummary(s);
               const rack = clSummary.rooms.byKey['lamp-backroom/rack'];
               const first = clSummary.patrolSword;
               const fu = clSummary.followUp;
               const lines = [];
               if (c1.grevenAsked) {
-                lines.push(`• 金狮门前：格雷文把七号铺写在候补簿边（回应：${c1.grevenResponse === 'firm_self' ? '以真剑自保' : '凭实绩再来'}）。`);
+                lines.push(`• 金狮门前：格雷文把七号铺写在候补簿边（回应：${c1.grevenResponse === 'firm_self' ? '我打的刀，我担' : '凭实绩再来'}）。`);
               }
               if (c1.noraDrawnMap) {
                 lines.push('• 诺拉路引：退单背面画了一盏小灯与两条东侧巷子，指向街灯小巷面包房后屋。');
               }
               if (c1.maeveMet) {
-                lines.push(`• 梅芙（面包房后屋）：出示磨坏的轴销作为故事线索（${c1.maeveDecision === 'guided_small_guild' ? '已对接铁炉互助会首单' : c1.maeveDecision === 'deferred' ? '已暂缓试单' : '已到访'}）。`);
+                lines.push(`• 梅芙（面包房后屋）：用磨亮的旧轴销压住纸角（${c1.maeveDecision === 'guided_small_guild' ? '替我担了一把巡防剑' : c1.maeveDecision === 'deferred' ? '已暂缓试单' : '已到访'}）。`);
               }
               if (rack.state === 'delivered') {
                 lines.push(`• 街灯铁徽已挂：铁炉互助会首单已履约（可追溯收据 ${rack.receiptNo}）。`);

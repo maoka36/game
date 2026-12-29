@@ -1,3 +1,4 @@
+import { hasFreightSlip } from '../docs/collab/gemini/world/src/returned-slip.js';
 import { getOrderSpecById } from '../docs/collab/gemini/world/src/forge-data.js';
 import { latestMatchingBlade, evaluateCraftOrder } from '../docs/collab/gemini/world/src/forge-rules.js';
 
@@ -14,6 +15,8 @@ export function workshopGoal(s) {
   const last = s.items[s.forge.lastForgeSnapshot?.itemId];
   if (last?.owner === 'warehouse') {
     const reason = evaluateCraftOrder(order,last).reason;
+    if (reason === 'needTwoHand') return '要双手重剑，回砧换剑型';
+    if (reason === 'needOneHand') return '要单手剑，回砧换剑型';
     if (reason === 'tooHeavy') return '剑太重，回砧换轻料';
     if (reason === 'tooLight') return '剑太轻，回砧加重';
     if (reason === 'needSteel') return '钢不足，回砧调配比';
@@ -31,11 +34,14 @@ export function direction(s, goal = workshopGoal(s)) {
     if (!s.smith.licensed) return '';
     if (s.bran?.state === 'inShop' && !s.bran.repaired) return '往上，布兰等着订剑';
     if (goal) return goal;
-    if (s.forge?.lastForgeSnapshot && s.lea?.state === 'atShopCounter' && !s.lea.deliveredItemId && !target && !c.grevenAsked) return '莉雅在柜台等你接单';
     if (guild.smallOrderAccepted && !guild.smallOrderDone) return '往右，到柜台拿巡防单';
     if (target && target.x !== 895) return '往下出门，沿街走';
     if (guild.smallOrderDone && !s.cityLife?.eileenMet) return '往下出门，去广场看看';
-    if (!c.grevenAsked && !guild.smallOrderDone && !target) return '往下出门，去金狮公会';
+    if (!target && !guild.smallOrderDone && !c.grevenAsked && !c.maeveMet && !c.skippedForVeteran) {
+      if (hasFreightSlip(s)) return '出门向右，去金狮公会';
+      if (s.forge?.lastForgeSnapshot && s.lea?.state === 'atShopCounter' && !s.lea.deliveredItemId) return '莉雅在柜台等你接单';
+      return '往下出门，去金狮公会';
+    }
     if (c.slipDropped && !c.noraDrawnMap && !c.noraDeclined) return '出门向右，去找诺拉';
     return '往上打铁，往下出门';
   }

@@ -1,3 +1,4 @@
+import { grevenReply, keepLanternSketch } from './returned-slip.js';
 // Batch 2 NPC & Guild Overlays (W09, W10, W11, W12, W37).
 import { getWorldState, mutateWorld, recordCash } from './state.js';
 import { GUILD_RANKS } from '../../data/lore.js';
@@ -175,19 +176,7 @@ export function mountNoraOverlay(layerEl, { onToast, onClose }) {
 
     layerEl.querySelector('#nora-ch1-take-lamp')?.addEventListener('click', () => {
       sfx.select();
-      mutateWorld((st) => {
-        st.chapter1.noraDrawnMap = true;
-        st.chapter1.noraDeclined = false;
-        if (!st.map.heard.includes('lanternAlley')) st.map.heard.push('lanternAlley');
-        st.map.targetLandmark = { id: 'lanternAlley', name: '街灯小巷·面包房后屋', x: 1560, y: 3475 };
-        if (!st.notebook.memories.some((m) => m.id === 'mem-ch1-nora-lamp')) {
-          st.notebook.memories.push({
-            id: 'mem-ch1-nora-lamp',
-            who: '诺拉',
-            text: '在退单背面画了一盏小灯与两条巷子，指路去东侧街灯小巷的面包房后屋。',
-          });
-        }
-      });
+      mutateWorld(keepLanternSketch);
       onToast?.('已记下诺拉画的小灯路引，可自由绕行前往街灯小巷');
       render();
     });
@@ -238,15 +227,23 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
     const canTrial = s.social.whiteFeatherReferred || s.westCart.cleared || s.forge.forgeCount >= 1;
     const eqSword = s.items[s.smith.equippedWeaponId];
     const grevenDlg = queryAcquaintanceDialogues(s).greven;
+    const early = s.chapter1.grevenAsked && s.guild.rank === 'D' && !s.westCart.cleared && !s.social.smallGuild.bigGuildInvited;
+    const remembered = grevenDlg.hasWorkMemory;
 
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
     layerEl.innerHTML = `
-      <section class="parchment" role="dialog" aria-modal="true" aria-label="会长格雷文">
+      <section class="parchment ${early ? 'ch1-talk' : ''}" role="dialog" aria-modal="true" aria-label="会长格雷文">
         <div class="sheet-head">
-          <h2>冒险者公会会长 · 格雷文（${rank.title}）</h2>
+          <h2>金狮大厅 · 格雷文</h2>
           <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
         </div>
+        ${early ? `
+          <p>${remembered ? '格雷文抬手，示意身后的粮商等一等。' : '格雷文把候补簿转向你。'}</p>
+          <p class="spoken" ${remembered ? 'id="greven-work-memory"' : ''}>${grevenReply(s.chapter1.grevenResponse, remembered)}</p>
+          ${remembered ? '<p>他把身旁那张堆满账本的椅子腾了出来。</p><p class="spoken">“坐。你们铺子一个月用多少钢？”</p>'
+            : !s.chapter1.noraDrawnMap && !s.chapter1.noraDeclined ? '<p>台阶右边，有人在喊“七号铺”。</p>' : ''}
+        ` : `
         <p style="font-family:var(--serif);font-size:13.5px;font-weight:700;color:#381e10;margin:0 0 4px">
           ${rank.grevenQuote(shopName)}
         </p>
@@ -258,6 +255,9 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
             “${grevenDlg.line}”
           </p>
         ` : ''}
+        `}
+        <details ${!early || lastTrial ? 'open' : ''} style="margin-bottom:10px">
+          <summary style="cursor:pointer;padding:9px 0">翻看公会名册${canTrial ? '与试刀会' : ''}</summary>
         <div style="font-size:11.5px;color:#4a2b17;margin-bottom:8px;padding:7px 8px;border-radius:6px;background:rgba(56,33,21,0.08)" id="greven-event-summary">
           实绩核对（角色评级与制造品级、小公会成长分开记录）：<br>
           • 风车溪村米拉签收：<b>${s.village.miraSigned ? '✅ 已完成' : '未完成'}</b> ｜ 西桥第 ${s.westCart.tripNo} 车通车：<b>${s.westCart.cleared ? `✅ 已通车（实际护车：${s.westCart.escortActual === 'lea' ? '莉雅' : s.westCart.escortActual === 'bran' ? '布兰' : s.smith.name}）` : '未完成'}</b><br>
@@ -298,6 +298,7 @@ export function mountGrevenOverlay(layerEl, { onToast, onClose }) {
           </div>
         ` : ''}
 
+        </details>
         <div class="row">
           ${canC ? `<button type="button" class="btn btn-gold grow" id="btn-guild-up-c">晋升 C 级授印（换墨水描黑）</button>` : ''}
           ${canB ? `<button type="button" class="btn btn-gold grow" id="btn-guild-up-b">晋升 B 级护路（搬凳付订金）</button>` : ''}

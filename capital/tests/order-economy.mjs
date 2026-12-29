@@ -23,12 +23,17 @@ for(const script of ['forge-overlay','forge-tx']) {
 const diff=(x,y)=>Math.round((x-y)*100)/100;
 const offer=(cost,grade)=>Math.max(48,Math.round(cost*1.15+grade*14));
 function quote(m,order) {
-  const item={kind:'sword',owner:'warehouse',formed:true,weight:m.weight,steel:m.pureSteel,
+  const item={kind:'sword',grip:order.grip || 'one',owner:'warehouse',formed:true,weight:m.weight,steel:m.pureSteel,
     pureSteel:m.pureSteel,steelEquiv:m.steelEquiv,materialCounts:m.counts};
   const base=evaluateCraftOrder(order,{...item,handle:order.preferredHandle==='wood'?'leather':'wood'});
   const tip=evaluateCraftOrder(order,{...item,handle:order.preferredHandle});
   assert.equal(base.eligible,tip.eligible);
   if (!base.eligible) return;
+  if (order.grip) {
+    const wrong = evaluateCraftOrder(order,{...item,grip:order.grip==='one'?'two':'one'});
+    assert.equal(wrong.reason,order.grip==='one'?'needOneHand':'needTwoHand');
+    assert.equal(wrong.total,0);
+  }
   assert.equal(tip.total-base.total,order.tipGold);
   return {counts:m.counts,weight:m.weight,sharpness:m.sharpness,toughness:m.toughness,
     cost:m.materialCost,base:base.total,withTip:tip.total,

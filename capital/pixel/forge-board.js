@@ -1,5 +1,5 @@
 // Presentation adapter. Keep the actual buttons and their game handlers. No writes to the game state.
-import { MATERIALS_TABLE, getOrderSpecById } from '../../docs/collab/gemini/world/src/forge-data.js';
+import { MATERIALS_TABLE, getOrderSpecById, gripText } from '../../docs/collab/gemini/world/src/forge-data.js';
 import { dressForge, forgetSkin } from './forge-skin.js';
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -55,8 +55,10 @@ export function installForgeBoard(layer, getState) {
     const title=el('div','fb-title');
     title.append(el('b','',order ? order.signature+' · '+order.title.split(' · ')[0] : '自由锻造'));
     const weight=order?.minWeight ? order.minWeight+'–'+order.maxWeight : '≤ '+order?.maxWeight;
-    title.append(el('div','',!order ? '十份成坯 · 预览不扣料' : order.requirePureMaterial==='gold' ? '十份纯金 · 重量 '+weight :
-      '重量 '+weight+'　'+(order.acceptAlloySteelEquiv?'钢当量':'精钢')+' ≥ '+order.minSteel));
+    const conditions = !order ? '十份成坯 · 预览不扣料'
+      : order.requirePureMaterial==='gold' ? '十份纯金 · 重量 '+weight
+      : '重量 '+weight+'　'+(order.acceptAlloySteelEquiv?'钢当量':'精钢')+' ≥ '+order.minSteel;
+    title.append(el('div','',(order?.grip ? gripText(order)+'　' : '') + conditions));
     head.append(title,raw.close);
     const bar=el('div','fb-tabs'), area=el('div','fb-area'), foot=el('footer','fb-foot');
     const parts={};
@@ -164,6 +166,8 @@ export function installForgeBoard(layer, getState) {
         tooLight:'太轻 · 需 ≥ '+order.minWeight,
         needSteel:(order.acceptAlloySteelEquiv?'钢当量':'精钢')+'不足 · 需 ≥ '+order.minSteel,
         needPureGold:'需十份纯金',
+        needTwoHand:'换双手重剑 · 见工艺',
+        needOneHand:'换单手剑 · 见工艺',
       };
       if (fixes[reason]) hint.textContent = fixes[reason];
     }

@@ -478,6 +478,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       const adjustHints = suggestOrderAdjustment(draftSlots, slipOrder);
       const comfort = evaluateCharacterComfort(slipOrder.wielderId || 'lea', metrics.weight);
       const previewItem = {
+        grip: getProfile().grip,
         kind: 'sword', status: 'free', formed: true,
         weight: metrics.weight, steel: metrics.pureSteel, pureSteel: metrics.pureSteel,
         steelEquiv: metrics.steelEquiv, handle: handleChoice, materialCounts: metrics.counts,
@@ -637,8 +638,8 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
 
           <!-- Profile (Light vs Armor-Piercer, F07), Structure Techniques (F20) & Handle -->
           <div class="row" style="gap:5px;margin-bottom:5px">
-            <button type="button" class="btn btn-sm ${profileId === 'light' ? 'btn-teal' : 'btn-wood'} grow" data-prof="light" style="font-size:11px;min-height:30px">轻剑轮廓(收尖)</button>
-            <button type="button" class="btn btn-sm ${profileId === 'armorPiercer' ? 'btn-teal' : 'btn-wood'} grow" data-prof="armorPiercer" style="font-size:11px;min-height:30px">破甲轮廓(厚脊)</button>
+            <button type="button" class="btn btn-sm ${profileId === 'light' ? 'btn-teal' : 'btn-wood'} grow" data-prof="light" style="font-size:11px;min-height:30px">单手剑 · 收尖</button>
+            <button type="button" class="btn btn-sm ${profileId === 'armorPiercer' ? 'btn-teal' : 'btn-wood'} grow" data-prof="armorPiercer" style="font-size:11px;min-height:30px">双手重剑 · 厚脊</button>
           </div>
           <div class="row" style="gap:5px;margin-bottom:5px">
             <button type="button" class="btn btn-sm ${keepRidge ? 'btn-gold' : 'btn-wood'} grow" id="wf-keep-ridge" style="font-size:11px;min-height:30px">${keepRidge ? '✅ 受力处留脊' : '受力处留脊'}</button>

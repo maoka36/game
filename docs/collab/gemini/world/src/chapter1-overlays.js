@@ -1,3 +1,4 @@
+import { grevenReply, keepLanternSketch, hasFreightSlip, freightFront, lanternSketch } from './returned-slip.js';
 import { EILEEN_STOP } from './city-patrol.js';
 // C09–C12: Optional Chapter 1 《没有人签字》 & Dawn Capital Street District Overlays.
 // STRICT GUARANTEES:
@@ -37,7 +38,6 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
     const s = getWorldState();
     const c1 = s.chapter1 || {};
     const veteran = isVeteranSave(s);
-    const shopName = `${s.smith.name}铁匠铺`;
     const rooms = queryGuildRoomDisplays(s);
     const reg = rooms.byKey['royal-hall/register'];
     const dlg = queryAcquaintanceDialogues(s);
@@ -59,7 +59,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
             <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
           </div>
           <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="ch1-veteran-speech">
-            “<b>${shopName}</b>的名号早已在王都传开（当前评级 <b>${s.guild.rank} 级</b>${s.westCart.cleared ? ' · 西桥已通车' : ''}）。坐吧。这次带了什么来？”
+            “<b>七号铺</b>的名号早已在王都传开（当前评级 <b>${s.guild.rank} 级</b>${s.westCart.cleared ? ' · 西桥已通车' : ''}）。坐吧。这次带了什么来？”
           </p>
           ${dlgAfter.greven.hasWorkMemory ? `
             <p id="ch1-greven-work-memory" style="font-size:12px;color:#114a44;padding:6px 8px;border-radius:6px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.35);margin:0 0 8px;line-height:1.45">
@@ -108,61 +108,32 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
       return;
     }
 
-    const branRecordTxt = s.bran.repaired
-      ? `你把布兰那张 <b>15 金</b>的收据摊在桌上。`
-      : `你把刚盖过章的营业执照往前推了一点。`;
-
-    const responseLabel = c1.grevenResponse === 'polite_wait'
-      ? '留下名帖，改日再来'
-      : c1.grevenResponse === 'firm_self'
-        ? '不必担保，用真货说话'
-        : '暂未留话';
-
+    const freight = hasFreightSlip(s);
+    const later = dlg.greven.hasWorkMemory;
+    const followUp = grevenReply(c1.grevenResponse, later);
     layerEl.innerHTML = `
-      <section class="parchment" role="dialog" aria-modal="true" aria-label="第一章 · 金狮皇家公会门前">
+      <section class="parchment ch1-talk" role="dialog" aria-modal="true" aria-label="金狮大厅 · 格雷文">
         <div class="sheet-head">
-          <h2>金狮公会 · 格雷文</h2>
+          <h2>金狮大厅 · 格雷文</h2>
           <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
         </div>
-
         ${c1.grevenAsked ? `
-          <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="ch1-greven-revisit">
-            格雷文已把「<b>${shopName}</b>」记在候补簿最边角（你当时的回应：<b>${responseLabel}</b>）。${c1.noraDrawnMap
-              ? '退单背面已有诺拉画的小灯路引，可随时去东侧街灯小巷或继续自由打铁、出城。'
-              : c1.slipDropped
-                ? '方才下阶时退单被风吹进了阶边暗沟，到台阶右侧找诺拉，或直接绕巷子逛逛。'
-                : ''}
-          </p>
-          ${dlg.greven.hasWorkMemory ? `
-            <p id="ch1-greven-work-memory" style="font-size:12.5px;color:#114a44;padding:7px 9px;border-radius:7px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.35);margin:0 0 8px;line-height:1.5">
-              格雷文合上名册，语声仍旧克制：<br>“${dlg.greven.line}”
-            </p>
-          ` : ''}
-          <div id="ch1-register-status" data-register-state="${reg.state}" style="font-size:11px;color:#654427;margin-bottom:8px">
-            ${reg.summary}
-          </div>
-          <div class="row">
-            <button type="button" class="btn btn-wood grow" id="ov-dismiss">告辞</button>
-          </div>
+          <p id="ch1-greven-revisit">${later ? '格雷文抬手，示意身后的粮商等一等。' : '格雷文把候补簿转向你。'}</p>
+          <p class="spoken" ${later ? 'id="ch1-greven-work-memory"' : ''}>${followUp}</p>
+          <div id="ch1-register-status" data-register-state="${reg.state}">${reg.summary}</div>
+          <p>${later ? '他把身旁那张堆满账本的椅子腾了出来。<br>“坐。你们铺子一个月用多少钢？”'
+            : c1.noraDrawnMap ? '纸背上，诺拉画的绿灯指向面包房后屋。'
+            : c1.noraDeclined ? '' : '台阶右边，有人在喊“七号铺”。'}</p>
+          <button type="button" class="btn btn-wood" id="ov-dismiss">告辞</button>
         ` : `
-          <p style="font-size:12.5px;color:#5c371d;line-height:1.5;margin:0 0 6px">${branRecordTxt}</p>
-          ${dlg.greven.hasWorkMemory ? `
-            <p id="ch1-greven-work-memory" style="font-size:12px;color:#114a44;padding:6px 8px;border-radius:6px;background:rgba(22,106,98,0.1);border:1px solid rgba(22,106,98,0.35);margin:0 0 6px;line-height:1.45">
-              “${dlg.greven.line}”
-            </p>
-          ` : ''}
-          <p style="font-size:13px;color:#381e10;line-height:1.55;margin:0 0 8px;padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08)" id="ch1-greven-speech">
-            格雷文没接。他用铅笔点了点名册上空着的那一栏。<br>
-            <b>“${s.bran.repaired ? '一把剑，你打得来。' : '这张纸准你开门。'}可要是一车刀都得返修，谁替你担保？”</b><br>
-            身后有人清了清嗓子。格雷文的笔尖还悬在纸上。
-          </p>
-          <div id="ch1-register-status" data-register-state="${reg.state}" style="font-size:11px;color:#654427;margin-bottom:7px">
-            名册的页边还留着一点空白。
-          </div>
-          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px">
-            <button type="button" class="btn btn-teal btn-sm" id="ch1-greven-polite">“先记在页边吧。下次我带回执来。”</button>
+          ${freight ? freightFront() : ''}
+          <p>${freight ? '你把布兰的收据压在退单上。格雷文只看了一眼。' : '格雷文用铅笔点了点你的营业执照。'}</p>
+          <p id="ch1-greven-speech" class="spoken">${freight ? '“布兰签的是收剑。要赊这一车钢，得有人签字，替你还钱。”' : '“这张纸准你开门。要赊钢，得有人替你还钱。”'}<br>“七号铺，谁给你担保？”</p>
+          <p id="ch1-register-status" data-register-state="${reg.state}">身后的粮商往前挪了半步。笔尖停在页边。</p>
+          <div style="display:grid;gap:5px">
+            <button type="button" class="btn btn-teal btn-sm" id="ch1-greven-polite">“先记在页边吧。下回我带回执来。”</button>
             <button type="button" class="btn btn-gold btn-sm" id="ch1-greven-firm">“写我的名字。我打的刀，我担。”</button>
-            <button type="button" class="btn btn-wood btn-sm" id="ch1-greven-leave">收好执照，先离开</button>
+            <button type="button" class="btn btn-wood btn-sm" id="ch1-greven-leave">收好纸，先离开</button>
           </div>
         `}
       </section>
@@ -190,17 +161,17 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
       const stNow = getWorldState();
       playPresentationBanner('chapterSignoff', {
         title: '第一章　没有人签字',
-        subtitle: '铅笔在页边留下了你的店名。下一位。',
+        subtitle: choice === 'firm_self' ? '“好。我记着这句话。下一位。”' : '“七号铺。给你留一行。下一位。”',
       }, { reduceFlash: stNow.settings.reduceFlash, skipAnim: stNow.settings.skipAnim });
       if (stNow.settings.skipAnim) onToast?.('格雷文用铅笔记下了你的店名。');
       close();
     };
 
     layerEl.querySelector('#ch1-greven-polite')?.addEventListener('click', () => {
-      submitReply('polite_wait', '问及一车刀返修谁来担保，将七号铺写在候补簿边；你留下名帖，约定凭实绩再来。');
+      submitReply('polite_wait', '他只肯给七号铺留一行铅笔字。我说下回带回执来。');
     });
     layerEl.querySelector('#ch1-greven-firm')?.addEventListener('click', () => {
-      submitReply('firm_self', '问及一车刀返修谁来担保，将七号铺写在候补簿边；你直言不必担保，以真剑与炉印作保。');
+      submitReply('firm_self', '“我打的刀，我担。”他把七号铺写在了候补簿的页边。');
     });
   }
 
@@ -220,18 +191,18 @@ export function mountNoraGutterOverlay(layerEl, { onToast, onClose }) {
   layerEl.hidden = false;
   layerEl.className = 'overlay-layer';
   layerEl.innerHTML = `
-    <section class="parchment" role="dialog" aria-modal="true" aria-label="阶边退单与诺拉路引">
+    <section class="parchment ch1-talk" role="dialog" aria-modal="true" aria-label="阶边退单与诺拉路引">
       <div class="sheet-head">
-        <h2>阶边沟里的退单 · 诺拉</h2>
+        <h2>金狮台阶 · 诺拉</h2>
         <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
       </div>
-      <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 9px" id="ch1-nora-gutter-speech">
-        “等等！你那张纸，还能用。”<br>诺拉从沟边捡起退单，掸掉灰，在背面画了两条巷子和一盏小灯。<br>
-        “穿过右边的拱门，顺着河往东走。闻到面包香，就找那盏绿灯。跟梅芙说，诺拉让你来的。”
-      </p>
+      <p>风卷走了退单。沟边，一只沾了墨的手抢先按住它。</p>
+      <p class="spoken" id="ch1-nora-gutter-speech">“还好，背面没湿。借我画两笔。”</p>
+      ${lanternSketch(s.settings, true)}
+      <p class="spoken">${s.chapter1.maeveMet ? '“你去过梅芙那儿？那你说，我这灯画得像不像？”' : '“过拱门，沿河找绿灯。梅芙在面包房后屋。别走正门啊，上回我进去，出来多买了六个包。”'}</p>
       <div class="row" style="gap:6px">
-        <button type="button" class="btn btn-teal btn-sm grow" id="ch1-nora-accept">收下路引，记在地图上</button>
-        <button type="button" class="btn btn-wood btn-sm" id="ch1-nora-decline">谢过，我自己逛</button>
+        <button type="button" class="btn btn-teal btn-sm grow" id="ch1-nora-accept">收下路引</button>
+        <button type="button" class="btn btn-wood btn-sm" id="ch1-nora-decline">我自己逛逛</button>
       </div>
     </section>
   `;
@@ -239,20 +210,8 @@ export function mountNoraGutterOverlay(layerEl, { onToast, onClose }) {
   layerEl.querySelector('#ov-close')?.addEventListener('click', close);
   layerEl.querySelector('#ch1-nora-accept')?.addEventListener('click', () => {
     sfx.select();
-    mutateWorld((st) => {
-      st.chapter1.noraDrawnMap = true;
-      st.chapter1.noraDeclined = false;
-      if (!st.map.heard.includes('lanternAlley')) st.map.heard.push('lanternAlley');
-      st.map.targetLandmark = { id: 'lanternAlley', name: '街灯小巷·面包房后屋', x: 1560, y: 3475 };
-      if (!st.notebook.memories.some((m) => m.id === 'mem-ch1-nora-lamp')) {
-        st.notebook.memories.push({
-          id: 'mem-ch1-nora-lamp',
-          who: '诺拉',
-          text: '在阶边退单背面画了一盏小灯与两条巷子，指路去东侧街灯小巷的面包房后屋。',
-        });
-      }
-    });
-    onToast?.('已记下诺拉的小灯路引（地图只标方向，推摇杆可绕行前往）');
+    mutateWorld(keepLanternSketch);
+    onToast?.('路引夹进了手记的「见闻」页。');
     close();
   });
   layerEl.querySelector('#ch1-nora-decline')?.addEventListener('click', () => {
@@ -260,7 +219,7 @@ export function mountNoraGutterOverlay(layerEl, { onToast, onClose }) {
     mutateWorld((st) => {
       st.chapter1.noraDeclined = true;
     });
-    onToast?.('已婉拒指路，随时可自己沿着巷子走或回铺打铁');
+    onToast?.('“那我在台阶这儿等你。”');
     close();
   });
 }
@@ -299,7 +258,7 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
           st.notebook.memories.push({
             id: 'mem-ch1-maeve',
             who: '梅芙（街灯小巷）',
-            text: '在面包房后屋小灯下拿出磨坏的轴销，引荐对接铁炉互助会（街灯联络点）的首笔实在试单。',
+            text: '梅芙用一根磨亮的旧轴销压着纸。她肯替七号铺担一把巡防剑。',
           });
         }
       });
@@ -313,7 +272,11 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
     const maeveDlg = summary.dialogues.maeve;
     const rackVerified = rack.state === 'delivered';
     const proofNo = rackVerified ? rack.receiptNo : null;
-    const selfFound = !c1.noraDrawnMap;
+    const agreed = c1.maeveDecision === 'guided_small_guild';
+    const opening = c1.maeveDecision === 'deferred' ? '“轴销的事，等下一趟麦车来了，我带你去看。”'
+      : c1.maeveDecision === 'declined' ? '“这回也路过？给你留了张凳子。”'
+      : c1.noraDrawnMap ? '“诺拉画的？她每回都把我这盏破灯画得这么好看。”'
+      : '“找面包房？面包在前头。找活儿的话，坐。”';
     const fu = rack.followUp;
 
     const depStatusText = fu.depositStatus === 'settled'
@@ -339,9 +302,9 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
     layerEl.innerHTML = `
-      <section class="parchment" role="dialog" aria-modal="true" aria-label="街灯小巷 · 面包房后屋梅芙">
+      <section class="parchment ch1-talk" role="dialog" aria-modal="true" aria-label="街灯小巷 · 面包房后屋梅芙">
         <div class="sheet-head">
-          <h2>面包房后屋 · 梅芙（街灯联络点）</h2>
+          <h2>面包房后屋 · 梅芙</h2>
           <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
         </div>
 
@@ -351,16 +314,14 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
             梅芙笑道：“${maeveDlg.followUpLine || `你的活已经在互助会（${sg.name} · Tier ${sg.growthTier}）里立住名声啦，后续订金续单与合作照旧在铺内柜台走账。`}”
           </div>
         ` : `
-          <p style="font-size:12.5px;color:#5a371e;margin:0 0 6px;line-height:1.45">
-            ${selfFound ? '你没找人问路，顺着巷子里的暖光自己摸到了面包房后屋。' : '顺着诺拉在退单背面画的小灯与两条巷子，你找到了面包房后屋。'}
-          </p>
-          <p style="font-size:13px;color:#381e10;line-height:1.55;margin:0 0 8px;padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08)" id="ch1-maeve-speech">
-            梅芙用围裙擦了擦手，把一根<b>磨得发亮的旧轴销</b>按在翘起的订单角上。<br>
-            “一车刀，街灯公会也赔不起。可一把剑，我还担得起。”<br>“<b>${sg.name}</b>替巡防队收剑。你肯试试，我就托人把单子送到七号铺。”
-          </p>
-          <div style="font-size:11.5px;color:#6c4524;margin-bottom:7px">
-            ${c1.maeveDecision === 'guided_small_guild' ? '单子已经送去七号铺了。' : c1.maeveDecision === 'deferred' ? '梅芙还替你留着这张单子。' : ''}
-          </div>
+          ${agreed ? `
+            <div class="slip-pledge">另保　巡防剑一把　　梅芙</div>
+            <p class="spoken" id="ch1-maeve-speech">“单子送去七号铺柜台了。你回去瞧瞧，别让送信的又白跑一趟。”</p>
+          ` : `
+            <p class="spoken">${opening}</p>
+            <p>梅芙拿一根磨得发亮的旧轴销压住纸角。${c1.grevenAsked ? '她把运钢单推回给你。' : ''}</p>
+            <p id="ch1-maeve-speech" class="spoken">${c1.grevenAsked ? '“一车钢，我也担不起。”<br>' : ''}“${sg.name}替巡防队收剑。先打一把，坏了我赔。怎么样？”</p>
+          `}
         `}
 
         <!-- L03 / L10 / L11: Read-Only Patrol Sword Rack & Tag Display (lamp-backroom/rack) — NEVER auto-accepts orders or grants gold! -->
@@ -397,9 +358,9 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
           `) : ''}
         </div>
 
-        ${rackVerified ? `
+        ${rackVerified || agreed ? `
           <div class="row">
-            <button type="button" class="btn btn-gold grow" id="ov-dismiss">寒暄告辞（自由行动）</button>
+            <button type="button" class="btn btn-gold grow" id="ov-dismiss">告辞</button>
           </div>
         ` : `
           <div style="display:flex;flex-direction:column;gap:6px">
@@ -446,7 +407,7 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
       mutateWorld((st) => {
         st.chapter1.maeveDecision = 'deferred';
       });
-      onToast?.('已暂缓试单，随时可回面包房后屋再找梅芙（重载不丢记录）');
+      onToast?.('“麦车上拆的。才跑一趟，磨成了这样。”');
       close();
     });
     layerEl.querySelector('#ch1-maeve-accept')?.addEventListener('click', () => {
@@ -459,12 +420,17 @@ export function mountMaeveBakeryOverlay(layerEl, { onToast, onClose }) {
           st.notebook.contributions.push({
             id: 'contrib-ch1-lantern-contact',
             org: '街灯联络点（对接铁炉互助会）',
-            text: '于面包房后屋面见梅芙并看罢旧轴销，开启铺内柜台铁炉互助会试单通道',
+            text: '梅芙在巡防单上签了自己的名字。她只担一把。',
           });
         }
       });
-      onToast?.('巡防单已送到七号铺，回柜台拿票。');
       close();
+      const { settings } = getWorldState();
+      if (settings.skipAnim) onToast?.('梅芙签了字。回七号铺柜台拿巡防单。');
+      else playPresentationBanner('chapterSignoff', {
+        title: '巡防剑一把　担保人　梅芙',
+        subtitle: '“等墨干了，就给你送去七号铺。”',
+      }, settings);
     });
   }
 
