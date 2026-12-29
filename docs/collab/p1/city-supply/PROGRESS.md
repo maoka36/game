@@ -51,9 +51,29 @@
 - 命令：
   - `npm test` → 退出码 `0`（15 个测试文件 / 113 项全部通过）
   - `node capital/tests/order-economy.mjs` → 退出码 `0`（确认 `smallGuildBatch` 推荐配方 8铁2钢成本 `84`，常规皮柄 `98`/木柄 `108` 不变）
-- S01 代码提交：本提交（推后回填远端 SHA 于下一段）
+- S01 远端提交 SHA：`2f947b7ba3d011b2bd695d09e31bcde540943edc`
 
-### 6. 当前未验证项
-- S02 客供触发/锻造/净加工费结算逻辑尚未实现。
-- S03 刷新/中断/连点/旧档/草稿隔离尚未实装验证。
+---
+
+## S02 · 梅芙只担一把客供判定、锻造与净加工费结算（已完成，可运行版本）
+
+### 1. 本段改动清单
+- 新增独立规则模块：`docs/collab/gemini/world/src/patrol-supply.js`
+  - `evaluateMaevePatrolSupplyOffer(state)`：严格同时校验 4 项触发前提（梅芙确实担保 `chapter1.maeveDecision === 'guided_small_guild'`、巡防首单未结、货架无合格库存剑、随身加仓库做不出已知可交方案），并经官方 `computeBilletMetrics` + `evaluateCraftOrder` 实时核实 `8 轻铁 + 2 精钢` 单手剑（料值 `84` 金，皮柄净工钱 `14` 金，木柄净工钱 `24` 金）。
+  - `startMaevePatrolSupply` / `saveMaevePatrolCraft` / `abandonMaevePatrolSupply` / `finishMaevePatrolSword` / `quotePatrolSupplyDelivery`：完全独立于 `bran.commission` 与玩家自有 `forge.draftSlots`/`draftState`。
+- 最小接线修改：
+  - `docs/collab/gemini/world/src/forge-rules.js`：仅对 `order-small-guild-01` 放行归属该单的梅芙客供剑（`owner: 'reserved', suppliedBy: 'maeve'`），其余所有订单仍按 `reserved` 拒收。
+  - `docs/collab/gemini/world/src/forge-tx.js`：`commitForgedSword` 区分布兰首单与梅芙客供单（绝不污染 `bran.commission`、绝不触碰自有库存与自有草稿）；`applyItemDestination` 封锁客供剑的自用/给布兰/寄售/售出/交他单，交付 `order-small-guild-01` 时仅入账一笔正数净加工费（`98 - 84 = 14` 金，木柄 `108 - 84 = 24` 金，木柄小费只计一次），账本写清梅芙借料来源，绝不把料值记为现金负扣款；复用正式 `order-small-guild-01` 哈克收据、艾琳佩剑与后屋剑架链路；常规自备料交付保持 `98`/`108` 原价不动。
+  - `docs/collab/gemini/world/src/counter-overlay.js`、`docs/collab/gemini/world/src/boot.js`、`docs/collab/gemini/world/src/state.js`、`capital/orders.js`、`capital/guide.js`：在柜台巡防单页提供轻提示“问梅芙借一炉料”，给出“照常用自己的料”与“看看来料条件”（可拒绝、可离开，展开显示来料/实际工钱/偏好/去向），点击上砧直接沿用正式四工序锻造台（熔炼、锻打、开刃、落柄 + 炉印，落柄可自由换柄，支持失败重试与弃炉退回）。
+
+### 2. S02 验证命令与结果
+- 扩展单测：`capital/city-supply.test.mjs`（累计 15 项，新增触发边界、皮柄 `14` 金 / 木柄 `24` 金净结算、0 库存改动、非卖/非寄售/非穿戴/非交他单封锁、弃炉零套利、双手错型拒收、常规自备料 `108` 原价不变验证）
+- 命令：
+  - `npm test` → 退出码 `0`（15 个测试文件 / 119 项全部通过）
+  - `npm run build` → 退出码 `0`（`tsc --noEmit` + `capital/build.mjs` 成功构建 `dist/capital/index.html`）
+  - `node capital/tests/order-economy.mjs` → 退出码 `0`（其他订单基础售价与经济统计无变动）
+- S02 代码提交：本提交（推后回填远端 SHA 于下一段）
+
+### 3. 当前未验证项
+- S03 读档清洗与全阶段中断/刷新/连点/旧档/草稿隔离回归尚未加固与补充专项单测。
 - S04 `dist` 本地服务与 `320×568` / `390×844` 真机尺寸模拟实测及截图尚未执行。

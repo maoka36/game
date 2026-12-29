@@ -9,9 +9,9 @@
 import { getWorldState, mutateWorld, recordCash } from './state.js';
 import { consumeMaterialUnifiedMut, syncMaterialsView } from './inventory.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
-import { FORGE_PROFILES, checkForgeMaterialAvailability, checkHiddenPatternDiscovery } from './forge-rules.js';
+import { FORGE_PROFILES, checkForgeMaterialAvailability, checkHiddenPatternDiscovery, computeBilletMetrics, evaluateCraftOrder } from './forge-rules.js';
 import { learnedRecipe } from './recipe-book.js';
-import { getOrderSpecById, GRIP_LABELS } from './forge-data.js';
+import { expandRecipeToSlots, getOrderSpecById, GRIP_LABELS } from './forge-data.js';
 
 /**
  * R02: Atomically validates & commits ONE real forged sword from a 10-slot recipe.
@@ -102,6 +102,9 @@ export function commitForgedSword({
     ...(look ? { look } : {}),
     ...(history ? { history } : {}),
     ...(commission ? { commissionOrderId: commission.orderId } : {}),
+    ...(commission?.suppliedBy ? { suppliedBy: commission.suppliedBy } : {}),
+    ...(commission?.suppliedCounts ? { suppliedCounts: { ...commission.suppliedCounts } } : {}),
+    ...(Number.isFinite(commission?.suppliedMaterialCost) ? { suppliedMaterialCost: commission.suppliedMaterialCost } : {}),
     owner: commission ? 'reserved' : 'warehouse',
     // R15: Unused sword has null firstWielder; set strictly on first actual equip or customer delivery!
     firstWielder: null,
@@ -141,27 +144,36 @@ export function commitForgedSword({
     if (!commission) {
       st.forge.draftSlots = null;
       st.forge.draftState = null;
-    } else {
+    } else if (commission.orderId === 'order-bran-first-01') {
       st.bran.commission = { ...st.bran.commission, state: 'ready', itemId, craft: null };
+    } else if (commission.orderId === 'order-small-guild-01' && commission.suppliedBy === 'maeve') {
+      st.social.smallGuild.patrolSupply = {
+        ...(st.social.smallGuild.patrolSupply || {}),
+        state: 'ready',
+        itemId,
+        craft: null,
+      };
     }
 
-    st.forge.lastForgeSnapshot = {
-      itemId,
-      forgeSeq: newItem.forgeSeq,
-      label: newItem.customName || newItem.label,
-      weight: newItem.weight,
-      sharpness: newItem.sharpness,
-      toughness: newItem.toughness,
-      fit: newItem.fit,
-      critRate: technique.craftCritRate,
-      critMult: technique.craftCritMult,
-      durability: technique.durability,
-      repairCost: technique.repairCost,
-      counts: { ...metrics.counts },
-      handle: handleChoice,
-      quenchScore: technique.quenchScore || 0,
-      honeScore: technique.honeScore || 0,
-    };
+    if (!(commission?.orderId === 'order-small-guild-01' && commission?.suppliedBy === 'maeve')) {
+      st.forge.lastForgeSnapshot = {
+        itemId,
+        forgeSeq: newItem.forgeSeq,
+        label: newItem.customName || newItem.label,
+        weight: newItem.weight,
+        sharpness: newItem.sharpness,
+        toughness: newItem.toughness,
+        fit: newItem.fit,
+        critRate: technique.craftCritRate,
+        critMult: technique.craftCritMult,
+        durability: technique.durability,
+        repairCost: technique.repairCost,
+        counts: { ...metrics.counts },
+        handle: handleChoice,
+        quenchScore: technique.quenchScore || 0,
+        honeScore: technique.honeScore || 0,
+      };
+    }
 
     const recipeId = learnedRecipe(metrics.counts);
     if (recipeId && !st.notebook.known.includes(recipeId)) st.notebook.known.push(recipeId);
@@ -231,7 +243,17 @@ export function applyItemDestination(itemId, destination, opts = {}) {
   const it0 = st0.items[itemId];
   if (!it0) return { ok: false, reason: 'not_found' };
   if (it0.formed !== true) return { ok: false, reason: 'unformed' };
-  if (it0.owner !== 'warehouse') return { ok: false, reason: 'owner_locked', owner: it0.owner };
+  const isMaevePatrol = Boolean(
+    it0.owner === 'reserved'
+    && it0.suppliedBy === 'maeve'
+    && it0.commissionOrderId === 'order-small-guild-01'
+  );
+  if (it0.owner !== 'warehouse') {
+    const targetSlip = destination === 'deliver:order' ? getOrderSpecById(opts.orderId || opts.slipKey) : null;
+    if (!(isMaevePatrol && targetSlip?.orderId === 'order-small-guild-01')) {
+      return { ok: false, reason: 'owner_locked', owner: it0.owner };
+    }
+  }
 
   if (destination === 'equip:smith') {
     mutateWorld((st) => {
@@ -325,8 +347,11 @@ export function applyItemDestination(itemId, destination, opts = {}) {
 
   if (destination === 'deliver:order') {
     const slip = getOrderSpecById(opts.orderId || opts.slipKey);
-    const evalRes = opts.evalRes;
-    if (!evalRes || !evalRes.eligible) return { ok: false, reason: evalRes?.reason || 'ineligible' };
+    const freshEval = evaluateCraftOrder(slip, it0);
+    const evalRes = opts.evalRes || freshEval;
+    if (!evalRes || !evalRes.eligible || !freshEval.eligible) {
+      return { ok: false, reason: freshEval?.reason || evalRes?.reason || 'ineligible' };
+    }
     const isWF = slip.orderId === 'order-white-feather-01';
     if (isWF && st0.lea.deliveredItemId) return { ok: false, reason: 'already_settled' };
     if (!isWF && st0.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
@@ -342,15 +367,21 @@ export function applyItemDestination(itemId, destination, opts = {}) {
       ? st0.social.smallGuild.depositActive
       : null;
     const depositDeducted = heldDep ? Number(heldDep.amount) || 0 : 0;
-    const netPaid = Math.max(0, evalRes.total - depositDeducted);
+    const suppliedDeduction = (isMaevePatrol && slip.orderId === 'order-small-guild-01')
+      ? computeBilletMetrics(expandRecipeToSlots(it0.suppliedCounts || { iron: 8, steel: 2 })).materialCost
+      : 0;
+    const netPaid = Math.max(0, freshEval.total - depositDeducted - suppliedDeduction);
 
     const receiptNo = `${isWF ? 'WY' : 'OD'}-${String(Date.now()).slice(-4)}`;
+    const cashLabel = suppliedDeduction > 0
+      ? `${slip.title}客供净加工费（梅芙借料8铁2钢·料值${suppliedDeduction}金）：${it0.customName || it0.label}（总价${freshEval.total}-客料${suppliedDeduction}=${netPaid}金，基${freshEval.base}+小费${freshEval.tip}）`
+      : depositDeducted > 0
+        ? `${slip.title}余款结清：${it0.customName || it0.label}（总额${freshEval.total}-已收订金${depositDeducted}=${netPaid}）`
+        : `${slip.title}成交：${it0.customName || it0.label}（基${freshEval.base}+小费${freshEval.tip}）`;
     const cash = recordCash(
       netPaid,
       isWF ? 'feather_delivery' : 'order_delivery',
-      depositDeducted > 0
-        ? `${slip.title}余款结清：${it0.customName || it0.label}（总额${evalRes.total}-已收订金${depositDeducted}=${netPaid}）`
-        : `${slip.title}成交：${it0.customName || it0.label}（基${evalRes.base}+小费${evalRes.tip}）`,
+      cashLabel,
       slip.orderId
     );
     if (!cash) return { ok: false, reason: 'duplicate_op' };
@@ -368,8 +399,10 @@ export function applyItemDestination(itemId, destination, opts = {}) {
       st.forge.orderStates[slip.orderId] = 'settled';
       if (st.forge.activeOrderSlip?.orderId === slip.orderId) {
         st.forge.activeOrderSlip = null;
-        st.forge.draftSlots = null;
-        st.forge.draftState = null;
+        if (!isMaevePatrol) {
+          st.forge.draftSlots = null;
+          st.forge.draftState = null;
+        }
       }
 
       if (isWF) {
@@ -403,6 +436,25 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         st.social.smallGuild.smallOrderDone = true;
         st.social.smallGuild.depositUnlocked = true;
         st.social.smallGuild.growthTier = Math.max(st.social.smallGuild.growthTier || 0, 1);
+        if (isMaevePatrol) {
+          st.social.smallGuild.patrolSupply = {
+            ...(st.social.smallGuild.patrolSupply || {}),
+            state: 'delivered',
+            craft: null,
+            itemId,
+            ledgerId: cash.id,
+            receiptNo,
+          };
+        } else if (st.social.smallGuild.patrolSupply?.state === 'forging') {
+          st.social.smallGuild.patrolSupply = {
+            state: 'none',
+            craft: null,
+            opId: null,
+            itemId: null,
+            ledgerId: null,
+            receiptNo: null,
+          };
+        }
         if (st.chapter1) {
           st.chapter1.smallGuildDoorSignChanged = true;
           st.chapter1.smallGuildProofReceiptNo = receiptNo;
@@ -482,17 +534,22 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         buyerOrg: slip.buyerOrg || slip.squad,
         wielderId: slip.wielderId || buyerId,
         wielderName: slip.wielderName || slip.buyerName || slip.customer,
-        baseGold: evalRes.base,
-        tipGold: evalRes.tip,
-        grossTotal: evalRes.total,
+        baseGold: freshEval.base,
+        tipGold: freshEval.tip,
+        grossTotal: freshEval.total,
         depositDeducted,
         depositLedgerId: heldDep?.ledgerId || null,
+        ...(suppliedDeduction > 0 ? {
+          suppliedBy: 'maeve',
+          suppliedCounts: { ...(it.suppliedCounts || { iron: 8, steel: 2 }) },
+          suppliedMaterialCost: suppliedDeduction,
+        } : {}),
         paidGold: netPaid,
         ledgerId: cash.id,
       });
     });
 
-    return { ok: true, owner: `sold:${slip.buyerId || 'client'}`, paid: netPaid, grossTotal: evalRes.total, depositDeducted, receiptNo, ledgerId: cash.id };
+    return { ok: true, owner: `sold:${slip.buyerId || 'client'}`, paid: netPaid, grossTotal: freshEval.total, depositDeducted, suppliedDeduction, receiptNo, ledgerId: cash.id };
   }
 
   return { ok: false, reason: 'unknown_destination' };

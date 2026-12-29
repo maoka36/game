@@ -271,6 +271,7 @@ export function createDefaultWorldState() {
         bigGuildCoopDeclined: false,
         bigGuildCoopDone: false,
         growthTier: 0,
+        patrolSupply: { state: 'none', craft: null, opId: null, itemId: null, ledgerId: null, receiptNo: null },
       },
       guardBracer: { offered: false, deferred: false, done: false }, // F28
       guildConsignments: [], // F05, F29

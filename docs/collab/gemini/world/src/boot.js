@@ -210,8 +210,9 @@ function handleInteract(target) {
     return;
   }
   if (target.action === 'open-counter') {
-    mountCounterOverlay(overlayLayer, {
+    closeForge = mountCounterOverlay(overlayLayer, {
       initialSlipKey: scenery.preferredOrder?.(s),
+      openBench: scenery.openBench,
       onToast: showToast,
       onClose: closeOverlay,
       onEquipChanged: () => engine.syncEquippedStats(),

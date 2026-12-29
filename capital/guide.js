@@ -7,6 +7,11 @@ export function workshopGoal(s) {
   const draft = s.forge.draftState;
   if (draft?.phase === 'anvil') return '回铁砧，接着锻打';
   if (draft?.phase === 'stamp') return '回铁砧，检查剑坯';
+  const ps = s.social?.smallGuild?.patrolSupply;
+  if (!s.social?.smallGuild?.smallOrderDone) {
+    if (ps?.state === 'ready') return '客供巡防剑已成，去柜台交单';
+    if (ps?.state === 'forging') return '梅芙客料在炉，去柜台续打';
+  }
   const slip = s.forge.activeOrderSlip;
   if (!slip || s.forge.orderStates?.[slip.orderId] === 'settled') return '';
   const order = getOrderSpecById(slip.orderId);
