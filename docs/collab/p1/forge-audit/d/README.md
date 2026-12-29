@@ -19,3 +19,12 @@ node docs/collab/p1/forge-audit/d/random.mjs --n 100000 --seed 104729
 ```
 
 可重放。失败时写出最短坏轨迹。
+
+## 共享运行器
+
+```bash
+node docs/collab/p1/forge-audit/run.mjs --quick --group D --seed 104729
+node docs/collab/p1/forge-audit/d/run.mjs --quick --seed 104729 --samples 8
+```
+
+`--full` 仍按运行器传入的 `--samples` 抽随机序列；10 万条用上面的 `random.mjs`。

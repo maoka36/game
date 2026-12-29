@@ -44,11 +44,12 @@ const resultsDir = join(here, 'results');
 mkdirSync(resultsDir, { recursive: true });
 
 const cases = [];
+let quietLog = false;
 function record(name, ok, detail) {
   const pass = Boolean(ok);
   cases.push({ name, ok: pass, detail });
   const mark = pass ? 'PASS' : 'FAIL';
-  console.log(`${mark} ${name}${detail?.reason ? ` :: ${detail.reason}` : ''}`);
+  if (!quietLog) console.log(`${mark} ${name}${detail?.reason ? ` :: ${detail.reason}` : ''}`);
 }
 
 function liveOk(label) {
@@ -465,34 +466,44 @@ function runWearerWarehouseBuyerCross() {
   });
 }
 
-runCommissionPath();
-runCounterPath();
-runConsignAndPersonal();
-runClaimReturnSketch();
-runOldSaves();
-runSplitStores();
-runPartialWrite();
-runFailingControls();
-runWearerWarehouseBuyerCross();
+export function runTargeted({ writeResults = false, quiet = false } = {}) {
+  quietLog = quiet;
+  cases.length = 0;
+  runCommissionPath();
+  runCounterPath();
+  runConsignAndPersonal();
+  runClaimReturnSketch();
+  runOldSaves();
+  runSplitStores();
+  runPartialWrite();
+  runFailingControls();
+  runWearerWarehouseBuyerCross();
 
-const failed = cases.filter((c) => !c.ok);
-const summary = {
-  group: 'D',
-  kind: 'targeted',
-  baseline: '1e7dce17cdefd44d386be7da1016b1768c396344',
-  passed: cases.filter((c) => c.ok).length,
-  failed: failed.length,
-  cases: cases.map((c) => ({ name: c.name, ok: c.ok, reason: c.detail?.reason || null })),
-  failures: failed.map((c) => ({
-    name: c.name,
-    reason: c.detail?.reason || c.detail?.diskIssues?.[0]?.code || null,
-    trace: c.detail?.trace || null,
-    diskGold: c.detail?.diskGold ?? null,
-    diskOwner: c.detail?.diskOwner ?? null,
-    retry: c.detail?.retry ?? c.detail?.again ?? null,
-    issues: c.detail?.diskIssues || c.detail?.issues || c.detail?.conservationIssues || null,
-  })),
-};
-writeFileSync(join(resultsDir, 'targeted.json'), JSON.stringify(summary, null, 2));
-console.log(`\n${summary.passed} passed, ${summary.failed} failed`);
-if (failed.length) process.exitCode = 1;
+  const failed = cases.filter((c) => !c.ok);
+  const summary = {
+    group: 'D',
+    kind: 'targeted',
+    baseline: '1e7dce17cdefd44d386be7da1016b1768c396344',
+    passed: cases.filter((c) => c.ok).length,
+    failed: failed.length,
+    cases: cases.map((c) => ({ name: c.name, ok: c.ok, reason: c.detail?.reason || null })),
+    failures: failed.map((c) => ({
+      name: c.name,
+      reason: c.detail?.reason || c.detail?.diskIssues?.[0]?.code || null,
+      trace: c.detail?.trace || null,
+      diskGold: c.detail?.diskGold ?? null,
+      diskOwner: c.detail?.diskOwner ?? null,
+      retry: c.detail?.retry ?? c.detail?.again ?? null,
+      issues: c.detail?.diskIssues || c.detail?.issues || c.detail?.conservationIssues || null,
+    })),
+  };
+  if (writeResults) writeFileSync(join(resultsDir, 'targeted.json'), JSON.stringify(summary, null, 2));
+  if (!quiet) console.log(`\n${summary.passed} passed, ${summary.failed} failed`);
+  return summary;
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  const summary = runTargeted({ writeResults: true });
+  if (summary.failed) process.exitCode = 1;
+}

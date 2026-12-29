@@ -17,3 +17,11 @@
    代码：`bran-commission.js` 同样先 `recordCash` 再改归属。
 
 正常路径（无写失败）下：首单 80→95 只付一次，柜台交剑只付一次，刷新和重复动作未复制回执。旧档已修保持关闭，未修可接新单，草稿保留。
+
+## 随机
+
+命令：`node docs/collab/p1/forge-audit/d/random.mjs --n 100000 --seed 104729`
+
+100000 条全部通过，无坏轨迹。每步后刷新并重复上一动作，再核归属、分仓、回执和流水。
+
+共享入口：`node docs/collab/p1/forge-audit/run.mjs --quick --group D --seed 104729`。上述两条半写入记在 `summary.knownFailures`，不把运行器判成缺组。
