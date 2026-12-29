@@ -6,7 +6,11 @@ import { inkText } from '../pixel/pixel-text.js';
 import { mutateWorld } from '../../docs/collab/gemini/world/src/state.js';
 import { artReady, clamp, close, ease, lerp, prop } from './show.js';
 import { createGuild } from './guild.js';
-import { titlePage, chapterCard, createTag, notePage } from './ui.js';
+import { loadScenes, playOpening } from '../forge/scenes.js';
+import shop from '../pixel/art/shop.png?inline';
+import street0 from '../royal/play/art/front0.png?inline';
+import street1 from '../royal/play/art/front1.png?inline';
+import { titlePage, chapterCard, createTag, notePage, lastPage } from './ui.js';
 
 export const GOAL = { guild: '申请入会 · 金狮公会', out: '走出大厅', nora: '跟上诺拉 · 去见梅芙' };
 const BRAN = face => ({ id: 'bran', name: '布兰', face }), FINN = face => ({ id: 'finn', name: '芬恩', face });
@@ -156,11 +160,14 @@ export function createTale(show, { calm, query }) {
   function openNote() { show.held = true; const past = ['布兰的双手重剑，已交。', '布兰说：他们驮队每个月都去金狮订剑，入了会才能接。', ...G.notes()]; notePage({ goal: T.goal, story: past, onCard: () => { chapterCard({ calm, again: true }).then(() => { show.held = false; }); }, onClose: () => { show.held = false; } }); }
   function setQuiet(q) { quiet = q; document.body.classList.toggle('nb-quiet', q); }
 
+  // A05 on its own: the formal opening from the door to the crate on the boards, at normal speed and then four times slower.
+  async function crateShow() { show.held = true; await loadScenes({ shop, street: [street0, street1] }); const once = slow => new Promise(done => playOpening({ gender: S().smith.gender, short: true, crateOnly: true, slow, onDone: done })); for (;;) { await once(1); await once(4); const again = await new Promise(done => lastPage({ title: '布兰抱箱', text: ['先常速，再放慢四倍。'], onAgain: () => done(true), onStay: () => done(false), stay: '回扉页' })); if (!again) { location.reload(); return; } } }
+
   async function begin() {
     show.held = true; document.getElementById('btn-dock-notebook').addEventListener('click', e => { e.stopImmediatePropagation(); openNote(); }, true);
     tag = createTag({ onOpen: openNote }); await Promise.all([artReady(), peopleReady(), document.fonts.load('12px PX', '第一章下一把剑申请入会铺')]); T.ready = true;
-    const parts = { list: [['walk', '直接出门'], ['c', '金狮大厅'], ['d', '门外台阶'], ['e', '绿灯后屋']], run: k => start(k) };
-    const start = k => { show.held = false; T.hooks = true; if (k === 'b') { sceneB(); return; } T.sign = 0; T.card = 1; T.phase = 'walk'; show.put(214, 494); show.face('down'); setGoal(GOAL.guild); G.jump(k); };
+    const parts = { list: [['walk', '直接出门'], ['c', '金狮大厅'], ['d', '门外台阶'], ['e', '绿灯后屋'], ['a05', '布兰抱箱']], run: k => start(k) };
+    const start = k => { if (k === 'a05') { crateShow(); return; } show.held = false; T.hooks = true; if (k === 'b') { sceneB(); return; } T.sign = 0; T.card = 1; T.phase = 'walk'; show.put(214, 494); show.face('down'); setGoal(GOAL.guild); G.jump(k); };
     if (query.get('part')) { setQuiet(quiet); start(query.get('part')); } else titlePage({ quiet, onStart: q => { setQuiet(q); start('b'); }, onPart: { ...parts, run: k => start(k) } });
   }
   return { seed, join, begin, T, A };

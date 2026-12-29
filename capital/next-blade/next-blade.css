@@ -38,3 +38,4 @@ body.nb-quiet :is(#nb-tag, #hud-sub, .opening-guide) { display: none !important;
 @media (prefers-reduced-motion: reduce) { #nb-tag.new { animation: none; } }
 .nb-ticket { margin: 0 0 14px; padding: 12px 14px 12px 40px; background: #fbefcf; color: #3a1c1e; box-shadow: 0 0 0 2px #2c8a68; position: relative; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); } .nb-ticket::before { content: ''; position: absolute; left: 0; top: 0; width: 26px; height: 100%; background: #2c8a68; } .nb-ticket b { display: block; font-size: 18px !important; line-height: 25px; font-weight: 400; }
 body:has(#nb-tag) #world-app .toast { margin-top: 40px; }
+@media (max-width: 359px) { .nb-page:not(.wide) .nb-parts { flex-wrap: nowrap; gap: 4px; margin: 8px 4px; } .nb-page:not(.wide) .nb-parts button { padding: 0 4px; white-space: nowrap; } }

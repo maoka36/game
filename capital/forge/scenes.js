@@ -37,7 +37,7 @@ export async function loadScenes({ shop, street }) {
 }
 
 /* ---------- a tiny director ---------- */
-function director({ label, skip = null, exit = null }) {
+function director({ label, skip = null, exit = null, slow = 1 }) {
   const st = createStage({ label, skip, exit, room: [246, 290], cover: 448 }), jobs = [];
   st.el.classList.add('scene'); let tap = false;
   st.down = () => { tap = true; }; st.talkTap = () => { tap = true; };
@@ -52,7 +52,7 @@ function director({ label, skip = null, exit = null }) {
     async reveal(n = 18) { await D.run(n, k => { D.wipe = 1 - k; }); },
     close() { st.close(); },
   };
-  st.step = () => { D.t += 1; D.each?.(); for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i][0]()) { const [[, done]] = jobs.splice(i, 1); done(); } if (D.rain && D.t % 70 === 1) snd.rain(); };
+  let held = 0; st.step = () => { if (slow > 1 && ++held % slow) return; D.t += 1; D.each?.(); for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i][0]()) { const [[, done]] = jobs.splice(i, 1); done(); } if (D.rain && D.t % 70 === 1) snd.rain(); };
   // Camera: a point of the painting sits in the middle of whatever the interface leaves free.
   st.draw = g => {
     const f = st.free, [bw, bh] = D.size, fit = (at, room, all) => Math.round(all >= room ? clamp(at, room - all, 0) : (room - all) / 2), cx = fit((f.x0 + f.x1) / 2 - D.cam[0], st.W, bw), cy = fit((f.y0 + f.y1) / 2 - D.cam[1] + (st.wide ? 44 : 0), st.H, bh);
@@ -101,10 +101,11 @@ function sign(g, tilt) {
 const scene = () => paint;
 
 /* ---------- opening ---------- */
-export async function playOpening({ gender = 0, short = false, onDone }) {
+// `crateOnly` stops once the crate is down and `slow` holds every step that many frames. Both are for looking at the movement.
+export async function playOpening({ gender = 0, short = false, onDone, crateOnly = false, slow = 1 }) {
   const art = await scene(); let over = false; const finish = () => { if (over) return; over = true; D.close(); onDone(); };
-  const D = director({ label: '雨夜的第一单', skip: () => finish() }), { st } = D, calm = st.calm, hero = gender ? 'ella' : 'ryan';
-  const bran = actor('bran', 258, 880, 'up', { r: 27 }); let knock = 0, light = 0, carry = true;
+  const D = director({ label: '雨夜的第一单', skip: () => finish(), slow }), { st } = D, calm = st.calm, hero = gender ? 'ella' : 'ryan';
+  const bran = actor('bran', 258, 880, 'up', { r: 27 }); let knock = 0, light = 0, down = 0;
   D.rain = 1; D.wipe = 1; st.say('');
   if (!short) {
     D.size = [704, 1152];
@@ -114,34 +115,43 @@ export async function playOpening({ gender = 0, short = false, onDone }) {
       for (let i = 0; i < 10; i++) { const k = (D.t + i * 17) % 90; if (k < 8) { const x = 20 + hash(i, (D.t + i * 17) / 90 | 0) * 300, y = 730 + hash(i, 7 + ((D.t + i * 17) / 90 | 0)) * 220; rect(g, x - k / 2, y, k + 1, 1, '#9fb6d8'); } }
       if (light) { for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(255,170,80,${light * 0.09})`; g.fillRect(100 - i * 10, 700, 90 + i * 20, 30 + i * 22); } }
       for (let i = 0; i < 7; i++) { const k = (D.t * 0.4 + i * 26) % 180; g.fillStyle = `rgba(150,150,170,${0.28 * (1 - k / 180)})`; const r = Math.round(4 + k / 12); g.fillRect(Math.round(232 + Math.sin(k * 0.04 + i) * 6 + k * 0.12) - r, Math.round(372 - k) - r, r * 2, r * 2); }
-      bran.draw(g, D.t, calm); if (carry) crate(g, bran.x + 21, bran.y - 80 + (bran.walking ? Math.round(Math.sin(bran.phase * 12.6)) : 0), 0, true);
+      if (down < 1) haulBack(g, bran, down); else { bran.draw(g, D.t, calm); crate(g, bran.x + 41, bran.y + 4); }
       if (knock > 0) for (const [a, b] of [[-20, -8], [-25, 0], [-20, 8]]) rect(g, bran.x + a, bran.y - 62 + b, 6, 2, '#ffe7ae');
     };
     D.reveal(24); D.each = () => { D.cam[1] = lerp(D.cam[1], D.t < 40 ? 500 : Math.min(690, bran.y - 62), 0.05); };
     st.card('晨曦王都', '铁匠街七号 · 雨夜');
-    await D.wait(16); await bran.to(D, 178, 742, 1.6); bran.dir = 'up'; await D.wait(4);
+    await D.wait(16); await bran.to(D, 178, 742, 1.6); bran.dir = 'up'; await D.run(16, k => { down = Math.min(0.99, ease(k)); }); down = 1; snd.thud(); st.kick(2); await D.wait(10);
     for (let i = 0; i < 3; i++) { knock = 1; snd.knock(); st.kick(2); await D.wait(6); knock = 0; await D.wait(9); }
     D.run(14, k => { light = k; }); snd.paper(); await D.wait(16); await D.cover(14); await D.wait(4);
   }
   // Inside. The fire is the only light. Rain stays outside.
-  D.rain = 0; D.t = 0; D.each = null; D.size = [448, 560]; D.cam = [208, 402]; carry = true;
-  Object.assign(bran, { x: 212, y: 556, dir: 'up' }); const smith = actor(hero, 166, 402, 'down'), finn = actor('finn', 120, 340, 'side', { flip: true, face: 'oh' }); let box = null, bars = [], big = 0, hop = 0;
+  D.rain = 0; D.t = 0; D.each = null; D.size = [448, 560]; D.cam = [208, 402];
+  Object.assign(bran, { x: 212, y: 562, dir: 'up' }); let hold = null, step = [212, 556]; const smith = actor(hero, 166, 402, 'down'), finn = actor('finn', 120, 340, 'side', { flip: true, face: 'oh' }); let box = null, bars = [], big = 0, hop = 0;
   D.paint = g => {
     g.drawImage(art.room.night, 0, 0); flames(g, D.t, big); const wet = []; for (let i = 0; i < 5; i++) if (bran.y < 520 - i * 26) wet.push([212 + i * 9 + (i % 2) * 8, 524 - i * 26]); for (const [x, y] of wet) { rect(g, x, y, 7, 2, '#3c4a66'); rect(g, x + 1, y + 2, 4, 1, '#3c4a66'); }
     for (let i = 0; i < 26; i++) { const k = (D.t * 3.2 + i * 31) % 90, x = 130 + hash(i, 3) * 100, y = 40 + k; if (y < 62 + (232 - x) * 0.35 + 42 && y > 40 + (232 - x) * 0.36) rect(g, x, y, 1, 4, '#6f86ad'); }
-    const all = [smith, finn, bran].sort((a, b) => a.y - b.y); for (const a of all) { a.draw(g, D.t, calm); if (a === bran && carry) crate(g, bran.x + 21, bran.y - 80 + (bran.walking ? Math.round(Math.sin(bran.phase * 12.6)) : 0), 0, true); }
+    const all = [smith, finn, bran].sort((a, b) => a.y - b.y); for (const a of all) if (a === bran && hold) haul(g, bran, hold); else { a.draw(g, D.t, calm); if (a === bran && step) crate(g, ...step); }
     if (bran.y < 470 && D.t % 3) for (let i = 0; i < 4; i++) { const k = (D.t + i * 13) % 40; if (k < 22) rect(g, bran.x - 18 + i * 12, bran.y - 34 + k * 1.5, 1, 3, '#8fa8cc'); }
     if (box) { crate(g, box.x, box.y, box.open); if (box.lid) { g.save(); g.translate(box.x + box.lid * 34, box.y - 28 - Math.sin(box.lid * 3.14) * 34 + box.lid * 26); g.rotate(box.lid * 2.6); rect(g, -25, -3, 50, 6, INK); rect(g, -24, -2, 48, 4, '#a86c40'); g.restore(); } }
     for (const b of bars) if (b.on) ingot(g, b.x, b.y + (b.fly ? 0 : Math.round(Math.sin(D.t * 0.08 + b.i) * 1.5)), b.steel);
     st.ps.each(p => rect(g, p.x, p.y, p.s, p.s, p.c));
     if (hop) { rect(g, finn.x - 1, finn.y - 112, 3, 9, '#ffe08a'); rect(g, finn.x - 1, finn.y - 101, 3, 3, '#ffe08a'); }
   };
-  D.reveal(14); await bran.to(D, 236, 470, 1.7); await bran.to(D, 262, 424, 1.7); bran.dir = 'down'; bran.face = { brow: 'grit', eyes: 'down', mouth: 'grit' }; await D.wait(8);
-  carry = false; box = { x: 212, y: 392, open: 0, lid: 0 }; await D.run(9, k => { box.x = lerp(268, 214, k); box.y = lerp(344, 444, k * k); }); snd.thud(); st.kick(6); st.ps.burst(214, 444, 22, ['#8a7468', '#b59c86', '#5d4a48'], 2.2); hop = 1; finn.dir = 'down'; bran.face = calmFace; await D.wait(22); hop = 0;
+  // The door opens and he looks in first. Only then does he turn for the crate and back in with it.
+  if (crateOnly) D.cam = [228, 470]; else if (st.wide) { D.size = [448, 640]; D.cam[1] = 550; D.each = () => { D.cam[1] += ((bran.dir === 'up' ? 550 : Math.max(402, bran.y - 62)) - D.cam[1]) * 0.08; }; } D.reveal(14); snd.paper(); await bran.to(D, 212, 544, 0.8); await D.wait(8); hop = 1; await D.say('还亮着灯！', BRAN({ brow: 'up', eyes: 'calm', mouth: 'open' }), 18); hop = 0; st.say('');
+  bran.dir = 'side'; bran.flip = false; await D.wait(6); bran.dir = 'down'; await D.wait(5);
+  bran.face = { brow: 'grit', eyes: 'down', mouth: 'grit' }; hold = { bend: 0, grip: 0, box: step }; step = null; await D.run(16, k => { hold.bend = ease(k); hold.grip = ease(k); }); hold.box = null; snd.snug(); await D.wait(5);
+  await D.run(24, k => { hold.bend = 1 - ease(k); }); bran.face = { brow: 'grit', eyes: 'calm', mouth: 'grit' }; await D.wait(4);
+  bran.walking = true; await D.run(84, k => { const y = lerp(544, 432, k); bran.phase -= Math.abs(y - bran.y) / 50; bran.y = y; bran.x = lerp(212, 230, k); const b = Math.floor(bran.phase * 2); if (b !== bran.beat) { bran.beat = b; snd.step(); } }); bran.walking = false; bran.face = { brow: 'grit', eyes: 'down', mouth: 'grit' }; await D.wait(6);
+  // Knees, crate on the boards, a beat with both hands still on it, then the hands, then he stands.
+  await D.run(30, k => { hold.bend = k * k * (2.2 - 1.2 * k); }); hold.bend = 1; hold.box = [230, 444]; snd.thud(); st.kick(5); st.ps.burst(210, 444, 12, ['#8a7468', '#b59c86', '#5d4a48'], 2.0); st.ps.burst(250, 444, 12, ['#8a7468', '#b59c86', '#5d4a48'], 2.0); finn.dir = 'down'; hop = 1; await D.wait(14);
+  await D.run(12, k => { hold.grip = 1 - ease(k); }); await D.wait(3); bran.face = calmFace; await D.run(22, k => { hold.bend = 1 - ease(k); }); hop = 0; hold = null; box = { x: 230, y: 444, open: 0, lid: 0 }; await D.wait(6);
+  if (crateOnly) { await D.wait(50); finish(); return; }
+  await bran.to(D, 282, 422, 1.3); bran.dir = 'down'; await D.wait(6);
   await D.say('掌柜的，给我打把双手重剑。明早我得押麦车。', BRAN(calmFace));
   bran.face = { brow: 'knit', eyes: 'calm', mouth: 'press' }; await D.say('碰上石甲兽，第一剑得劈得开，第二剑得抬得起来。', BRAN(bran.face));
   st.say('料我带来了。', BRAN({ brow: 'up', eyes: 'calm', mouth: 'corner' })); bran.face = { brow: 'up', eyes: 'down', mouth: 'corner' }; snd.clang(false, 0.3); D.run(26, k => { box.lid = k; }).then(() => { box.lid = 0; }); box.open = 1; smith.dir = 'side'; smith.flip = P[hero + '_side'].face < 0;
-  for (let i = 0; i < 10; i++) { const b = { i, steel: i > 3, on: true, x: 214, y: 418 }, col = i < 4 ? i : (i - 4) % 6, tx = i < 4 ? 184 + col * 20 : 164 + col * 20, ty = i < 4 ? 402 : 384; bars.push(b); if (i % 2 === 0) snd.ding(); D.run(20, k => { const e = ease(k); b.x = lerp(214, tx, e); b.y = lerp(418, ty, e) - Math.sin(e * 3.14) * 18; }); await D.wait(4); }
+  for (let i = 0; i < 10; i++) { const b = { i, steel: i > 3, on: true, x: 230, y: 418 }, col = i < 4 ? i : (i - 4) % 6, tx = i < 4 ? 184 + col * 20 : 164 + col * 20, ty = i < 4 ? 402 : 384; bars.push(b); if (i % 2 === 0) snd.ding(); D.run(20, k => { const e = ease(k); b.x = lerp(230, tx, e); b.y = lerp(418, ty, e) - Math.sin(e * 3.14) * 18; }); await D.wait(4); }
   finn.to(D, 132, 344, 1.4).then(() => { finn.dir = 'down'; finn.face = 'grin'; }); await D.wait(18);
   await D.say('四块轻铁，六块精钢！掌柜的，我拉风箱，开炉吧！', FINN('grin'), 44);
   bars.forEach((b, i) => D.wait(1 + i * 4).then(() => { b.fly = true; const x = b.x, y = b.y; return D.run(20, k => { b.x = lerp(x, FIRE[0], k); b.y = lerp(y, FIRE[1] + 10, k) - Math.sin(k * 3.14) * 46; }); }).then(() => { b.on = false; big = Math.min(1, big + 0.12); snd.fire(); st.ps.burst(FIRE[0], FIRE[1], 8); }));
@@ -155,6 +165,30 @@ function limb(g, x0, y0, x1, y1, cols) { const n = Math.ceil(Math.hypot(x1 - x0,
 function reach(g, sx, sy, hx, hy, bend) {
   const A = 19, B = 20, d = clamp(Math.hypot(hx - sx, hy - sy), 4, A + B - 1), a = Math.atan2(hy - sy, hx - sx) + bend * Math.acos(clamp((A * A + d * d - B * B) / (2 * A * d), -1, 1)), ex = sx + Math.cos(a) * A, ey = sy + Math.sin(a) * A;
   limb(g, sx, sy, ex, ey, ARM); limb(g, ex, ey, hx, hy, ARM); const u = 0.62, bx = lerp(ex, hx, u), by = lerp(ey, hy, u); limb(g, bx, by, lerp(ex, hx, 0.8), lerp(ey, hy, 0.8), [[INK, 5], ['#5d6d88', 4], ['#c3ccd6', 2]]);
+}
+// Bran with the crate, seen from the front. `bend` lowers him from the knees and the back, `grip` keeps both hands on the wood.
+// The far arm goes round behind the crate. The near palm carries the lower edge.
+function haul(g, b, { bend, grip, box }) {
+  const x = Math.round(b.x), y = Math.round(b.y), n = ((Math.floor(b.phase * 12) % 12) + 12) % 12, bob = b.walking ? Math.round(Math.abs(Math.sin(b.phase * 6.28)) * 1.4) : 0, dl = Math.round(14 * bend), dt = Math.round(17 * bend), D = dl + dt, w = P['bran_down' + n], f = P.bran_down, body = bodies['bran_down-rl'], whole = figure.cell('bran_down', b.face);
+  shadow(g, x, y, 28); g.imageSmoothingEnabled = false;
+  const cut = (img, m, y0, y1, d0, d1, l = -40, r = 40) => { const a = Math.max(m.x, m.x + m.ax + l), e = Math.min(m.x + m.w, m.x + m.ax + r); g.drawImage(img, a, m.y + m.ay + y0, e - a, y1 - y0, x + a - m.x - m.ax, y + d0, e - a, d1 - d0); };
+  if (b.walking) cut(people, w, -34, Math.min(4, w.h - w.ay), -34 + dl, Math.min(4, w.h - w.ay), -21, 21); else { cut(branArt, body, -12, 1, -12, 1); cut(branArt, body, -34, -12, -34 + dl, -12); }
+  cut(branArt, body, -62, -32, -62 + D - bob, -32 + dl); cut(branArt, body, -body.ay, -62, -body.ay + D - bob, -62 + D - bob);
+  g.drawImage(whole.c, f.ax - 14, 0, 30, 40, x - 14, y - f.ay + D - bob + Math.round(bend * 3), 30, 40);
+  const cx = box ? box[0] : x, cy = box ? box[1] : y - 33 - bob + Math.round(45 * bend), sy = y - 70 + D - bob, far = [lerp(x - 25, cx - 17, grip), lerp(y - 42 + D * 0.9, cy - 14, grip)], near = [lerp(x + 24, cx + 17, grip), lerp(y - 42 + D * 0.9, cy - 1, grip)], elbow = [x + 29 + 4 * grip, lerp((sy + near[1]) / 2, sy + 19, grip)];
+  const plates = () => { for (const [px, pw] of [[0, 14], [43, 15]]) g.drawImage(branArt, body.x + px, body.y + 31, pw, 19, x - body.ax + px, y - body.ay + D - bob + 31, pw, 19); };
+  reach(g, x - 19, sy, ...far, 0.7); fist(g, ...far); limb(g, x + 17, sy, ...elbow, ARM); limb(g, ...elbow, ...near, ARM); { const m = [0.4, 0.62].map(k => [lerp(elbow[0], near[0], k), lerp(elbow[1], near[1], k)]); limb(g, ...m[0], ...m[1], [[INK, 5], ['#5d6d88', 4], ['#c3ccd6', 2]]); } plates(); fist(g, ...near); crate(g, cx, cy);
+  // Fingers of the near hand, curled up over the lower edge towards us.
+  if (grip > 0.6) { const [hx, hy] = near.map(Math.round); rect(g, hx - 9, hy - 5, 16, 9, INK); rect(g, hx - 8, hy - 4, 14, 7, '#e9b189'); rect(g, hx - 8, hy - 4, 14, 2, '#ffd9b0'); for (const k of [-5, -1, 3]) rect(g, hx + k, hy - 4, 1, 5, '#b87858'); } else if (grip < 0.35) { fist(g, ...near); fist(g, ...far); }
+}
+// The same load from behind: his back hides the crate, only its ends and his elbows show. `down` puts it beside him.
+function haulBack(g, b, down) {
+  const x = Math.round(b.x), y = Math.round(b.y), n = Math.floor(b.phase * 12) % 12, w = P[b.walking ? 'bran_up' + n : 'bran_up'], u = P.bran_up, bob = b.walking ? Math.round(Math.abs(Math.sin(b.phase * 6.28)) * 1.4) : Math.round(Math.sin(down * 3.14) * 9), cx = x + lerp(0, 41, down), cy = y + lerp(-34, 4, down * down), side = down > 0.45, r = down < 0.9 ? 21 : 40, l = Math.max(0, w.ax - r), m = Math.min(w.w, w.ax + r) - l;
+  shadow(g, x, y, 28); const bow = (k, hx, hy) => { const ex = x + k * 29, ey = y - 49 + bob; limb(g, x + k * 20, y - 65 + bob, ex, ey, ARM); limb(g, ex, ey, hx, hy, ARM); };
+  if (!side) { bow(-1, x - 15, y - 36 + bob); bow(1, x + 15, y - 36 + bob); crate(g, cx, cy); } g.drawImage(people, w.x + l, w.y + w.ay - 34, m, w.h - w.ay + 34, x - w.ax + l, y - 34, m, w.h - w.ay + 34);
+  g.drawImage(people, u.x, u.y, u.w, u.ay - 60, x - u.ax, y - u.ay + bob, u.w, u.ay - 60); g.drawImage(people, u.x + u.ax - 21, u.y + u.ay - 60, 42, 30, x - 21, y - 60 + bob, 42, 30 - Math.max(0, bob - 2));
+  if (side) { crate(g, cx, cy); reach(g, x + 21, y - 64 + bob, lerp(x + 24, cx - 14, down), Math.min(y - 30, cy - 26), -0.6); limb(g, x - 21, y - 64 + bob, x - 26, y - 46 + bob, ARM); }
+  for (const px of [u.ax - 27, u.ax + 14]) g.drawImage(people, u.x + px, u.y + u.ay - 82, 13, 18, x - u.ax + px, y - 82 + bob, 13, 18);
 }
 const fist = (g, x, y) => { x = Math.round(x); y = Math.round(y); rect(g, x - 5, y - 4, 10, 9, INK); rect(g, x - 4, y - 5, 8, 11, INK); rect(g, x - 4, y - 4, 8, 9, '#e9b189'); rect(g, x - 4, y - 4, 8, 3, '#ffd9b0'); for (const k of [-2, 1]) rect(g, x - 3, y + k, 6, 1, '#b87858'); };
 function branArmed(g, x, y, sword, { ang, gx, gy, face, behind = false, mark = false }, bob = 0) {
