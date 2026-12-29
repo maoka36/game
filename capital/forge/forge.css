@@ -1,0 +1,27 @@
+/* The forge stage. Colours and cut corners come from pixel-ui.css. */
+.fb { position: absolute; inset: 0; z-index: 88; background: #1a1018; color: #fff1cf; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.fb-cv { position: absolute; left: 0; top: 0; image-rendering: pixelated; touch-action: none; -webkit-touch-callout: none; cursor: pointer; }
+.fb-side { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
+.fb-top { display: grid; grid-template-columns: 48px 1fr; gap: 0 10px; align-items: center; min-height: 76px; padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px; background: #2a1620; box-shadow: inset 0 -2px #1a0c14, inset 0 -4px #8a4b32; }
+.fb.faceless .fb-top { grid-template-columns: 1fr; } .fb.faceless .fb-face { display: none; }
+.fb-face { width: 48px; height: 48px; image-rendering: pixelated; box-shadow: 0 0 0 2px #c98a3c; }
+.fb-say { margin: 0; min-width: 0; padding-right: 44px; } .fb-say span { font-size: 24px; line-height: 28px; display: block; text-wrap: pretty; }
+.fb-who { display: block; line-height: 14px; color: #ffd75e; }
+.fb-tools { position: absolute; right: 8px; top: calc(6px + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
+.fb-tools button { min-width: 36px; min-height: 32px; padding: 0 6px; border: 0; background: #4a2a34; color: #ffeccb; clip-path: var(--cut2); cursor: pointer; }
+.fb-bar { padding: 0 8px calc(10px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.fb-fact { margin: 0 0 6px; line-height: 16px; text-align: center; color: #ffeccb; } .fb-fact i { color: #ffd75e; } .fb-fact .bad { color: #ff9a86; } .fb-fact .chip { display: inline-block; width: 10px; height: 10px; margin: 0 4px -1px 10px; box-shadow: 0 0 0 1px #1a0c14; }
+.fb-acts { display: flex; gap: 8px; justify-content: center; pointer-events: auto; } .fb-acts:empty { display: none; }
+.fb-acts .btn { flex: 1; max-width: 320px; min-height: 48px; } .fb-acts .btn:disabled { opacity: .45; }
+.fb .fb-panel { pointer-events: auto; max-width: 420px; margin: 0 auto 8px; padding: 14px; background: #f6dfae; color: #3a1c1e; clip-path: var(--cut2); box-shadow: inset 0 0 0 2px #2a1620, inset 0 0 0 4px #c98a3c; }
+.fb-panel p { margin: 0 0 6px; line-height: 18px; }
+.fb button:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
+.fb.wide .fb-side { right: auto; width: min(38%, 330px); background: #2a1620; box-shadow: inset -2px 0 #1a0c14, inset -4px 0 #8a4b32; padding-left: env(safe-area-inset-left, 0px); }
+.fb.wide .fb-top { box-shadow: none; align-items: start; background: none; } .fb.wide .fb-bar { padding-right: 12px; } .fb.wide .fb-acts { flex-wrap: wrap; } .fb.wide .fb-acts .btn { flex: 1 1 40%; }
+/* choosing the name that goes on the mark */
+.fb-id-pics { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; } .fb-id-pics button { padding: 4px; border: 0; background: #dcc08a; cursor: pointer; } .fb-id-pics canvas { width: 48px; height: 48px; display: block; image-rendering: pixelated; } .fb-id-pics [aria-pressed=true] { background: #1c7f78; }
+.fb-id-names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .fb-id-names button { min-height: 40px; border: 0; padding: 0 2px; background: #fff0c8; color: #3a1c1e; cursor: pointer; } .fb-id-names [aria-pressed=true] { background: #1c7f78; color: #f2fff4; } .fb-id-names .more { background: #dcc08a; }
+/* what the hands did */
+.fb-done { text-align: center; } .fb-done h3 { margin: 0 0 6px; font-size: 24px !important; line-height: 28px; color: #7a1f1c; } .fb-done dl { display: flex; justify-content: center; gap: 14px; margin: 0 0 6px; } .fb-done dl div { display: flex; gap: 4px; align-items: baseline; } .fb-done dt, .fb-done dd { margin: 0; } .fb-done dd { font-size: 24px !important; line-height: 28px; color: #7a1f1c; }
+@media (max-width: 350px) { .fb-top { min-height: 72px; } .fb-id-names button { min-height: 36px; } }
+@media (max-height: 420px) { .fb-panel { padding: 10px; } .fb-id-names button { min-height: 30px; } .fb.wide .fb-acts .btn { min-height: 42px; } }
