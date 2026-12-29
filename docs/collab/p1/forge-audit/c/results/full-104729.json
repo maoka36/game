@@ -40,7 +40,8 @@
         "kind": "hold",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 118.2
+        "held_ms": 117.5,
+        "heavy": false
       },
       {
         "i": 1,
@@ -50,7 +51,8 @@
         "kind": "hold",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 399.4
+        "held_ms": 417.6,
+        "heavy": true
       },
       {
         "i": 2,
@@ -60,7 +62,8 @@
         "kind": "hold",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 116.0
+        "held_ms": 116.7,
+        "heavy": false
       },
       {
         "i": 3,
@@ -70,7 +73,8 @@
         "kind": "hold",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 117.7
+        "held_ms": 117.8,
+        "heavy": false
       },
       {
         "i": 4,
@@ -80,7 +84,8 @@
         "kind": "hold",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 67.3
+        "held_ms": 70.2,
+        "heavy": false
       },
       {
         "i": 5,
@@ -99,7 +104,7 @@
         "kind": "cancel",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 133.9
+        "held_ms": 150.2
       },
       {
         "i": 7,
@@ -172,7 +177,8 @@
         "kind": "hold",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 368.3
+        "held_ms": 368.2,
+        "heavy": true
       },
       {
         "i": 15,
@@ -191,7 +197,8 @@
         "kind": "hold",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 236.9
+        "held_ms": 184.3,
+        "heavy": false
       },
       {
         "i": 17,
@@ -201,7 +208,8 @@
         "kind": "hold",
         "passed": true,
         "mismatchCount": 0,
-        "held_ms": 319.3
+        "held_ms": 302.7,
+        "heavy": true
       },
       {
         "i": 18,

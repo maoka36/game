@@ -57,8 +57,8 @@ CASES = [
     {"id": "play-land", "viewport": "844x390", "input": "touch", "kind": "play"},
     {"id": "mouse-heavy-320", "viewport": "320x568", "input": "mouse", "kind": "hold", "hold": 360},
     {"id": "direct-reheat-390", "viewport": "390x844", "input": "direct", "kind": "direct-reheat"},
-    {"id": "threshold-light-390", "viewport": "390x844", "input": "touch", "kind": "hold", "hold": 180},
-    {"id": "threshold-heavy-390", "viewport": "390x844", "input": "touch", "kind": "hold", "hold": 250},
+    {"id": "threshold-light-390", "viewport": "390x844", "input": "touch", "kind": "hold", "hold": 140},
+    {"id": "threshold-heavy-390", "viewport": "390x844", "input": "touch", "kind": "hold", "hold": 240},
     {"id": "background-hold-390", "viewport": "390x844", "input": "touch", "kind": "background"},
     {"id": "quench-hot-390", "viewport": "390x844", "input": "touch", "kind": "quench-hot"},
 ]
@@ -190,12 +190,17 @@ def hold_at(page, cdp, input_kind, x, y, hold_ms, cancel=False):
         page.mouse.down()
     else:
         touch(cdp, "touchStart", x, y)
-    page.wait_for_function(
-        """(ms) => {
-          const d = (window.__C_PTR || []).find(e => e.type === 'pointerdown');
-          return d && performance.now() - d.t >= ms;
-        }""",
-        arg=hold_ms, timeout=8000,
+    page.evaluate(
+        """(ms) => new Promise((resolve) => {
+          const start = () => {
+            const d = (window.__C_PTR || []).find(e => e.type === 'pointerdown');
+            if (!d) return requestAnimationFrame(start);
+            const tick = () => (performance.now() - d.t >= ms) ? resolve() : requestAnimationFrame(tick);
+            tick();
+          };
+          start();
+        })""",
+        hold_ms,
     )
     if cancel and input_kind != "mouse":
         touch(cdp, "touchCancel")
