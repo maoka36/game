@@ -1,0 +1,12 @@
+{
+  "input": {
+    "failOnNthSetItemAfterDeliverStarts": 2,
+    "note": "recordCash writes first; mutateWorld owner/receipt write is the second setItem"
+  },
+  "before": { "gold": 80, "stage": "ready", "owner": "reserved", "receipts": 0 },
+  "deliverReturn": { "ok": true, "paid": 15 },
+  "memoryAfterDeliver": { "gold": 95, "stage": "epilogue", "owner": "sold:bran", "receipts": 1 },
+  "diskAfterTornWrite": { "gold": 95, "stage": "ready", "owner": "reserved", "receipts": 0, "ledgerKinds": ["init", "bran_commission"] },
+  "afterReload": { "gold": 95, "stage": "ready", "owner": "reserved", "receipts": 0 },
+  "retry": { "ok": true, "paid": 15, "gold": 95, "stage": "epilogue", "receipts": 1 }
+}

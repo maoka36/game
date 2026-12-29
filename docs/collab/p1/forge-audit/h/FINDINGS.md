@@ -122,6 +122,15 @@ node docs/collab/p1/forge-audit/run.mjs --quick --group H --seed 104729
 - 期望：预览合格的最低重量成品在正常去渣后仍可交，或预览事先显示会不够。实际：预览 ok，成品 13.6 被拒。
 - 标签：有证据。这是后来的破壳重剑单，不是布兰客料首单。首单最大损耗后重量仍为 14。
 
+### H8 首单付款先落盘，收据和归属后落盘
+
+- 最短复现：首剑签完名后，让 `deliverCommission` 期间第 2 次 `localStorage.setItem` 抛 `QuotaExceededError`，再读盘、重载。原始输出：`crosscheck/d-partial-write-repro.json`。
+- 原始输入：失败点是交货开始后的第 2 次写入。`recordCash` 先写盘，`mutateWorld` 再写收据和归属。
+- 期望：付款、收据、归属一起成功，或一起失败。实际：函数仍返回 `ok: true, paid: 15`；内存金币 95 且已售出；盘上金币 95、剑仍 `reserved`、收据 0、委托仍 `ready`。重载后仍是这组撕裂状态。再点交付会补上收据和归属，金币保持 95。
+- 标签：有证据。D 复跑把同类现象记为 knownFailures，本组没有把 D 的通过摘要当成证据。
+- 建议：`recordCash` 与归属/收据放进同一次持久化，失败则整笔回滚。
+- 副作用：重试路径要改成识别“已付款未交货”，避免界面显示已付清却还能再交一次。
+
 ## 仅推断
 
 - 柜台 UI 会重算订单，H1 在当前柜台点击路径上可能走不到。
@@ -131,7 +140,7 @@ node docs/collab/p1/forge-audit/run.mjs --quick --group H --seed 104729
 
 ## 未完成
 
-- D 无 `run.mjs`，D 运行器未复跑。`d/targeted.mjs` 与 10 万条随机账本未跑。
+- D 运行器已补跑 quick。`d/random.mjs --n 100000` 未跑。寄售部分写入只看到 D 复跑输出，本组没有另写独立寄售复现。
 - B/F 只复跑了 quick，没有复跑 full / 10000 条。
 - C 只复跑了 quick 8 条，没有复跑 full 四工序和第二炉。
 - E 的 `mix.mjs` 全量结果本轮没有另存独立枚举器重算，只复跑了 `boundary.mjs`。

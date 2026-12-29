@@ -10,6 +10,6 @@
     {"id": "G-jam", "cmd": "node docs/collab/p1/forge-audit/g/jam-recovery.mjs", "exit": 0, "observed": {"ok": true, "jamGold": 95, "recoveredGold": 203}},
     {"id": "G-wage", "cmd": "node docs/collab/p1/forge-audit/g/wage-compare.mjs", "exit": 0, "observed": {"ok": true, "shippedQuotes": {"leather": 98, "wood": 108}, "hypothesisNetWage": {"leather": 14, "wood": 24}}},
     {"id": "C-run", "cmd": "node docs/collab/p1/forge-audit/c/run.mjs --quick --seed 104729 --samples 8", "exit": 0, "observed": {"passed": true, "mismatches": 0, "n": 8}},
-    {"id": "D-run", "cmd": null, "exit": null, "observed": "d/run.mjs absent; D runner not re-run"}
+    {"id": "D-run", "cmd": "node docs/collab/p1/forge-audit/d/run.mjs --quick --seed 104729 --samples 8", "exit": 0, "observed": {"passed": true, "targetedFailed": 2, "unexpected": 0, "knownFailures": ["partial-write-consign-cash-without-owner", "partial-write-commission-cash-without-receipt"]}}
   ]
 }
