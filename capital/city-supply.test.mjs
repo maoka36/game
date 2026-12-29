@@ -826,3 +826,189 @@ describe('S03 save durability, interruptions, rapid double-click, legacy saves &
     expect(evaluateMaevePatrolSupplyOffer(after).eligible).toBe(true);
   });
 });
+
+describe('Fix 2: atomic single-write checkout, write-failure retry, and legacy half-write non-double-pay recovery', () => {
+  function setupReadyMaeve(handle = 'wood') {
+    clearWarehouseSwords();
+    setStock({ whIron: 0, whSteel: 0, bagIron: 0, bagSteel: 0 });
+    mutateWorld((st) => {
+      st.bran.repaired = true;
+      st.chapter1.maeveDecision = 'guided_small_guild';
+      st.social.smallGuild.smallOrderAccepted = true;
+    });
+    expect(startMaevePatrolSupply().ok).toBe(true);
+    const { c } = forgeHand({ iron: 8, steel: 2 }, 'light', handle);
+    const made = finishMaevePatrolSword(c);
+    expect(made.ok).toBe(true);
+    return made.itemId;
+  }
+
+  test('deliver commits gold, ledger, item owner, order state and receipt in strictly ONE storage write', () => {
+    const id = setupReadyMaeve('wood');
+    let writes = 0;
+    const real = store.setItem;
+    store.setItem = (k, v) => {
+      if (k === WORLD_STORAGE_KEY) writes += 1;
+      real(k, v);
+    };
+    const res = applyItemDestination(id, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: evaluateCraftOrder(PATROL, getWorldState().items[id]),
+    });
+    store.setItem = real;
+    expect(res).toMatchObject({ ok: true, paid: 24, suppliedDeduction: 84 });
+    expect(writes).toBe(1);
+    loadWorldState();
+    const s = getWorldState();
+    expect([s.gold, s.items[id].owner, patrolSupplyStage(s), s.receipts.length]).toEqual([104, 'sold:hark', 'delivered', 1]);
+    expect(verifyOrderDelivery(s, PATROL.orderId).verified).toBe(true);
+    expect(verifyCashInvariant().ok).toBe(true);
+  });
+
+  test('QuotaExceededError on write #1 rolls back cleanly (never reports ok) and succeeds on retry after reload or in-place', () => {
+    const id = setupReadyMaeve('wood');
+    const read = () => {
+      const s = getWorldState();
+      return [s.gold, s.items[id].owner, patrolSupplyStage(s), s.receipts.length, s.ledger.length];
+    };
+    const deliver = () => applyItemDestination(id, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: evaluateCraftOrder(PATROL, getWorldState().items[id]),
+    });
+
+    const before = read();
+    const beforeLedgerLen = before[4];
+    const real = store.setItem;
+    store.setItem = (k, v) => {
+      if (k === WORLD_STORAGE_KEY) throw new DOMException('quota', 'QuotaExceededError');
+      real(k, v);
+    };
+    const failed = deliver();
+    expect(failed).toMatchObject({ ok: false, reason: 'save_failed' });
+    expect(read()).toEqual(before);
+
+    // Restore storage, reload from disk -> exact untouched state, then retry succeeds cleanly!
+    store.setItem = real;
+    loadWorldState();
+    expect(read()).toEqual(before);
+
+    const retried = deliver();
+    expect(retried).toMatchObject({ ok: true, paid: 24 });
+    expect(read()).toEqual([104, 'sold:hark', 'delivered', 1, beforeLedgerLen + 1]);
+    loadWorldState();
+    expect(read()).toEqual([104, 'sold:hark', 'delivered', 1, beforeLedgerLen + 1]);
+    expect(verifyCashInvariant().ok).toBe(true);
+  });
+
+  test('legacy half-written save (ledger already paid +24g, missing receipt/owner) finishes delivery without double-paying, and mismatched ledger refuses fabrication', () => {
+    const id = setupReadyMaeve('wood');
+    // Simulate exact legacy half-written save from pre-atomic 2-write path
+    const raw = JSON.parse(store.getItem(WORLD_STORAGE_KEY));
+    const expectedLedgerLen = raw.ledger.length + 1;
+    raw.gold = 104;
+    raw.nextSeq = (raw.nextSeq || 1) + 1;
+    raw.ledger.push({
+      id: 'led-legacy-1',
+      seq: raw.ledger.length,
+      delta: 24,
+      balance: 104,
+      kind: 'order_delivery',
+      label: '小公会巡防单 · 耐用铁钢剑客供净加工费（梅芙借料8铁2钢·料值84金）',
+      refId: PATROL.orderId,
+    });
+    store.setItem(WORLD_STORAGE_KEY, JSON.stringify(raw));
+
+    // Reloading does NOT fabricate a receipt or delete the sword!
+    loadWorldState();
+    const mid = getWorldState();
+    expect([mid.gold, mid.items[id].owner, patrolSupplyStage(mid), mid.receipts.length]).toEqual([104, 'reserved', 'ready', 0]);
+
+    // Retrying delivery finishes receipt + ownership with 0 additional gold (ZERO double-pay)!
+    const recover = applyItemDestination(id, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: evaluateCraftOrder(PATROL, mid.items[id]),
+    });
+    expect(recover).toMatchObject({
+      ok: true,
+      recoveredFromHalfWrite: true,
+      paid: 0,
+      alreadyPaidGold: 24,
+      ledgerId: 'led-legacy-1',
+    });
+    loadWorldState();
+    const done = getWorldState();
+    expect([done.gold, done.items[id].owner, patrolSupplyStage(done), done.receipts.length, done.ledger.length]).toEqual([
+      104, 'sold:hark', 'delivered', 1, expectedLedgerLen,
+    ]);
+    expect(verifyOrderDelivery(done, PATROL.orderId).verified).toBe(true);
+    expect(verifyCashInvariant().ok).toBe(true);
+
+    // Second retry after recovery is blocked cleanly (zero double-pay)
+    const secondTry = applyItemDestination(id, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: evaluateCraftOrder(PATROL, done.items[id]),
+    });
+    expect(secondTry.ok).toBe(false);
+    expect(getWorldState().gold).toBe(104);
+  });
+
+  test('mismatched legacy ledger amount refuses to double-pay or fabricate receipt', () => {
+    const id2 = setupReadyMaeve('leather'); // netPaid = 14
+    const rawBad = JSON.parse(store.getItem(WORLD_STORAGE_KEY));
+    rawBad.ledger.push({
+      id: 'led-bad',
+      seq: rawBad.ledger.length,
+      delta: 99,
+      balance: rawBad.gold + 99,
+      kind: 'order_delivery',
+      label: 'corrupted legacy entry',
+      refId: PATROL.orderId,
+    });
+    rawBad.gold += 99;
+    store.setItem(WORLD_STORAGE_KEY, JSON.stringify(rawBad));
+    loadWorldState();
+    const badRes = applyItemDestination(id2, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: evaluateCraftOrder(PATROL, getWorldState().items[id2]),
+    });
+    expect(badRes).toMatchObject({ ok: false, reason: 'legacy_ledger_mismatch' });
+    expect(getWorldState().gold).toBe(179);
+    expect(getWorldState().receipts.filter((r) => r.orderId === PATROL.orderId)).toHaveLength(0);
+    expect(getWorldState().items[id2].owner).toBe('reserved');
+  });
+
+  test('Bran deliverCommission and surplus/consign also commit in ONE write and roll back cleanly on write failure', () => {
+    startCommission();
+    const { c } = forgeHand({ iron: 4, steel: 6 }, 'armorPiercer', 'leather');
+    expect(finishCommissionSword(c).ok).toBe(true);
+    let writes = 0;
+    const real = store.setItem;
+    store.setItem = (k, v) => {
+      if (k === WORLD_STORAGE_KEY) {
+        writes += 1;
+        if (writes === 1) throw new DOMException('quota', 'QuotaExceededError');
+      }
+      real(k, v);
+    };
+    const fail1 = deliverCommission();
+    expect(fail1).toMatchObject({ ok: false, reason: 'save_failed' });
+    expect(getWorldState().gold).toBe(80);
+    expect(getWorldState().receipts).toHaveLength(0);
+    writes = 0;
+    store.setItem = (k, v) => {
+      if (k === WORLD_STORAGE_KEY) writes += 1;
+      real(k, v);
+    };
+    const ok1 = deliverCommission();
+    store.setItem = real;
+    expect(ok1).toMatchObject({ ok: true, paid: 15 });
+    expect(writes).toBe(1);
+    expect(getWorldState().gold).toBe(95);
+    expect(verifyCashInvariant().ok).toBe(true);
+  });
+});

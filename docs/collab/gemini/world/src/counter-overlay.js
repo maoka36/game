@@ -572,7 +572,18 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
         sfx.stamp();
         setTimeout(() => sfx.coin(), 110);
         onEquipChanged?.();
-        onToast?.(`交剑成功！实收 ${res.paid} 金（收据 ${res.receiptNo}），已完成纸票已从炉前撤下`);
+        onToast?.(res.recoveredFromHalfWrite
+          ? `已补全原交剑收据（${res.receiptNo}），货款先前已入账，未重复付款`
+          : `交剑成功！实收 ${res.paid} 金（收据 ${res.receiptNo}），已完成纸票已从炉前撤下`);
+      } else if (res.reason === 'save_failed') {
+        sfx.warn();
+        onToast?.('存档写入失败，本次交剑已完整回滚（未扣货、未发钱），清理存储空间后可重试');
+      } else if (res.reason === 'legacy_ledger_mismatch') {
+        sfx.warn();
+        onToast?.('检测到旧档账本与待交金额不一致，已拦截重复付款');
+      } else {
+        sfx.warn();
+        onToast?.('当前不可交付该剑，未变动钱货');
       }
 
       confirmStep = false;

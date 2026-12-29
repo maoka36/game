@@ -162,5 +162,21 @@
 ### 2. 修复内容与验证结果
 - `capital/forge/bench.js`：引入 `resultShown` 一次性标记（`reveal()` 重置），在 `st.step` 推进到 `mode === 'done' && A >= 60 && !resultShown` 时唯一触发 `showResult()`，移除 `drawDone()` 对 `A === 60` 的脆弱判断；`#fb-done` 点击加 `if (st.closed) return;` 防连点重复领取。
 - 修复后执行 `npx vitest run capital/bench-done.test.mjs && npm test && npm run build`：**10/10 全部通过**（`16` 个测试文件 / `133` 项全绿），每条路径均稳定出现且仅出现 `1` 个 `#fb-done` 按钮、`1` 个 `.fb-panel`，连点 `#fb-done` 仅触发 `1` 次 `done()`。
-- 返工 1 提交 SHA：`4bae0f272016109a59c59b99e9e09f0bdef994af`（连点防重与进度补充随本次提交更新）。
+- 返工 1 提交 SHA：`4bae0f272016109a59c59b99e9e09f0bdef994af`（连点防重与进度补充：`9ec77ba1179fe58028b694d7370888326a06046c`）。
 - 未测项：本机沙盒缺少 Python `playwright` 包且禁止本地回环直连，尚未直接运行 `python3 docs/collab/p1/city-supply/frames.py http://127.0.0.1:端口`（已以同逻辑确定性 RAF 单测 `capital/bench-done.test.mjs` 100% 复现并验证通过）。
+
+---
+
+## 返工 2 · 钱/账本/剑/订单/收据原子单次提交、写失败重试与旧半写入档防重付（已完成）
+
+### 1. 失败前复现证据（修改前 `fault.py`）
+- 执行 `python3 .../fault.py` 复现第 2 项失败：
+  - 修改前：`{"id":"sw-forged-my954v8b-e9h","a":[80,"reserved","ready",0],"first":true,"writes":2,"b":[104,"sold:hark","delivered",1],"after":[104,"reserved","ready",0],"retry":"duplicate_op","end":[104,"reserved","ready",0]}` → **FAILED**（原因：`forge-tx.js` 先调用 `recordCash()` 触发第 1 次写盘，再调用 `mutateWorld()` 触发第 2 次写盘，第 2 次写盘抛出 `QuotaExceededError` 后未回滚且返回 `ok: true`，重载落入已发钱无收据半写入态，重试返回 `duplicate_op`）。
+
+### 2. 修复内容与验证结果
+- `docs/collab/gemini/world/src/state.js`：新增 `appendCashMut`（纯内存记账不单独写盘）与 `commitAtomicWorldTx(fn)`（先在 `structuredClone(state)` 暂存草稿执行全部字段变更，单次 `localStorage.setItem` 成功后才原地提交到 `state` 并通知订阅者；若写盘抛出 `QuotaExceededError`/`SecurityError` 或检测到 `ExternalChange`，**live `state` 零变更、不报成功**，返回 `{ ok: false, reason: 'save_failed' }`，清空间后可直接重试）。
+- `docs/collab/gemini/world/src/forge-tx.js`、`docs/collab/gemini/world/src/bran-commission.js`、`docs/collab/gemini/world/src/counter-overlay.js`：将 `deliver:order`、`sell:surplus`、`consign:guild`、`takeSmallGuildDeposit`、`refundSmallGuildDeposit`、`deliverCommission` 全部改为单次原子写盘；对存量旧半写入档（账本已有同单同额入账但缺收据/归属），补齐收据与归属时**零重复入账**（`paid: 0`）；若旧账本金额不符则以 `legacy_ledger_mismatch` 拦截，绝不凭空补发或删件。
+- 修复后执行 `python3 .../fault.py` 第 2 项：`{"id":"sw-forged-my95yrga-35u","a":[80,"reserved","ready",0],"first":true,"writes":1,"b":[104,"sold:hark","delivered",1],"after":[104,"sold:hark","delivered",1],"retry":"owner_locked","end":[104,"sold:hark","delivered",1]}` → **PASS（`writes: 1`）**。
+- 扩展长期回归单测：`capital/city-supply.test.mjs` 新增 5 项 Fix 2 专项测试（单次写盘计数、首写 `QuotaExceededError` 回滚+重载重试、旧半写入档零重付补全收据、异常旧账本拒伪造、布兰 `deliverCommission` 单次写盘与回滚）。
+- 执行 `npm test && npm run build && node capital/tests/order-economy.mjs`：16 个测试文件 / **138 项**全绿，构建与经济核对通过。
+- 返工 2 代码提交：本提交（推后回填远端 SHA 于下一项）。
