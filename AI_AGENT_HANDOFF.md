@@ -1486,8 +1486,8 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 - **接线**　`capital/main.js` 提供 `openBench` 和 `story` 两个钩子。`boot.js` 启动时先问 `story`，新档或未收尾的首单会自动继续；旧档要找布兰说话才接新单。`forge-overlay.js` 在有钩子时用新台面，旧草稿自动转换；“先放下”可留可弃，弃掉不扣料。
 - **旧存档**　`bran_repair` 已付的不重演。未修完的给新单，玩家自己的在锻剑坯不动。旧剑没有 `look`，继续用旧画法。
 - **引导**　`guide.js` 在首炉后指向莉雅。未修完旧档指向布兰。
-- **修过的问题**　台面样式与配料台都用 `fb-` 前缀，已限定在 `.fb` 内。剑打成后不再能点“不打了”。横屏对话框移到人物脚下。首次白亮入水会先提醒。
-- **测试**　`npm test` 98 项。`capital/tests/bench.py` 用真实指针打完整一炉，`journey.py` 全部路线改走新开场，`drive.js` 会绕开铺门外的布兰，`camera.py`、`timing.py`、`save-tabs.py` 同步更新。@@ROUTES@@
+- **修过的问题**　台面样式与配料台都用 `fb-` 前缀，已限定在 `.fb` 内。剑打成后不再能点“不打了”。横屏对话框移到人物脚下。首次白亮入水会先提醒。老玩家接新单时直接盖原来的炉印，不会重选名字，也不改 smithId。
+- **测试**　`npm test` 99 项。`capital/tests/bench.py` 用真实指针打完整一炉，`journey.py` 全部路线改走新开场，`drive.js` 会绕开铺门外的布兰，`camera.py`、`timing.py`、`save-tabs.py` 同步更新。打包页或开发页上通过的路线：first、interrupt、plans、trade、tip、consign、equip、story、touch、wander、neighbors、portrait、escort、field、market、saves，另跑了 320×568 与 844×390 的 first、844×390 的 interrupt。
 - **工具**　Playwright Chromium 截图与录屏、fontTools 取字、Vite 打包。
 - **未验证**　真人用时与是否想再打、实体手机的声音和触感。没有改 main，没有建合并请求。
 - **详情与截图**　[首炉进度](docs/collab/claude/first-forge/PROGRESS.md)。

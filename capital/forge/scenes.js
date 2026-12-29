@@ -230,14 +230,14 @@ export async function playEnding({ item, wishes, smith, from = 'trial', onMark, 
 // The first mark: whose hands made this. Name and looks are chosen here, because here they mean something.
 function stampMark({ item, smith, onMark }) {
   return new Promise(next => {
-    const st = createStage({ label: '落下炉印', room: [178, 200] }), cells = swordCells(item.look, item.handle, { mark: false }), who = { gender: smith.gender, name: [smith.maleName, smith.femaleName] }; let page = 0, fall = -1, done = false;
+    const st = createStage({ label: '落下炉印', room: [178, 200] }), cells = swordCells(item.look, item.handle, { mark: false }), who = { gender: smith.gender, name: smith.licensed ? [smith.name, smith.name] : [smith.maleName, smith.femaleName] }; let page = 0, fall = -1, done = false;
     const Z = 3, box = document.createElement('div'); box.className = 'fb-id'; box.innerHTML = '<div class="fb-id-pics"></div><div class="fb-id-names"></div>';
     function choices() {
       const pics = box.children[0], names = box.children[1], all = CANDIDATE_NAMES[who.gender], cur = who.name[who.gender], list = all.slice(page * 7, page * 7 + 7);
       pics.replaceChildren(...[0, 1].map(g => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 48; b.type = 'button'; b.dataset.g = g; b.setAttribute('aria-label', g ? '女掌柜' : '男掌柜'); b.setAttribute('aria-pressed', String(g === who.gender)); facePicture(c.getContext('2d'), g ? 'ella' : 'ryan', 'calm', 48); b.append(c); b.onclick = () => { who.gender = g; page = 0; snd.snug(); choices(); }; return b; }));
       names.replaceChildren(...list.map(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.name = n; b.setAttribute('aria-pressed', String(n === cur)); b.onclick = () => { who.name[who.gender] = n; snd.snug(); choices(); }; return b; }), (() => { const b = document.createElement('button'); b.type = 'button'; b.className = 'more'; b.textContent = '换一批'; b.onclick = () => { page = (page + 1) % Math.ceil(all.length / 7); snd.snug(); choices(); }; return b; })());
-      st.say(cur === undefined ? '' : `剑上还没你的印。你叫什么？`, BRAN({ brow: 'up', eyes: 'calm', mouth: 'corner' }));
-      st.acts([{ id: 'fb-mark', text: `${cur}，落印`, kind: 'btn-gold', run: () => { if (fall >= 0) return; fall = 0; st.panel(null); st.acts([]); st.say('这是你的第一枚印。', FINN('grin')); } }]);
+      st.say(smith.licensed ? '老规矩，落你的印。' : '剑上还没你的印。你叫什么？', BRAN({ brow: 'up', eyes: 'calm', mouth: 'corner' }));
+      st.acts([{ id: 'fb-mark', text: `${cur}，落印`, kind: 'btn-gold', run: () => { if (fall >= 0) return; fall = 0; st.panel(null); st.acts([]); if (!smith.licensed) st.say('这是你的第一枚印。', FINN('grin')); } }]);
     }
     st.step = () => {
       if (fall < 0) return; fall += 1; const f = st.free, x = (f.x0 + f.x1) / 2, y = (f.y0 + f.y1) / 2;
@@ -254,6 +254,6 @@ function stampMark({ item, smith, onMark }) {
       const h = fall < 0 ? 62 + (st.calm ? 0 : Math.sin(st.tick * 0.06) * 3) : fall < 20 ? 62 * (1 - (fall / 20) ** 3) : Math.min(260, (fall - 24) * 9 * (fall > 24)); if (fall < 60) { const y = Math.round(cy - h); if (fall < 20) shadow(g, cx, cy + 4, 18 - h / 8); rect(g, cx - 8, y - 78, 16, 58, INK); rect(g, cx - 7, y - 78, 14, 57, '#9a6238'); rect(g, cx - 7, y - 78, 4, 57, '#c98f5a'); rect(g, cx - 15, y - 24, 30, 30, INK); rect(g, cx - 14, y - 23, 28, 28, '#5e6675'); rect(g, cx - 14, y - 23, 28, 4, '#aab2be'); rect(g, cx - 14, y, 28, 5, fall >= 0 ? '#ffbd48' : '#f0781f'); }
       st.ps.draw(g);
     };
-    st.panel(box); choices();
+    if (!smith.licensed) st.panel(box); choices();
   });
 }

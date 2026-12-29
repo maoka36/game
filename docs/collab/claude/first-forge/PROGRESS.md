@@ -57,8 +57,8 @@
 
 ## 验证
 
-- `npm test` 98 项通过。
-- 浏览器路线见 [journey.py](../../../../capital/tests/journey.py)，全程用真实指针操作。@@ROUTES@@
+- `npm test` 99 项通过。
+- 浏览器路线见 [journey.py](../../../../capital/tests/journey.py)，全程用真实指针操作。打包页或开发页上通过的路线：first、interrupt、plans、trade、tip、consign、equip、story、touch、wander、neighbors、portrait、escort、field、market、saves，另跑了 320×568 与 844×390 的 first、844×390 的 interrupt。
 
 ## 已知问题与下一步
 

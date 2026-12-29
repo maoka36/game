@@ -422,7 +422,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
               <button type="button" class="sheet-close" id="wf-close" aria-label="关闭">✕</button>
             </div>
             <p style="font-size:12.5px;line-height:1.55;margin:0 0 8px;color:#4a2b18">
-              ${s.items['sw-starter-01']?.tuned ? '旧剑已校好，锋利度提升了 2。' : '炉火正好，挑个握柄就能开打。'}压下炉印才扣材料。
+              ${s.items['sw-starter-01']?.tuned ? '旧剑已校好，锋利度提升了 2。' : '炉火正好，挑个握柄就能开打。'}打成才扣材料。
             </p>
             <div style="padding:8px 10px;border-radius:8px;background:#fff6de;border:1.5px solid #966435;margin-bottom:8px;font-size:12px">
               <b>基础铁剑 · 轻铁 10 份</b><br>

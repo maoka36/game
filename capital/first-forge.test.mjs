@@ -216,6 +216,15 @@ describe('opening commission', () => {
     signCommission(0, '莱恩');
     expect(getWorldState().smith.name).toBe('艾拉');
   });
+  test('a smith who already has a name keeps it', () => {
+    mutateWorld(s => Object.assign(s.smith, { name: '阿铁', gender: 0, smithId: 'smith-old', licensed: true }));
+    const shelf = structuredClone(getWorldState().items['sw-shelf-plain']);
+    const { itemId } = run();
+    signCommission(1, '艾拉');
+    expect(getWorldState().smith).toMatchObject({ name: '阿铁', gender: 0, smithId: 'smith-old' });
+    expect(getWorldState().items[itemId]).toMatchObject({ creatorId: 'smith-old', creatorName: '阿铁' });
+    expect(getWorldState().items['sw-shelf-plain']).toEqual(shelf);
+  });
   test('a sword can be named while it lies in the shop, not after it is sold', () => {
     const it = stock({ iron: 8, steel: 2 }, 'light', 'named'), before = structuredClone(it);
     expect(nameFreshSword(it.itemId, '寒芒·归燕')).toBe(true);
