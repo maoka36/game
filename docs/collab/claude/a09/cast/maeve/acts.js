@@ -1,0 +1,5 @@
+// 梅芙：手里总有活。第一次会停下、拢桌子、请人坐；再来只挪出一块地方，手不停，当你是自己人。
+export default { id: 'maeve', frame: 'maeve_pin0', base: { calm: { pose: { use: 'maeve_pin0', face: 'calm' }, drift: { every: 5.7, steps: [[1.9, { use: 'maeve_pin1', face: 'calm' }], [2.8, null], [4.1, { use: 'maeve_pin1', face: 'calm' }]] } } }, acts: {
+  'first-meet': { keys: [[0, { use: 'maeve_pin0', face: 'calm' }], [0.3, { use: 'maeve_greet', face: 'calm' }], [1.2, { use: 'maeve_sweep0', face: 'calm' }], [1.42, { use: 'maeve_sweep1', face: 'calm' }], [1.95, { use: 'maeve_sweep0', face: 'calm' }], [2.15, { use: 'maeve_invite', face: 'calm' }], [4.0, { use: 'maeve_greet', face: 'calm' }], [4.6, {}]] },
+  again: { keys: [[0, { use: 'maeve_pin1', face: 'smile' }], [0.5, { use: 'maeve_sweep0', face: 'smile' }], [0.7, { use: 'maeve_sweep1', face: 'smile' }], [1.15, { use: 'maeve_pin0', face: 'smile' }], [1.9, { use: 'maeve_pin1', face: 'calm' }], [2.8, {}]] },
+  talk: { hold: true, keys: [[0, { use: 'maeve_greet', face: 'calm' }]] }, 'after-talk': { keys: [[0, { use: 'maeve_greet', face: 'smile' }], [0.7, {}], [0.8, {}]] }, notice: { keys: [[0, { use: 'maeve_greet', face: 'calm' }], [0.9, {}], [1, {}]] } } };

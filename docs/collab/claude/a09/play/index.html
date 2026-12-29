@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>七号铺里的人 · 动作样片</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;background:#1a1018;color:#f6e7cf;font:14px/1.4 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;overflow:hidden}
+#s{position:relative;min-height:0}#v{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#zb{position:absolute;right:8px;top:8px;margin:0;border:2px solid #7a4a2a;background:#1a1018}#z{display:block;width:108px;height:120px;image-rendering:pixelated}#zb figcaption{padding:1px 6px 2px;font-size:12px;color:#ffd98a}
+#log{position:absolute;left:8px;top:8px;max-width:calc(100% - 140px);padding:3px 8px;background:#1a1018cc;font-size:12px}
+#panel{position:absolute;left:8px;right:8px;bottom:8px;padding:12px 14px;background:#f6e7cf;color:#2a1620;border:3px solid #7a4a2a}
+#c{padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#2a1620;border-top:3px solid #7a4a2a;display:grid;gap:6px;max-height:40dvh;overflow:auto}
+.r{display:flex;flex-wrap:wrap;gap:5px}button{font:inherit;font-size:13px;min-height:32px;padding:4px 10px;color:#f6e7cf;background:#4a2a30;border:2px solid #7a4a2a;border-radius:3px;cursor:pointer}button[aria-pressed=true]{background:#d98b2b;color:#2a1620}button:focus-visible{outline:2px solid #ffd98a}#acts button{background:#6a3b28}#opts button{background:#33404f;border-color:#50647c}
+@media (orientation:landscape) and (max-height:560px){body{grid-template:1fr/minmax(0,1fr) 300px}#c{max-height:none;border-top:0;border-left:3px solid #7a4a2a;align-content:start}}
+@media (max-width:360px){#z{width:81px;height:90px}button{padding:3px 7px;font-size:12px;min-height:30px}}
+</style></head><body><div id="s"><canvas id="v"></canvas><figure id="zb"><canvas id="z" width="216" height="240"></canvas><figcaption id="zn"></figcaption></figure><div id="log" role="status">点下面的按钮</div><div id="panel" hidden></div></div>
+<div id="c"><div class="r" id="where"></div><div class="r" id="acts"></div><div class="r" id="opts"></div></div><script type="module" src="./main.js"></script></body></html>
