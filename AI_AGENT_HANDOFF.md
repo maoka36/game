@@ -1508,3 +1508,13 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 - **工具**　`tools/route.mjs` 用正式地面数据算可走路线。`tools/glyphs.py` 补三个缺字。
 - **检查**　`npm test` 105 项通过，`npm run build` 通过。Playwright Chromium 手机模拟：390×844 从扉页连续走到公会门；320×568、844×390 看完 B 段；跳过、连点、按住方向、减弱动态、章卡中转屏均通过，无控制台报错。不是实体手机。
 - **进度**　[样片进度](docs/collab/claude/next-blade/PROGRESS.md)。
+
+## 32. Claude · 《下一把剑》第二阶段与 A05 修镜（2026-12-29，分支 `claude/p1-next-blade`）
+
+- **提交**　C01–E02 为 `a9ee5a4`，A05 为 `596940a`。做到梅芙推料为止，停下等审阅。未动 main，未改根目录 `index.html`。
+- **剧情代码**　`capital/next-blade/guild.js` 管金狮、台阶、带路和后屋。阶段依次为 walk、queue、rejected、steps、nora、maeve、done。`show.js` 增加寻路、近景滑入和间距统计。`ui.js` 的末页按钮 0.9 秒后才可点，防连点重来。
+- **决定**　主角先让开，粮商才上前。诺拉近则走、远则等，玩家先到时她站到门的空侧。末页单子只展示，不结算、不进行囊、不生成订单。
+- **A05**　`capital/forge/scenes.js` 新增 `haul`（正面抱箱）和 `haulBack`（背影）。`playOpening` 增加 `crateOnly`、`slow` 两个只供查看动作的参数，正式调用不传。旧箱子贴在肩上的画法已删。台词拆成「还亮着灯！」与「掌柜的，给我打把双手重剑。明早我得押麦车。」。
+- **构建注意**　正式版用 `npm run build`，产物在 `dist/capital/index.html`。直接跑 `vite build` 打的是根目录旧成品页，看不到新改动。
+- **工具**　本轮用 Bash 编辑、Python 与 Pillow 出素材、Playwright 走全程和录屏、ffmpeg 转码。没有用外部生图。
+- **检查与已知问题**　[样片进度](docs/collab/claude/next-blade/PROGRESS.md)。
