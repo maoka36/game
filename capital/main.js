@@ -1,6 +1,8 @@
+import { patrolReady } from './patrol/eileen.js';
 import { installOutdoorSmith } from './field.js';
 import { installInterface } from "./interface.js";
 import polish from "./interface.css?inline";
+import { dialoguePortrait } from './faces/dialogue.js';
 import { moods, facesReady } from './faces/patches.js';
 import { installForgeBoard } from './pixel/forge-board.js';
 import boardCss from './pixel/forge-board.css?inline';
@@ -97,6 +99,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
       moods.step(st, dt, paused);
     },
+    dialoguePortrait,
     patrolLook: (engine) => engine.area === "capital" ? 1065 + (engine.playerPos.x - 720) / 0.96 : engine.playerPos.x,
     ...installInterface({ people, meta, hooks: window.__CLAUDE_ART_HOOKS__ }),
     tap(engine) {
@@ -117,6 +120,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
     inspect(st) {
       return {
         expressions: moods.snapshot(),
+        gestures: Object.fromEntries(['smith','eileen','bran','lea','finn'].map(id=>[id,moods.stage.playing(id)?.name])),
         streetSide: st.location.streetSide,
         worldAnchor: { ...st.location.overworldPos },
         decor: { ...rooms.look },
@@ -132,7 +136,7 @@ async function start() {
   document.head.append(Object.assign(document.createElement('style'), {
     textContent: [css, boardCss, skinCss, hallsCss, fontCss, marketFont, polish].join('\n'),
   }));
-  const [market] = await Promise.all([composeMarket(), facesReady()]);
+  const [market] = await Promise.all([composeMarket(), facesReady(), patrolReady()]);
   const art = createArt(market);
   const assets = [shop, people, f0, f1, f2, f3, f4, back, crew, overlays,
     ...Object.values(art.roomArt.base), ...Object.values(art.roomArt.cut)];

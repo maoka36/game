@@ -1,43 +1,42 @@
-// The 143 frame offsets and expression patches come from Claude's 3d7b762 trial.
-// Cache only the affected sprite, including its real blink or walking frame.
-// An empty patch means the source already has the requested expression.
 import atlas from './art/faces.json';
 import url from './art/faces.png?inline';
+import smith from '../a09/cast/smith/art.json';
+import smithUrl from '../a09/cast/smith/art.png?inline';
+import bran from '../a09/cast/bran/art.json';
+import branUrl from '../a09/cast/bran/art.png?inline';
+import {createFigures} from '../a09/kit/figure.js';
 import {createMoods} from './moods.js';
 
 export const moods = createMoods();
-let patch;
-export async function facesReady() {
-  patch = new Image();
-  patch.src = url;
-  await patch.decode();
-}
-const index = new Map();
-for (const {faces,at} of Object.values(atlas)) {
-  for (const [key,offset] of Object.entries(at)) {
-    const id=key.split('_')[0];
-    index.set(key,{faces,offset,who:id==='ella'||id==='ryan'?'smith':id});
-  }
-}
 const cache = new WeakMap();
-export function expressionFrame(sheet,meta,key) {
-  const entry=index.get(key);
-  if (!entry) return;
-  const face=moods.get(entry.who);
-  const region=entry.faces[face]?.[key.endsWith('_blink')?'blink':'all'];
-  if (!region) return;
-  let frames=cache.get(meta);
-  if (!frames) cache.set(meta,frames=new Map());
-  const token=key+':'+face;
-  if (frames.has(token)) return frames.get(token);
-  const frame=meta[key];
-  const canvas=document.createElement('canvas');
-  canvas.width=frame.w;
-  canvas.height=frame.h;
-  const g=canvas.getContext('2d');
-  g.drawImage(sheet,frame.x,frame.y,frame.w,frame.h,0,0,frame.w,frame.h);
-  const [x,y,w,h,dx,dy]=region;
-  g.drawImage(patch,x,y,w,h,entry.offset[0]+dx,entry.offset[1]+dy,w,h);
-  frames.set(token,canvas);
-  return canvas;
+let art;
+
+async function load(src,json) {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  return {img,json};
+}
+export async function facesReady() {
+  const [old,smithPack,branPack] = await Promise.all([load(url,atlas),load(smithUrl,smith),load(branUrl,bran)]);
+  art = {old,packs:{smith:smithPack,bran:branPack}};
+}
+function figures(sheet,meta) {
+  if (!art || !sheet || (sheet.complete === false)) return;
+  if (!cache.has(sheet)) cache.set(sheet,createFigures({meta,sheets:()=>sheet,...art}));
+  return cache.get(sheet);
+}
+function actor(name) {
+  const id = name.split('_')[0];
+  return id==='ella' || id==='ryan' ? 'smith' : id;
+}
+export function expressionFrame(sheet,meta,name) {
+  const face = moods.stage.pose(actor(name),{walking:true}).face;
+  return figures(sheet,meta)?.cell(name,face)?.c;
+}
+export function drawStanding(g,sheet,meta,name,x,y,flip,t,seed) {
+  const pose = moods.stage.pose(actor(name));
+  const front = name.split('_')[0]+'_down';
+  if (pose.front && meta[front]) { name=front; flip=false; }
+  return figures(sheet,meta)?.draw(g,name,x,y,{...pose,flip,t,seed});
 }

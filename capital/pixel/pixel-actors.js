@@ -1,6 +1,6 @@
 // 人物的绘制和走动，铺内与街上共用。
 import { createGait, walkTracks } from './motion.js';
-import { expressionFrame } from '../faces/patches.js';
+import { expressionFrame, drawStanding } from '../faces/patches.js';
 import { inkText } from './pixel-text.js';
 
 // g：低分辨率画布；sheet / P：people.png 和 people.json
@@ -15,17 +15,7 @@ export function createCast(g, sheet, P) {
   };
   // 站立：胸口先沉，头晚半拍跟上；偶尔眨眼
   const idle = (name, x, y, flip, t, seed = 0) => {
-    const f = P[name]; if (!f) return;
-    const breath = (d) => (Math.sin((t - d) * 2.1 + seed) > 0.25 ? 1 : 0), chest = breath(0), head = breath(0.16);
-    const waist = f.waist, neck = Math.round(f.h * 0.43), src = P[name + '_blink'] && (t + seed * 1.7) % 3.9 < 0.13 ? P[name + '_blink'] : f;
-    g.save(); g.translate(x, y); if (flip) g.scale(-1, 1);
-    const frame = expressionFrame(sheet, P, name);
-    const blink = src === f ? frame : expressionFrame(sheet, P, name + '_blink');
-    const part = (s, a, b, d) => {
-      const image = s === f ? frame : blink;
-      g.drawImage(image || sheet, image ? 0 : s.x, (image ? 0 : s.y) + a, f.w, b - a, -f.ax, a + d - f.ay, f.w, b - a);
-    };
-    part(f, waist, f.h, 0); part(f, neck - 1, waist, chest); part(src, 0, neck, head); g.restore();
+    if (!drawStanding(g,sheet,P,name,x,y,flip,t,seed)) blit(name,x,y,flip);
   };
   const flipOf = (name, face) => face * (P[name]?.face || 1) < 0;
   return {

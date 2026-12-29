@@ -7,7 +7,7 @@ const G = [
   { b: ['#ffffff', '#fff0c4', '#ffd884', '#dd9c48', '#96562e'], m: ['#fff6cc', '#ffcd58', '#b56a28'], n: 4 },
 ];
 const K = '#23121c', cache = new Map();
-export function swordURL({ grade = 0, handle = 'wood', swallow = false, damagedGuard = false }) {
+export function swordCanvas({ grade = 0, handle = 'wood', swallow = false, damagedGuard = false }) {
   const key = [grade, handle, swallow, damagedGuard].join(); if (cache.has(key)) return cache.get(key);
   const S = G[grade] || G[0], W = 124, H = 40, cy = 20, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), M = new Map();
   const p = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) M.set(y * W + x, c); }, r = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p(x + i, y + j, c); };
@@ -31,7 +31,13 @@ export function swordURL({ grade = 0, handle = 'wood', swallow = false, damagedG
   if (S.n >= 3) for (let i = 0; i < 11; i++) { const y = cy + 4 + i; r(8 + (i > 7 ? 1 : 0) - (i >> 3), y, i < 3 ? 2 : 4, 1, i === 3 ? S.m[0] : i % 3 ? '#c8322c' : '#7e1b22'); }
   const keys = [...M.keys()], out = new Set(); for (const k of keys) for (const d of [1, -1, W, -W]) if (!M.has(k + d) && !(d === 1 && k % W === W - 1) && !(d === -1 && k % W === 0)) out.add(k + d);
   g.fillStyle = K; for (const k of out) g.fillRect(k % W, (k / W) | 0, 1, 1); for (const [k, c] of M) { g.fillStyle = c; g.fillRect(k % W, (k / W) | 0, 1, 1); }
-  const u = cv.toDataURL(); cache.set(key, u); return u;
+  cache.set(key, cv); return cv;
+}
+const urls = new WeakMap();
+export function swordURL(options) {
+  const cv = swordCanvas(options);
+  if (!urls.has(cv)) urls.set(cv,cv.toDataURL());
+  return urls.get(cv);
 }
 export function registerPixelSwords(hooks) {
   const html = (swallow) => ({ grade, handle, damagedGuard }) => `<img class="px-sword" alt="" src="${swordURL({ grade, handle, swallow, damagedGuard })}">`;

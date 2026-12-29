@@ -115,3 +115,17 @@
 #world-app .wf-seg[data-power="light"] { background:#1b5b50; color:#fff1bd; }
 #world-app .wf-seg[data-power="heavy"] { background:#9b361c; color:#ffedac; box-shadow:inset 0 0 0 2px #efa142; }
 #world-app .wf-seg[data-power] small { opacity:1!important; }
+
+#world-app .sheet-head .dialogue-portrait {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  image-rendering: pixelated;
+  background: #293849;
+  border: 2px solid #71472b;
+  box-shadow: 0 0 0 1px #e8bb68;
+}
+#world-app .dialogue-portrait + h2 { flex: 1; }
+@media (max-height: 480px) {
+  #world-app .sheet-head .dialogue-portrait { width: 48px; height: 48px; }
+}

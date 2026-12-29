@@ -1,4 +1,4 @@
-import { drawEileenPatrolCanvas } from '../../patrol/eileen.js';
+import { createPatrolActor } from '../../patrol/eileen.js';
 // 王都街区：铁匠街 → 金狮公会广场 → 侧拱 → 河岸 → 面包房后巷，一整片地连着走。
 // 只替换画面、街面走动和这一带的互动点；铺内、订单、对话、存档仍是游戏原来的。
 //   installPixelDistrict({ WorldRenderer, WorldEngine }, { front, back, occ, scene, people, meta, folk, folkMeta }, { onEdge })
@@ -24,8 +24,8 @@ function createFollower(stride, gap) {
     start(px, py) { x = px; y = py; on = true; },
     step(dt, trail) {
       gait.tick(dt); let left = gap, i = trail.length - 1; while (i > 0 && left > 0) { left -= Math.hypot(trail[i][0] - trail[i - 1][0], trail[i][1] - trail[i - 1][1]); i--; }
-      const [tx, ty] = trail[i] || [x, y], dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy / 0.86), s = Math.min(d, (d > 60 ? 230 : 172) * dt);
-      if (d < 2 || left > 0) { gait.rest(dt); return; } x += dx / d * s; y += dy / d * s; gait.move(dx / d * s, dy / 0.86 / d * s);
+      const [tx, ty] = trail[i] || [x, y], dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy / 0.86), s = Math.min(d, Math.min(d > 60 ? 230 : 172, Math.max(16, d * 14)) * dt);   // 离得近就慢慢跟，不走一帧停一帧，脚才不会卡住
+      if (d < 0.5 || left > 0) { gait.rest(dt); return; } x += dx / d * s; y += dy / d * s; gait.move(dx / d * s, dy / 0.86 / d * s);
     }
   };
 }
@@ -122,7 +122,8 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
   const nextLine = () => { if (++speech.i >= speech.lines.length) speech = null; else speech.t = 1.4 + speech.lines[speech.i].length * 0.12; };
   const api = { get speaker() { return speech?.who; }, say(q) { const { x, y } = q; speech = { x, y, who: q.speaker, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
 
-  let guardOffset = 0, guardStep = 0, lastGuard;
+  let guardOffset = 0;
+  const patrol = createPatrolActor();
   // Advance the walk cycle by distance on the projected street, even on slow frames.
   const roomRender = Renderer.prototype.renderInterior;
   Renderer.prototype.renderInterior = function (ctx, s, area, moving) {
@@ -156,20 +157,9 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
       const shift = (offset >= 0 ? 1 : -1) * near;
       guardOffset += (shift - guardOffset) * (1 - Math.exp(-dt * 8));
       const gx = guard.x + guardOffset;
-      if (lastGuard && guard.moving) {
-        const distance = Math.hypot(guard.x-lastGuard.x, (guard.y-lastGuard.y)*1.5);
-        if (distance < 12) guardStep = (guardStep + distance / 60) % 1;
-      }
-      lastGuard = guard;
-      const face = guard.paused ? (gx > lx ? -1 : 1) : guard.facing;
+      patrol.step(guard, dt, weapon);
       Q.push({ C: town, label: '艾琳', x: gx, y: guard.y, top: 112, r: 20, solid: false,
-        fn: (x, y) => {
-          const opts = { x, y, t, facing: face, pose: guard.moving ? 'walk' : 'idle', calm,
-            phase: guard.moving ? guardStep : undefined,
-            gesture: guard.paused && weapon ? 'hilt' : null,
-            weapon: weapon && { ...weapon, glow: !calm }, hasDeliveredSword: !!weapon };
-          if (!drawEileenPatrolCanvas(g, opts)) this.drawEileenPatrolCanvas(g, opts);
-        }
+        fn: (x,y) => patrol.draw(g,x,y,t,calm,weapon)
       });
     }
     crowd = side === 'front' ? Q.filter((q) => q.solid).map((q) => ({ x: q.x, y: q.y, r: 27 })) : [];
