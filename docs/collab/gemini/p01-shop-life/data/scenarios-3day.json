@@ -84,9 +84,9 @@
           },
           "unverifiedFlags": [],
           "offeredIds": [
-            "evt-shop-counter-check",
-            "evt-shop-evening-rest",
-            "evt-shop-morning-hearth"
+            "evt-nora-ink-measure",
+            "evt-eileen-patrol-check",
+            "evt-maeve-tag-ledger"
           ]
         },
         {
@@ -161,9 +161,9 @@
           },
           "unverifiedFlags": [],
           "offeredIds": [
-            "evt-shop-morning-hearth",
-            "evt-shop-counter-check",
-            "evt-shop-evening-rest"
+            "evt-baker-quiet-bread",
+            "evt-bran-cart-buckle",
+            "evt-barkeep-kettle-hook"
           ]
         },
         {
@@ -194,7 +194,7 @@
             "depositAmount": 35,
             "hasDraft": true,
             "pendingCommitments": [
-              "evt-shop-morning-hearth:accepted"
+              "evt-baker-quiet-bread:accepted"
             ],
             "activeCustody": [
               "bakery_oven_peel"
@@ -242,7 +242,7 @@
             "depositAmount": 35,
             "hasDraft": true,
             "pendingCommitments": [
-              "evt-shop-morning-hearth:accepted"
+              "evt-baker-quiet-bread:accepted"
             ],
             "activeCustody": [
               "bakery_oven_peel"
@@ -371,9 +371,9 @@
           },
           "unverifiedFlags": [],
           "offeredIds": [
-            "evt-shop-morning-hearth",
-            "evt-shop-evening-rest",
-            "evt-shop-counter-check"
+            "evt-baker-quiet-bread",
+            "evt-bran-cart-buckle",
+            "evt-eileen-patrol-check"
           ]
         },
         {
@@ -459,9 +459,9 @@
           },
           "unverifiedFlags": [],
           "offeredIds": [
-            "evt-shop-counter-check",
-            "evt-shop-morning-hearth",
-            "evt-shop-evening-rest"
+            "evt-barkeep-kettle-hook",
+            "evt-maeve-tag-ledger",
+            "evt-bran-cart-buckle"
           ]
         },
         {
@@ -492,7 +492,7 @@
             "depositAmount": 0,
             "hasDraft": false,
             "pendingCommitments": [
-              "evt-shop-morning-hearth:deferred"
+              "evt-baker-quiet-bread:deferred"
             ],
             "activeCustody": [],
             "activeLoans": [],
@@ -577,9 +577,11 @@
             "depositAmount": 35,
             "hasDraft": true,
             "pendingCommitments": [
-              "evt-shop-evening-rest:accepted"
+              "evt-baker-quiet-bread:accepted"
             ],
-            "activeCustody": [],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
             "activeLoans": [],
             "journalNotes": 0,
             "worldMemories": 1
@@ -617,9 +619,11 @@
             "depositAmount": 35,
             "hasDraft": true,
             "pendingCommitments": [
-              "evt-shop-evening-rest:accepted"
+              "evt-baker-quiet-bread:accepted"
             ],
-            "activeCustody": [],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
             "activeLoans": [],
             "journalNotes": 0,
             "worldMemories": 1
@@ -654,9 +658,11 @@
             "depositAmount": 0,
             "hasDraft": true,
             "pendingCommitments": [
-              "evt-shop-evening-rest:accepted"
+              "evt-baker-quiet-bread:accepted"
             ],
-            "activeCustody": [],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
             "activeLoans": [],
             "journalNotes": 0,
             "worldMemories": 1
