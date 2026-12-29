@@ -290,7 +290,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     resultShown = true;
     const box = document.createElement('div'), n = C.wishStatus(c, metrics, wishes).filter(w => w.ok).length; box.className = 'fb-done';
     box.innerHTML = `<h3 class="px-big">${item.customName || item.patternName}</h3>${item.history.slice(0, 4).map(l => `<p>${l}</p>`).join('')}`; st.panel(box);
-    st.acts([{ id: 'fb-done', text: first ? '递给布兰试剑' : '收下这把剑', kind: 'btn-gold', run: () => { st.close(); done(item); } }]);
+    st.acts([{ id: 'fb-done', text: first ? '递给布兰试剑' : '收下这把剑', kind: 'btn-gold', run: () => { if (st.closed) return; st.close(); done(item); } }]);
     tell(n === 3 ? '三样全中！掌柜，这把真漂亮！' : n === 2 ? '三样中了两样，拿得出手！' : '能使。下一把会更好。', 'grin');
   }
   function drawDone() {

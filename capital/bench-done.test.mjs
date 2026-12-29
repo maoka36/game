@@ -326,6 +326,8 @@ describe('bench finish button across dropped/slow frames (frames.py repro)', () 
     const buttons = handle.el.querySelectorAll('#fb-done');
     expect(buttons.length, `${kind}/${schedule} buttons`).toBe(1);
     expect(handle.el.querySelectorAll('.fb-panel').length).toBe(1);
+    // Rapid double-click on #fb-done must invoke done() strictly once!
+    buttons[0].onclick();
     buttons[0].onclick();
     expect(doneCalls).toBe(1);
     handle.close();

@@ -147,4 +147,20 @@
 ### 4. 明确未验证项（诚实披露）
 - **无实体手机硬件实测**：`390×844` 与 `320×568` 均在桌面内置 Chromium 浏览器以真机尺寸模拟完成，尚未在实体 Android / iOS 真机触摸屏上做实机手势实测。
 - **本地 Python 环境未安装 `playwright` 包**：`docs/collab/p1/city-supply/verify_city_supply.py` 已通过 `python3 -m py_compile` 语法检查，其所有路线逻辑已通过内置浏览器在 `390×844` 与 `320×568` 实跑覆盖，但在本机尚未直接执行 `python3 docs/collab/p1/city-supply/verify_city_supply.py`（需在装有 Python Playwright + Chromium 的环境复跑）。
-- **S04 代码提交**：本提交（推后附最终远端 SHA 于汇报）
+- **S04 远端提交 SHA**：`d847ecd27333ab17ac589866b9854bea28e7eede`
+- 派发返工基线：`614449c`（`REVISION.md` / `fault.py` / `frames.py`）
+
+---
+
+## 返工 1 · 出炉按钮防丢与防重（已完成）
+
+### 1. 失败前复现证据（修改前 `bench.js`）
+- 根因：`capital/forge/bench.js:299` 仅在绘制函数 `drawDone()` 中检查 `if (A === 60) showResult();`，而 `stage.js` 的固定步长循环在单帧超时（`debt >= 2`、低帧率或切后台返回）时会在一次 `draw` 之前把 `A` 从 `59` 推进到 `61`，永久跳过 `A === 60`，导致 `#fb-done` 按钮永不出现；且 `#fb-done` 回调未防连点重复触发 `done(item)`。
+- 新增自动化复现单测：`capital/bench-done.test.mjs`（按 `frames.py` 确定性 RAF 时间戳驱动真实 `openBench` + `createStage`，覆盖布兰首炉、普通锻造、梅芙客料三类路径与 `regular`/`skip60`/`skip61`/`lowFps`/`tabReturn` 五种帧率调度及 `#fb-done` 连点）。
+- 修复前执行 `npx vitest run capital/bench-done.test.mjs`：**8 failed | 2 passed**（`bran/regular`、`bran/skip61` 为 `1` 个按钮；`bran/skip60`、`bran/lowFps`、`bran/tabReturn`、`regular/skip60`、`regular/tabReturn`、`maeve/skip60`、`maeve/lowFps`、`maeve/tabReturn` 全部为 `0` 个按钮，与 `frames.py` 报告的 `regular=1, skip60=0, skip61=1` 完全吻合）。
+
+### 2. 修复内容与验证结果
+- `capital/forge/bench.js`：引入 `resultShown` 一次性标记（`reveal()` 重置），在 `st.step` 推进到 `mode === 'done' && A >= 60 && !resultShown` 时唯一触发 `showResult()`，移除 `drawDone()` 对 `A === 60` 的脆弱判断；`#fb-done` 点击加 `if (st.closed) return;` 防连点重复领取。
+- 修复后执行 `npx vitest run capital/bench-done.test.mjs && npm test && npm run build`：**10/10 全部通过**（`16` 个测试文件 / `133` 项全绿），每条路径均稳定出现且仅出现 `1` 个 `#fb-done` 按钮、`1` 个 `.fb-panel`，连点 `#fb-done` 仅触发 `1` 次 `done()`。
+- 返工 1 提交 SHA：`4bae0f272016109a59c59b99e9e09f0bdef994af`（连点防重与进度补充随本次提交更新）。
+- 未测项：本机沙盒缺少 Python `playwright` 包且禁止本地回环直连，尚未直接运行 `python3 docs/collab/p1/city-supply/frames.py http://127.0.0.1:端口`（已以同逻辑确定性 RAF 单测 `capital/bench-done.test.mjs` 100% 复现并验证通过）。
