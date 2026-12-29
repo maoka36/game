@@ -1,0 +1,31 @@
+{
+  "startMinLoss": {
+    "steel": 4,
+    "handle": "leather",
+    "cost": 108,
+    "revenue": 98,
+    "gap": -10
+  },
+  "theoreticalMinLoss": {
+    "order": "smallGuildBatch",
+    "handle": "leather",
+    "counts": {
+      "iron": 7,
+      "redCopperSteel": 2,
+      "featherSteel": 1
+    },
+    "cost": 98.67,
+    "revenue": 98,
+    "gap": -0.67,
+    "startReachable": false
+  },
+  "lossExamples": [
+    {
+      "steel": 4,
+      "handle": "leather",
+      "cost": 108,
+      "revenue": 98,
+      "gap": -10
+    }
+  ]
+}

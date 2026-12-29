@@ -1,0 +1,422 @@
+{
+  "group": "C",
+  "mode": "quick",
+  "elapsedMs": 339,
+  "reachableGrades": {
+    "formulaMax": 3,
+    "gradeMetaHas4": true,
+    "firstBladeTypical": 1,
+    "note": "evaluateTechniqueOutcome 最高 grade 3；GRADE_META 含 4 但当前工艺函数不会给出 4。"
+  },
+  "refundLoop": {
+    "goldAfterPatrol": 203,
+    "take1": {
+      "ok": true,
+      "amount": 35,
+      "ledgerId": "led-3",
+      "seq": 1
+    },
+    "goldHeld": 238,
+    "refund1": {
+      "ok": true,
+      "amount": 35,
+      "ledgerId": "led-4"
+    },
+    "goldRefund": 203,
+    "take2ok": true,
+    "refund2ok": true,
+    "take3ok": true,
+    "refund3ok": true,
+    "goldAfterLoop": 203,
+    "conserved": true,
+    "repeatable": true,
+    "afterReload": {
+      "gold": 203,
+      "deposit": {
+        "orderId": "order-small-guild-deposit-01",
+        "seq": 3,
+        "amount": 35,
+        "ledgerId": "led-7",
+        "status": "refunded",
+        "refundLedgerId": "led-8"
+      },
+      "seq": 3
+    },
+    "takeAfterReloadOk": true,
+    "cash": {
+      "ok": true,
+      "expected": 238,
+      "actual": 238
+    },
+    "exploitNote": "循环本身不增发金币，但可无限重复预收/退还；退款要求手头仍有 35 金。若预收后花掉订金，退款会被 insufficient_gold 挡住。"
+  },
+  "remainderCase": {
+    "deposit": {
+      "orderId": "order-small-guild-deposit-01",
+      "seq": 1,
+      "amount": 35,
+      "ledgerId": "led-3",
+      "status": "settled",
+      "settledReceiptNo": "OD-6693"
+    },
+    "delivery": {
+      "ok": true,
+      "owner": "sold:hark",
+      "paid": 109,
+      "grossTotal": 144,
+      "depositDeducted": 35,
+      "receiptNo": "OD-6693",
+      "ledgerId": "led-4"
+    },
+    "gold": 347,
+    "expectedRemainder": 109,
+    "receipt": {
+      "receiptNo": "OD-6693",
+      "orderId": "order-small-guild-deposit-01",
+      "itemId": "sw-forged-my7xzi8k-w9j",
+      "itemLabel": "手打2钢8铁 · 良品皮缠柄剑",
+      "creatorId": "smith-0",
+      "creatorName": "莱恩",
+      "makerMark": "莱恩·燕羽炉印",
+      "buyerId": "hark",
+      "buyerName": "巡防队长·哈克",
+      "buyerOrg": "铁炉互助会",
+      "wielderId": "eileen",
+      "wielderName": "艾琳（城防巡防）",
+      "baseGold": 130,
+      "tipGold": 14,
+      "grossTotal": 144,
+      "depositDeducted": 35,
+      "depositLedgerId": "led-3",
+      "paidGold": 109,
+      "ledgerId": "led-4"
+    }
+  },
+  "resale": {
+    "first": {
+      "ok": true,
+      "owner": "consigned:guild",
+      "paid": 138,
+      "ledgerId": "led-2"
+    },
+    "second": {
+      "ok": false,
+      "reason": "owner_locked",
+      "owner": "consigned:guild"
+    },
+    "deliverAfter": {
+      "ok": false,
+      "reason": "owner_locked",
+      "owner": "consigned:guild"
+    },
+    "gold": 233
+  },
+  "surplusCase": {
+    "sale": {
+      "ok": true,
+      "owner": "sold:shop",
+      "paid": 72,
+      "ledgerId": "led-2"
+    },
+    "sale2": {
+      "ok": false,
+      "reason": "owner_locked",
+      "owner": "sold:shop"
+    }
+  },
+  "candidates": [
+    {
+      "steel": 1,
+      "cost": 72,
+      "currentConsignG0": 83,
+      "currentConsignG1": 97,
+      "patrolWood": 108,
+      "qualityPremium8": 108,
+      "diminishingConsign": 78,
+      "consignBeatsPatrolG0": false
+    },
+    {
+      "steel": 2,
+      "cost": 84,
+      "currentConsignG0": 97,
+      "currentConsignG1": 111,
+      "patrolWood": 108,
+      "qualityPremium8": 116,
+      "diminishingConsign": 91,
+      "consignBeatsPatrolG0": false
+    },
+    {
+      "steel": 3,
+      "cost": 96,
+      "currentConsignG0": 110,
+      "currentConsignG1": 124,
+      "patrolWood": 108,
+      "qualityPremium8": 124,
+      "diminishingConsign": 104,
+      "consignBeatsPatrolG0": true
+    },
+    {
+      "steel": 4,
+      "cost": 108,
+      "currentConsignG0": 124,
+      "currentConsignG1": 138,
+      "patrolWood": 108,
+      "qualityPremium8": 132,
+      "diminishingConsign": 117,
+      "consignBeatsPatrolG0": true
+    }
+  ],
+  "motives": {
+    "hoardSteel": "4 钢凡品寄售 124 > 巡防木柄 108，存在把钢剑拿去寄售、巡防改用 1 钢的动机。",
+    "abandonFollowup": "续单含小费 144，3 钢寄售凡品 110、良品 124，交续单仍高于寄售；4 钢良品寄售 138 仍低于 144。",
+    "skipGuild": "寄售即时到账且不推进互助会阶段；大公会单 208 更高，但要先完成巡防+续单。"
+  },
+  "startMinLoss": {
+    "steel": 4,
+    "handle": "leather",
+    "cost": 108,
+    "revenue": 98,
+    "gap": -10
+  },
+  "theoreticalMinLoss": {
+    "order": "smallGuildBatch",
+    "handle": "leather",
+    "counts": {
+      "iron": 7,
+      "redCopperSteel": 2,
+      "featherSteel": 1
+    },
+    "cost": 98.67,
+    "revenue": 98,
+    "gap": -0.67,
+    "startReachable": false
+  },
+  "gradeRows": [
+    {
+      "iron": 10,
+      "steel": 0,
+      "grade": 0,
+      "cost": 60,
+      "consign": 69,
+      "patrolWood": 0,
+      "patrolOk": false
+    },
+    {
+      "iron": 10,
+      "steel": 0,
+      "grade": 1,
+      "cost": 60,
+      "consign": 83,
+      "patrolWood": 0,
+      "patrolOk": false
+    },
+    {
+      "iron": 10,
+      "steel": 0,
+      "grade": 2,
+      "cost": 60,
+      "consign": 97,
+      "patrolWood": 0,
+      "patrolOk": false
+    },
+    {
+      "iron": 10,
+      "steel": 0,
+      "grade": 3,
+      "cost": 60,
+      "consign": 111,
+      "patrolWood": 0,
+      "patrolOk": false
+    },
+    {
+      "iron": 10,
+      "steel": 0,
+      "grade": 4,
+      "cost": 60,
+      "consign": 125,
+      "patrolWood": 0,
+      "patrolOk": false
+    },
+    {
+      "iron": 9,
+      "steel": 1,
+      "grade": 0,
+      "cost": 72,
+      "consign": 83,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 9,
+      "steel": 1,
+      "grade": 1,
+      "cost": 72,
+      "consign": 97,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 9,
+      "steel": 1,
+      "grade": 2,
+      "cost": 72,
+      "consign": 111,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 9,
+      "steel": 1,
+      "grade": 3,
+      "cost": 72,
+      "consign": 125,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 9,
+      "steel": 1,
+      "grade": 4,
+      "cost": 72,
+      "consign": 139,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 8,
+      "steel": 2,
+      "grade": 0,
+      "cost": 84,
+      "consign": 97,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 8,
+      "steel": 2,
+      "grade": 1,
+      "cost": 84,
+      "consign": 111,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 8,
+      "steel": 2,
+      "grade": 2,
+      "cost": 84,
+      "consign": 125,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 8,
+      "steel": 2,
+      "grade": 3,
+      "cost": 84,
+      "consign": 139,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 8,
+      "steel": 2,
+      "grade": 4,
+      "cost": 84,
+      "consign": 153,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 7,
+      "steel": 3,
+      "grade": 0,
+      "cost": 96,
+      "consign": 110,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 7,
+      "steel": 3,
+      "grade": 1,
+      "cost": 96,
+      "consign": 124,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 7,
+      "steel": 3,
+      "grade": 2,
+      "cost": 96,
+      "consign": 138,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 7,
+      "steel": 3,
+      "grade": 3,
+      "cost": 96,
+      "consign": 152,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 7,
+      "steel": 3,
+      "grade": 4,
+      "cost": 96,
+      "consign": 166,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 6,
+      "steel": 4,
+      "grade": 0,
+      "cost": 108,
+      "consign": 124,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 6,
+      "steel": 4,
+      "grade": 1,
+      "cost": 108,
+      "consign": 138,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 6,
+      "steel": 4,
+      "grade": 2,
+      "cost": 108,
+      "consign": 152,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 6,
+      "steel": 4,
+      "grade": 3,
+      "cost": 108,
+      "consign": 166,
+      "patrolWood": 108,
+      "patrolOk": true
+    },
+    {
+      "iron": 6,
+      "steel": 4,
+      "grade": 4,
+      "cost": 108,
+      "consign": 180,
+      "patrolWood": 108,
+      "patrolOk": true
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,42 @@
+{
+  "goldAfterPatrol": 203,
+  "take1": {
+    "ok": true,
+    "amount": 35,
+    "ledgerId": "led-3",
+    "seq": 1
+  },
+  "goldHeld": 238,
+  "refund1": {
+    "ok": true,
+    "amount": 35,
+    "ledgerId": "led-4"
+  },
+  "goldRefund": 203,
+  "take2ok": true,
+  "refund2ok": true,
+  "take3ok": true,
+  "refund3ok": true,
+  "goldAfterLoop": 203,
+  "conserved": true,
+  "repeatable": true,
+  "afterReload": {
+    "gold": 203,
+    "deposit": {
+      "orderId": "order-small-guild-deposit-01",
+      "seq": 3,
+      "amount": 35,
+      "ledgerId": "led-7",
+      "status": "refunded",
+      "refundLedgerId": "led-8"
+    },
+    "seq": 3
+  },
+  "takeAfterReloadOk": true,
+  "cash": {
+    "ok": true,
+    "expected": 238,
+    "actual": 238
+  },
+  "exploitNote": "循环本身不增发金币，但可无限重复预收/退还；退款要求手头仍有 35 金。若预收后花掉订金，退款会被 insufficient_gold 挡住。"
+}

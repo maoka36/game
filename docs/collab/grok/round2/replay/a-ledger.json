@@ -1,0 +1,461 @@
+{
+  "steps": [
+    {
+      "label": "start",
+      "gold": 80,
+      "iron": 18,
+      "steel": 4,
+      "cash": {
+        "ok": true,
+        "expected": 80,
+        "actual": 80
+      },
+      "ledgerTail": [
+        {
+          "id": "init-0",
+          "seq": 0,
+          "delta": 0,
+          "balance": 80,
+          "kind": "init",
+          "label": "接手铁匠街七号初始周转金（试玩数据）",
+          "refId": null
+        }
+      ]
+    },
+    {
+      "label": "repairBran+15",
+      "gold": 95,
+      "iron": 18,
+      "steel": 4,
+      "cash": {
+        "ok": true,
+        "expected": 95,
+        "actual": 95
+      },
+      "ledgerTail": [
+        {
+          "id": "init-0",
+          "seq": 0,
+          "delta": 0,
+          "balance": 80,
+          "kind": "init",
+          "label": "接手铁匠街七号初始周转金（试玩数据）",
+          "refId": null
+        },
+        {
+          "id": "led-1",
+          "seq": 1,
+          "delta": 15,
+          "balance": 95,
+          "kind": "bran_repair",
+          "label": "布兰断剑修补工钱（首单）",
+          "refId": "bran-repair-once"
+        }
+      ]
+    },
+    {
+      "label": "takePatrolSlip",
+      "gold": 95,
+      "iron": 18,
+      "steel": 4,
+      "cash": {
+        "ok": true,
+        "expected": 95,
+        "actual": 95
+      },
+      "ledgerTail": [
+        {
+          "id": "init-0",
+          "seq": 0,
+          "delta": 0,
+          "balance": 80,
+          "kind": "init",
+          "label": "接手铁匠街七号初始周转金（试玩数据）",
+          "refId": null
+        },
+        {
+          "id": "led-1",
+          "seq": 1,
+          "delta": 15,
+          "balance": 95,
+          "kind": "bran_repair",
+          "label": "布兰断剑修补工钱（首单）",
+          "refId": "bran-repair-once"
+        }
+      ]
+    },
+    {
+      "label": "forge1:true:sw-forged-my7xzij5-zcr",
+      "gold": 95,
+      "iron": 9,
+      "steel": 3,
+      "cash": {
+        "ok": true,
+        "expected": 95,
+        "actual": 95
+      },
+      "ledgerTail": [
+        {
+          "id": "init-0",
+          "seq": 0,
+          "delta": 0,
+          "balance": 80,
+          "kind": "init",
+          "label": "接手铁匠街七号初始周转金（试玩数据）",
+          "refId": null
+        },
+        {
+          "id": "led-1",
+          "seq": 1,
+          "delta": 15,
+          "balance": 95,
+          "kind": "bran_repair",
+          "label": "布兰断剑修补工钱（首单）",
+          "refId": "bran-repair-once"
+        }
+      ]
+    },
+    {
+      "label": "deliverPatrol",
+      "gold": 203,
+      "iron": 9,
+      "steel": 3,
+      "cash": {
+        "ok": true,
+        "expected": 203,
+        "actual": 203
+      },
+      "ledgerTail": [
+        {
+          "id": "init-0",
+          "seq": 0,
+          "delta": 0,
+          "balance": 80,
+          "kind": "init",
+          "label": "接手铁匠街七号初始周转金（试玩数据）",
+          "refId": null
+        },
+        {
+          "id": "led-1",
+          "seq": 1,
+          "delta": 15,
+          "balance": 95,
+          "kind": "bran_repair",
+          "label": "布兰断剑修补工钱（首单）",
+          "refId": "bran-repair-once"
+        },
+        {
+          "id": "led-2",
+          "seq": 2,
+          "delta": 108,
+          "balance": 203,
+          "kind": "order_delivery",
+          "label": "小公会巡防单 · 耐用铁钢剑成交：手打1钢9铁 · 良品木柄剑（基98+小费10）",
+          "refId": "order-small-guild-01"
+        }
+      ]
+    },
+    {
+      "label": "takeDeposit+35",
+      "gold": 238,
+      "iron": 9,
+      "steel": 3,
+      "cash": {
+        "ok": true,
+        "expected": 238,
+        "actual": 238
+      },
+      "ledgerTail": [
+        {
+          "id": "led-1",
+          "seq": 1,
+          "delta": 15,
+          "balance": 95,
+          "kind": "bran_repair",
+          "label": "布兰断剑修补工钱（首单）",
+          "refId": "bran-repair-once"
+        },
+        {
+          "id": "led-2",
+          "seq": 2,
+          "delta": 108,
+          "balance": 203,
+          "kind": "order_delivery",
+          "label": "小公会巡防单 · 耐用铁钢剑成交：手打1钢9铁 · 良品木柄剑（基98+小费10）",
+          "refId": "order-small-guild-01"
+        },
+        {
+          "id": "led-3",
+          "seq": 3,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 1 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-1"
+        }
+      ]
+    },
+    {
+      "label": "reloadHeld",
+      "gold": 238,
+      "iron": 9,
+      "steel": 3,
+      "cash": {
+        "ok": true,
+        "expected": 238,
+        "actual": 238
+      },
+      "ledgerTail": [
+        {
+          "id": "led-1",
+          "seq": 1,
+          "delta": 15,
+          "balance": 95,
+          "kind": "bran_repair",
+          "label": "布兰断剑修补工钱（首单）",
+          "refId": "bran-repair-once"
+        },
+        {
+          "id": "led-2",
+          "seq": 2,
+          "delta": 108,
+          "balance": 203,
+          "kind": "order_delivery",
+          "label": "小公会巡防单 · 耐用铁钢剑成交：手打1钢9铁 · 良品木柄剑（基98+小费10）",
+          "refId": "order-small-guild-01"
+        },
+        {
+          "id": "led-3",
+          "seq": 3,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 1 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-1"
+        }
+      ]
+    },
+    {
+      "label": "refund-35",
+      "gold": 203,
+      "iron": 9,
+      "steel": 3,
+      "cash": {
+        "ok": true,
+        "expected": 203,
+        "actual": 203
+      },
+      "ledgerTail": [
+        {
+          "id": "led-2",
+          "seq": 2,
+          "delta": 108,
+          "balance": 203,
+          "kind": "order_delivery",
+          "label": "小公会巡防单 · 耐用铁钢剑成交：手打1钢9铁 · 良品木柄剑（基98+小费10）",
+          "refId": "order-small-guild-01"
+        },
+        {
+          "id": "led-3",
+          "seq": 3,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 1 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-1"
+        },
+        {
+          "id": "led-4",
+          "seq": 4,
+          "delta": -35,
+          "balance": 203,
+          "kind": "small_guild_deposit_refund",
+          "label": "铁炉互助会续单取消 · 退还预收订金（原流水 led-3）",
+          "refId": "sg-deposit-refund-1"
+        }
+      ]
+    },
+    {
+      "label": "retakeDeposit+35",
+      "gold": 238,
+      "iron": 9,
+      "steel": 3,
+      "cash": {
+        "ok": true,
+        "expected": 238,
+        "actual": 238
+      },
+      "ledgerTail": [
+        {
+          "id": "led-3",
+          "seq": 3,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 1 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-1"
+        },
+        {
+          "id": "led-4",
+          "seq": 4,
+          "delta": -35,
+          "balance": 203,
+          "kind": "small_guild_deposit_refund",
+          "label": "铁炉互助会续单取消 · 退还预收订金（原流水 led-3）",
+          "refId": "sg-deposit-refund-1"
+        },
+        {
+          "id": "led-5",
+          "seq": 5,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 2 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-2"
+        }
+      ]
+    },
+    {
+      "label": "reloadHeld2",
+      "gold": 238,
+      "iron": 9,
+      "steel": 3,
+      "cash": {
+        "ok": true,
+        "expected": 238,
+        "actual": 238
+      },
+      "ledgerTail": [
+        {
+          "id": "led-3",
+          "seq": 3,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 1 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-1"
+        },
+        {
+          "id": "led-4",
+          "seq": 4,
+          "delta": -35,
+          "balance": 203,
+          "kind": "small_guild_deposit_refund",
+          "label": "铁炉互助会续单取消 · 退还预收订金（原流水 led-3）",
+          "refId": "sg-deposit-refund-1"
+        },
+        {
+          "id": "led-5",
+          "seq": 5,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 2 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-2"
+        }
+      ]
+    },
+    {
+      "label": "forge2:true",
+      "gold": 238,
+      "iron": 1,
+      "steel": 1,
+      "cash": {
+        "ok": true,
+        "expected": 238,
+        "actual": 238
+      },
+      "ledgerTail": [
+        {
+          "id": "led-3",
+          "seq": 3,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 1 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-1"
+        },
+        {
+          "id": "led-4",
+          "seq": 4,
+          "delta": -35,
+          "balance": 203,
+          "kind": "small_guild_deposit_refund",
+          "label": "铁炉互助会续单取消 · 退还预收订金（原流水 led-3）",
+          "refId": "sg-deposit-refund-1"
+        },
+        {
+          "id": "led-5",
+          "seq": 5,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 2 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-2"
+        }
+      ]
+    },
+    {
+      "label": "deliverFollowup paid=109",
+      "gold": 347,
+      "iron": 1,
+      "steel": 1,
+      "cash": {
+        "ok": true,
+        "expected": 347,
+        "actual": 347
+      },
+      "ledgerTail": [
+        {
+          "id": "led-4",
+          "seq": 4,
+          "delta": -35,
+          "balance": 203,
+          "kind": "small_guild_deposit_refund",
+          "label": "铁炉互助会续单取消 · 退还预收订金（原流水 led-3）",
+          "refId": "sg-deposit-refund-1"
+        },
+        {
+          "id": "led-5",
+          "seq": 5,
+          "delta": 35,
+          "balance": 238,
+          "kind": "small_guild_deposit",
+          "label": "铁炉互助会续单订金预收（第 2 笔，交剑时自动抵扣余款）",
+          "refId": "sg-deposit-take-2"
+        },
+        {
+          "id": "led-6",
+          "seq": 6,
+          "delta": 109,
+          "balance": 347,
+          "kind": "order_delivery",
+          "label": "互助会订金续单 · 精钢护卫剑余款结清：手打2钢8铁 · 良品皮缠柄剑（总额144-已收订金35=109）",
+          "refId": "order-small-guild-deposit-01"
+        }
+      ]
+    }
+  ],
+  "finalGold": 347,
+  "receipt": {
+    "receiptNo": "OD-7078",
+    "orderId": "order-small-guild-deposit-01",
+    "itemId": "sw-forged-my7xzija-aph",
+    "itemLabel": "手打2钢8铁 · 良品皮缠柄剑",
+    "creatorId": "smith-0",
+    "creatorName": "莱恩",
+    "makerMark": "莱恩·燕羽炉印",
+    "buyerId": "hark",
+    "buyerName": "巡防队长·哈克",
+    "buyerOrg": "铁炉互助会",
+    "wielderId": "eileen",
+    "wielderName": "艾琳（城防巡防）",
+    "baseGold": 130,
+    "tipGold": 14,
+    "grossTotal": 144,
+    "depositDeducted": 35,
+    "depositLedgerId": "led-5",
+    "paidGold": 109,
+    "ledgerId": "led-6"
+  }
+}

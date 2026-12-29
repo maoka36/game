@@ -1,0 +1,130 @@
+[
+  {
+    "name": "save_steel_patrol",
+    "log": [
+      {
+        "a": "bran",
+        "gold": 95,
+        "iron": 18,
+        "steel": 4
+      },
+      {
+        "a": "forge91",
+        "gold": 95,
+        "iron": 9,
+        "steel": 3
+      },
+      {
+        "a": "deliver",
+        "gold": 203,
+        "iron": 9,
+        "steel": 3
+      }
+    ],
+    "gold": 203,
+    "cash": {
+      "ok": true,
+      "expected": 203,
+      "actual": 203
+    }
+  },
+  {
+    "name": "standard_patrol",
+    "log": [
+      {
+        "a": "std",
+        "gold": 203,
+        "iron": 10,
+        "steel": 2
+      }
+    ],
+    "gold": 203,
+    "cash": {
+      "ok": true,
+      "expected": 203,
+      "actual": 203
+    }
+  },
+  {
+    "name": "stack_steel_consign",
+    "log": [
+      {
+        "a": "consign4",
+        "paid": 138,
+        "gold": 233,
+        "iron": 12,
+        "steel": 0
+      }
+    ],
+    "gold": 233,
+    "cash": {
+      "ok": true,
+      "expected": 233,
+      "actual": 233
+    }
+  },
+  {
+    "name": "self_use",
+    "log": [
+      {
+        "a": "equip",
+        "gold": 95,
+        "iron": 10,
+        "steel": 2
+      }
+    ],
+    "gold": 95,
+    "cash": {
+      "ok": true,
+      "expected": 95,
+      "actual": 95
+    }
+  },
+  {
+    "name": "feather_then_patrol",
+    "log": [
+      {
+        "a": "takeWF",
+        "gold": 80,
+        "iron": 18,
+        "steel": 4
+      },
+      {
+        "a": "deliverWF",
+        "gold": 218,
+        "iron": 10,
+        "steel": 2
+      },
+      {
+        "a": "deliverPatrol",
+        "gold": 326,
+        "iron": 1,
+        "steel": 1
+      }
+    ],
+    "gold": 326,
+    "cash": {
+      "ok": true,
+      "expected": 326,
+      "actual": 326
+    }
+  },
+  {
+    "name": "patrol_then_followup",
+    "log": [
+      {
+        "a": "followup",
+        "paid": 109,
+        "gold": 347,
+        "iron": 1,
+        "steel": 1
+      }
+    ],
+    "gold": 347,
+    "cash": {
+      "ok": true,
+      "expected": 347,
+      "actual": 347
+    }
+  }
+]

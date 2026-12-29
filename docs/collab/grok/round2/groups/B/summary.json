@@ -1,0 +1,600 @@
+{
+  "group": "B",
+  "mode": "quick",
+  "checked": 43758,
+  "elapsedMs": 620,
+  "matrix": {
+    "whiteFeather": {
+      "eligible": 936,
+      "byHandle": {
+        "wood": 936,
+        "leather": 936
+      },
+      "belowCostTip": 923,
+      "minCost": {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "cost": 84,
+        "best": 138
+      }
+    },
+    "heavyBreaker": {
+      "eligible": 1481,
+      "byHandle": {
+        "wood": 1481,
+        "leather": 1481
+      },
+      "belowCostTip": 998,
+      "minCost": {
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "cost": 108,
+        "best": 184
+      }
+    },
+    "goldCollector": {
+      "eligible": 1,
+      "byHandle": {
+        "wood": 1,
+        "leather": 1
+      },
+      "belowCostTip": 0,
+      "minCost": {
+        "counts": {
+          "gold": 10
+        },
+        "cost": 450,
+        "best": 580
+      }
+    },
+    "smallGuildBatch": {
+      "eligible": 10365,
+      "byHandle": {
+        "wood": 10365,
+        "leather": 10365
+      },
+      "belowCostTip": 10248,
+      "minCost": {
+        "counts": {
+          "iron": 9,
+          "steel": 1
+        },
+        "cost": 72,
+        "best": 108
+      }
+    },
+    "smallGuildDeposit": {
+      "eligible": 7911,
+      "byHandle": {
+        "wood": 7911,
+        "leather": 7911
+      },
+      "belowCostTip": 7371,
+      "minCost": {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "cost": 84,
+        "best": 144
+      }
+    },
+    "bigGuildCoop": {
+      "eligible": 4410,
+      "byHandle": {
+        "wood": 4410,
+        "leather": 4410
+      },
+      "belowCostTip": 2862,
+      "minCost": {
+        "counts": {
+          "iron": 7,
+          "steel": 3
+        },
+        "cost": 96,
+        "best": 208
+      }
+    }
+  },
+  "startDeliverable": {
+    "whiteFeather": [
+      {
+        "iron": 8,
+        "steel": 2
+      }
+    ],
+    "heavyBreaker": [
+      {
+        "iron": 6,
+        "steel": 4
+      }
+    ],
+    "goldCollector": [],
+    "smallGuildBatch": [
+      {
+        "iron": 9,
+        "steel": 1
+      },
+      {
+        "iron": 8,
+        "steel": 2
+      },
+      {
+        "iron": 7,
+        "steel": 3
+      },
+      {
+        "iron": 6,
+        "steel": 4
+      }
+    ],
+    "smallGuildDeposit": [
+      {
+        "iron": 8,
+        "steel": 2
+      },
+      {
+        "iron": 7,
+        "steel": 3
+      },
+      {
+        "iron": 6,
+        "steel": 4
+      }
+    ],
+    "bigGuildCoop": [
+      {
+        "iron": 7,
+        "steel": 3
+      },
+      {
+        "iron": 6,
+        "steel": 4
+      }
+    ]
+  },
+  "nondominatedCount": 245,
+  "substitutedMaterials": [
+    "silver",
+    "gold",
+    "mithril",
+    "featherSteel",
+    "goldGleamSteel"
+  ],
+  "lightIron": {
+    "startIronSteel": [
+      {
+        "counts": {
+          "iron": 10
+        },
+        "key": "10-0-0-0-0-0-0-0-0",
+        "weight": 10,
+        "sharpness": 20,
+        "toughness": 20,
+        "cost": 60,
+        "steel": 0,
+        "steelEquiv": 0
+      },
+      {
+        "counts": {
+          "iron": 9,
+          "steel": 1
+        },
+        "key": "9-1-0-0-0-0-0-0-0",
+        "weight": 11,
+        "sharpness": 22,
+        "toughness": 21,
+        "cost": 72,
+        "steel": 1,
+        "steelEquiv": 1
+      },
+      {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "key": "8-2-0-0-0-0-0-0-0",
+        "weight": 12,
+        "sharpness": 24,
+        "toughness": 22,
+        "cost": 84,
+        "steel": 2,
+        "steelEquiv": 2
+      },
+      {
+        "counts": {
+          "iron": 7,
+          "steel": 3
+        },
+        "key": "7-3-0-0-0-0-0-0-0",
+        "weight": 13,
+        "sharpness": 26,
+        "toughness": 23,
+        "cost": 96,
+        "steel": 3,
+        "steelEquiv": 3
+      },
+      {
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "key": "6-4-0-0-0-0-0-0-0",
+        "weight": 14,
+        "sharpness": 28,
+        "toughness": 24,
+        "cost": 108,
+        "steel": 4,
+        "steelEquiv": 4
+      },
+      {
+        "counts": {
+          "iron": 5,
+          "steel": 5
+        },
+        "key": "5-5-0-0-0-0-0-0-0",
+        "weight": 15,
+        "sharpness": 30,
+        "toughness": 25,
+        "cost": 120,
+        "steel": 5,
+        "steelEquiv": 5
+      },
+      {
+        "counts": {
+          "iron": 4,
+          "steel": 6
+        },
+        "key": "4-6-0-0-0-0-0-0-0",
+        "weight": 16,
+        "sharpness": 32,
+        "toughness": 26,
+        "cost": 132,
+        "steel": 6,
+        "steelEquiv": 6
+      },
+      {
+        "counts": {
+          "iron": 3,
+          "steel": 7
+        },
+        "key": "3-7-0-0-0-0-0-0-0",
+        "weight": 17,
+        "sharpness": 34,
+        "toughness": 27,
+        "cost": 144,
+        "steel": 7,
+        "steelEquiv": 7
+      },
+      {
+        "counts": {
+          "iron": 2,
+          "steel": 8
+        },
+        "key": "2-8-0-0-0-0-0-0-0",
+        "weight": 18,
+        "sharpness": 36,
+        "toughness": 28,
+        "cost": 156,
+        "steel": 8,
+        "steelEquiv": 8
+      },
+      {
+        "counts": {
+          "iron": 1,
+          "steel": 9
+        },
+        "key": "1-9-0-0-0-0-0-0-0",
+        "weight": 19,
+        "sharpness": 38,
+        "toughness": 29,
+        "cost": 168,
+        "steel": 9,
+        "steelEquiv": 9
+      },
+      {
+        "counts": {
+          "steel": 10
+        },
+        "key": "0-10-0-0-0-0-0-0-0",
+        "weight": 20,
+        "sharpness": 40,
+        "toughness": 30,
+        "cost": 180,
+        "steel": 10,
+        "steelEquiv": 10
+      }
+    ],
+    "replaceOneIronWithSteel": [
+      {
+        "from": {
+          "iron": 10
+        },
+        "to": {
+          "iron": 9,
+          "steel": 1
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 9,
+          "steel": 1
+        },
+        "to": {
+          "iron": 8,
+          "steel": 2
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 8,
+          "steel": 2
+        },
+        "to": {
+          "iron": 7,
+          "steel": 3
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 7,
+          "steel": 3
+        },
+        "to": {
+          "iron": 6,
+          "steel": 4
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 6,
+          "steel": 4
+        },
+        "to": {
+          "iron": 5,
+          "steel": 5
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 5,
+          "steel": 5
+        },
+        "to": {
+          "iron": 4,
+          "steel": 6
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 4,
+          "steel": 6
+        },
+        "to": {
+          "iron": 3,
+          "steel": 7
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 3,
+          "steel": 7
+        },
+        "to": {
+          "iron": 2,
+          "steel": 8
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 2,
+          "steel": 8
+        },
+        "to": {
+          "iron": 1,
+          "steel": 9
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      },
+      {
+        "from": {
+          "iron": 1,
+          "steel": 9
+        },
+        "to": {
+          "iron": 0,
+          "steel": 10
+        },
+        "dCost": 12,
+        "dSharp": 2,
+        "dWeight": 1
+      }
+    ]
+  },
+  "trimNote": {
+    "implementedInRules": true,
+    "overlayPassesTrim": false,
+    "effect": "finalWeight = metrics.weight - trimmedScrap; toughness -= 2.5 * trim",
+    "legalTrimWouldUnlock": [
+      {
+        "trim": 0,
+        "weight": 12,
+        "whiteFeather": true
+      },
+      {
+        "trim": 1,
+        "weight": 11,
+        "whiteFeather": true
+      },
+      {
+        "trim": 2,
+        "weight": 10,
+        "whiteFeather": true
+      }
+    ]
+  },
+  "alloyCases": [
+    {
+      "id": "redCopperSteel",
+      "smeltOk": true,
+      "produced": 4,
+      "batchCost": 64,
+      "tableUnit": 16,
+      "exactUnit": 16,
+      "displayTimesQtyMinusBatch": 0,
+      "nextStock": {
+        "iron": 18,
+        "steel": 5,
+        "copper": 3,
+        "silver": 0,
+        "gold": 4,
+        "mithril": 4,
+        "redCopperSteel": 4,
+        "featherSteel": 0,
+        "goldGleamSteel": 0
+      }
+    },
+    {
+      "id": "featherSteel",
+      "smeltOk": true,
+      "produced": 3,
+      "batchCost": 74,
+      "tableUnit": 24.67,
+      "exactUnit": 24.666666666666668,
+      "displayTimesQtyMinusBatch": 0.01,
+      "nextStock": {
+        "iron": 18,
+        "steel": 6,
+        "copper": 4,
+        "silver": 0,
+        "gold": 4,
+        "mithril": 3,
+        "redCopperSteel": 0,
+        "featherSteel": 3,
+        "goldGleamSteel": 0
+      }
+    },
+    {
+      "id": "goldGleamSteel",
+      "smeltOk": true,
+      "produced": 4,
+      "batchCost": 99,
+      "tableUnit": 24.75,
+      "exactUnit": 24.75,
+      "displayTimesQtyMinusBatch": 0,
+      "nextStock": {
+        "iron": 18,
+        "steel": 5,
+        "copper": 4,
+        "silver": 0,
+        "gold": 3,
+        "mithril": 4,
+        "redCopperSteel": 0,
+        "featherSteel": 0,
+        "goldGleamSteel": 4
+      }
+    }
+  ],
+  "alloyMinCounterexample": {
+    "title": "展示用两位小数单价累加会偏离整批成本",
+    "featherTableUnit": 24.67,
+    "oneSlotRoundedCost": 78.67,
+    "oneSlotIfSumDisplay": 78.67,
+    "threeSlotExactBatch": 74,
+    "threeSlotComputed": 116,
+    "note": "computeBilletMetrics 按整批 unitCost 累加后再 round 到分；展示表 24.67*3=74.01，整批 74。",
+    "remainderAfterUsingOne": {
+      "iron": 18,
+      "steel": 2,
+      "copper": 0,
+      "silver": 0,
+      "gold": 0,
+      "mithril": 2,
+      "redCopperSteel": 0,
+      "featherSteel": 3,
+      "goldGleamSteel": 0
+    }
+  },
+  "noUnsmelt": {
+    "unsmeltApi": false,
+    "consequence": "合金一旦炼出不能拆回原料；余料按份留在库存。"
+  },
+  "materialUse": {
+    "iron": {
+      "recipes": 24310,
+      "eligibleAny": 7966,
+      "dominatedAlways": 0
+    },
+    "steel": {
+      "recipes": 24310,
+      "eligibleAny": 6728,
+      "dominatedAlways": 0
+    },
+    "copper": {
+      "recipes": 24310,
+      "eligibleAny": 6340,
+      "dominatedAlways": 0
+    },
+    "silver": {
+      "recipes": 24310,
+      "eligibleAny": 6340,
+      "dominatedAlways": 0
+    },
+    "gold": {
+      "recipes": 24310,
+      "eligibleAny": 2642,
+      "dominatedAlways": 0
+    },
+    "mithril": {
+      "recipes": 24310,
+      "eligibleAny": 9664,
+      "dominatedAlways": 0
+    },
+    "redCopperSteel": {
+      "recipes": 24310,
+      "eligibleAny": 5761,
+      "dominatedAlways": 0
+    },
+    "featherSteel": {
+      "recipes": 24310,
+      "eligibleAny": 7102,
+      "dominatedAlways": 0
+    },
+    "goldGleamSteel": {
+      "recipes": 24310,
+      "eligibleAny": 4755,
+      "dominatedAlways": 0
+    }
+  },
+  "passed": true
+}

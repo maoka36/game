@@ -1,0 +1,17 @@
+{
+  "id": "explore-supply",
+  "label": "假设玩家出门采集（模型假设，非每日刷新承诺）",
+  "days": [1, 7, 14, 30],
+  "dailyMaterialRefresh": false,
+  "oneShotSources": {
+    "sideCacheIron": 2,
+    "surfaceMine": { "iron": 3, "steel": 3 },
+    "leftMineSteel": 3,
+    "riskMine": { "steel": 4, "mithril": 4 },
+    "ashFortIron": 3,
+    "village": { "gold": 65, "steel": 6, "copper": 4 }
+  },
+  "caravanSteelAfterBridge": { "qty": 4, "cost": 42, "repeatable": true },
+  "ordersRefresh": false,
+  "notes": "矿点、木箱、前哨、风车均为一次性。商队精钢在西桥开通后可重复购买。"
+}

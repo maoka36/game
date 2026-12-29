@@ -1,0 +1,11 @@
+{
+  "id": "current-playable",
+  "label": "当前可玩上限（订单一次性，材料不每日刷新）",
+  "days": [1, 7, 14, 30],
+  "dailyMaterialRefresh": false,
+  "ordersRefresh": false,
+  "assumeWestCartCleared": false,
+  "assumeVillage": false,
+  "assumeMine": false,
+  "notes": "已清订单不会在次日重新出现。开局库存轻铁 18、精钢 4。商驿买钢需西桥开通。"
+}

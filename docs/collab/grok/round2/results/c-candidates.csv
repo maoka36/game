@@ -1,0 +1,5 @@
+steel,cost,currentConsignG0,currentConsignG1,patrolWood,qualityPremium8,diminishingConsign,consignBeatsPatrolG0
+1,72,83,97,108,108,78,false
+2,84,97,111,108,116,91,false
+3,96,110,124,108,124,104,true
+4,108,124,138,108,132,117,true

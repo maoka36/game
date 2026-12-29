@@ -1,0 +1,170 @@
+[
+  {
+    "first": {
+      "iron": 10,
+      "steel": 0
+    },
+    "second": {
+      "iron": 8,
+      "steel": 2
+    },
+    "remain": {
+      "iron": 0,
+      "steel": 2
+    }
+  },
+  {
+    "first": {
+      "iron": 10,
+      "steel": 0
+    },
+    "second": {
+      "iron": 7,
+      "steel": 3
+    },
+    "remain": {
+      "iron": 1,
+      "steel": 1
+    }
+  },
+  {
+    "first": {
+      "iron": 10,
+      "steel": 0
+    },
+    "second": {
+      "iron": 6,
+      "steel": 4
+    },
+    "remain": {
+      "iron": 2,
+      "steel": 0
+    }
+  },
+  {
+    "first": {
+      "iron": 9,
+      "steel": 1
+    },
+    "second": {
+      "iron": 9,
+      "steel": 1
+    },
+    "remain": {
+      "iron": 0,
+      "steel": 2
+    }
+  },
+  {
+    "first": {
+      "iron": 9,
+      "steel": 1
+    },
+    "second": {
+      "iron": 8,
+      "steel": 2
+    },
+    "remain": {
+      "iron": 1,
+      "steel": 1
+    }
+  },
+  {
+    "first": {
+      "iron": 9,
+      "steel": 1
+    },
+    "second": {
+      "iron": 7,
+      "steel": 3
+    },
+    "remain": {
+      "iron": 2,
+      "steel": 0
+    }
+  },
+  {
+    "first": {
+      "iron": 8,
+      "steel": 2
+    },
+    "second": {
+      "iron": 10,
+      "steel": 0
+    },
+    "remain": {
+      "iron": 0,
+      "steel": 2
+    }
+  },
+  {
+    "first": {
+      "iron": 8,
+      "steel": 2
+    },
+    "second": {
+      "iron": 9,
+      "steel": 1
+    },
+    "remain": {
+      "iron": 1,
+      "steel": 1
+    }
+  },
+  {
+    "first": {
+      "iron": 8,
+      "steel": 2
+    },
+    "second": {
+      "iron": 8,
+      "steel": 2
+    },
+    "remain": {
+      "iron": 2,
+      "steel": 0
+    }
+  },
+  {
+    "first": {
+      "iron": 7,
+      "steel": 3
+    },
+    "second": {
+      "iron": 10,
+      "steel": 0
+    },
+    "remain": {
+      "iron": 1,
+      "steel": 1
+    }
+  },
+  {
+    "first": {
+      "iron": 7,
+      "steel": 3
+    },
+    "second": {
+      "iron": 9,
+      "steel": 1
+    },
+    "remain": {
+      "iron": 2,
+      "steel": 0
+    }
+  },
+  {
+    "first": {
+      "iron": 6,
+      "steel": 4
+    },
+    "second": {
+      "iron": 10,
+      "steel": 0
+    },
+    "remain": {
+      "iron": 2,
+      "steel": 0
+    }
+  }
+]
