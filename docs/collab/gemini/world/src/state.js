@@ -271,6 +271,7 @@ export function createDefaultWorldState() {
         bigGuildCoopDeclined: false,
         bigGuildCoopDone: false,
         growthTier: 0,
+        patrolSupply: { state: 'none', craft: null, opId: null, itemId: null, ledgerId: null, receiptNo: null },
       },
       guardBracer: { offered: false, deferred: false, done: false }, // F28
       guildConsignments: [], // F05, F29
@@ -721,6 +722,50 @@ export function sanitizeWorldState(parsed) {
   if (!isPlainObj(merged.social)) { merged.social = def.social; repairedFields.push('social'); }
   if (!isPlainObj(merged.social.sparringTrial)) { merged.social.sparringTrial = { ...def.social.sparringTrial }; repairedFields.push('social.sparringTrial'); }
   if (!isPlainObj(merged.social.smallGuild)) { merged.social.smallGuild = { ...def.social.smallGuild }; repairedFields.push('social.smallGuild'); }
+  // Reconcile Maeve single-sword patrol supply strictly from real receipt -> real Maeve item -> valid forging draft.
+  // NEVER fabricates signed/delivered state, NEVER touches bran.commission, and migrates legacy saves cleanly.
+  {
+    const ps = isPlainObj(merged.social.smallGuild.patrolSupply) ? merged.social.smallGuild.patrolSupply : {};
+    const patrolReceipt = merged.receipts.find((r) => isPlainObj(r) && r.orderId === 'order-small-guild-01');
+    const patrolLedger = patrolReceipt?.ledgerId
+      ? merged.ledger.find((e) => isPlainObj(e) && e.id === patrolReceipt.ledgerId && (!e.refId || e.refId === 'order-small-guild-01'))
+      : null;
+    const patrolItem = patrolReceipt?.itemId ? merged.items[patrolReceipt.itemId] : null;
+    const verifiedPaid = Boolean(
+      patrolReceipt
+      && patrolLedger
+      && isPlainObj(patrolItem)
+      && patrolItem.kind === 'sword'
+      && patrolItem.formed === true
+      && patrolItem.owner === 'sold:hark'
+    );
+    const maeveMadeItem = Object.values(merged.items).find(
+      (x) => isPlainObj(x) && x.kind === 'sword' && x.suppliedBy === 'maeve' && x.commissionOrderId === 'order-small-guild-01'
+    ) || null;
+    const readyItem = !verifiedPaid && maeveMadeItem && maeveMadeItem.owner === 'reserved' && maeveMadeItem.formed === true
+      ? maeveMadeItem
+      : null;
+    const VALID_CRAFT_STAGES = new Set(['smelt', 'hammer', 'grind', 'fit']);
+    const validCraftObj = isPlainObj(ps.craft)
+      && ps.craft.v === 1
+      && VALID_CRAFT_STAGES.has(ps.craft.stage)
+      && Array.isArray(ps.craft.w) && ps.craft.w.length === 3 && ps.craft.w.every(Number.isFinite)
+      && Number.isFinite(ps.craft.heat)
+      && [ps.craft.deep, ps.craft.up, ps.craft.spots, ps.craft.cracks, ps.craft.off].every(Array.isArray)
+      && (ps.craft.stage !== 'grind' || (Array.isArray(ps.craft.edge) && ps.craft.edge.length === 32));
+    const isMaeveDelivered = Boolean(
+      verifiedPaid && (patrolReceipt.suppliedBy === 'maeve' || (maeveMadeItem && patrolReceipt.itemId === maeveMadeItem.itemId))
+    );
+    const isForging = !verifiedPaid && !readyItem && ps.state === 'forging';
+    merged.social.smallGuild.patrolSupply = {
+      state: isMaeveDelivered ? 'delivered' : readyItem ? 'ready' : isForging ? 'forging' : 'none',
+      craft: isForging && validCraftObj ? ps.craft : null,
+      opId: (isForging || readyItem || isMaeveDelivered) && typeof ps.opId === 'string' ? ps.opId : null,
+      itemId: isMaeveDelivered ? patrolReceipt.itemId : readyItem ? readyItem.itemId : null,
+      ledgerId: isMaeveDelivered ? patrolReceipt.ledgerId : null,
+      receiptNo: isMaeveDelivered ? (patrolReceipt.receiptNo || null) : null,
+    };
+  }
   if (!isPlainObj(merged.social.guardBracer)) { merged.social.guardBracer = { ...def.social.guardBracer }; repairedFields.push('social.guardBracer'); }
   if (!Array.isArray(merged.social.guildConsignments)) merged.social.guildConsignments = [];
   if (!Array.isArray(merged.social.retroGrantsClaimed)) merged.social.retroGrantsClaimed = [];
@@ -964,6 +1009,73 @@ export function mutateWorld(fn, persist = true) {
   if (persist) saveWorldState();
   listeners.forEach((cb) => cb(state));
   return state;
+}
+
+/**
+ * Appends a cash ledger entry in-memory without saving yet (for atomic multi-field transactions).
+ * Enforces idempotency on `(kind, refId)` and keeps `gold === initialGold + sum(ledger.delta)`.
+ */
+export function appendCashMut(st, delta, kind, label, refId = null) {
+  if (refId && st.ledger.some((e) => e.kind === kind && e.refId === refId)) {
+    return null;
+  }
+  const entry = {
+    id: `led-${st.nextSeq++}`,
+    seq: st.ledger.length,
+    delta: Number(delta) || 0,
+    balance: st.gold + (Number(delta) || 0),
+    kind,
+    label,
+    refId,
+  };
+  st.gold = entry.balance;
+  st.ledger.push(entry);
+  return entry;
+}
+
+/**
+ * Executes a multi-field transaction (gold, ledger, item owner, order state, receipt)
+ * atomically on a staged clone with ONE single `localStorage.setItem` write.
+ * - Live `state` is NEVER mutated (and preserves its object identity) if `fn` aborts/fails
+ *   OR if `localStorage.setItem` throws (QuotaExceededError / SecurityError / ExternalChange).
+ * - On write failure, returns `{ ok: false, reason: 'save_failed', error }` so caller can retry cleanly.
+ */
+export function commitAtomicWorldTx(fn) {
+  const draft = structuredClone(state);
+  const canAttemptPersist = persistBlockedReason === null;
+  const result = fn(draft);
+  if (!result || result.ok === false) {
+    return result || { ok: false, reason: 'aborted' };
+  }
+  syncMaterialsView(draft);
+  if (canAttemptPersist) {
+    try {
+      const storage = typeof window !== 'undefined' && window.localStorage;
+      if (!storage) {
+        storageOk = false;
+        persistBlockedReason = 'storage_unavailable';
+        reportSaveError({ name: 'StorageUnavailable' });
+        return { ok: false, reason: 'save_failed', error: 'StorageUnavailable' };
+      }
+      const serialized = JSON.stringify(draft);
+      if (!checkRevision(storage)) {
+        return { ok: false, reason: 'save_failed', error: lastSaveError || 'ExternalChange' };
+      }
+      storage.setItem(WORLD_STORAGE_KEY, serialized);
+      lastPersistedRaw = serialized;
+      storageOk = true;
+      lastSaveFailed = false;
+      lastSaveError = null;
+    } catch (err) {
+      storageOk = false;
+      reportSaveError(err);
+      return { ok: false, reason: 'save_failed', error: lastSaveError || 'WriteError' };
+    }
+  }
+  for (const k of Object.keys(state)) delete state[k];
+  Object.assign(state, draft);
+  listeners.forEach((cb) => cb(state));
+  return result;
 }
 
 export function resetWorldOnly() {

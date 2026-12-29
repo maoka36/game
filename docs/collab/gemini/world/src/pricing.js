@@ -34,6 +34,7 @@ export const WORLD_REASON_TEXT = {
   tooLight: '太轻拒收：低于此单要求的最低重量',
   needSteel: '精钢不足：未达到此单最低精钢份数',
   needPureGold: '非纯金仪剑：此收藏单要求十格全部使用黄金',
+  maeve_supply_bound: '不可改交他剑：梅芙客供巡防剑已出炉，本单只认该绑定剑',
 };
 
 /**

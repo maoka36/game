@@ -1,6 +1,6 @@
 // Bran's opening commission: his metal, a two-handed sword, fifteen gold for the work.
 // Everything is keyed to one order id. Repeating any step returns the first result.
-import { getWorldState, mutateWorld, recordCash } from './state.js';
+import { appendCashMut, commitAtomicWorldTx, getWorldState, mutateWorld } from './state.js';
 import { BRAN_FIRST_ORDER, expandRecipeToSlots } from './forge-data.js';
 import { computeBilletMetrics, evaluateCraftOrder } from './forge-rules.js';
 import { commitForgedSword } from './forge-tx.js';
@@ -53,14 +53,19 @@ export function signCommission(gender, name) {
 }
 // Payment, receipt and ownership in one go. A second click finds the receipt and stops.
 export function deliverCommission() {
-  const s = getWorldState(), it = s.items[s.bran.commission.itemId];
-  if (commissionStage(s) !== 'ready' || !it) return { ok: false, reason: 'already_settled' };
-  const verdict = evaluateCraftOrder(ORDER, { ...it, status: 'free' });
-  if (!verdict.eligible) return { ok: false, reason: verdict.reason };
-  const cash = recordCash(ORDER.baseGold, 'bran_commission', `布兰首单加工费：${it.label}`, ORDER.orderId)
-    || s.ledger.find(e => e.kind === 'bran_commission' && e.refId === ORDER.orderId);
-  const receiptNo = `BL-${String(Date.now()).slice(-4)}`;
-  mutateWorld(st => {
+  return commitAtomicWorldTx(st => {
+    const it = st.items[st.bran.commission.itemId];
+    if (commissionStage(st) !== 'ready' || !it) return { ok: false, reason: 'already_settled' };
+    const verdict = evaluateCraftOrder(ORDER, { ...it, status: 'free' });
+    if (!verdict.eligible) return { ok: false, reason: verdict.reason };
+    const existingCash = st.ledger.find(e => e.kind === 'bran_commission' && e.refId === ORDER.orderId);
+    const recoveredFromHalfWrite = Boolean(existingCash);
+    if (existingCash && existingCash.delta !== verdict.total) {
+      return { ok: false, reason: 'legacy_ledger_mismatch', ledgerId: existingCash.id };
+    }
+    const cash = existingCash || appendCashMut(st, ORDER.baseGold, 'bran_commission', `布兰首单加工费：${it.label}`, ORDER.orderId);
+    if (!cash) return { ok: false, reason: 'duplicate_op' };
+    const receiptNo = `BL-${String(Date.now()).slice(-4)}`;
     const sword = st.items[it.itemId];
     sword.owner = `sold:${ORDER.buyerId}`;
     sword.firstWielder ||= ORDER.wielderName;
@@ -77,10 +82,20 @@ export function deliverCommission() {
       baseGold: verdict.base, tipGold: 0, grossTotal: verdict.total, depositDeducted: 0, depositLedgerId: null,
       paidGold: verdict.total, suppliedByClient: { ...ORDER.suppliedCounts }, ledgerId: cash.id,
     });
-    st.notebook.memories.push({ id: 'mem-bran-first', who: '布兰', text: `带着驮队的料来订了一把双手重剑。${sword.makerMark}的第一单。` });
-    st.notebook.contributions.push({ id: 'contrib-bran-01', org: ORDER.buyerOrg, text: `为护卫布兰新打双手重剑（加工费 ${verdict.total} 金，收据 ${receiptNo}）` });
+    if (!st.notebook.memories.some(m => m.id === 'mem-bran-first')) {
+      st.notebook.memories.push({ id: 'mem-bran-first', who: '布兰', text: `带着驮队的料来订了一把双手重剑。${sword.makerMark}的第一单。` });
+    }
+    if (!st.notebook.contributions.some(c => c.id === 'contrib-bran-01')) {
+      st.notebook.contributions.push({ id: 'contrib-bran-01', org: ORDER.buyerOrg, text: `为护卫布兰新打双手重剑（加工费 ${verdict.total} 金，收据 ${receiptNo}）` });
+    }
+    return {
+      ok: true,
+      paid: recoveredFromHalfWrite ? 0 : verdict.total,
+      ...(recoveredFromHalfWrite ? { alreadyPaidGold: verdict.total, recoveredFromHalfWrite: true } : {}),
+      receiptNo,
+      ledgerId: cash.id,
+    };
   });
-  return { ok: true, paid: verdict.total, receiptNo, ledgerId: cash.id };
 }
 export function closeEpilogue() {
   if (commissionStage(getWorldState()) !== 'epilogue') return;

@@ -6,12 +6,12 @@
 //   - Enforces strict single-owner transitions (`warehouse` -> `equipped:smith` | `equipped:bran` | `consigned:guild` | `sold:<buyerId>`).
 //   - Separates creatorName, firstWielder (null until actually equipped/delivered, never overwritten once set!), and buyerId/buyerOrg!
 
-import { getWorldState, mutateWorld, recordCash } from './state.js';
+import { appendCashMut, commitAtomicWorldTx, getWorldState, mutateWorld } from './state.js';
 import { consumeMaterialUnifiedMut, syncMaterialsView } from './inventory.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
-import { FORGE_PROFILES, checkForgeMaterialAvailability, checkHiddenPatternDiscovery } from './forge-rules.js';
+import { FORGE_PROFILES, checkForgeMaterialAvailability, checkHiddenPatternDiscovery, computeBilletMetrics, evaluateCraftOrder } from './forge-rules.js';
 import { learnedRecipe } from './recipe-book.js';
-import { getOrderSpecById, GRIP_LABELS } from './forge-data.js';
+import { expandRecipeToSlots, getOrderSpecById, GRIP_LABELS } from './forge-data.js';
 
 /**
  * R02: Atomically validates & commits ONE real forged sword from a 10-slot recipe.
@@ -102,6 +102,9 @@ export function commitForgedSword({
     ...(look ? { look } : {}),
     ...(history ? { history } : {}),
     ...(commission ? { commissionOrderId: commission.orderId } : {}),
+    ...(commission?.suppliedBy ? { suppliedBy: commission.suppliedBy } : {}),
+    ...(commission?.suppliedCounts ? { suppliedCounts: { ...commission.suppliedCounts } } : {}),
+    ...(Number.isFinite(commission?.suppliedMaterialCost) ? { suppliedMaterialCost: commission.suppliedMaterialCost } : {}),
     owner: commission ? 'reserved' : 'warehouse',
     // R15: Unused sword has null firstWielder; set strictly on first actual equip or customer delivery!
     firstWielder: null,
@@ -141,27 +144,36 @@ export function commitForgedSword({
     if (!commission) {
       st.forge.draftSlots = null;
       st.forge.draftState = null;
-    } else {
+    } else if (commission.orderId === 'order-bran-first-01') {
       st.bran.commission = { ...st.bran.commission, state: 'ready', itemId, craft: null };
+    } else if (commission.orderId === 'order-small-guild-01' && commission.suppliedBy === 'maeve') {
+      st.social.smallGuild.patrolSupply = {
+        ...(st.social.smallGuild.patrolSupply || {}),
+        state: 'ready',
+        itemId,
+        craft: null,
+      };
     }
 
-    st.forge.lastForgeSnapshot = {
-      itemId,
-      forgeSeq: newItem.forgeSeq,
-      label: newItem.customName || newItem.label,
-      weight: newItem.weight,
-      sharpness: newItem.sharpness,
-      toughness: newItem.toughness,
-      fit: newItem.fit,
-      critRate: technique.craftCritRate,
-      critMult: technique.craftCritMult,
-      durability: technique.durability,
-      repairCost: technique.repairCost,
-      counts: { ...metrics.counts },
-      handle: handleChoice,
-      quenchScore: technique.quenchScore || 0,
-      honeScore: technique.honeScore || 0,
-    };
+    if (!(commission?.orderId === 'order-small-guild-01' && commission?.suppliedBy === 'maeve')) {
+      st.forge.lastForgeSnapshot = {
+        itemId,
+        forgeSeq: newItem.forgeSeq,
+        label: newItem.customName || newItem.label,
+        weight: newItem.weight,
+        sharpness: newItem.sharpness,
+        toughness: newItem.toughness,
+        fit: newItem.fit,
+        critRate: technique.craftCritRate,
+        critMult: technique.craftCritMult,
+        durability: technique.durability,
+        repairCost: technique.repairCost,
+        counts: { ...metrics.counts },
+        handle: handleChoice,
+        quenchScore: technique.quenchScore || 0,
+        honeScore: technique.honeScore || 0,
+      };
+    }
 
     const recipeId = learnedRecipe(metrics.counts);
     if (recipeId && !st.notebook.known.includes(recipeId)) st.notebook.known.push(recipeId);
@@ -231,7 +243,17 @@ export function applyItemDestination(itemId, destination, opts = {}) {
   const it0 = st0.items[itemId];
   if (!it0) return { ok: false, reason: 'not_found' };
   if (it0.formed !== true) return { ok: false, reason: 'unformed' };
-  if (it0.owner !== 'warehouse') return { ok: false, reason: 'owner_locked', owner: it0.owner };
+  const isMaevePatrol = Boolean(
+    it0.owner === 'reserved'
+    && it0.suppliedBy === 'maeve'
+    && it0.commissionOrderId === 'order-small-guild-01'
+  );
+  if (it0.owner !== 'warehouse') {
+    const targetSlip = destination === 'deliver:order' ? getOrderSpecById(opts.orderId || opts.slipKey) : null;
+    if (!(isMaevePatrol && targetSlip?.orderId === 'order-small-guild-01')) {
+      return { ok: false, reason: 'owner_locked', owner: it0.owner };
+    }
+  }
 
   if (destination === 'equip:smith') {
     mutateWorld((st) => {
@@ -265,41 +287,65 @@ export function applyItemDestination(itemId, destination, opts = {}) {
 
   if (destination === 'consign:guild') {
     const price = Math.max(1, Number(opts.price) || Math.max(48, Math.round((it0.materialCost || 80) * 1.15 + (it0.grade || 0) * 14)));
-    const cash = recordCash(
-      price,
-      'guild_consignment',
-      `公会寄售到账：${it0.customName || it0.label}（${it0.makerMark}）`,
-      `consign-${itemId}`
-    );
-    if (!cash) return { ok: false, reason: 'duplicate_op' };
-    mutateWorld((st) => {
+    return commitAtomicWorldTx((st) => {
       const it = st.items[itemId];
-      if (!it) return;
+      if (!it || it.formed !== true || it.owner !== 'warehouse') {
+        return { ok: false, reason: 'owner_locked', owner: it?.owner };
+      }
+      const refId = `consign-${itemId}`;
+      const alreadyConsigned = st.social.guildConsignments.some((c) => c.itemId === itemId);
+      if (alreadyConsigned) return { ok: false, reason: 'duplicate_op' };
+      const existingCash = st.ledger.find((e) => e.kind === 'guild_consignment' && e.refId === refId);
+      const recoveredFromHalfWrite = Boolean(existingCash);
+      const cash = existingCash || appendCashMut(
+        st,
+        price,
+        'guild_consignment',
+        `公会寄售到账：${it.customName || it.label}（${it.makerMark}）`,
+        refId
+      );
+      if (!cash) return { ok: false, reason: 'duplicate_op' };
       it.owner = 'consigned:guild';
       st.social.guildConsignments.push({
         id: `cg-${itemId}`,
         itemId,
         itemLabel: it.customName || it.label,
-        price,
+        price: recoveredFromHalfWrite ? existingCash.delta : price,
         status: 'settled',
         ledgerId: cash.id,
       });
+      return {
+        ok: true,
+        owner: 'consigned:guild',
+        paid: recoveredFromHalfWrite ? 0 : price,
+        ...(recoveredFromHalfWrite ? { alreadyPaidGold: existingCash.delta, recoveredFromHalfWrite: true } : {}),
+        ledgerId: cash.id,
+      };
     });
-    return { ok: true, owner: 'consigned:guild', paid: price, ledgerId: cash.id };
   }
 
   if (destination === 'sell:surplus') {
     const price = Number(opts.price) || 72;
-    const cash = recordCash(
-      price,
-      'surplus_sale',
-      `售出货架成品：${it0.customName || it0.label}（${it0.makerMark}）`,
-      `sale-${itemId}`
-    );
-    if (!cash) return { ok: false, reason: 'duplicate_op' };
-    mutateWorld((st) => {
+    return commitAtomicWorldTx((st) => {
       const it = st.items[itemId];
-      if (!it) return;
+      if (!it || it.formed !== true || it.owner !== 'warehouse') {
+        return { ok: false, reason: 'owner_locked', owner: it?.owner };
+      }
+      const refId = `sale-${itemId}`;
+      if (st.receipts.some((r) => r.orderId === `surplus-${itemId}`)) {
+        return { ok: false, reason: 'duplicate_op' };
+      }
+      const existingCash = st.ledger.find((e) => e.kind === 'surplus_sale' && e.refId === refId);
+      const recoveredFromHalfWrite = Boolean(existingCash);
+      const cash = existingCash || appendCashMut(
+        st,
+        price,
+        'surplus_sale',
+        `售出货架成品：${it.customName || it.label}（${it.makerMark}）`,
+        refId
+      );
+      if (!cash) return { ok: false, reason: 'duplicate_op' };
+      const settledPrice = recoveredFromHalfWrite ? existingCash.delta : price;
       it.owner = 'sold:shop';
       st.receipts.push({
         receiptNo: `SH-${String(Date.now()).slice(-4)}`,
@@ -314,50 +360,98 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         buyerOrg: '王都行商队',
         wielderId: 'merchant',
         wielderName: '王都行商',
-        baseGold: price,
+        baseGold: settledPrice,
         tipGold: 0,
-        paidGold: price,
+        paidGold: settledPrice,
         ledgerId: cash.id,
       });
+      return {
+        ok: true,
+        owner: 'sold:shop',
+        paid: recoveredFromHalfWrite ? 0 : price,
+        ...(recoveredFromHalfWrite ? { alreadyPaidGold: existingCash.delta, recoveredFromHalfWrite: true } : {}),
+        ledgerId: cash.id,
+      };
     });
-    return { ok: true, owner: 'sold:shop', paid: price, ledgerId: cash.id };
   }
 
   if (destination === 'deliver:order') {
     const slip = getOrderSpecById(opts.orderId || opts.slipKey);
-    const evalRes = opts.evalRes;
-    if (!evalRes || !evalRes.eligible) return { ok: false, reason: evalRes?.reason || 'ineligible' };
-    const isWF = slip.orderId === 'order-white-feather-01';
-    if (isWF && st0.lea.deliveredItemId) return { ok: false, reason: 'already_settled' };
-    if (!isWF && st0.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
-    if (slip.orderId === 'order-small-guild-deposit-01' && !st0.social.smallGuild.depositUnlocked) {
-      return { ok: false, reason: 'stage_locked' };
-    }
-    if (slip.orderId === 'order-big-guild-coop-01' && !st0.social.smallGuild.bigGuildInvited) {
-      return { ok: false, reason: 'stage_locked' };
-    }
-
-    // R18: If delivering the Small Guild deposit-backed follow-up order while a deposit is held, deduct deposit from final balance!
-    const heldDep = (slip.orderId === 'order-small-guild-deposit-01' && st0.social.smallGuild.depositActive?.status === 'held')
-      ? st0.social.smallGuild.depositActive
-      : null;
-    const depositDeducted = heldDep ? Number(heldDep.amount) || 0 : 0;
-    const netPaid = Math.max(0, evalRes.total - depositDeducted);
-
-    const receiptNo = `${isWF ? 'WY' : 'OD'}-${String(Date.now()).slice(-4)}`;
-    const cash = recordCash(
-      netPaid,
-      isWF ? 'feather_delivery' : 'order_delivery',
-      depositDeducted > 0
-        ? `${slip.title}余款结清：${it0.customName || it0.label}（总额${evalRes.total}-已收订金${depositDeducted}=${netPaid}）`
-        : `${slip.title}成交：${it0.customName || it0.label}（基${evalRes.base}+小费${evalRes.tip}）`,
-      slip.orderId
-    );
-    if (!cash) return { ok: false, reason: 'duplicate_op' };
-
-    mutateWorld((st) => {
+    return commitAtomicWorldTx((st) => {
       const it = st.items[itemId];
-      if (!it) return;
+      if (!it) return { ok: false, reason: 'not_found' };
+      if (it.formed !== true) return { ok: false, reason: 'unformed' };
+      const isMaeve = Boolean(
+        it.owner === 'reserved'
+        && it.suppliedBy === 'maeve'
+        && it.commissionOrderId === 'order-small-guild-01'
+      );
+      if (it.owner !== 'warehouse' && !(isMaeve && slip.orderId === 'order-small-guild-01')) {
+        return { ok: false, reason: 'owner_locked', owner: it.owner };
+      }
+
+      const isWF = slip.orderId === 'order-white-feather-01';
+      if (isWF && st.lea.deliveredItemId) return { ok: false, reason: 'already_settled' };
+      if (!isWF && st.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
+      if (slip.orderId === 'order-small-guild-01') {
+        const boundMaeve = Object.values(st.items).find((x) => (
+          x
+          && x.kind === 'sword'
+          && x.formed === true
+          && x.owner === 'reserved'
+          && x.suppliedBy === 'maeve'
+          && x.commissionOrderId === 'order-small-guild-01'
+        )) || null;
+        if (boundMaeve && boundMaeve.itemId !== itemId) {
+          return { ok: false, reason: 'maeve_supply_bound', boundItemId: boundMaeve.itemId };
+        }
+      }
+
+      const freshEval = evaluateCraftOrder(slip, it);
+      const evalRes = opts.evalRes || freshEval;
+      if (!evalRes || !evalRes.eligible || !freshEval.eligible) {
+        return { ok: false, reason: freshEval?.reason || evalRes?.reason || 'ineligible' };
+      }
+      if (slip.orderId === 'order-small-guild-deposit-01' && !st.social.smallGuild.depositUnlocked) {
+        return { ok: false, reason: 'stage_locked' };
+      }
+      if (slip.orderId === 'order-big-guild-coop-01' && !st.social.smallGuild.bigGuildInvited) {
+        return { ok: false, reason: 'stage_locked' };
+      }
+
+      // R18: If delivering the Small Guild deposit-backed follow-up order while a deposit is held, deduct deposit from final balance!
+      const heldDep = (slip.orderId === 'order-small-guild-deposit-01' && st.social.smallGuild.depositActive?.status === 'held')
+        ? st.social.smallGuild.depositActive
+        : null;
+      const depositDeducted = heldDep ? Number(heldDep.amount) || 0 : 0;
+      const suppliedDeduction = (isMaeve && slip.orderId === 'order-small-guild-01')
+        ? computeBilletMetrics(expandRecipeToSlots(it.suppliedCounts || { iron: 8, steel: 2 })).materialCost
+        : 0;
+      const netPaid = Math.max(0, freshEval.total - depositDeducted - suppliedDeduction);
+
+      const receiptNo = `${isWF ? 'WY' : 'OD'}-${String(Date.now()).slice(-4)}`;
+      const cashKind = isWF ? 'feather_delivery' : 'order_delivery';
+      const cashLabel = suppliedDeduction > 0
+        ? `${slip.title}客供净加工费（梅芙借料8铁2钢·料值${suppliedDeduction}金）：${it.customName || it.label}（总价${freshEval.total}-客料${suppliedDeduction}=${netPaid}金，基${freshEval.base}+小费${freshEval.tip}）`
+        : depositDeducted > 0
+          ? `${slip.title}余款结清：${it.customName || it.label}（总额${freshEval.total}-已收订金${depositDeducted}=${netPaid}）`
+          : `${slip.title}成交：${it.customName || it.label}（基${freshEval.base}+小费${freshEval.tip}）`;
+
+      // Recover legacy half-written save (ledger paid cash in old 2-write path, receipt/ownership missing)
+      // WITHOUT paying twice, and refuse to fabricate if the existing ledger amount does not match!
+      const existingCash = st.ledger.find((e) => e.kind === cashKind && e.refId === slip.orderId);
+      let cash = existingCash || null;
+      let recoveredFromHalfWrite = false;
+      if (existingCash) {
+        if (typeof existingCash.delta !== 'number' || existingCash.delta !== netPaid) {
+          return { ok: false, reason: 'legacy_ledger_mismatch', ledgerId: existingCash.id };
+        }
+        recoveredFromHalfWrite = true;
+      } else {
+        cash = appendCashMut(st, netPaid, cashKind, cashLabel, slip.orderId);
+        if (!cash) return { ok: false, reason: 'duplicate_op' };
+      }
+
       // R04: Independent buyerId (e.g., 'savin' for Gold Collector, NEVER 'smith'!)
       const buyerId = slip.buyerId || 'client';
       it.owner = `sold:${buyerId}`;
@@ -368,8 +462,10 @@ export function applyItemDestination(itemId, destination, opts = {}) {
       st.forge.orderStates[slip.orderId] = 'settled';
       if (st.forge.activeOrderSlip?.orderId === slip.orderId) {
         st.forge.activeOrderSlip = null;
-        st.forge.draftSlots = null;
-        st.forge.draftState = null;
+        if (!isMaeve) {
+          st.forge.draftSlots = null;
+          st.forge.draftState = null;
+        }
       }
 
       if (isWF) {
@@ -403,6 +499,25 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         st.social.smallGuild.smallOrderDone = true;
         st.social.smallGuild.depositUnlocked = true;
         st.social.smallGuild.growthTier = Math.max(st.social.smallGuild.growthTier || 0, 1);
+        if (isMaeve) {
+          st.social.smallGuild.patrolSupply = {
+            ...(st.social.smallGuild.patrolSupply || {}),
+            state: 'delivered',
+            craft: null,
+            itemId,
+            ledgerId: cash.id,
+            receiptNo,
+          };
+        } else if (st.social.smallGuild.patrolSupply?.state === 'forging') {
+          st.social.smallGuild.patrolSupply = {
+            state: 'none',
+            craft: null,
+            opId: null,
+            itemId: null,
+            ledgerId: null,
+            receiptNo: null,
+          };
+        }
         if (st.chapter1) {
           st.chapter1.smallGuildDoorSignChanged = true;
           st.chapter1.smallGuildProofReceiptNo = receiptNo;
@@ -482,17 +597,32 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         buyerOrg: slip.buyerOrg || slip.squad,
         wielderId: slip.wielderId || buyerId,
         wielderName: slip.wielderName || slip.buyerName || slip.customer,
-        baseGold: evalRes.base,
-        tipGold: evalRes.tip,
-        grossTotal: evalRes.total,
+        baseGold: freshEval.base,
+        tipGold: freshEval.tip,
+        grossTotal: freshEval.total,
         depositDeducted,
         depositLedgerId: heldDep?.ledgerId || null,
+        ...(suppliedDeduction > 0 ? {
+          suppliedBy: 'maeve',
+          suppliedCounts: { ...(it.suppliedCounts || { iron: 8, steel: 2 }) },
+          suppliedMaterialCost: suppliedDeduction,
+        } : {}),
         paidGold: netPaid,
         ledgerId: cash.id,
       });
-    });
 
-    return { ok: true, owner: `sold:${slip.buyerId || 'client'}`, paid: netPaid, grossTotal: evalRes.total, depositDeducted, receiptNo, ledgerId: cash.id };
+      return {
+        ok: true,
+        owner: `sold:${buyerId}`,
+        paid: recoveredFromHalfWrite ? 0 : netPaid,
+        ...(recoveredFromHalfWrite ? { alreadyPaidGold: netPaid, recoveredFromHalfWrite: true } : {}),
+        grossTotal: freshEval.total,
+        depositDeducted,
+        suppliedDeduction,
+        receiptNo,
+        ledgerId: cash.id,
+      };
+    });
   }
 
   return { ok: false, reason: 'unknown_destination' };
@@ -500,24 +630,26 @@ export function applyItemDestination(itemId, destination, opts = {}) {
 
 /** R18: Collect traceable Advance Deposit (+35g) on Small Guild follow-up order! */
 export function takeSmallGuildDeposit() {
-  const s = getWorldState();
-  const sg = s.social.smallGuild;
-  const slip = getOrderSpecById('smallGuildDeposit');
-  if (!sg.depositUnlocked) return { ok: false, reason: 'not_unlocked' };
-  if (s.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
-  if (sg.depositActive?.status === 'held') return { ok: false, reason: 'already_held' };
+  return commitAtomicWorldTx((st) => {
+    const sg = st.social.smallGuild;
+    const slip = getOrderSpecById('smallGuildDeposit');
+    if (!sg.depositUnlocked) return { ok: false, reason: 'not_unlocked' };
+    if (st.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
+    if (sg.depositActive?.status === 'held') return { ok: false, reason: 'already_held' };
 
-  const seq = (sg.depositSeq || 0) + 1;
-  const amount = slip.depositGold || 35;
-  const cash = recordCash(
-    amount,
-    'small_guild_deposit',
-    `${sg.name}续单订金预收（第 ${seq} 笔，交剑时自动抵扣余款）`,
-    `sg-deposit-take-${seq}`
-  );
-  if (!cash) return { ok: false, reason: 'duplicate_op' };
+    const seq = (sg.depositSeq || 0) + 1;
+    const amount = slip.depositGold || 35;
+    const refId = `sg-deposit-take-${seq}`;
+    const existingCash = st.ledger.find((e) => e.kind === 'small_guild_deposit' && e.refId === refId);
+    const cash = existingCash || appendCashMut(
+      st,
+      amount,
+      'small_guild_deposit',
+      `${sg.name}续单订金预收（第 ${seq} 笔，交剑时自动抵扣余款）`,
+      refId
+    );
+    if (!cash) return { ok: false, reason: 'duplicate_op' };
 
-  mutateWorld((st) => {
     st.social.smallGuild.depositSeq = seq;
     st.social.smallGuild.depositActive = {
       orderId: slip.orderId,
@@ -530,28 +662,31 @@ export function takeSmallGuildDeposit() {
     st.forge.orderStates[slip.orderId] = 'carried';
     st.forge.activeOrderSlip = { ...slip, slipKey: 'smallGuildDeposit', accepted: true };
     st.forge.slipCollapsed = false;
+    return { ok: true, amount, ledgerId: cash.id, seq };
   });
-  return { ok: true, amount, ledgerId: cash.id, seq };
 }
 
 /** R18: Cancel / refund unfulfilled Small Guild Advance Deposit (-35g) cleanly without negative gold! */
 export function refundSmallGuildDeposit() {
-  const s = getWorldState();
-  const sg = s.social.smallGuild;
-  const dep = sg.depositActive;
-  if (!dep || dep.status !== 'held') return { ok: false, reason: 'no_active_deposit' };
-  const amount = Number(dep.amount) || 35;
-  if (s.gold < amount) return { ok: false, reason: 'insufficient_gold', need: amount, have: s.gold };
+  return commitAtomicWorldTx((st) => {
+    const sg = st.social.smallGuild;
+    const dep = sg.depositActive;
+    if (!dep || dep.status !== 'held') return { ok: false, reason: 'no_active_deposit' };
+    const amount = Number(dep.amount) || 35;
+    const refId = `sg-deposit-refund-${dep.seq || 1}`;
+    const existingCash = st.ledger.find((e) => e.kind === 'small_guild_deposit_refund' && e.refId === refId);
+    if (!existingCash && st.gold < amount) {
+      return { ok: false, reason: 'insufficient_gold', need: amount, have: st.gold };
+    }
+    const cash = existingCash || appendCashMut(
+      st,
+      -amount,
+      'small_guild_deposit_refund',
+      `${sg.name}续单取消 · 退还预收订金（原流水 ${dep.ledgerId}）`,
+      refId
+    );
+    if (!cash) return { ok: false, reason: 'duplicate_op' };
 
-  const cash = recordCash(
-    -amount,
-    'small_guild_deposit_refund',
-    `${sg.name}续单取消 · 退还预收订金（原流水 ${dep.ledgerId}）`,
-    `sg-deposit-refund-${dep.seq || 1}`
-  );
-  if (!cash) return { ok: false, reason: 'duplicate_op' };
-
-  mutateWorld((st) => {
     st.social.smallGuild.depositActive = {
       ...dep,
       status: 'refunded',
@@ -564,6 +699,6 @@ export function refundSmallGuildDeposit() {
       st.forge.draftSlots = null;
       st.forge.draftState = null;
     }
+    return { ok: true, amount, ledgerId: cash.id };
   });
-  return { ok: true, amount, ledgerId: cash.id };
 }
