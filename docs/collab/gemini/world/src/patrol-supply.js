@@ -68,6 +68,29 @@ export function findReadyMaevePatrolSword(state) {
   return items.find((it) => isMaevePatrolSword(it) && it.owner === 'reserved' && it.formed === true) || null;
 }
 
+/**
+ * Evaluates a candidate sword against an order while enforcing Maeve patrol-sword binding:
+ * once a Maeve client-supplied patrol sword is forged (`ready`), `order-small-guild-01`
+ * ONLY accepts that bound sword's exact `itemId` (normal orders & unready patrol orders stay unchanged).
+ */
+export function evaluatePatrolOrderChoice(state, order, item) {
+  const baseEval = evaluateCraftOrder(order, item);
+  if (order?.orderId === MAEVE_PATROL_ORDER_ID && !isPatrolOrderSettled(state)) {
+    const bound = findReadyMaevePatrolSword(state);
+    if (bound && item?.itemId !== bound.itemId) {
+      return {
+        eligible: false,
+        reason: 'maeve_supply_bound',
+        boundItemId: bound.itemId,
+        base: 0,
+        tip: 0,
+        total: 0,
+      };
+    }
+  }
+  return baseEval;
+}
+
 export function patrolSupplyStage(state) {
   if (!state || typeof state !== 'object') return 'none';
   if (isPatrolOrderSettled(state)) return 'delivered';

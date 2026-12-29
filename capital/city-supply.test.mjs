@@ -11,6 +11,7 @@ import { verifyOrderDelivery, queryGuildRoomDisplays, queryCityLifeSummary } fro
 import {
   abandonMaevePatrolSupply,
   evaluateMaevePatrolSupplyOffer,
+  evaluatePatrolOrderChoice,
   findReadyMaevePatrolSword,
   finishMaevePatrolSword,
   isMaevePatrolSword,
@@ -20,6 +21,7 @@ import {
   saveMaevePatrolCraft,
   startMaevePatrolSupply,
 } from '../docs/collab/gemini/world/src/patrol-supply.js';
+import { WORLD_REASON_TEXT } from '../docs/collab/gemini/world/src/pricing.js';
 import { preferredOrder } from './orders.js';
 import { direction, workshopGoal } from './guide.js';
 
@@ -1009,6 +1011,170 @@ describe('Fix 2: atomic single-write checkout, write-failure retry, and legacy h
     expect(ok1).toMatchObject({ ok: true, paid: 15 });
     expect(writes).toBe(1);
     expect(getWorldState().gold).toBe(95);
+    expect(verifyCashInvariant().ok).toBe(true);
+  });
+});
+
+describe('Fix 3: bound Maeve patrol sword ID lock across equip-swap, old swords, reload, double-click, and regular order preservation', () => {
+  function setupShortageForBind({ whIron = 6, whSteel = 4 } = {}) {
+    clearWarehouseSwords();
+    setStock({ whIron, whSteel, bagIron: 0, bagSteel: 0 });
+    mutateWorld((st) => {
+      st.bran.repaired = true;
+      st.chapter1.maeveDecision = 'guided_small_guild';
+      st.social.smallGuild.smallOrderAccepted = true;
+    });
+  }
+
+  test('equip-swap freeing sw-starter-01, old shelf sword, reload, and forged evalRes CANNOT bypass ready Maeve sword', () => {
+    setupShortageForBind({ whIron: 6, whSteel: 4 });
+    const own = 'sw-starter-01';
+    const { c: hc, metrics: hm } = forgeHand({ iron: 6, steel: 4 }, 'armorPiercer', 'wood');
+    const heavy = commitForgedSword({
+      opId: 'fix3-two-hand',
+      metrics: hm,
+      technique: C.shapeOf(hc, hm),
+      profileId: 'armorPiercer',
+      handleChoice: 'wood',
+    });
+    expect(heavy.ok).toBe(true);
+    expect(startMaevePatrolSupply().ok).toBe(true);
+    const made = finishMaevePatrolSword(forgeHand({ iron: 8, steel: 2 }, 'light', 'wood').c);
+    expect(made.ok).toBe(true);
+    const boundId = made.itemId;
+
+    // Equip the heavy two-handed sword -> sw-starter-01 returns to warehouse!
+    expect(applyItemDestination(heavy.itemId, 'equip:smith').ok).toBe(true);
+    expect(getWorldState().items[own].owner).toBe('warehouse');
+
+    // Also put an old shelf sword back into warehouse to test shelf-sword bypass too
+    mutateWorld((st) => {
+      st.items['sw-shelf-plain'].owner = 'warehouse';
+    });
+
+    const goldBefore = getWorldState().gold;
+
+    // 1) UI/rules evaluator rejects BOTH sw-starter-01 and sw-shelf-plain with maeve_supply_bound
+    expect(evaluatePatrolOrderChoice(getWorldState(), PATROL, getWorldState().items[own])).toMatchObject({
+      eligible: false,
+      reason: 'maeve_supply_bound',
+      boundItemId: boundId,
+      total: 0,
+    });
+    expect(evaluatePatrolOrderChoice(getWorldState(), PATROL, getWorldState().items['sw-shelf-plain'])).toMatchObject({
+      eligible: false,
+      reason: 'maeve_supply_bound',
+      boundItemId: boundId,
+      total: 0,
+    });
+    expect(WORLD_REASON_TEXT.maeve_supply_bound).toContain('梅芙客供巡防剑已出炉');
+
+    // 2) Transaction layer rejects even if caller supplies a forged `eligible: true` evalRes!
+    const forgedEval = { eligible: true, reason: 'ok', base: 98, tip: 10, total: 108 };
+    const bypassStarter = applyItemDestination(own, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: forgedEval,
+    });
+    expect(bypassStarter).toMatchObject({ ok: false, reason: 'maeve_supply_bound', boundItemId: boundId });
+
+    const bypassShelf = applyItemDestination('sw-shelf-plain', 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: forgedEval,
+    });
+    expect(bypassShelf).toMatchObject({ ok: false, reason: 'maeve_supply_bound', boundItemId: boundId });
+
+    // Gold, receipts, order state, and bound sword untouched!
+    expect(getWorldState().gold).toBe(goldBefore);
+    expect(getWorldState().receipts).toHaveLength(0);
+    expect(getWorldState().items[own].owner).toBe('warehouse');
+    expect(getWorldState().items['sw-shelf-plain'].owner).toBe('warehouse');
+    expect(getWorldState().items[boundId].owner).toBe('reserved');
+
+    // 3) Reload preserves ready binding; bypass still rejected after reload
+    loadWorldState();
+    expect(patrolSupplyStage(getWorldState())).toBe('ready');
+    expect(findReadyMaevePatrolSword(getWorldState())?.itemId).toBe(boundId);
+    expect(applyItemDestination(own, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: forgedEval,
+    })).toMatchObject({ ok: false, reason: 'maeve_supply_bound', boundItemId: boundId });
+
+    // 4) Other orders (e.g. White Feather) remain 100% usable with player's own warehouse sword!
+    const wfSpec = ORDER_SLIPS.whiteFeather;
+    expect(evaluatePatrolOrderChoice(getWorldState(), wfSpec, getWorldState().items[own]).eligible).toBe(true);
+    expect(evaluatePatrolOrderChoice(getWorldState(), wfSpec, getWorldState().items[boundId])).toMatchObject({
+      eligible: false,
+      reason: 'reserved',
+    });
+
+    // 5) Delivering the bound Maeve sword succeeds once (+24g wood), and rapid double-click is blocked!
+    const boundEval = evaluatePatrolOrderChoice(getWorldState(), PATROL, getWorldState().items[boundId]);
+    expect(boundEval).toMatchObject({ eligible: true, reason: 'ok', base: 98, tip: 10, total: 108 });
+    const d1 = applyItemDestination(boundId, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: boundEval,
+    });
+    const d2 = applyItemDestination(boundId, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: boundEval,
+    });
+    const d3 = applyItemDestination(own, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: forgedEval,
+    });
+    expect(d1).toMatchObject({ ok: true, paid: 24, suppliedDeduction: 84 });
+    expect(d2.ok).toBe(false);
+    expect(d3).toMatchObject({ ok: false, reason: 'already_settled' });
+    loadWorldState();
+    const after = getWorldState();
+    expect(after.gold).toBe(goldBefore + 24);
+    expect(after.items[boundId].owner).toBe('sold:hark');
+    expect(patrolSupplyStage(after)).toBe('delivered');
+    expect(after.receipts.filter((r) => r.orderId === PATROL.orderId)).toHaveLength(1);
+    expect(verifyCashInvariant().ok).toBe(true);
+  });
+
+  test('leather-handle bound Maeve sword still pays +14g while blocking own swords, and normal self-supplied order without Maeve sword keeps 108g rule unchanged', () => {
+    // Part A: Leather-handle bound Maeve sword -> +14g, own sword blocked
+    setupShortageForBind({ whIron: 0, whSteel: 0 });
+    expect(startMaevePatrolSupply().ok).toBe(true);
+    const madeLeather = finishMaevePatrolSword(forgeHand({ iron: 8, steel: 2 }, 'light', 'leather').c);
+    expect(madeLeather.ok).toBe(true);
+    mutateWorld((st) => { st.items['sw-shelf-plain'].owner = 'warehouse'; });
+    expect(applyItemDestination('sw-shelf-plain', 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+    })).toMatchObject({ ok: false, reason: 'maeve_supply_bound', boundItemId: madeLeather.itemId });
+    const paidLeather = applyItemDestination(madeLeather.itemId, 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+    });
+    expect(paidLeather).toMatchObject({ ok: true, paid: 14, suppliedDeduction: 84 });
+    expect(verifyCashInvariant().ok).toBe(true);
+  });
+
+  test('normal self-supplied patrol order without ready Maeve sword keeps 108g rule unchanged', () => {
+    mutateWorld((st) => {
+      st.bran.repaired = true;
+      st.chapter1.maeveDecision = 'guided_small_guild';
+      st.social.smallGuild.smallOrderAccepted = true;
+    });
+    const shelf = getWorldState().items['sw-shelf-plain'];
+    const regEval = evaluatePatrolOrderChoice(getWorldState(), PATROL, shelf);
+    expect(regEval).toMatchObject({ eligible: true, reason: 'ok', base: 98, tip: 10, total: 108 });
+    const regDeliv = applyItemDestination('sw-shelf-plain', 'deliver:order', {
+      orderId: PATROL.orderId,
+      slipKey: 'smallGuildBatch',
+      evalRes: regEval,
+    });
+    expect(regDeliv).toMatchObject({ ok: true, paid: 108, suppliedDeduction: 0 });
+    expect(getWorldState().gold).toBe(188);
     expect(verifyCashInvariant().ok).toBe(true);
   });
 });

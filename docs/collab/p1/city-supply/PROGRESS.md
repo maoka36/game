@@ -179,4 +179,24 @@
 - 修复后执行 `python3 .../fault.py` 第 2 项：`{"id":"sw-forged-my95yrga-35u","a":[80,"reserved","ready",0],"first":true,"writes":1,"b":[104,"sold:hark","delivered",1],"after":[104,"sold:hark","delivered",1],"retry":"owner_locked","end":[104,"sold:hark","delivered",1]}` → **PASS（`writes: 1`）**。
 - 扩展长期回归单测：`capital/city-supply.test.mjs` 新增 5 项 Fix 2 专项测试（单次写盘计数、首写 `QuotaExceededError` 回滚+重载重试、旧半写入档零重付补全收据、异常旧账本拒伪造、布兰 `deliverCommission` 单次写盘与回滚）。
 - 执行 `npm test && npm run build && node capital/tests/order-economy.mjs`：16 个测试文件 / **138 项**全绿，构建与经济核对通过。
-- 返工 2 代码提交：本提交（推后回填远端 SHA 于下一项）。
+- 返工 2 远端提交 SHA：`44621b344d6f6fd59cd0ca1c945001a66fc96aa7`。
+
+---
+
+## 返工 3 · 客料剑出炉后巡防首单严格绑定物件 ID（已完成）
+
+### 1. 失败前复现证据（修改前 `fault.py` 第 1 项）
+- 修改前执行 `python3 .../fault.py` 复现第 1 项失败：
+  - `{"first":true,"paid":108,"stage":"delivered","owner":"reserved","retry":"already_settled"}` → **FAILED**（原因：梅芙客供巡防剑出炉呈 `ready` 后，在行囊穿戴自制双手剑使 `sw-starter-01` 回到 `warehouse`，此时柜台与 `applyItemDestination('sw-starter-01', 'deliver:order', ...)` 仍接受 `sw-starter-01` 并按自有现货结算 `108 金`，导致客料剑永久滞留 `owner: 'reserved'` 成为孤儿件）。
+
+### 2. 修复内容与验证结果
+- `docs/collab/gemini/world/src/pricing.js`：新增 `WORLD_REASON_TEXT.maeve_supply_bound`（`不可改交他剑：梅芙客供巡防剑已出炉，本单只认该绑定剑`）。
+- `docs/collab/gemini/world/src/patrol-supply.js`：新增纯规则函数 `evaluatePatrolOrderChoice(state, order, item)` —— 当且仅当 `order.orderId === 'order-small-guild-01'` 未结清且存在已出炉梅芙客供剑（`findReadyMaevePatrolSword(state)`）时，除该绑定 `itemId` 外一律返回 `{ eligible: false, reason: 'maeve_supply_bound', boundItemId, total: 0 }`；无客料剑出炉时与其他订单保持 100% 原规则。
+- `docs/collab/gemini/world/src/forge-tx.js`：在 `deliver:order` 原子事务回调内直接扫描当前 `st.items` 校验已出炉梅芙客供剑 ID，即使调用方传入伪造 `evalRes`、换装释放 `sw-starter-01`、改选货架旧剑、刷新或连点，均以 `{ ok: false, reason: 'maeve_supply_bound', boundItemId }` 零变更拦截。
+- `docs/collab/gemini/world/src/counter-overlay.js`：柜台核价、交付按钮与 `#cnt-do-deliver` 二次确认均改走 `evaluatePatrolOrderChoice`；选中非绑定剑时禁用 `#cnt-open-confirm`、展示 `0 金` 与明确拒收说明，并在客料提示栏提供 `#cnt-pick-bound-maeve`（`切回已绑定的梅芙客供剑`）一键切回；库存网格标注 `·不可替交`。
+- 修复后执行 `python3 .../fault.py`：**2/2 全部通过（退出码 0）**：
+  - 第 1 项：`{"first":false,"stage":"delivered","owner":"sold:hark"}` → **PASS**
+  - 第 2 项：`{"id":"sw-forged-my96550s-de1","a":[80,"reserved","ready",0],"first":true,"writes":1,"b":[104,"sold:hark","delivered",1],"after":[104,"sold:hark","delivered",1],"retry":"owner_locked","end":[104,"sold:hark","delivered",1]}` → **PASS**
+- 扩展长期回归单测：`capital/city-supply.test.mjs` 新增 3 项 Fix 3 专项测试（换装释出旧剑/货架剑/伪造 `evalRes`/刷新/连点拦截 + 皮柄 `14 金` + 普通现货 `108 金` 原规则保全）。
+- 执行 `npm test && npm run build && node capital/tests/order-economy.mjs`：16 个测试文件 / **141 项**全绿，构建与经济核对通过。
+- 返工 3 代码提交：本提交（推后回填远端 SHA 于下一项）。

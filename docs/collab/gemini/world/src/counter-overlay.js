@@ -12,6 +12,7 @@ import { newCraft, validCraft } from './craft-rules.js';
 import {
   abandonMaevePatrolSupply,
   evaluateMaevePatrolSupplyOffer,
+  evaluatePatrolOrderChoice,
   findReadyMaevePatrolSword,
   finishMaevePatrolSword,
   isMaevePatrolSword,
@@ -152,7 +153,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
         || allItems[0]?.itemId;
     }
     const cur = s.items[selectedId];
-    const evalRes = evaluateCraftOrder(slipMeta, cur);
+    const evalRes = evaluatePatrolOrderChoice(s, slipMeta, cur);
     const supplyQuote = quotePatrolSupplyDelivery(slipMeta, cur, evalRes);
 
     const isWF = slipMeta.orderId === 'order-white-feather-01';
@@ -273,8 +274,13 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
         </div>
 
         ${isSGFirst && !alreadyDelivered && readySupplyItem ? `
-          <div id="cnt-maeve-supply-box" data-supply-state="ready" style="padding:7px 9px;border-radius:7px;background:#dff0ee;border:1.5px solid #166a62;font-size:11.5px;color:#104742;margin-bottom:7px;line-height:1.45">
-            🕯️ <b>梅芙客供巡防剑已出炉</b>（8 轻铁 + 2 精钢 · 料值 84 金不入库；专交哈克巡防首单，不可自用或转卖）。请在下方核对并确认交剑，仅收净加工费 <b>${quotePatrolSupplyDelivery(slipMeta, readySupplyItem, evaluateCraftOrder(slipMeta, readySupplyItem)).netPaid} 金</b>。
+          <div id="cnt-maeve-supply-box" data-supply-state="ready" data-bound-item-id="${readySupplyItem.itemId}" style="padding:7px 9px;border-radius:7px;background:#dff0ee;border:1.5px solid #166a62;font-size:11.5px;color:#104742;margin-bottom:7px;line-height:1.45">
+            🕯️ <b>梅芙客供巡防剑已出炉</b>（8 轻铁 + 2 精钢 · 料值 84 金不入库；本单已绑定此剑，不可改用其他库存剑绕过或转卖）。请在下方核对并确认交剑，仅收净加工费 <b>${quotePatrolSupplyDelivery(slipMeta, readySupplyItem, evaluateCraftOrder(slipMeta, readySupplyItem)).netPaid} 金</b>。
+            ${cur?.itemId !== readySupplyItem.itemId ? `
+              <div class="row" style="gap:5px;margin-top:5px">
+                <button type="button" class="btn btn-teal btn-sm" id="cnt-pick-bound-maeve" style="min-height:28px;font-size:11px">切回已绑定的梅芙客供剑</button>
+              </div>
+            ` : ''}
           </div>
         ` : (isSGFirst && !alreadyDelivered && supplyStage === 'forging' ? `
           <div id="cnt-maeve-supply-box" data-supply-state="forging" style="padding:7px 9px;border-radius:7px;background:#fff4d8;border:1.5px solid #b57c32;font-size:11.5px;color:#4f2e12;margin-bottom:7px;line-height:1.45">
@@ -359,13 +365,16 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
                 : depositDeducted > 0
                   ? `基 ${evalRes.base} + 费 ${evalRes.tip} - 已收订金 ${depositDeducted} = 余款 ${netTotal} 金`
                   : `基 ${evalRes.base} + 费 ${evalRes.tip} ｜ 实物将在确认时转交`)
-              : '取消或拒收均不扣料、不发钱、不锁货'}</small>
+              : (evalRes.reason === 'maeve_supply_bound' && readySupplyItem
+                ? `本单已绑定梅芙客供剑「${readySupplyItem.customName || readySupplyItem.label}」，换装或旧剑均不可绕过`
+                : '取消或拒收均不扣料、不发钱、不锁货')}</small>
           </div>
         ` : ''}
 
         <!-- Selectable inventory list -->
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:132px;overflow-y:auto;overflow-x:hidden;margin-bottom:8px">
           ${allItems.map((it) => {
+            const boundLocked = Boolean(isSGFirst && !alreadyDelivered && readySupplyItem && it.itemId !== readySupplyItem.itemId);
             const ownerTag = it.owner === 'warehouse' ? '货架闲置'
               : (it.owner === 'reserved' && isMaevePatrolSword(it)) ? '梅芙客供·专交巡防'
               : it.owner === 'equipped:smith' ? '掌柜穿戴'
@@ -377,9 +386,9 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
               : it.owner === 'sold:hark' ? '已交铁炉互助会'
               : it.owner.startsWith('sold:') ? '已售留档' : it.owner;
             return `
-              <button type="button" class="npill ${it.itemId === selectedId ? 'on' : ''}" data-pick-item="${it.itemId}" style="min-width:0;padding:5px;text-align:left;font-size:11px;line-height:1.25">
+              <button type="button" class="npill ${it.itemId === selectedId ? 'on' : ''}" data-pick-item="${it.itemId}" ${boundLocked ? 'data-bound-locked="1"' : ''} style="min-width:0;padding:5px;text-align:left;font-size:11px;line-height:1.25${boundLocked ? ';opacity:0.68' : ''}">
                 <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.customName || it.label}</div>
-                <small style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.85">重${it.weight} 钢${it.steel} · ${ownerTag}</small>
+                <small style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.85">重${it.weight} 钢${it.steel} · ${ownerTag}${boundLocked ? '·不可替交' : ''}</small>
               </button>
             `;
           }).join('')}
@@ -398,7 +407,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
         ` : `
           <div class="row">
             <button type="button" class="btn btn-gold grow" id="cnt-open-confirm" ${(!evalRes.eligible || alreadyDelivered || bgDeclinedNow) ? 'disabled' : ''}>
-              ${alreadyDelivered ? '本单已完成交付' : bgDeclinedNow ? '已推辞此合作单' : (evalRes.eligible ? (suppliedDeducted > 0 ? `交付客供剑（净加工费 +${netTotal} 金）` : depositDeducted > 0 ? `交剑结清余款（+${netTotal} 金）` : `交剑收款（${netTotal} 金）`) : '当前不可交付')}
+              ${alreadyDelivered ? '本单已完成交付' : bgDeclinedNow ? '已推辞此合作单' : (evalRes.eligible ? (suppliedDeducted > 0 ? `交付客供剑（净加工费 +${netTotal} 金）` : depositDeducted > 0 ? `交剑结清余款（+${netTotal} 金）` : `交剑收款（${netTotal} 金）`) : (evalRes.reason === 'maeve_supply_bound' ? '仅可交付绑定客供剑' : '当前不可交付'))}
             </button>
             <button type="button" class="btn btn-wood btn-sm" id="cnt-dismiss">离开柜台</button>
           </div>
@@ -408,6 +417,14 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
 
     layerEl.querySelector('#cnt-close')?.addEventListener('click', closeOverlayAll);
     layerEl.querySelector('#cnt-dismiss')?.addEventListener('click', closeOverlayAll);
+
+    layerEl.querySelector('#cnt-pick-bound-maeve')?.addEventListener('click', () => {
+      if (!readySupplyItem?.itemId) return;
+      sfx.select();
+      selectedId = readySupplyItem.itemId;
+      confirmStep = false;
+      render();
+    });
 
     layerEl.querySelector('#cnt-maeve-supply-own')?.addEventListener('click', () => {
       sfx.tap();
@@ -558,8 +575,14 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
       if (deliverLock) return;
       const stCheck = getWorldState();
       const latestItem = stCheck.items[selectedId];
-      const latestEval = evaluateCraftOrder(slipMeta, latestItem);
-      if (!latestEval.eligible) return;
+      const latestEval = evaluatePatrolOrderChoice(stCheck, slipMeta, latestItem);
+      if (!latestEval.eligible) {
+        sfx.warn();
+        onToast?.(latestEval.reason === 'maeve_supply_bound' ? WORLD_REASON_TEXT.maeve_supply_bound : '当前不可交付该剑，未变动钱货');
+        confirmStep = false;
+        render();
+        return;
+      }
       deliverLock = true;
 
       const res = applyItemDestination(selectedId, 'deliver:order', {
@@ -575,6 +598,9 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
         onToast?.(res.recoveredFromHalfWrite
           ? `已补全原交剑收据（${res.receiptNo}），货款先前已入账，未重复付款`
           : `交剑成功！实收 ${res.paid} 金（收据 ${res.receiptNo}），已完成纸票已从炉前撤下`);
+      } else if (res.reason === 'maeve_supply_bound') {
+        sfx.warn();
+        onToast?.(WORLD_REASON_TEXT.maeve_supply_bound);
       } else if (res.reason === 'save_failed') {
         sfx.warn();
         onToast?.('存档写入失败，本次交剑已完整回滚（未扣货、未发钱），清理存储空间后可重试');

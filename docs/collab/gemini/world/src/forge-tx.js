@@ -390,14 +390,28 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         return { ok: false, reason: 'owner_locked', owner: it.owner };
       }
 
+      const isWF = slip.orderId === 'order-white-feather-01';
+      if (isWF && st.lea.deliveredItemId) return { ok: false, reason: 'already_settled' };
+      if (!isWF && st.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
+      if (slip.orderId === 'order-small-guild-01') {
+        const boundMaeve = Object.values(st.items).find((x) => (
+          x
+          && x.kind === 'sword'
+          && x.formed === true
+          && x.owner === 'reserved'
+          && x.suppliedBy === 'maeve'
+          && x.commissionOrderId === 'order-small-guild-01'
+        )) || null;
+        if (boundMaeve && boundMaeve.itemId !== itemId) {
+          return { ok: false, reason: 'maeve_supply_bound', boundItemId: boundMaeve.itemId };
+        }
+      }
+
       const freshEval = evaluateCraftOrder(slip, it);
       const evalRes = opts.evalRes || freshEval;
       if (!evalRes || !evalRes.eligible || !freshEval.eligible) {
         return { ok: false, reason: freshEval?.reason || evalRes?.reason || 'ineligible' };
       }
-      const isWF = slip.orderId === 'order-white-feather-01';
-      if (isWF && st.lea.deliveredItemId) return { ok: false, reason: 'already_settled' };
-      if (!isWF && st.receipts.some((r) => r.orderId === slip.orderId)) return { ok: false, reason: 'already_settled' };
       if (slip.orderId === 'order-small-guild-deposit-01' && !st.social.smallGuild.depositUnlocked) {
         return { ok: false, reason: 'stage_locked' };
       }
