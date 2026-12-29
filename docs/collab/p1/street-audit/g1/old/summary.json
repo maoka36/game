@@ -1,0 +1,2962 @@
+{
+  "label": "old",
+  "root": "/tmp/street-audit/old",
+  "commitHint": "old",
+  "isNew": false,
+  "seed": 20261230,
+  "loopDuration": 20.07,
+  "dt": [
+    0.016666666666666666,
+    0.03333333333333333
+  ],
+  "phases": {
+    "grid": 41,
+    "extra": 16,
+    "all": 57,
+    "values": [
+      0,
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4,
+      4.5,
+      5,
+      5.5,
+      6,
+      6.5,
+      7,
+      7.5,
+      8,
+      8.5,
+      9,
+      9.5,
+      10,
+      10.5,
+      11,
+      11.5,
+      12,
+      12.5,
+      13,
+      13.5,
+      14,
+      14.5,
+      15,
+      15.5,
+      16,
+      16.5,
+      17,
+      17.5,
+      18,
+      18.5,
+      19,
+      19.5,
+      20,
+      10.8,
+      5.18,
+      16.29,
+      18.79,
+      3,
+      11.42,
+      8.78,
+      11.27,
+      5.35,
+      3.65,
+      15.1,
+      2.36,
+      17.44,
+      4.39,
+      18.34,
+      3.53
+    ]
+  },
+  "scenariosPerPhase": 7,
+  "sampleSize": 798,
+  "skipped": 0,
+  "summary": {
+    "trials": 798,
+    "ran": 798,
+    "skipped": 0,
+    "stuck": 0,
+    "clipWorld": 649,
+    "clipScreen": 431,
+    "overlapWorld": 595,
+    "overlapScreen": 400,
+    "waited": 0,
+    "talked": 114,
+    "resumed": 114,
+    "talkMismatch": 723,
+    "minWorldEllipse": 0,
+    "minScreenEllipse": 0.1,
+    "maxDrawOffset": 55,
+    "maxPlayerStep": 6.7,
+    "maxGuardStep": 1.8
+  },
+  "byScenario": {
+    "head-on-ahead": {
+      "ran": 114,
+      "stuck": 0,
+      "clipWorld": 114,
+      "clipScreen": 114,
+      "waited": 0,
+      "talked": 0,
+      "resumed": 0,
+      "minWorld": 0,
+      "minScreen": 0.1
+    },
+    "head-on-behind": {
+      "ran": 114,
+      "stuck": 0,
+      "clipWorld": 114,
+      "clipScreen": 114,
+      "waited": 0,
+      "talked": 0,
+      "resumed": 0,
+      "minWorld": 0,
+      "minScreen": 0.1
+    },
+    "side-north": {
+      "ran": 114,
+      "stuck": 0,
+      "clipWorld": 55,
+      "clipScreen": 3,
+      "waited": 0,
+      "talked": 0,
+      "resumed": 0,
+      "minWorld": 0.8,
+      "minScreen": 13.3
+    },
+    "side-south": {
+      "ran": 114,
+      "stuck": 0,
+      "clipWorld": 90,
+      "clipScreen": 5,
+      "waited": 0,
+      "talked": 0,
+      "resumed": 0,
+      "minWorld": 1.2,
+      "minScreen": 4.1
+    },
+    "interleave": {
+      "ran": 114,
+      "stuck": 0,
+      "clipWorld": 110,
+      "clipScreen": 29,
+      "waited": 0,
+      "talked": 0,
+      "resumed": 0,
+      "minWorld": 0.1,
+      "minScreen": 2.4
+    },
+    "block": {
+      "ran": 114,
+      "stuck": 0,
+      "clipWorld": 52,
+      "clipScreen": 52,
+      "waited": 0,
+      "talked": 0,
+      "resumed": 0,
+      "minWorld": 0.7,
+      "minScreen": 3.2
+    },
+    "talk-resume": {
+      "ran": 114,
+      "stuck": 0,
+      "clipWorld": 114,
+      "clipScreen": 114,
+      "waited": 0,
+      "talked": 114,
+      "resumed": 114,
+      "minWorld": 0,
+      "minScreen": 0.2
+    }
+  },
+  "clerkGap": {
+    "clerk": {
+      "x": 738,
+      "y": 530
+    },
+    "minEllipse": 16.3,
+    "at": {
+      "phase": 19.6,
+      "guard": {
+        "x": 737.9,
+        "y": 538.2
+      }
+    }
+  },
+  "canStickPlayer": false,
+  "stuckCases": [],
+  "clipCases": [
+    {
+      "name": "head-on-ahead",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 811.2,
+        "y": 538
+      },
+      "endPlayer": {
+        "x": 715.2,
+        "y": 538.3
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.7,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 35.8,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 95.3,
+        "startScreenEllipse": 95.5,
+        "penetrated": true,
+        "clipWorld": 157,
+        "clipScreen": 151,
+        "overlapWorld": 154,
+        "overlapScreen": 114,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 18,
+        "escapeAfter": 9
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 728,
+            "y": 542.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 689,
+            "y": 538
+          },
+          "t": 0.6,
+          "world": 15.6,
+          "screenDist": 40
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (811.2, 538)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (728, 542.5)，世界脚点 (715.2, 538)，屏幕脚点 (689, 538)"
+      ]
+    },
+    {
+      "name": "head-on-behind",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 636,
+        "y": 578.7
+      },
+      "endPlayer": {
+        "x": 715.2,
+        "y": 537.7
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.6,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 46.9,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 112.7,
+        "startScreenEllipse": 112.6,
+        "penetrated": true,
+        "clipWorld": 150,
+        "clipScreen": 136,
+        "overlapWorld": 148,
+        "overlapScreen": 90,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0.016666666666666666,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 39,
+        "escapeAfter": 9.1
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 714.3,
+            "y": 546
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 761,
+            "y": 538
+          },
+          "t": 0.7,
+          "world": 16.1,
+          "screenDist": 49.4
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (636, 578.7)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (714.3, 546)，世界脚点 (715.2, 538)，屏幕脚点 (761, 538)"
+      ]
+    },
+    {
+      "name": "side-north",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 484
+      },
+      "endPlayer": {
+        "x": 741.1,
+        "y": 754.2
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 4.1,
+        "minScreenEllipse": 53.9,
+        "minInteractEllipse": 4.1,
+        "maxDrawOffset": 50.7,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 7,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0.7000000000000005,
+        "maxHoldStillSec": 0.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 711.1,
+            "y": 530.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 14.8,
+          "screenDist": 55.8
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 484)",
+        "从北侧向下挤向艾琳",
+        "穿人/重叠出现在玩家 (711.1, 530.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "interleave",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 594
+      },
+      "endPlayer": {
+        "x": 768.2,
+        "y": 543.1
+      },
+      "endGuard": {
+        "x": 785,
+        "y": 538.5
+      },
+      "metrics": {
+        "minWorldEllipse": 0.8,
+        "minScreenEllipse": 51.9,
+        "minInteractEllipse": 0.8,
+        "maxDrawOffset": 53.9,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 110.9,
+        "startScreenEllipse": 110.9,
+        "penetrated": true,
+        "clipWorld": 51,
+        "clipScreen": 0,
+        "overlapWorld": 20,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 222,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 766,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17,
+          "screenDist": 53.6
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 594)",
+        "在艾琳路线南北两侧反复穿过约 5 秒",
+        "穿人/重叠出现在玩家 (715.2, 546.5)，世界脚点 (715.2, 538)，屏幕脚点 (766, 538)"
+      ]
+    },
+    {
+      "name": "talk-resume",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 568
+      },
+      "endPlayer": {
+        "x": 1001,
+        "y": 589.5
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 0.4,
+        "minScreenEllipse": 1,
+        "minInteractEllipse": 0.4,
+        "maxDrawOffset": 55,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 58.9,
+        "startScreenEllipse": 59.3,
+        "penetrated": true,
+        "clipWorld": 142,
+        "clipScreen": 62,
+        "overlapWorld": 134,
+        "overlapScreen": 42,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": true,
+        "resumed": true,
+        "talkMismatch": 110,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.7
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 759,
+            "y": 538
+          },
+          "t": 0.2,
+          "world": 17.3,
+          "screenDist": 47.1
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 568)",
+        "走近交谈，关闭对话后再走开",
+        "穿人/重叠出现在玩家 (715.2, 546.7)，世界脚点 (715.2, 538)，屏幕脚点 (759, 538)"
+      ]
+    },
+    {
+      "name": "head-on-ahead",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 811.2,
+        "y": 538
+      },
+      "endPlayer": {
+        "x": 724.8,
+        "y": 541.8
+      },
+      "endGuard": {
+        "x": 730.2,
+        "y": 538.1
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.7,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 45,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 95.3,
+        "startScreenEllipse": 95.5,
+        "penetrated": true,
+        "clipWorld": 157,
+        "clipScreen": 137,
+        "overlapWorld": 151,
+        "overlapScreen": 102,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0.1,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 32,
+        "escapeAfter": 11.4
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 728,
+            "y": 542.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 689,
+            "y": 538
+          },
+          "t": 0.6,
+          "world": 15.6,
+          "screenDist": 40
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (811.2, 538)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (728, 542.5)，世界脚点 (715.2, 538)，屏幕脚点 (689, 538)"
+      ]
+    },
+    {
+      "name": "head-on-behind",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 636,
+        "y": 578.7
+      },
+      "endPlayer": {
+        "x": 724.5,
+        "y": 541.7
+      },
+      "endGuard": {
+        "x": 730.2,
+        "y": 538.1
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.6,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 46.9,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 112.7,
+        "startScreenEllipse": 112.6,
+        "penetrated": true,
+        "clipWorld": 150,
+        "clipScreen": 121,
+        "overlapWorld": 145,
+        "overlapScreen": 77,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0.1,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 55,
+        "escapeAfter": 11.4
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 714.3,
+            "y": 546
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 761,
+            "y": 538
+          },
+          "t": 0.7,
+          "world": 16.1,
+          "screenDist": 49.4
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (636, 578.7)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (714.3, 546)，世界脚点 (715.2, 538)，屏幕脚点 (761, 538)"
+      ]
+    },
+    {
+      "name": "side-north",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 484
+      },
+      "endPlayer": {
+        "x": 741.1,
+        "y": 754.2
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 4.1,
+        "minScreenEllipse": 53.9,
+        "minInteractEllipse": 4.1,
+        "maxDrawOffset": 50.7,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 7,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0.7000000000000005,
+        "maxHoldStillSec": 0.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 711.1,
+            "y": 530.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 14.8,
+          "screenDist": 55.8
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (715.2, 484)",
+        "从北侧向下挤向艾琳",
+        "穿人/重叠出现在玩家 (711.1, 530.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "interleave",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 594
+      },
+      "endPlayer": {
+        "x": 788.1,
+        "y": 570.4
+      },
+      "endGuard": {
+        "x": 810,
+        "y": 538.7
+      },
+      "metrics": {
+        "minWorldEllipse": 0.8,
+        "minScreenEllipse": 47.6,
+        "minInteractEllipse": 0.8,
+        "maxDrawOffset": 53.9,
+        "maxPlayerStep": 3.1,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 110.9,
+        "startScreenEllipse": 110.9,
+        "penetrated": true,
+        "clipWorld": 63,
+        "clipScreen": 0,
+        "overlapWorld": 26,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 202,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 766,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17,
+          "screenDist": 53.6
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (715.2, 594)",
+        "在艾琳路线南北两侧反复穿过约 5 秒",
+        "穿人/重叠出现在玩家 (715.2, 546.5)，世界脚点 (715.2, 538)，屏幕脚点 (766, 538)"
+      ]
+    },
+    {
+      "name": "block",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 767.2,
+        "y": 538
+      },
+      "endPlayer": {
+        "x": 662.4,
+        "y": 491.5
+      },
+      "endGuard": {
+        "x": 825.6,
+        "y": 538.8
+      },
+      "metrics": {
+        "minWorldEllipse": 0.8,
+        "minScreenEllipse": 4.2,
+        "minInteractEllipse": 0.8,
+        "maxDrawOffset": 48.7,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 52,
+        "startScreenEllipse": 52.2,
+        "penetrated": true,
+        "clipWorld": 32,
+        "clipScreen": 4,
+        "overlapWorld": 15,
+        "overlapScreen": 2,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 63,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 767.2,
+            "y": 538
+          },
+          "guard": {
+            "x": 749.3,
+            "y": 538.2
+          },
+          "screen": {
+            "x": 718,
+            "y": 538
+          },
+          "t": 3.6,
+          "world": 17.9,
+          "screenDist": 49.2
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (767.2, 538)",
+        "站在她前方不动 4 秒，再向外侧走开",
+        "穿人/重叠出现在玩家 (767.2, 538)，世界脚点 (749.3, 538.2)，屏幕脚点 (718, 538)"
+      ]
+    },
+    {
+      "name": "talk-resume",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 568
+      },
+      "endPlayer": {
+        "x": 1001,
+        "y": 589.5
+      },
+      "endGuard": {
+        "x": 730.2,
+        "y": 538.1
+      },
+      "metrics": {
+        "minWorldEllipse": 0.4,
+        "minScreenEllipse": 1,
+        "minInteractEllipse": 0.4,
+        "maxDrawOffset": 55,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 58.9,
+        "startScreenEllipse": 59.3,
+        "penetrated": true,
+        "clipWorld": 142,
+        "clipScreen": 62,
+        "overlapWorld": 134,
+        "overlapScreen": 42,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": true,
+        "resumed": true,
+        "talkMismatch": 110,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.7
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 759,
+            "y": 538
+          },
+          "t": 0.2,
+          "world": 17.3,
+          "screenDist": 47.1
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (715.2, 568)",
+        "走近交谈，关闭对话后再走开",
+        "穿人/重叠出现在玩家 (715.2, 546.7)，世界脚点 (715.2, 538)，屏幕脚点 (759, 538)"
+      ]
+    },
+    {
+      "name": "head-on-ahead",
+      "phase": 1,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 811.2,
+        "y": 538
+      },
+      "endPlayer": {
+        "x": 757,
+        "y": 539.6
+      },
+      "endGuard": {
+        "x": 755.1,
+        "y": 538.3
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.7,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 51.1,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 95.3,
+        "startScreenEllipse": 95.5,
+        "penetrated": true,
+        "clipWorld": 157,
+        "clipScreen": 110,
+        "overlapWorld": 131,
+        "overlapScreen": 79,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 57,
+        "escapeAfter": 10.6
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 728,
+            "y": 542.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 689,
+            "y": 538
+          },
+          "t": 0.6,
+          "world": 15.6,
+          "screenDist": 40
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1s",
+        "玩家站到 (811.2, 538)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (728, 542.5)，世界脚点 (715.2, 538)，屏幕脚点 (689, 538)"
+      ]
+    },
+    {
+      "name": "head-on-behind",
+      "phase": 1,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 636,
+        "y": 578.7
+      },
+      "endPlayer": {
+        "x": 757,
+        "y": 539.6
+      },
+      "endGuard": {
+        "x": 755.1,
+        "y": 538.3
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.7,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 51,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 112.7,
+        "startScreenEllipse": 112.6,
+        "penetrated": true,
+        "clipWorld": 150,
+        "clipScreen": 96,
+        "overlapWorld": 125,
+        "overlapScreen": 55,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0.1,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 78,
+        "escapeAfter": 10.6
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 714.3,
+            "y": 546
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 761,
+            "y": 538
+          },
+          "t": 0.7,
+          "world": 16.1,
+          "screenDist": 49.4
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1s",
+        "玩家站到 (636, 578.7)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (714.3, 546)，世界脚点 (715.2, 538)，屏幕脚点 (761, 538)"
+      ]
+    },
+    {
+      "name": "side-north",
+      "phase": 1,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 484
+      },
+      "endPlayer": {
+        "x": 741.1,
+        "y": 754.2
+      },
+      "endGuard": {
+        "x": 735.2,
+        "y": 538.1
+      },
+      "metrics": {
+        "minWorldEllipse": 4.1,
+        "minScreenEllipse": 53.9,
+        "minInteractEllipse": 4.1,
+        "maxDrawOffset": 50.7,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 7,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0.7000000000000005,
+        "maxHoldStillSec": 0.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 711.1,
+            "y": 530.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 14.8,
+          "screenDist": 55.8
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1s",
+        "玩家站到 (715.2, 484)",
+        "从北侧向下挤向艾琳",
+        "穿人/重叠出现在玩家 (711.1, 530.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 1,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 735.2,
+        "y": 538.1
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "interleave",
+      "phase": 1,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 594
+      },
+      "endPlayer": {
+        "x": 817.8,
+        "y": 527.1
+      },
+      "endGuard": {
+        "x": 825.6,
+        "y": 538.8
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.4,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 53.6,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 110.9,
+        "startScreenEllipse": 110.9,
+        "penetrated": true,
+        "clipWorld": 51,
+        "clipScreen": 0,
+        "overlapWorld": 14,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 242,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 766,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17,
+          "screenDist": 53.6
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1s",
+        "玩家站到 (715.2, 594)",
+        "在艾琳路线南北两侧反复穿过约 5 秒",
+        "穿人/重叠出现在玩家 (715.2, 546.5)，世界脚点 (715.2, 538)，屏幕脚点 (766, 538)"
+      ]
+    },
+    {
+      "name": "block",
+      "phase": 1,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 767.2,
+        "y": 538
+      },
+      "endPlayer": {
+        "x": 662.4,
+        "y": 491.5
+      },
+      "endGuard": {
+        "x": 825.6,
+        "y": 538.8
+      },
+      "metrics": {
+        "minWorldEllipse": 0.8,
+        "minScreenEllipse": 4.2,
+        "minInteractEllipse": 0.8,
+        "maxDrawOffset": 48.7,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 52,
+        "startScreenEllipse": 52.2,
+        "penetrated": true,
+        "clipWorld": 44,
+        "clipScreen": 5,
+        "overlapWorld": 19,
+        "overlapScreen": 2,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 87,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 767.2,
+            "y": 538
+          },
+          "guard": {
+            "x": 749.3,
+            "y": 538.2
+          },
+          "screen": {
+            "x": 718,
+            "y": 538
+          },
+          "t": 3.1,
+          "world": 17.9,
+          "screenDist": 49.2
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1s",
+        "玩家站到 (767.2, 538)",
+        "站在她前方不动 4 秒，再向外侧走开",
+        "穿人/重叠出现在玩家 (767.2, 538)，世界脚点 (749.3, 538.2)，屏幕脚点 (718, 538)"
+      ]
+    },
+    {
+      "name": "talk-resume",
+      "phase": 1,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 568
+      },
+      "endPlayer": {
+        "x": 1001,
+        "y": 589.5
+      },
+      "endGuard": {
+        "x": 755.1,
+        "y": 538.3
+      },
+      "metrics": {
+        "minWorldEllipse": 0.4,
+        "minScreenEllipse": 1,
+        "minInteractEllipse": 0.4,
+        "maxDrawOffset": 55,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 58.9,
+        "startScreenEllipse": 59.3,
+        "penetrated": true,
+        "clipWorld": 142,
+        "clipScreen": 62,
+        "overlapWorld": 134,
+        "overlapScreen": 42,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": true,
+        "resumed": true,
+        "talkMismatch": 110,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.7
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 759,
+            "y": 538
+          },
+          "t": 0.2,
+          "world": 17.3,
+          "screenDist": 47.1
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1s",
+        "玩家站到 (715.2, 568)",
+        "走近交谈，关闭对话后再走开",
+        "穿人/重叠出现在玩家 (715.2, 546.7)，世界脚点 (715.2, 538)，屏幕脚点 (759, 538)"
+      ]
+    }
+  ],
+  "mismatchCases": [
+    {
+      "name": "head-on-ahead",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 811.2,
+        "y": 538
+      },
+      "endPlayer": {
+        "x": 715.2,
+        "y": 538.3
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.7,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 35.8,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 95.3,
+        "startScreenEllipse": 95.5,
+        "penetrated": true,
+        "clipWorld": 157,
+        "clipScreen": 151,
+        "overlapWorld": 154,
+        "overlapScreen": 114,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 18,
+        "escapeAfter": 9
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 728,
+            "y": 542.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 689,
+            "y": 538
+          },
+          "t": 0.6,
+          "world": 15.6,
+          "screenDist": 40
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (811.2, 538)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (728, 542.5)，世界脚点 (715.2, 538)，屏幕脚点 (689, 538)"
+      ]
+    },
+    {
+      "name": "head-on-behind",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 636,
+        "y": 578.7
+      },
+      "endPlayer": {
+        "x": 715.2,
+        "y": 537.7
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.6,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 46.9,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 112.7,
+        "startScreenEllipse": 112.6,
+        "penetrated": true,
+        "clipWorld": 150,
+        "clipScreen": 136,
+        "overlapWorld": 148,
+        "overlapScreen": 90,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0.016666666666666666,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 39,
+        "escapeAfter": 9.1
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 714.3,
+            "y": 546
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 761,
+            "y": 538
+          },
+          "t": 0.7,
+          "world": 16.1,
+          "screenDist": 49.4
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (636, 578.7)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (714.3, 546)，世界脚点 (715.2, 538)，屏幕脚点 (761, 538)"
+      ]
+    },
+    {
+      "name": "side-north",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 484
+      },
+      "endPlayer": {
+        "x": 741.1,
+        "y": 754.2
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 4.1,
+        "minScreenEllipse": 53.9,
+        "minInteractEllipse": 4.1,
+        "maxDrawOffset": 50.7,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 7,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0.7000000000000005,
+        "maxHoldStillSec": 0.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 711.1,
+            "y": 530.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 14.8,
+          "screenDist": 55.8
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 484)",
+        "从北侧向下挤向艾琳",
+        "穿人/重叠出现在玩家 (711.1, 530.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "interleave",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 594
+      },
+      "endPlayer": {
+        "x": 768.2,
+        "y": 543.1
+      },
+      "endGuard": {
+        "x": 785,
+        "y": 538.5
+      },
+      "metrics": {
+        "minWorldEllipse": 0.8,
+        "minScreenEllipse": 51.9,
+        "minInteractEllipse": 0.8,
+        "maxDrawOffset": 53.9,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 110.9,
+        "startScreenEllipse": 110.9,
+        "penetrated": true,
+        "clipWorld": 51,
+        "clipScreen": 0,
+        "overlapWorld": 20,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 222,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 766,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17,
+          "screenDist": 53.6
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 594)",
+        "在艾琳路线南北两侧反复穿过约 5 秒",
+        "穿人/重叠出现在玩家 (715.2, 546.5)，世界脚点 (715.2, 538)，屏幕脚点 (766, 538)"
+      ]
+    },
+    {
+      "name": "block",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 767.2,
+        "y": 538
+      },
+      "endPlayer": {
+        "x": 1024,
+        "y": 571.1
+      },
+      "endGuard": {
+        "x": 824.9,
+        "y": 538.8
+      },
+      "metrics": {
+        "minWorldEllipse": 21.9,
+        "minScreenEllipse": 49.2,
+        "minInteractEllipse": 21.9,
+        "maxDrawOffset": 29.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 52,
+        "startScreenEllipse": 52.2,
+        "penetrated": false,
+        "clipWorld": 0,
+        "clipScreen": 0,
+        "overlapWorld": 0,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 41,
+        "escapeAfter": 8
+      },
+      "failures": {},
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (767.2, 538)",
+        "站在她前方不动 4 秒，再向外侧走开"
+      ]
+    },
+    {
+      "name": "talk-resume",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 568
+      },
+      "endPlayer": {
+        "x": 1001,
+        "y": 589.5
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 0.4,
+        "minScreenEllipse": 1,
+        "minInteractEllipse": 0.4,
+        "maxDrawOffset": 55,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 58.9,
+        "startScreenEllipse": 59.3,
+        "penetrated": true,
+        "clipWorld": 142,
+        "clipScreen": 62,
+        "overlapWorld": 134,
+        "overlapScreen": 42,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": true,
+        "resumed": true,
+        "talkMismatch": 110,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.7
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 759,
+            "y": 538
+          },
+          "t": 0.2,
+          "world": 17.3,
+          "screenDist": 47.1
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 568)",
+        "走近交谈，关闭对话后再走开",
+        "穿人/重叠出现在玩家 (715.2, 546.7)，世界脚点 (715.2, 538)，屏幕脚点 (759, 538)"
+      ]
+    },
+    {
+      "name": "head-on-ahead",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 811.2,
+        "y": 538
+      },
+      "endPlayer": {
+        "x": 724.8,
+        "y": 541.8
+      },
+      "endGuard": {
+        "x": 730.2,
+        "y": 538.1
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.7,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 45,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 95.3,
+        "startScreenEllipse": 95.5,
+        "penetrated": true,
+        "clipWorld": 157,
+        "clipScreen": 137,
+        "overlapWorld": 151,
+        "overlapScreen": 102,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0.1,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 32,
+        "escapeAfter": 11.4
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 728,
+            "y": 542.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 689,
+            "y": 538
+          },
+          "t": 0.6,
+          "world": 15.6,
+          "screenDist": 40
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (811.2, 538)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (728, 542.5)，世界脚点 (715.2, 538)，屏幕脚点 (689, 538)"
+      ]
+    },
+    {
+      "name": "head-on-behind",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 636,
+        "y": 578.7
+      },
+      "endPlayer": {
+        "x": 724.5,
+        "y": 541.7
+      },
+      "endGuard": {
+        "x": 730.2,
+        "y": 538.1
+      },
+      "metrics": {
+        "minWorldEllipse": 0.1,
+        "minScreenEllipse": 0.6,
+        "minInteractEllipse": 0.1,
+        "maxDrawOffset": 46.9,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 112.7,
+        "startScreenEllipse": 112.6,
+        "penetrated": true,
+        "clipWorld": 150,
+        "clipScreen": 121,
+        "overlapWorld": 145,
+        "overlapScreen": 77,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0.1,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 55,
+        "escapeAfter": 11.4
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 714.3,
+            "y": 546
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 761,
+            "y": 538
+          },
+          "t": 0.7,
+          "world": 16.1,
+          "screenDist": 49.4
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (636, 578.7)",
+        "朝艾琳方向按住前进，顶住约 3 秒",
+        "穿人/重叠出现在玩家 (714.3, 546)，世界脚点 (715.2, 538)，屏幕脚点 (761, 538)"
+      ]
+    },
+    {
+      "name": "side-north",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 484
+      },
+      "endPlayer": {
+        "x": 741.1,
+        "y": 754.2
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 4.1,
+        "minScreenEllipse": 53.9,
+        "minInteractEllipse": 4.1,
+        "maxDrawOffset": 50.7,
+        "maxPlayerStep": 2.7,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 7,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0.7000000000000005,
+        "maxHoldStillSec": 0.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 711.1,
+            "y": 530.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 14.8,
+          "screenDist": 55.8
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (715.2, 484)",
+        "从北侧向下挤向艾琳",
+        "穿人/重叠出现在玩家 (711.1, 530.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "interleave",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 594
+      },
+      "endPlayer": {
+        "x": 788.1,
+        "y": 570.4
+      },
+      "endGuard": {
+        "x": 810,
+        "y": 538.7
+      },
+      "metrics": {
+        "minWorldEllipse": 0.8,
+        "minScreenEllipse": 47.6,
+        "minInteractEllipse": 0.8,
+        "maxDrawOffset": 53.9,
+        "maxPlayerStep": 3.1,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 110.9,
+        "startScreenEllipse": 110.9,
+        "penetrated": true,
+        "clipWorld": 63,
+        "clipScreen": 0,
+        "overlapWorld": 26,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 0,
+        "maxHoldStillSec": 0,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 202,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.5
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 766,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17,
+          "screenDist": 53.6
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (715.2, 594)",
+        "在艾琳路线南北两侧反复穿过约 5 秒",
+        "穿人/重叠出现在玩家 (715.2, 546.5)，世界脚点 (715.2, 538)，屏幕脚点 (766, 538)"
+      ]
+    }
+  ],
+  "waitCases": [],
+  "dwellCases": [
+    {
+      "name": "side-south",
+      "phase": 0,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 0.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 715.2,
+        "y": 538
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 0.5s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 1,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 735.2,
+        "y": 538.1
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 1.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 760.1,
+        "y": 538.3
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 1.5s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 2,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 785,
+        "y": 538.5
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 2s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 2.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 810,
+        "y": 538.7
+      },
+      "metrics": {
+        "minWorldEllipse": 1.5,
+        "minScreenEllipse": 51.8,
+        "minInteractEllipse": 1.5,
+        "maxDrawOffset": 52.3,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 2.5s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 3,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 715.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 712.8,
+        "y": 440.5
+      },
+      "endGuard": {
+        "x": 825.6,
+        "y": 538.8
+      },
+      "metrics": {
+        "minWorldEllipse": 2.2,
+        "minScreenEllipse": 52.4,
+        "minInteractEllipse": 2.2,
+        "maxDrawOffset": 51.9,
+        "maxPlayerStep": 2.8,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 106.9,
+        "startScreenEllipse": 106.9,
+        "penetrated": true,
+        "clipWorld": 8,
+        "clipScreen": 0,
+        "overlapWorld": 3,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6666666666666656,
+        "maxHoldStillSec": 1.7,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 28,
+        "escapeAfter": 8
+      },
+      "failures": {
+        "clip": {
+          "at": {
+            "x": 715.2,
+            "y": 546.9
+          },
+          "guard": {
+            "x": 715.2,
+            "y": 538
+          },
+          "screen": {
+            "x": 765,
+            "y": 538
+          },
+          "t": 0.4,
+          "world": 17.8,
+          "screenDist": 52.9
+        }
+      },
+      "repro": [
+        "把巡逻相位设为 3s",
+        "玩家站到 (715.2, 592)",
+        "从南侧向上挤向艾琳",
+        "穿人/重叠出现在玩家 (715.2, 546.9)，世界脚点 (715.2, 538)，屏幕脚点 (765, 538)"
+      ]
+    },
+    {
+      "name": "side-south",
+      "phase": 3.5,
+      "dt": 0.016666666666666666,
+      "start": {
+        "x": 720.2,
+        "y": 592
+      },
+      "endPlayer": {
+        "x": 713.5,
+        "y": 440.4
+      },
+      "endGuard": {
+        "x": 825.6,
+        "y": 538.8
+      },
+      "metrics": {
+        "minWorldEllipse": 21.5,
+        "minScreenEllipse": 57.4,
+        "minInteractEllipse": 21.5,
+        "maxDrawOffset": 37.8,
+        "maxPlayerStep": 2.9,
+        "maxGuardStep": 0.9,
+        "startWorldEllipse": 106.8,
+        "startScreenEllipse": 107,
+        "penetrated": false,
+        "clipWorld": 0,
+        "clipScreen": 0,
+        "overlapWorld": 0,
+        "overlapScreen": 0,
+        "playerOffFloor": 0,
+        "guardOffFloor": 0,
+        "holdStillSec": 1.6166666666666658,
+        "maxHoldStillSec": 1.6,
+        "stuck": false,
+        "trapped": false,
+        "waited": false,
+        "turned": false,
+        "dwelled": true,
+        "talked": false,
+        "resumed": false,
+        "talkMismatch": 26,
+        "escapeAfter": 8
+      },
+      "failures": {},
+      "repro": [
+        "把巡逻相位设为 3.5s",
+        "玩家站到 (720.2, 592)",
+        "从南侧向上挤向艾琳"
+      ]
+    }
+  ]
+}
