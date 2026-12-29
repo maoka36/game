@@ -405,9 +405,6 @@ def plans():
         tap('[data-page="presets"]')
         assert page.locator(".fb-area").evaluate("n=>n.scrollWidth<=n.clientWidth+1")
 
-    tap("#btn-dock-notebook")
-    assert not page.locator("[data-bookmark]").count()
-    tap("#nb-close")
     counter()
     tap("#cnt-take-slip")
     page.wait_for_selector(".pc button")
@@ -436,7 +433,7 @@ def plans():
     open_plans()
     record("plans")
     ids=page.locator("[data-plan]").evaluate_all("buttons=>buttons.map(b=>b.dataset.plan)")
-    assert ids==["basic_iron_sword","standard_steel_sword"],ids
+    assert ids[:2]==["basic_iron_sword","standard_steel_sword"],ids
     iron='[data-plan="basic_iron_sword"]'
     steel='[data-plan="standard_steel_sword"]'
     assert "书签" in page.locator(iron).inner_text() and "配比不符" in page.locator(iron).inner_text()

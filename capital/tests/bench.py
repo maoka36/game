@@ -59,6 +59,6 @@ def open_shop(page):
     page.wait_for_function("()=>[...document.querySelectorAll('.fb')].some(e=>e.bench)&&localStorage.getItem('forge_world_v01')")
     page.evaluate("()=>sessionStorage.setItem('told','1')")
     page.add_init_script("""if(sessionStorage.getItem('told')){sessionStorage.removeItem('told');
-      const s=JSON.parse(localStorage.getItem('forge_world_v01'));s.smith.licensed=true;s.bran.repaired=true;localStorage.setItem('forge_world_v01',JSON.stringify(s));}""")
+      const s=JSON.parse(localStorage.getItem('forge_world_v01'));s.smith.licensed=true;s.bran.repaired=true;s.bran.state='atSquare';localStorage.setItem('forge_world_v01',JSON.stringify(s));}""")
     page.reload()
     page.wait_for_function("()=>window.__WORLD_TEST__&&!document.getElementById('load')&&!document.querySelector('.fb')")

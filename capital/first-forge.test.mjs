@@ -2,9 +2,9 @@ import { beforeEach, afterEach, describe, expect, test, vi } from 'vitest';
 import * as C from '../docs/collab/gemini/world/src/craft-rules.js';
 import { computeBilletMetrics, evaluateCraftOrder } from '../docs/collab/gemini/world/src/forge-rules.js';
 import { BRAN_FIRST_ORDER, ORDER_SLIPS, expandRecipeToSlots, getOrderSpecById } from '../docs/collab/gemini/world/src/forge-data.js';
-import { commitForgedSword, applyItemDestination } from '../docs/collab/gemini/world/src/forge-tx.js';
+import { commitForgedSword, applyItemDestination, nameFreshSword } from '../docs/collab/gemini/world/src/forge-tx.js';
 import { WORLD_STORAGE_KEY, getWorldPersistenceStatus, getWorldState, loadWorldState, mutateWorld, recordCash, verifyCashInvariant } from '../docs/collab/gemini/world/src/state.js';
-import { closeEpilogue, commissionMetrics, commissionStage, deliverCommission, finishCommissionSword, saveCommissionCraft, startCommission } from '../docs/collab/gemini/world/src/bran-commission.js';
+import { closeEpilogue, commissionMetrics, commissionStage, deliverCommission, finishCommissionSword, saveCommissionCraft, signCommission, startCommission } from '../docs/collab/gemini/world/src/bran-commission.js';
 
 const metricsOf = counts => computeBilletMetrics(expandRecipeToSlots(counts));
 // Hit whatever is thickest, heavy while it is far from the line.
@@ -204,6 +204,24 @@ describe('opening commission', () => {
     expect(commissionStage(getWorldState())).toBe('done');
     expect(getWorldState().items[itemId].look).toEqual(C.lookOf(c));
     expect(getWorldPersistenceStatus().canSave).toBe(true);
+  });
+  test('the first mark is chosen on the finished sword and never again', () => {
+    const { itemId } = run();
+    signCommission(1, '艾拉');
+    deliverCommission();
+    const s = getWorldState();
+    expect(s.smith).toMatchObject({ gender: 1, name: '艾拉', licensed: true });
+    expect(s.items[itemId]).toMatchObject({ creatorName: '艾拉', makerMark: `艾拉·${s.smith.makerMark}`, owner: 'sold:bran' });
+    expect(s.receipts[0]).toMatchObject({ creatorName: '艾拉', makerMark: s.items[itemId].makerMark });
+    signCommission(0, '莱恩');
+    expect(getWorldState().smith.name).toBe('艾拉');
+  });
+  test('a sword can be named while it lies in the shop, not after it is sold', () => {
+    const it = stock({ iron: 8, steel: 2 }, 'light', 'named'), before = structuredClone(it);
+    expect(nameFreshSword(it.itemId, '寒芒·归燕')).toBe(true);
+    expect(getWorldState().items[it.itemId]).toEqual({ ...before, customName: '寒芒·归燕' });
+    const { itemId } = run(); deliverCommission();
+    expect(nameFreshSword(itemId, '寒芒·归燕')).toBe(false);
   });
   test('it settles apart from the later heavy order', () => {
     run(); deliverCommission();

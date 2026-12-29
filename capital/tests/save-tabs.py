@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
+from bench import open_shop
 
 parser = argparse.ArgumentParser()
 parser.add_argument('url')
@@ -37,16 +38,18 @@ with sync_playwright() as pw:
         page.wait_for_function('() => window.__WORLD_TEST__ && !document.querySelector("#load")')
 
     a, b = open_page(), open_page()
-    a.locator('.gcard').last.tap()
-    a.locator('#wlic-stamp').tap()
+    a.locator('.fb-skip').tap()
     b.get_by_role('alertdialog').wait_for()
     b.screenshot(path=args.out/'paused.png')
     snapshot = saved(a)
-    assert json.loads(snapshot)['smith']['gender'] == 1
+    assert json.loads(snapshot)['bran']['commission']['state'] == 'forging'
     assert b.evaluate('() => __WORLD_TEST__.getSnapshot().persistReason') == 'external_change'
     read_latest(b)
-    assert saved(b) == snapshot and b.evaluate('() => __WORLD_TEST__.getSnapshot().licensed')
+    assert saved(b) == snapshot
+    b.wait_for_function("()=>[...document.querySelectorAll('.fb')].some(e=>e.bench)")
     print('PASS one active opening, stale tab paused and reloaded')
+    b.close(); a.close()
+    b = open_page(); b.evaluate('()=>localStorage.clear()'); b.reload(); open_shop(b); a = open_page()
     a.evaluate("() => localStorage.setItem('another-test-slot','unchanged')")
     b.locator('#btn-dock-settings').tap()
     b.get_by_text('跳过动画', exact=False).tap()
@@ -58,20 +61,23 @@ with sync_playwright() as pw:
     b.get_by_text('重开新进度').tap()
     a.get_by_role('alertdialog').wait_for()
     read_latest(a)
-    a.locator('#wlic-stamp').wait_for()
+    a.locator('.fb-skip').wait_for()
     assert not saved(a)
     assert a.evaluate("() => localStorage.getItem('another-test-slot')") == 'unchanged'
     b.close()
     print('PASS another key ignored, settings preserved, reset did not resurrect old save')
 
     # Fault injection only in the disposable profile. No state or receipt is fabricated.
+    open_shop(a)
+    whole = saved(a)
     a.evaluate("""() => {
         window.originalWrite = Storage.prototype.setItem;
         Storage.prototype.setItem = () => {throw new DOMException('Full', 'QuotaExceededError')};
     }""")
-    a.locator('#wlic-stamp').tap()
-    assert not saved(a)
     a.locator('#btn-dock-settings').tap()
+    a.get_by_text('跳过动画', exact=False).tap()
+    assert saved(a) == whole
+    if not a.locator('#settings-save-status').count(): a.locator('#btn-dock-settings').tap()
     assert '尚未保存' in a.locator('#settings-save-status').inner_text()
     a.evaluate('() => { Storage.prototype.setItem = window.originalWrite; }')
     a.get_by_text('重试保存').tap()
