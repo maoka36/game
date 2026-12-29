@@ -1,0 +1,2725 @@
+{
+  "group": "E",
+  "kind": "full-mix",
+  "checked": 43758,
+  "maxLoss": 2,
+  "cityStock": {
+    "iron": 18,
+    "steel": 4,
+    "copper": 0,
+    "silver": 0,
+    "gold": 0,
+    "mithril": 0,
+    "redCopperSteel": 0,
+    "featherSteel": 0,
+    "goldGleamSteel": 0
+  },
+  "branStock": {
+    "iron": 4,
+    "steel": 6
+  },
+  "ironSteelOnly": {
+    "mixes": 11,
+    "cityFits": 5
+  },
+  "theoryMatchingGripTrim0": {
+    "whiteFeather": 936,
+    "heavyBreaker": 1481,
+    "goldCollector": 1,
+    "smallGuildBatch": 10365,
+    "smallGuildDeposit": 7911,
+    "bigGuildCoop": 4410,
+    "branFirst": 1481
+  },
+  "cityMatchingGripTrim0": {
+    "whiteFeather": 1,
+    "heavyBreaker": 1,
+    "goldCollector": 0,
+    "smallGuildBatch": 4,
+    "smallGuildDeposit": 3,
+    "bigGuildCoop": 2,
+    "branFirst": 1
+  },
+  "mismatchCounts": {
+    "previewVsFinish0": 0,
+    "previewOkFinishMaxFail": 8940,
+    "previewOkFinish04Fail": 924,
+    "previewFailFinish04Pass": 18620,
+    "previewFailFinishMaxPass": 135440,
+    "wrongSwordType": 26584,
+    "alloyVsPure": 16098,
+    "nearMinPreviewOkTrimFail": 8940,
+    "theoryOkCityCannotForge": 25093
+  },
+  "census": {
+    "whiteFeather": {
+      "one": {
+        "wood": {
+          "previewOk": 936,
+          "finish0Ok": 936,
+          "finish04Ok": 1234,
+          "finishMaxOk": 4442,
+          "cityPreviewOk": 1,
+          "cityFinish0Ok": 1,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 1432,
+            "ok": 936,
+            "tooHeavy": 41390
+          },
+          "finish0Reasons": {
+            "needSteel": 1432,
+            "ok": 936,
+            "tooHeavy": 41390
+          }
+        },
+        "leather": {
+          "previewOk": 936,
+          "finish0Ok": 936,
+          "finish04Ok": 1234,
+          "finishMaxOk": 4442,
+          "cityPreviewOk": 1,
+          "cityFinish0Ok": 1,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 1432,
+            "ok": 936,
+            "tooHeavy": 41390
+          },
+          "finish0Reasons": {
+            "needSteel": 1432,
+            "ok": 936,
+            "tooHeavy": 41390
+          }
+        }
+      },
+      "two": {
+        "wood": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needOneHand": 43758
+          },
+          "finish0Reasons": {
+            "needOneHand": 43758
+          }
+        },
+        "leather": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needOneHand": 43758
+          },
+          "finish0Reasons": {
+            "needOneHand": 43758
+          }
+        }
+      },
+      "none": {
+        "wood": {
+          "previewOk": 936,
+          "finish0Ok": 936,
+          "finish04Ok": 1234,
+          "finishMaxOk": 4442,
+          "cityPreviewOk": 1,
+          "cityFinish0Ok": 1,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 1432,
+            "ok": 936,
+            "tooHeavy": 41390
+          },
+          "finish0Reasons": {
+            "needSteel": 1432,
+            "ok": 936,
+            "tooHeavy": 41390
+          }
+        },
+        "leather": {
+          "previewOk": 936,
+          "finish0Ok": 936,
+          "finish04Ok": 1234,
+          "finishMaxOk": 4442,
+          "cityPreviewOk": 1,
+          "cityFinish0Ok": 1,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 1432,
+            "ok": 936,
+            "tooHeavy": 41390
+          },
+          "finish0Reasons": {
+            "needSteel": 1432,
+            "ok": 936,
+            "tooHeavy": 41390
+          }
+        }
+      }
+    },
+    "heavyBreaker": {
+      "one": {
+        "wood": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needTwoHand": 43758
+          },
+          "finish0Reasons": {
+            "needTwoHand": 43758
+          }
+        },
+        "leather": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needTwoHand": 43758
+          },
+          "finish0Reasons": {
+            "needTwoHand": 43758
+          }
+        }
+      },
+      "two": {
+        "wood": {
+          "previewOk": 1481,
+          "finish0Ok": 1481,
+          "finish04Ok": 1623,
+          "finishMaxOk": 2139,
+          "cityPreviewOk": 1,
+          "cityFinish0Ok": 1,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "tooLight": 6882,
+            "needSteel": 21420,
+            "ok": 1481,
+            "tooHeavy": 13975
+          },
+          "finish0Reasons": {
+            "tooLight": 6882,
+            "needSteel": 21420,
+            "ok": 1481,
+            "tooHeavy": 13975
+          }
+        },
+        "leather": {
+          "previewOk": 1481,
+          "finish0Ok": 1481,
+          "finish04Ok": 1623,
+          "finishMaxOk": 2139,
+          "cityPreviewOk": 1,
+          "cityFinish0Ok": 1,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "tooLight": 6882,
+            "needSteel": 21420,
+            "ok": 1481,
+            "tooHeavy": 13975
+          },
+          "finish0Reasons": {
+            "tooLight": 6882,
+            "needSteel": 21420,
+            "ok": 1481,
+            "tooHeavy": 13975
+          }
+        }
+      },
+      "none": {
+        "wood": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needTwoHand": 43758
+          },
+          "finish0Reasons": {
+            "needTwoHand": 43758
+          }
+        },
+        "leather": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needTwoHand": 43758
+          },
+          "finish0Reasons": {
+            "needTwoHand": 43758
+          }
+        }
+      }
+    },
+    "goldCollector": {
+      "one": {
+        "wood": {
+          "previewOk": 1,
+          "finish0Ok": 1,
+          "finish04Ok": 1,
+          "finishMaxOk": 1,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          },
+          "finish0Reasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          }
+        },
+        "leather": {
+          "previewOk": 1,
+          "finish0Ok": 1,
+          "finish04Ok": 1,
+          "finishMaxOk": 1,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          },
+          "finish0Reasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          }
+        }
+      },
+      "two": {
+        "wood": {
+          "previewOk": 1,
+          "finish0Ok": 1,
+          "finish04Ok": 1,
+          "finishMaxOk": 1,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          },
+          "finish0Reasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          }
+        },
+        "leather": {
+          "previewOk": 1,
+          "finish0Ok": 1,
+          "finish04Ok": 1,
+          "finishMaxOk": 1,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          },
+          "finish0Reasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          }
+        }
+      },
+      "none": {
+        "wood": {
+          "previewOk": 1,
+          "finish0Ok": 1,
+          "finish04Ok": 1,
+          "finishMaxOk": 1,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          },
+          "finish0Reasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          }
+        },
+        "leather": {
+          "previewOk": 1,
+          "finish0Ok": 1,
+          "finish04Ok": 1,
+          "finishMaxOk": 1,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          },
+          "finish0Reasons": {
+            "needPureGold": 43757,
+            "ok": 1
+          }
+        }
+      }
+    },
+    "smallGuildBatch": {
+      "one": {
+        "wood": {
+          "previewOk": 10365,
+          "finish0Ok": 10365,
+          "finish04Ok": 11960,
+          "finishMaxOk": 21110,
+          "cityPreviewOk": 4,
+          "cityFinish0Ok": 4,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 1602,
+            "ok": 10365,
+            "tooHeavy": 31625,
+            "tooLight": 166
+          },
+          "finish0Reasons": {
+            "needSteel": 1602,
+            "ok": 10365,
+            "tooHeavy": 31625,
+            "tooLight": 166
+          }
+        },
+        "leather": {
+          "previewOk": 10365,
+          "finish0Ok": 10365,
+          "finish04Ok": 11960,
+          "finishMaxOk": 21110,
+          "cityPreviewOk": 4,
+          "cityFinish0Ok": 4,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 1602,
+            "ok": 10365,
+            "tooHeavy": 31625,
+            "tooLight": 166
+          },
+          "finish0Reasons": {
+            "needSteel": 1602,
+            "ok": 10365,
+            "tooHeavy": 31625,
+            "tooLight": 166
+          }
+        }
+      },
+      "two": {
+        "wood": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needOneHand": 43758
+          },
+          "finish0Reasons": {
+            "needOneHand": 43758
+          }
+        },
+        "leather": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needOneHand": 43758
+          },
+          "finish0Reasons": {
+            "needOneHand": 43758
+          }
+        }
+      },
+      "none": {
+        "wood": {
+          "previewOk": 10365,
+          "finish0Ok": 10365,
+          "finish04Ok": 11960,
+          "finishMaxOk": 21110,
+          "cityPreviewOk": 4,
+          "cityFinish0Ok": 4,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 1602,
+            "ok": 10365,
+            "tooHeavy": 31625,
+            "tooLight": 166
+          },
+          "finish0Reasons": {
+            "needSteel": 1602,
+            "ok": 10365,
+            "tooHeavy": 31625,
+            "tooLight": 166
+          }
+        },
+        "leather": {
+          "previewOk": 10365,
+          "finish0Ok": 10365,
+          "finish04Ok": 11960,
+          "finishMaxOk": 21110,
+          "cityPreviewOk": 4,
+          "cityFinish0Ok": 4,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 1602,
+            "ok": 10365,
+            "tooHeavy": 31625,
+            "tooLight": 166
+          },
+          "finish0Reasons": {
+            "needSteel": 1602,
+            "ok": 10365,
+            "tooHeavy": 31625,
+            "tooLight": 166
+          }
+        }
+      }
+    },
+    "smallGuildDeposit": {
+      "one": {
+        "wood": {
+          "previewOk": 7911,
+          "finish0Ok": 7911,
+          "finish04Ok": 9304,
+          "finishMaxOk": 17384,
+          "cityPreviewOk": 3,
+          "cityFinish0Ok": 3,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 3795,
+            "tooLight": 427,
+            "ok": 7911,
+            "tooHeavy": 31625
+          },
+          "finish0Reasons": {
+            "needSteel": 3795,
+            "tooLight": 427,
+            "ok": 7911,
+            "tooHeavy": 31625
+          }
+        },
+        "leather": {
+          "previewOk": 7911,
+          "finish0Ok": 7911,
+          "finish04Ok": 9304,
+          "finishMaxOk": 17384,
+          "cityPreviewOk": 3,
+          "cityFinish0Ok": 3,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 3795,
+            "tooLight": 427,
+            "ok": 7911,
+            "tooHeavy": 31625
+          },
+          "finish0Reasons": {
+            "needSteel": 3795,
+            "tooLight": 427,
+            "ok": 7911,
+            "tooHeavy": 31625
+          }
+        }
+      },
+      "two": {
+        "wood": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needOneHand": 43758
+          },
+          "finish0Reasons": {
+            "needOneHand": 43758
+          }
+        },
+        "leather": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needOneHand": 43758
+          },
+          "finish0Reasons": {
+            "needOneHand": 43758
+          }
+        }
+      },
+      "none": {
+        "wood": {
+          "previewOk": 7911,
+          "finish0Ok": 7911,
+          "finish04Ok": 9304,
+          "finishMaxOk": 17384,
+          "cityPreviewOk": 3,
+          "cityFinish0Ok": 3,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 3795,
+            "tooLight": 427,
+            "ok": 7911,
+            "tooHeavy": 31625
+          },
+          "finish0Reasons": {
+            "needSteel": 3795,
+            "tooLight": 427,
+            "ok": 7911,
+            "tooHeavy": 31625
+          }
+        },
+        "leather": {
+          "previewOk": 7911,
+          "finish0Ok": 7911,
+          "finish04Ok": 9304,
+          "finishMaxOk": 17384,
+          "cityPreviewOk": 3,
+          "cityFinish0Ok": 3,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needSteel": 3795,
+            "tooLight": 427,
+            "ok": 7911,
+            "tooHeavy": 31625
+          },
+          "finish0Reasons": {
+            "needSteel": 3795,
+            "tooLight": 427,
+            "ok": 7911,
+            "tooHeavy": 31625
+          }
+        }
+      }
+    },
+    "bigGuildCoop": {
+      "one": {
+        "wood": {
+          "previewOk": 4410,
+          "finish0Ok": 4410,
+          "finish04Ok": 5406,
+          "finishMaxOk": 11653,
+          "cityPreviewOk": 2,
+          "cityFinish0Ok": 2,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "tooLight": 979,
+            "needSteel": 6744,
+            "ok": 4410,
+            "tooHeavy": 31625
+          },
+          "finish0Reasons": {
+            "tooLight": 979,
+            "needSteel": 6744,
+            "ok": 4410,
+            "tooHeavy": 31625
+          }
+        },
+        "leather": {
+          "previewOk": 4410,
+          "finish0Ok": 4410,
+          "finish04Ok": 5406,
+          "finishMaxOk": 11653,
+          "cityPreviewOk": 2,
+          "cityFinish0Ok": 2,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "tooLight": 979,
+            "needSteel": 6744,
+            "ok": 4410,
+            "tooHeavy": 31625
+          },
+          "finish0Reasons": {
+            "tooLight": 979,
+            "needSteel": 6744,
+            "ok": 4410,
+            "tooHeavy": 31625
+          }
+        }
+      },
+      "two": {
+        "wood": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needOneHand": 43758
+          },
+          "finish0Reasons": {
+            "needOneHand": 43758
+          }
+        },
+        "leather": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needOneHand": 43758
+          },
+          "finish0Reasons": {
+            "needOneHand": 43758
+          }
+        }
+      },
+      "none": {
+        "wood": {
+          "previewOk": 4410,
+          "finish0Ok": 4410,
+          "finish04Ok": 5406,
+          "finishMaxOk": 11653,
+          "cityPreviewOk": 2,
+          "cityFinish0Ok": 2,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "tooLight": 979,
+            "needSteel": 6744,
+            "ok": 4410,
+            "tooHeavy": 31625
+          },
+          "finish0Reasons": {
+            "tooLight": 979,
+            "needSteel": 6744,
+            "ok": 4410,
+            "tooHeavy": 31625
+          }
+        },
+        "leather": {
+          "previewOk": 4410,
+          "finish0Ok": 4410,
+          "finish04Ok": 5406,
+          "finishMaxOk": 11653,
+          "cityPreviewOk": 2,
+          "cityFinish0Ok": 2,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "tooLight": 979,
+            "needSteel": 6744,
+            "ok": 4410,
+            "tooHeavy": 31625
+          },
+          "finish0Reasons": {
+            "tooLight": 979,
+            "needSteel": 6744,
+            "ok": 4410,
+            "tooHeavy": 31625
+          }
+        }
+      }
+    },
+    "branFirst": {
+      "one": {
+        "wood": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needTwoHand": 43758
+          },
+          "finish0Reasons": {
+            "needTwoHand": 43758
+          }
+        },
+        "leather": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needTwoHand": 43758
+          },
+          "finish0Reasons": {
+            "needTwoHand": 43758
+          }
+        }
+      },
+      "two": {
+        "wood": {
+          "previewOk": 1481,
+          "finish0Ok": 1481,
+          "finish04Ok": 1623,
+          "finishMaxOk": 2139,
+          "cityPreviewOk": 1,
+          "cityFinish0Ok": 1,
+          "branPreviewOk": 1,
+          "previewReasons": {
+            "tooLight": 6882,
+            "needSteel": 21420,
+            "ok": 1481,
+            "tooHeavy": 13975
+          },
+          "finish0Reasons": {
+            "tooLight": 6882,
+            "needSteel": 21420,
+            "ok": 1481,
+            "tooHeavy": 13975
+          }
+        },
+        "leather": {
+          "previewOk": 1481,
+          "finish0Ok": 1481,
+          "finish04Ok": 1623,
+          "finishMaxOk": 2139,
+          "cityPreviewOk": 1,
+          "cityFinish0Ok": 1,
+          "branPreviewOk": 1,
+          "previewReasons": {
+            "tooLight": 6882,
+            "needSteel": 21420,
+            "ok": 1481,
+            "tooHeavy": 13975
+          },
+          "finish0Reasons": {
+            "tooLight": 6882,
+            "needSteel": 21420,
+            "ok": 1481,
+            "tooHeavy": 13975
+          }
+        }
+      },
+      "none": {
+        "wood": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needTwoHand": 43758
+          },
+          "finish0Reasons": {
+            "needTwoHand": 43758
+          }
+        },
+        "leather": {
+          "previewOk": 0,
+          "finish0Ok": 0,
+          "finish04Ok": 0,
+          "finishMaxOk": 0,
+          "cityPreviewOk": 0,
+          "cityFinish0Ok": 0,
+          "branPreviewOk": 0,
+          "previewReasons": {
+            "needTwoHand": 43758
+          },
+          "finish0Reasons": {
+            "needTwoHand": 43758
+          }
+        }
+      }
+    }
+  },
+  "mismatches": {
+    "previewVsFinish0": [],
+    "previewOkFinishMaxFail": [
+      {
+        "order": "smallGuildBatch",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "billet": 10.5,
+        "finished": 8.5,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "billet": 10.5,
+        "finished": 8.5,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 0,
+          "total": 98
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "billet": 10.5,
+        "finished": 8.5,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "billet": 10.5,
+        "finished": 8.5,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 0,
+          "total": 98
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildDeposit",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "billet": 11.5,
+        "finished": 9.5,
+        "minWeight": 10,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 0,
+          "total": 130
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildDeposit",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "billet": 11.5,
+        "finished": 9.5,
+        "minWeight": 10,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 14,
+          "total": 144
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildDeposit",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "billet": 11.5,
+        "finished": 9.5,
+        "minWeight": 10,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 0,
+          "total": 130
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildDeposit",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "billet": 11.5,
+        "finished": 9.5,
+        "minWeight": 10,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 14,
+          "total": 144
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      }
+    ],
+    "previewOkFinish04Fail": [
+      {
+        "order": "heavyBreaker",
+        "grip": "two",
+        "handle": "wood",
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "billet": 14,
+        "finished": 13.6,
+        "minWeight": 14,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 168,
+          "tip": 0,
+          "total": 168
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "heavyBreaker",
+        "grip": "two",
+        "handle": "leather",
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "billet": 14,
+        "finished": 13.6,
+        "minWeight": 14,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 168,
+          "tip": 16,
+          "total": 184
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "branFirst",
+        "grip": "two",
+        "handle": "wood",
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "billet": 14,
+        "finished": 13.6,
+        "minWeight": 14,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 15,
+          "tip": 0,
+          "total": 15
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "branFirst",
+        "grip": "two",
+        "handle": "leather",
+        "counts": {
+          "iron": 6,
+          "steel": 4
+        },
+        "billet": 14,
+        "finished": 13.6,
+        "minWeight": 14,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 15,
+          "tip": 0,
+          "total": 15
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 5,
+          "steel": 1,
+          "mithril": 4
+        },
+        "billet": 9,
+        "finished": 8.6,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 5,
+          "steel": 1,
+          "mithril": 4
+        },
+        "billet": 9,
+        "finished": 8.6,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 0,
+          "total": 98
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 5,
+          "steel": 1,
+          "mithril": 4
+        },
+        "billet": 9,
+        "finished": 8.6,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 5,
+          "steel": 1,
+          "mithril": 4
+        },
+        "billet": 9,
+        "finished": 8.6,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 0,
+          "total": 98
+        },
+        "finishedVerdict": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      }
+    ],
+    "previewFailFinish04Pass": [
+      {
+        "order": "whiteFeather",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 1,
+          "redCopperSteel": 1,
+          "featherSteel": 1
+        },
+        "billet": 12.38,
+        "finished": 11.98,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 0,
+          "total": 126
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 1,
+          "redCopperSteel": 1,
+          "featherSteel": 1
+        },
+        "billet": 12.38,
+        "finished": 11.98,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 1,
+          "redCopperSteel": 1,
+          "featherSteel": 1
+        },
+        "billet": 12.38,
+        "finished": 11.98,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 0,
+          "total": 126
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 1,
+          "redCopperSteel": 1,
+          "featherSteel": 1
+        },
+        "billet": 12.38,
+        "finished": 11.98,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "redCopperSteel": 2,
+          "featherSteel": 1
+        },
+        "billet": 12.25,
+        "finished": 11.85,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 0,
+          "total": 126
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "redCopperSteel": 2,
+          "featherSteel": 1
+        },
+        "billet": 12.25,
+        "finished": 11.85,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "redCopperSteel": 2,
+          "featherSteel": 1
+        },
+        "billet": 12.25,
+        "finished": 11.85,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 0,
+          "total": 126
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "redCopperSteel": 2,
+          "featherSteel": 1
+        },
+        "billet": 12.25,
+        "finished": 11.85,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        }
+      }
+    ],
+    "previewFailFinishMaxPass": [
+      {
+        "order": "whiteFeather",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 3
+        },
+        "billet": 13,
+        "finished": 11,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 0,
+          "total": 126
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 3
+        },
+        "billet": 13,
+        "finished": 11,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 3
+        },
+        "billet": 13,
+        "finished": 11,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 0,
+          "total": 126
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 3
+        },
+        "billet": 13,
+        "finished": 11,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "copper": 1
+        },
+        "billet": 12.5,
+        "finished": 10.5,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 0,
+          "total": 126
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "copper": 1
+        },
+        "billet": 12.5,
+        "finished": 10.5,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "copper": 1
+        },
+        "billet": 12.5,
+        "finished": 10.5,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 0,
+          "total": 126
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "copper": 1
+        },
+        "billet": 12.5,
+        "finished": 10.5,
+        "maxWeight": 12,
+        "preview": {
+          "eligible": false,
+          "reason": "tooHeavy",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finishedVerdict": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        }
+      }
+    ],
+    "wrongSwordType": [
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 9,
+          "steel": 1
+        },
+        "weight": 11,
+        "matchingGrip": "one",
+        "wrongGrip": "two",
+        "matching": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "wrong": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "whiteFeather",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "matchingGrip": "one",
+        "wrongGrip": "two",
+        "matching": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 126,
+          "tip": 12,
+          "total": 138
+        },
+        "wrong": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "matchingGrip": "one",
+        "wrongGrip": "two",
+        "matching": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "wrong": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildDeposit",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "weight": 12,
+        "matchingGrip": "one",
+        "wrongGrip": "two",
+        "matching": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 14,
+          "total": 144
+        },
+        "wrong": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "copper": 1
+        },
+        "weight": 11.5,
+        "matchingGrip": "one",
+        "wrongGrip": "two",
+        "matching": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "wrong": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "silver": 1
+        },
+        "weight": 11.5,
+        "matchingGrip": "one",
+        "wrongGrip": "two",
+        "matching": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "wrong": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "gold": 1
+        },
+        "weight": 13,
+        "matchingGrip": "one",
+        "wrongGrip": "two",
+        "matching": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "wrong": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "weight": 10.5,
+        "matchingGrip": "one",
+        "wrongGrip": "two",
+        "matching": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "wrong": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      }
+    ],
+    "alloyVsPure": [
+      {
+        "order": "heavyBreaker",
+        "counts": {
+          "iron": 5,
+          "steel": 3,
+          "redCopperSteel": 2
+        },
+        "weight": 14.75,
+        "pureSteel": 3,
+        "steelEquiv": 4.5,
+        "matchingGripPreview": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "branFirst",
+        "counts": {
+          "iron": 5,
+          "steel": 3,
+          "redCopperSteel": 2
+        },
+        "weight": 14.75,
+        "pureSteel": 3,
+        "steelEquiv": 4.5,
+        "matchingGripPreview": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "heavyBreaker",
+        "counts": {
+          "iron": 5,
+          "steel": 3,
+          "redCopperSteel": 1,
+          "featherSteel": 1
+        },
+        "weight": 14.38,
+        "pureSteel": 3,
+        "steelEquiv": 4.42,
+        "matchingGripPreview": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "branFirst",
+        "counts": {
+          "iron": 5,
+          "steel": 3,
+          "redCopperSteel": 1,
+          "featherSteel": 1
+        },
+        "weight": 14.38,
+        "pureSteel": 3,
+        "steelEquiv": 4.42,
+        "matchingGripPreview": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "heavyBreaker",
+        "counts": {
+          "iron": 5,
+          "steel": 3,
+          "redCopperSteel": 1,
+          "goldGleamSteel": 1
+        },
+        "weight": 15.13,
+        "pureSteel": 3,
+        "steelEquiv": 4.5,
+        "matchingGripPreview": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "branFirst",
+        "counts": {
+          "iron": 5,
+          "steel": 3,
+          "redCopperSteel": 1,
+          "goldGleamSteel": 1
+        },
+        "weight": 15.13,
+        "pureSteel": 3,
+        "steelEquiv": 4.5,
+        "matchingGripPreview": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "heavyBreaker",
+        "counts": {
+          "iron": 5,
+          "steel": 3,
+          "featherSteel": 2
+        },
+        "weight": 14,
+        "pureSteel": 3,
+        "steelEquiv": 4.33,
+        "matchingGripPreview": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      },
+      {
+        "order": "branFirst",
+        "counts": {
+          "iron": 5,
+          "steel": 3,
+          "featherSteel": 2
+        },
+        "weight": 14,
+        "pureSteel": 3,
+        "steelEquiv": 4.33,
+        "matchingGripPreview": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        }
+      }
+    ],
+    "nearMin": [
+      {
+        "order": "smallGuildBatch",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "billet": 10.5,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "trim04": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "trimMax": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finished04": 10.1,
+        "finishedMax": 8.5
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "billet": 10.5,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 0,
+          "total": 98
+        },
+        "trim04": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 0,
+          "total": 98
+        },
+        "trimMax": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finished04": 10.1,
+        "finishedMax": 8.5
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "billet": 10.5,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "trim04": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        },
+        "trimMax": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finished04": 10.1,
+        "finishedMax": 8.5
+      },
+      {
+        "order": "smallGuildBatch",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "billet": 10.5,
+        "minWeight": 9,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 0,
+          "total": 98
+        },
+        "trim04": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 0,
+          "total": 98
+        },
+        "trimMax": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finished04": 10.1,
+        "finishedMax": 8.5
+      },
+      {
+        "order": "smallGuildDeposit",
+        "grip": "one",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "billet": 11.5,
+        "minWeight": 10,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 0,
+          "total": 130
+        },
+        "trim04": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 0,
+          "total": 130
+        },
+        "trimMax": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finished04": 11.1,
+        "finishedMax": 9.5
+      },
+      {
+        "order": "smallGuildDeposit",
+        "grip": "one",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "billet": 11.5,
+        "minWeight": 10,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 14,
+          "total": 144
+        },
+        "trim04": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 14,
+          "total": 144
+        },
+        "trimMax": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finished04": 11.1,
+        "finishedMax": 9.5
+      },
+      {
+        "order": "smallGuildDeposit",
+        "grip": "none",
+        "handle": "wood",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "billet": 11.5,
+        "minWeight": 10,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 0,
+          "total": 130
+        },
+        "trim04": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 0,
+          "total": 130
+        },
+        "trimMax": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finished04": 11.1,
+        "finishedMax": 9.5
+      },
+      {
+        "order": "smallGuildDeposit",
+        "grip": "none",
+        "handle": "leather",
+        "counts": {
+          "iron": 7,
+          "steel": 2,
+          "mithril": 1
+        },
+        "billet": 11.5,
+        "minWeight": 10,
+        "preview": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 14,
+          "total": 144
+        },
+        "trim04": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 130,
+          "tip": 14,
+          "total": 144
+        },
+        "trimMax": {
+          "eligible": false,
+          "reason": "tooLight",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "finished04": 11.1,
+        "finishedMax": 9.5
+      }
+    ],
+    "cityVsTheory": [
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "copper": 1
+        },
+        "weight": 11.5,
+        "pureSteel": 1,
+        "steelEquiv": 1,
+        "cityStock": {
+          "iron": 18,
+          "steel": 4,
+          "copper": 0,
+          "silver": 0,
+          "gold": 0,
+          "mithril": 0,
+          "redCopperSteel": 0,
+          "featherSteel": 0,
+          "goldGleamSteel": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "silver": 1
+        },
+        "weight": 11.5,
+        "pureSteel": 1,
+        "steelEquiv": 1,
+        "cityStock": {
+          "iron": 18,
+          "steel": 4,
+          "copper": 0,
+          "silver": 0,
+          "gold": 0,
+          "mithril": 0,
+          "redCopperSteel": 0,
+          "featherSteel": 0,
+          "goldGleamSteel": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "gold": 1
+        },
+        "weight": 13,
+        "pureSteel": 1,
+        "steelEquiv": 1,
+        "cityStock": {
+          "iron": 18,
+          "steel": 4,
+          "copper": 0,
+          "silver": 0,
+          "gold": 0,
+          "mithril": 0,
+          "redCopperSteel": 0,
+          "featherSteel": 0,
+          "goldGleamSteel": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "mithril": 1
+        },
+        "weight": 10.5,
+        "pureSteel": 1,
+        "steelEquiv": 1,
+        "cityStock": {
+          "iron": 18,
+          "steel": 4,
+          "copper": 0,
+          "silver": 0,
+          "gold": 0,
+          "mithril": 0,
+          "redCopperSteel": 0,
+          "featherSteel": 0,
+          "goldGleamSteel": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "redCopperSteel": 1
+        },
+        "weight": 11.88,
+        "pureSteel": 1,
+        "steelEquiv": 1.75,
+        "cityStock": {
+          "iron": 18,
+          "steel": 4,
+          "copper": 0,
+          "silver": 0,
+          "gold": 0,
+          "mithril": 0,
+          "redCopperSteel": 0,
+          "featherSteel": 0,
+          "goldGleamSteel": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "featherSteel": 1
+        },
+        "weight": 11.5,
+        "pureSteel": 1,
+        "steelEquiv": 1.67,
+        "cityStock": {
+          "iron": 18,
+          "steel": 4,
+          "copper": 0,
+          "silver": 0,
+          "gold": 0,
+          "mithril": 0,
+          "redCopperSteel": 0,
+          "featherSteel": 0,
+          "goldGleamSteel": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "steel": 1,
+          "goldGleamSteel": 1
+        },
+        "weight": 12.25,
+        "pureSteel": 1,
+        "steelEquiv": 1.75,
+        "cityStock": {
+          "iron": 18,
+          "steel": 4,
+          "copper": 0,
+          "silver": 0,
+          "gold": 0,
+          "mithril": 0,
+          "redCopperSteel": 0,
+          "featherSteel": 0,
+          "goldGleamSteel": 0
+        }
+      },
+      {
+        "order": "smallGuildBatch",
+        "counts": {
+          "iron": 8,
+          "redCopperSteel": 2
+        },
+        "weight": 11.75,
+        "pureSteel": 0,
+        "steelEquiv": 1.5,
+        "cityStock": {
+          "iron": 18,
+          "steel": 4,
+          "copper": 0,
+          "silver": 0,
+          "gold": 0,
+          "mithril": 0,
+          "redCopperSteel": 0,
+          "featherSteel": 0,
+          "goldGleamSteel": 0
+        }
+      }
+    ]
+  },
+  "nearMinByOrder": {
+    "smallGuildBatch": {
+      "order": "smallGuildBatch",
+      "grip": "one",
+      "handle": "wood",
+      "counts": {
+        "iron": 8,
+        "steel": 1,
+        "mithril": 1
+      },
+      "billet": 10.5,
+      "minWeight": 9,
+      "preview": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 10,
+        "total": 108
+      },
+      "trim04": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 10,
+        "total": 108
+      },
+      "trimMax": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "finished04": 10.1,
+      "finishedMax": 8.5
+    },
+    "smallGuildDeposit": {
+      "order": "smallGuildDeposit",
+      "grip": "one",
+      "handle": "wood",
+      "counts": {
+        "iron": 7,
+        "steel": 2,
+        "mithril": 1
+      },
+      "billet": 11.5,
+      "minWeight": 10,
+      "preview": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 130,
+        "tip": 0,
+        "total": 130
+      },
+      "trim04": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 130,
+        "tip": 0,
+        "total": 130
+      },
+      "trimMax": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "finished04": 11.1,
+      "finishedMax": 9.5
+    },
+    "heavyBreaker": {
+      "order": "heavyBreaker",
+      "grip": "two",
+      "handle": "wood",
+      "counts": {
+        "iron": 6,
+        "steel": 4
+      },
+      "billet": 14,
+      "minWeight": 14,
+      "preview": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 168,
+        "tip": 0,
+        "total": 168
+      },
+      "trim04": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "trimMax": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "finished04": 13.6,
+      "finishedMax": 12
+    },
+    "branFirst": {
+      "order": "branFirst",
+      "grip": "two",
+      "handle": "wood",
+      "counts": {
+        "iron": 6,
+        "steel": 4
+      },
+      "billet": 14,
+      "minWeight": 14,
+      "preview": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 15,
+        "tip": 0,
+        "total": 15
+      },
+      "trim04": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "trimMax": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "finished04": 13.6,
+      "finishedMax": 12
+    },
+    "bigGuildCoop": {
+      "order": "bigGuildCoop",
+      "grip": "one",
+      "handle": "wood",
+      "counts": {
+        "iron": 6,
+        "steel": 3,
+        "mithril": 1
+      },
+      "billet": 12.5,
+      "minWeight": 11,
+      "preview": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 186,
+        "tip": 0,
+        "total": 186
+      },
+      "trim04": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 186,
+        "tip": 0,
+        "total": 186
+      },
+      "trimMax": {
+        "eligible": false,
+        "reason": "tooLight",
+        "base": 0,
+        "tip": 0,
+        "total": 0
+      },
+      "finished04": 12.1,
+      "finishedMax": 10.5
+    }
+  },
+  "notes": [
+    "theoryMatchingGripTrim0 counts formula+matching grip+preferred handle+untrimmed finish; it is not chapter-1 obtainable.",
+    "cityMatchingGripTrim0 uses new-save iron 18 / steel 4 only.",
+    "branFirst city stock is irrelevant; branStock is client-supplied iron 4 / steel 6.",
+    "Wild loot, windmill, mine, river inn, and later purchases are outside guaranteed chapter-1 city stock."
+  ]
+}
