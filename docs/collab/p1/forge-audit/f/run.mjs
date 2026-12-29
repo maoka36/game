@@ -217,6 +217,30 @@ function play(factor, seed) {
   return { factor, seed, ...snapshot(craft, metrics) };
 }
 
+function playCombo(seed, opt = {}) {
+  const { metrics, craft } = startCraft(seed);
+  if (opt.smelt === 'dirty') C.pour(craft);
+  else if (opt.smelt === 'scoop') {
+    scoopAll(craft);
+    C.pour(craft);
+  } else {
+    skimBlack(craft);
+    C.pour(craft);
+  }
+  hammerToFit(craft, { lightOnly: !!opt.lightOnly, heavyOnly: !!opt.heavyOnly });
+  if (opt.squeeze) squeezeSpots(craft);
+  if (opt.cool55) coolTo(craft, 0.55);
+  if (!C.formed(craft)) return { combo: opt.id || 'combo', seed, ...snapshot(craft, metrics) };
+  if (opt.heat != null) craft.heat = opt.heat;
+  if (!C.quenchBlade(craft)) return { combo: opt.id || 'combo', seed, ...snapshot(craft, metrics) };
+  grindPasses(craft, opt.passes ?? 1);
+  C.startFit(craft, metrics);
+  if (opt.fit !== false) {
+    for (const x of [1, -2, 0]) C.dropPart(craft, x);
+  }
+  return { combo: opt.id || 'combo', seed, ...snapshot(craft, metrics) };
+}
+
 function playTrial(trial, seed) {
   const { metrics, craft } = startCraft(seed);
   skimBlack(craft);
@@ -554,25 +578,48 @@ function analysis(seed) {
   if (rows.quench_boil.cap === 1 && rows.quench_boil.eligible) {
     dominated.push({ winner: 'skilled', loser: 'quench_boil', reason: '白亮入水仍能交货，但裂纹封顶且韧性大降' });
   }
-  const dirtyThenCool = (() => {
-    const { metrics, craft } = startCraft(seed);
-    C.pour(craft);
-    hammerToFit(craft);
-    coolTo(craft, 0.55);
-    if (C.quenchBlade(craft)) {
-      grindPasses(craft, 1);
-      C.startFit(craft, metrics);
-      for (const x of [1, -2, 0]) C.dropPart(craft, x);
-    }
-    return snapshot(craft, metrics);
-  })();
+  const pairs = [
+    { id: 'dirty_cool55', smelt: 'dirty', cool55: true },
+    { id: 'dirty_squeeze', smelt: 'dirty', squeeze: true },
+    { id: 'dirty_nogrind', smelt: 'dirty', passes: 0 },
+    { id: 'dirty_thin', smelt: 'dirty', passes: 2 },
+    { id: 'dirty_boil', smelt: 'dirty', heat: 0.9 },
+    { id: 'dirty_skipfit', smelt: 'dirty', fit: false },
+    { id: 'boil_thin', heat: 0.9, passes: 2 },
+    { id: 'scoop_cool55', smelt: 'scoop', cool55: true },
+    { id: 'squeeze_cool55', squeeze: true, cool55: true },
+    { id: 'light_cool', lightOnly: true, heat: 0.3 },
+    { id: 'heavy_hot', heavyOnly: true, heat: 0.8 },
+    { id: 'dirty_squeeze_cool55', smelt: 'dirty', squeeze: true, cool55: true },
+  ];
+  const interaction = {};
+  for (const pair of pairs) interaction[pair.id] = compact(playCombo(seed, pair));
+  const holdoutPairs = {};
+  for (const pair of pairs) holdoutPairs[pair.id] = compact(playCombo(HOLDOUT_SEED, pair));
+  const qualityByFactor = Object.fromEntries(FACTORS.map((f) => [f, {
+    fit: rows[f].fit,
+    grade: rows[f].grade,
+    sharp: rows[f].sharp,
+    tough: rows[f].tough,
+    weight: rows[f].weight,
+    eligible: rows[f].eligible,
+    wishesOk: wishCount(rows[f]),
+  }]));
+  const uselessForQuality = FACTORS.filter((f) => {
+    if (f === 'skilled') return false;
+    const r = rows[f];
+    return r.fit === base.fit && r.grade === base.grade && r.sharp === base.sharp
+      && r.tough === base.tough && r.weight === base.weight && r.spots === base.spots;
+  });
   return {
     seed,
     baseline: compact(base),
     marginal,
     uselessForPay: useless,
+    uselessForQuality,
     dominated,
     quality: qualityDist(FACTORS.map((f) => rows[f])),
+    qualityByFactor,
     cost: {
       skilledHammers: base.hammers,
       skilledLoss: base.loss,
@@ -580,12 +627,20 @@ function analysis(seed) {
       lightHammers: rows.always_light.hammers,
       heavyHammers: rows.always_heavy.hammers,
       payIfEligible: 15,
+      byFactor: Object.fromEntries(FACTORS.map((f) => [f, {
+        hammers: rows[f].hammers,
+        loss: rows[f].loss,
+        reheats: rows[f].reheats,
+        repairCost: rows[f].repairCost,
+      }])),
     },
     interaction: {
-      dirty_and_cool55: compact(dirtyThenCool),
-      note: '脏浇留下的黑点不会被降温单独消掉；交互看韧性是否仍低于干净坯。',
+      tune: interaction,
+      holdoutSeed: HOLDOUT_SEED,
+      holdout: holdoutPairs,
+      note: '交互一次改两个动作。脏浇后挤黑点可能回炉到白亮再入水。过关率不是真人留存。',
     },
-    note: 'uselessForPay 只说明这些动作仍能拿到 15 金，不是说它们对品质无影响。过关率不是真人留存。',
+    note: 'uselessForPay 只说明这些动作仍能拿到 15 金。uselessForQuality 才是品质上无边际的动作。过关率不是真人留存。',
   };
 }
 
