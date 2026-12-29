@@ -1,13 +1,17 @@
-"""诺拉第二轮新脸：E 长波浪发箍 F 栗色侧马尾 G 酒红短发 H 橙色大卷半扎。待主创挑选，未接进游戏。
-python3 nora_heads.py 在当前目录出 sheet2.png"""
+"""诺拉第三轮新脸：P 栗色侧马尾 Q 橙色长发 R 酒红短发。待主创挑选，未接进游戏。
+脸和发顶以游戏原画艾琳正面为底，瞳色、眼睛、嘴、刘海、长发另画。
+python3 nora_heads.py 在当前目录出 sheet5.png"""
 from PIL import Image, ImageDraw, ImageFilter
 import math, sys
-FOLK=str(__import__('pathlib').Path(__file__).resolve().parents[2]/'royal/play/art/folk.png')
-W,H,Z=64,122,8; OX,OY=4,10            # room round the 55x112 cell
+import json
+from pathlib import Path
+ROYAL=Path(__file__).resolve().parents[2]
+FOLK=str(ROYAL/'royal/play/art/folk.png')
+W,H,Z=64,122,8
+OX,OY=4,10
 hx=lambda s:tuple(int(s[i:i+2],16) for i in (1,3,5))+(255,)
 INK=hx('#24121c')
 HAIR=dict(K='#4a1712',D='#7d2a12',d='#a8410f',m='#d2641a',l='#ee8a2c',h='#ffb45a')
-SK=dict(b='#fde8d4',l='#fff4e6',d='#f6cbb0',e='#dc9c80',r='#f7ab93',f='#e8b292')
 class L:
     def __init__(s): s.im=Image.new('RGBA',(W*Z,H*Z)); s.d=ImageDraw.Draw(s.im)
     def P(s,pts): return [((x+OX)*Z,(y+OY)*Z) for x,y in pts]
@@ -43,7 +47,42 @@ def lock(l,pts,w,tone='m',lit=1,side=-1,start=.55,end=.05,edge='D'):
     ribbon(l,c,w*.42,HAIR[T[3]],-side*w*.26,.12,.95,start=.2)
     if lit: ribbon(l,c,w*.4,HAIR[T[1]],side*w*.2,.06,.7,start=.2); 
     if lit>1: ribbon(l,c,w*.24,HAIR[T[2]],side*w*.2,.16,.42,start=.2)
-# ---- hair. back goes behind the body, front over the face ----
+IRIS={'amber':('#6b2f16','#b8661f','#ffc65c'),'green':('#0f4a3e','#2a8a62','#9be08a'),'hazel':('#4f3a18','#8f7a2c','#e6cf6a')}
+MOUTH={'smile':(23,32,['c.....c','.cclcc.','..lll..']),'talk':(23,31,['cCCCCCc','.CtttC.','..rrr..','...g...']),'grin':(23,31,['cCCCCCc','CtttttC','.CrrrC.','..ggg..'])}
+def face(o,mood='smile'):
+    l=L(); s=SK
+    # neck, then the face: full at the cheek, a soft small chin
+    l.poly([(27.6,31),(34,31),(33.6,38),(35,41),(29,42.4),(26.4,40.4),(28,37.4)],s['d']); l.poly([(28,34),(34,33),(33.8,36.4),(29,37.8)],s['e'])
+    f=curve([(16.9,18),(16.8,24),(17.5,28.4),(19.4,32.2),(22.6,35),(25.4,36.3),(27.8,35.9),(31.4,33.6),(34.6,30),(36,25.5),(36.3,18),(32,12),(22,12)],10)
+    l.poly(f,s['b'])
+    c=l.im.copy(); m=c.getchannel('A')
+    l2=L(); l2.poly([(35.2,18),(38,18),(38,32),(28,38),(27.4,36.4),(32,33.2),(34.4,29.6)],s['d']); l2.poly([(15,12),(38,12),(38,19.4),(31,20.4),(25,18.8),(18.6,20.8),(15,24)],s['d'])
+    l2.oval(24,24.6,3.2,2,s['l'])
+    fm=Image.new('L',c.size); ImageDraw.Draw(fm).polygon(l.P(f),fill=255); l.im.paste(l2.im,(0,0),Image.composite(l2.im.getchannel('A'),Image.new('L',c.size),fm))
+    if o.get('ear'): l.oval(37,26,1.9,3,s['d']); l.oval(37,26.2,1,1.9,s['r'])
+    jaw=curve([(36,26),(34.6,30),(31.4,33.6),(27.8,35.9),(25.4,36.3)],10); ribbon(l,jaw,1.1,'#cf8b6c',0,start=.6,end=.4)
+    im=l.small(); p=im.load()
+    ir=IRIS[o['iris']]; C=dict(K=hx('#2b1016'),k=hx('#6e3324'),w=(255,255,255,255),v=hx('#eee6e6'),P=hx('#22101a'),u=hx('#eeb99e'),c=hx('#a04a40'),l=hx('#e0776a'),g=hx('#f8cdb4'),C=hx('#7c2c30'),M=hx('#7c2c30'),t=hx('#fffaf2'),r=hx('#ea8274'))
+    for i in (1,2,3): C[str(i)]=hx(ir[i-1])
+    def put(x,y,rows):
+        for j,r in enumerate(rows):
+            for i,ch in enumerate(r):
+                if ch!='.' : p[OX+x+i,OY+y+j]=C[ch]
+    ey=o.get('ey',22); e='joy' if mood=='grin' else o['eye']
+    # blush first, so lashes sit on it
+    for x,y in ((18,30),(19,30),(20,30),(19,29),(20,29),(21,30)): p[OX+x,OY+y]=hx('#f9c0a6')
+    for x,y in ((31,30),(32,30),(33,30),(32,29),(33,29),(34,29),(34,28)): p[OX+x,OY+y]=hx('#f7b79d')
+    if o.get('freckle'):
+        for x,y in ((19,31),(21,31),(23,30),(30,31),(32,31),(29,30)): p[OX+x,OY+y]=hx('#e9a986')
+    put(17,ey,EL[e]); put(28,ey,ER[e])
+    p[OX+24,OY+29]=hx('#eeb096'); p[OX+25,OY+30]=hx('#e39a80'); p[OX+25,OY+28]=hx('#fff4e6')
+    x,y,r=MOUTH[mood]; put(x,y,r)
+    up=1 if mood!='smile' else 0; B1,B2=hx('#8f3f1c'),hx('#c98058')
+    for x,y,c in ((17,20,B2),(18,19,B1),(19,19,B1),(20,19,B1),(21,19,B1),(22,20,B1),(23,20,B2),(28,20,B2),(29,20,B1),(30,19,B1),(31,19,B1),(32,19,B1),(33,19,B1),(34,20,B1),(35,21,B2)): p[OX+x,OY+y-up]=c
+    return im
+o_top=[]
+def hair(o):
+    o_top.clear(); b,f=L(),L(); o['hair'](b,f); return b.small(),plug(quant(f.small(),32))
 def plug(im):
     # small skin holes inside the hair read as dirt, so close them
     p=im.load(); seen=set()
@@ -62,6 +101,8 @@ def plug(im):
 def bow(l,x,y,c=('#0f5558','#1f8a84','#6fd6c0')):
     for s in (-1,1): l.poly([(x,y),(x+s*4.4,y-2.8),(x+s*5,y+2.2)],c[0]); l.poly([(x+s*.6,y),(x+s*3.9,y-1.9),(x+s*4.3,y+1.4)],c[1]); l.poly([(x+s*1.4,y-.4),(x+s*3.7,y-1.6),(x+s*3.8,y-.5)],c[2])
     l.poly([(x-.6,y+.6),(x-2.8,y+5.4),(x-.6,y+4.8)],c[1]); l.poly([(x+.6,y+.6),(x+2.6,y+5.4),(x+3.4,y+3.8)],c[0]); l.oval(x,y,1.3,1.4,c[2])
+def quant(im,n=40):
+    a=im.getchannel('A'); q=im.convert('RGB').quantize(n,method=Image.MEDIANCUT,dither=0).convert('RGBA'); q.putalpha(a); return q
 def body():
     c=Image.open(FOLK).convert('RGBA').crop((75,0,130,112)); p=c.load(); o=Image.new('RGBA',(W,H)); q=o.load()
     for y in range(37,112):
@@ -94,116 +135,134 @@ def crisp(im,extra=()):
             if p[x,y][3]:
                 q=p[x,y]; p[x,y]=min(pal,key=lambda c:(c[0]-q[0])**2+1.4*(c[1]-q[1])**2+(c[2]-q[2])**2)
     return im
-CX,CY,RX,RY=27.4,17.4,15.6,15.6
-def E_(u,v): return (CX+RX*u,CY+RY*v)
-def skull(f,part,side,n,w,tones,t0=0,t1=1,drop=.35,lit=1):
-    for i in range(n):
-        t=t0+(t1-t0)*i/max(1,n-1); s=side; P0=(part[0]+s*.6,part[1]+t*2.4)
-        lock(f,[P0,E_(s*(.60-.18*t),-.80+.26*t),E_(s*(.93-.2*t),-.2+.1*t),E_(s*(.92-.12*t),drop)],w,tones[i%len(tones)],lit if i%2 else 2,side=s,start=.8,end=.5,edge='K' if i%2==0 else 'D')
-def dome2(f,x0=17,x1=36.6,y=19):
-    c=[E_(math.cos(a),math.sin(a)) for a in [math.pi*(1+k/16) for k in range(17)]]
-    f.poly(c+[E_(1,.3),(x1,CY+RY*.3),(x1,y-3),(32,y-6),(23,y-6),(x0,y-3),(x0,CY+RY*.3),E_(-1,.3)],HAIR['d'])
 SKN=dict(b='#fcefdf',m='#fadcc2',r='#f8b8a0',d='#ee937c',e='#c96f5c')
-ROW={y:(17,36) for y in range(15,32)}; ROW.update({31:(17,35),32:(18,35),33:(19,34),34:(21,32),35:(24,29)})
-EYES2={'bright':(['..KKKK.','.KKKKKK','KKww11K','KpwwKK1','.p1KK2p','..2332.','..ttt..'],['.KKKK...','KKKKKKK.','K11ww1KK','1KKww1pK','p2KK12p.','.23332..','..ttt...']),
- 'gentle':(['..KKKK.','.KKKKKK','KKww11K','KpwwKK1','kp1KK2p','..2332.','..ttt..'],['.KKKK...','KKKKKKK.','K11ww1KK','1KKww1KK','p2KK12pk','.23332..','..ttt...']),
- 'calm':(['..tttt.','.KKKKKK','KKww11K','KpwwKK1','.p1KK2p','..2332.','..ttt..'],['.tttt...','KKKKKKK.','K11ww1KK','1KKww1pK','p2KK12p.','.23332..','..ttt...']),
- 'joy':(['.......','.......','..KKKK.','.KK..KK','.K.....','.......','.......'],['........','........','.KKKK...','KK..KKK.','.....KK.','........','........']),
- 'shut':(['.......','.......','.......','K.....K','.KKKKK.','.......','.......'],['........','........','........','K.....KK','.KKKKK..','........','........'])}
-def face2(o,mood):
-    im=Image.new('RGBA',(W,H)); p=im.load(); S={k:hx(v) for k,v in SKN.items()}
-    def P(x,y,c): p[OX+x,OY+y]=c
-    n=L(); n.poly([(27.4,33),(33.6,32),(33.4,38),(34.6,41),(29,42.4),(26.4,40.2),(27.6,37)],SKN['m']); n.poly([(27,33),(34,32),(33.7,36.6),(30,37.6),(27.4,37)],SKN['d']); im.alpha_composite(n.small())
-    for y,(a,b) in ROW.items():
-        for x in range(a,b+1): P(x,y,S['b'])
-    # warmth down the middle, light on brow, cheek line and chin
-    for y,a,b in ((24,24,27),(25,23,27),(26,22,28),(27,22,29),(28,19,33),(29,18,34),(30,21,31)):
-        for x in range(a,b+1): P(x,y,S['m'])
-    for x in (24,25): P(x,27,S['b'])
-    for x,y in ((18,29),(19,29),(20,29),(18,30),(19,30),(20,30),(21,29)): P(x,y,S['r'])
-    for x,y in ((31,29),(32,29),(33,29),(34,29),(32,30),(33,30),(34,30),(34,28)): P(x,y,S['r'])
-    for y in range(20,32): P(36,y,S['m'])
-    for x,y in ((36,31),(35,32),(34,33),(33,33),(32,34),(31,34)): P(x,y,S['r'])
-    for x,y in ((29,35),(28,35)): P(x,y,S['m'])
-    for x in range(17,37):
-        for y in range(15,20): P(x,y,S['m'])
-        P(x,20,S['m'])
-    P(25,28,S['r']); P(26,28,S['d'])                      # nose
-    i1,i2,i3=IR[o['iris']]; C=dict(K=hx(o.get('lash','#2a0f16')),k=hx('#8a5040'),w=(255,255,255,255),p=hx('#d9d3e2'),g=hx('#8d8390'),t=hx('#c79a84'),**{'1':hx(i1),'2':hx(i2),'3':hx(i3)})
-    e='joy' if mood=='grin' else o['eye']; l,r=EYES2[e]
-    for rows,x0 in ((l,17),(r,28)):
-        for j,q in enumerate(rows):
-            for i,ch in enumerate(q):
-                if ch!='.': P(x0+i,21+j,C[ch])
-    M=hx('#a85f55'); R=hx('#ec8672'); O=hx('#8c3036'); Tt=hx('#fff7ee')
-    if mood=='smile': q=[(23,31,M),(24,32,M),(25,32,M),(26,32,M),(27,32,M),(28,31,M),(25,33,R),(26,33,R)] if o.get('lip') else [(23,31,M),(24,32,M),(25,32,R),(26,32,R),(27,32,M),(28,31,M)]
-    elif mood=='talk': q=[(23,31,M),(28,31,M)]+[(x,31,Tt) for x in range(24,28)]+[(24,32,O),(25,32,R),(26,32,R),(27,32,O),(25,33,M),(26,33,M)]
-    else: q=[(x,31,O) for x in range(23,29)]+[(x,32,Tt) for x in range(24,28)]+[(23,32,O),(28,32,O),(24,33,O),(25,33,R),(26,33,R),(27,33,O)]
-    for x,y,c in q: P(x,y,c)
-    if o.get('mole'): P(34,28,hx('#7a4036'))
-    if o.get('freckle'):
-        for x,y in ((19,28),(21,30),(23,29),(29,29),(31,30),(33,28)): P(x,y,hx('#eeb092'))
-    return im
-def brows(im,o,mood):
-    p=im.load(); c=hx(o['brow']); u=1 if mood!='smile' else 0; y=o.get('by',18)-u
-    for x,yy in ((18,1),(19,0),(20,0),(21,0),(22,1)): p[OX+x,OY+y+yy]=c
-    for x,yy in ((29,1),(30,0),(31,0),(32,0),(33,0),(34,1)): p[OX+x,OY+y+yy]=c
+ROW={y:(17,36) for y in range(15,32)}
+ROW.update({31:(17,35),32:(18,35),33:(19,34),34:(21,32),35:(24,29)})
 def wave(l,x,y,w,h,n,d,t,lit=2,amp=2,end=.2,edge='K',sl=0):
     pts=[(x+sl*min(1,k/4.5)+d*amp*math.sin(math.pi*n*k/9),y+h*k/9) for k in range(10)]; lock(l,pts,w,t,lit,side=-d,start=.8,end=end,edge=edge)
-def fringe(f,rows):
-    for pts,w,t,li in rows: pts=[(x,y-(2.6 if 15<y<20 else 0)) for x,y in pts]; lock(f,pts,w,t,li,start=.7,end=.04,edge='K')
-TEAL=('#0b3b44','#15707a','#3fb3a8','#9be6d2')
-def hE(b,f,top):  # 长波浪，青绿发箍
-    b.poly([(12.6,14),(42.6,14),(46.4,34),(45,48),(38,51),(33,44),(22,44),(16,49),(9.4,44),(9.6,28)],HAIR['D'])
-    wave(b,14,14,6.4,33,2.2,-1,'d',amp=1.8,sl=-3); wave(b,41,14,6.6,36,2.2,1,'d',amp=1.8,sl=3.6); wave(b,39.4,24,5.4,27,1.8,-1,'D')
-    dome2(f); skull(f,(26,2.6),1,5,4.6,'dm',drop=.34); skull(f,(26,2.6),-1,4,4.6,'md',drop=.34)
-    wave(f,14.6,12,5,34,2.4,-1,'m',amp=1.6,sl=-2.4); wave(f,15.6,23,3.4,15,1.5,-1,'d',amp=1.4); wave(f,40.8,12,5.4,37,2.5,1,'m',amp=1.6,sl=2.4); wave(f,39,22,4,22,1.7,1,'d',amp=1.5)
-    fringe(f,[([(26,7.6),(20,10),(16.6,14),(15.6,22)],4.8,'m',2),([(27,7.6),(24,11),(20.6,14.6),(18,18.6)],4.8,'d',1),([(27.4,7.4),(27,12),(24.6,15.6),(21.4,18.4)],4.6,'m',2),([(27.6,7.4),(31,11),(31,15),(28,18.6)],4.4,'d',1),([(28,7.2),(34,10),(35.4,14),(33.4,18.4)],4.4,'m',2),([(28.4,7),(37,10),(39,15),(38.4,22.6)],4.6,'m',1)])
-    def band(t):
-        c=curve([(13.4,12.6),(16.4,7.9),(21.4,5.4),(27.6,4.7),(33.6,5.4),(38.6,8),(41.4,12.6)]); ribbon(t,c,2.9,TEAL[0],start=.9,end=.9); ribbon(t,c,2,TEAL[1],start=.9,end=.9); ribbon(t,c,.9,TEAL[2],-.4,.08,.92,start=.7,end=.7)
-    top.append(band)
-def hF(b,f,top):  # 栗色低侧马尾，搭在肩前
-    b.poly([(12.4,14),(42.6,14),(43.6,30),(38,37),(18,36),(12.4,30)],HAIR['D'])
-    dome2(f); skull(f,(31,2.4),1,4,4.6,'dm',drop=.42); skull(f,(31,2.4),-1,6,4.8,'md',drop=.34)
-    lock(f,[(42,20),(43.2,27),(42.4,33),(40.4,37)],5.4,'d',2,end=.7,edge='K')
-    wave(f,14,19,3.8,18,1.4,-1,'m',amp=1.2,end=.05); wave(f,16.4,21,2.2,9,1.2,-1,'d',1,amp=.5,end=.05)
-    for a in ((44.4,38,5.6,22,1.5,1,'d'),(37.6,38,5,20,1.4,-1,'d'),(41,37,6.4,25,1.7,1,'m')): wave(f,*a,amp=1.6,end=.08)
-    fringe(f,[([(31,4),(36,7.6),(39.4,14),(38.8,23)],4.8,'m',2),([(31,4.6),(34.6,9),(36.4,14),(36.4,19.4)],3.6,'d',1),([(30.6,4),(21,7),(15.6,13),(14.6,22)],5.2,'m',2),([(30.8,4.6),(24.6,8.8),(18.8,13.4),(16.8,19.2)],4.8,'d',1),([(31,5),(28,10),(23.6,14.4),(18.8,18.4)],4.8,'m',2),([(31.2,5.4),(30.8,10.4),(28,15),(23.4,18.6)],4.2,'d',2)])
-    def tie(t):
-        bow(t,41,37.6)
-    top.append(tie)
-def hG(b,f,top):  # 酒红齐颌卷，一侧别到耳后，金耳坠
-    b.poly([(12,14),(42.6,14),(45,28),(41,37.4),(17,37.4),(10.4,30)],HAIR['D'])
-    dome2(f); skull(f,(22,2.6),1,6,4.8,'dm',drop=.3); skull(f,(22,2.6),-1,4,4.4,'md',drop=.34)
-    for a in ((12.4,18,5.6,19,1.3,-1,'m'),(15.4,22,3.6,14.4,1.2,-1,'d')): wave(f,*a,amp=1.8,end=.35)
-    lock(f,[(41.6,17),(44.4,24),(44,31),(39.6,37.4)],6.4,'d',2,side=1,end=.4,edge='K'); lock(f,[(42.6,18),(45.8,25),(46,31),(43.4,35.4)],3.6,'m',2,side=1,end=.1,edge='K')
-    fringe(f,[([(22,4),(17.4,8),(15,14),(14.8,23)],4.6,'m',2),([(22.4,4.6),(20.4,9.6),(18.4,14),(17.6,18.6)],3.4,'d',1),([(22.6,4),(25,9),(25,14),(22.2,18.8)],4.6,'d',1),([(23,3.8),(29,8),(31,13),(28.4,18.6)],5,'m',2),([(23.4,3.6),(33,7.4),(36.6,12.6),(35.4,18.8)],4.8,'d',2),([(24,3.2),(36,6.4),(40.4,12.6),(40.6,20)],4.6,'m',2)])
-    def ear(t):
-        t.oval(37.8,25.4,2,3,SKN['m']); t.oval(38,25.4,1,1.7,SKN['d']); t.oval(38.2,30,1.2,1.6,'#e8a92e'); t.oval(38,29.6,.7,.8,'#fff0a8')
-    top.append(ear)
-def hH(b,f,top):  # 橙色大卷，半扎
-    b.poly([(14,12),(41,12),(47,32),(45,43),(37,45),(20,43),(10,42),(8.6,32)],HAIR['D'])
-    wave(b,14,10,7,33,2.8,-1,'d',amp=2,end=.25,sl=-5); wave(b,41.4,10,7.4,35,2.8,1,'d',amp=2,end=.25,sl=5); wave(b,41.6,20,6,26,2.2,-1,'D'); wave(b,13.6,24,5,21,2,1,'D')
-    b.oval(37.6,3.8,6.6,5.6,HAIR['D']); lock(b,[(32,5),(34,-.6),(40,-.8),(43.4,4)],4.6,'m',2,end=.5,edge='K'); lock(b,[(35,6),(38,2.6),(42,4),(43,8)],4,'d',2,end=.4,edge='K')
-    dome2(f); skull(f,(26,2.4),1,5,4.6,'dm',drop=.2); skull(f,(26,2.4),-1,5,4.6,'md',drop=.24)
-    wave(f,15,9,5.6,31,3,-1,'m',amp=1.6,sl=-4); wave(f,15,21,3.8,17,2,-1,'d',amp=1.5); wave(f,40.4,9,6,33,3,1,'m',amp=1.7,sl=3.8); wave(f,39.4,20,4.4,20,2.1,1,'d',amp=1.6)
-    fringe(f,[([(26,3.4),(19,7),(15.6,13),(15,22)],4.8,'m',2),([(26,4),(22.6,9),(19.4,13.6),(17.8,18.8)],4.4,'d',1),([(26.2,3.6),(26.6,9),(25,14),(21.8,18.4)],4.6,'m',2),([(26.6,3.4),(31,8),(32,13.4),(29.6,18.6)],4.8,'d',2),([(27,3),(35.4,7),(38.6,13),(38.4,22.6)],5,'m',2)])
-OPT2={'E':dict(name='长波浪发箍',hair=hE,ramp='copper',iris='green',eye='gentle',mole=1,brow='#8a2c14'),'F':dict(name='栗色侧马尾',hair=hF,ramp='chestnut',iris='amber',eye='calm',brow='#6b3a20',lash='#1f0f14'),'G':dict(name='酒红短卷',hair=hG,ramp='wine',iris='hazel',eye='gentle',mole=1,brow='#7d1c2c',lash='#1d0a16'),'H':dict(name='橙色大卷半扎',hair=hH,ramp='orange',iris='green',eye='bright',freckle=1,brow='#a8481a')}
 def ed(l,col=INK):
     g=Image.new('RGBA',(W,H)); s=l.load(); q=g.load()
     for y in range(1,H-1):
         for x in range(1,W-1):
             if not s[x,y][3] and any(s[x+i,y+j][3] for i,j in((1,0),(-1,0),(0,1),(0,-1))): q[x,y]=col
     g.alpha_composite(l); return g
-def build2(k,mood='smile'):
-    o=OPT2[k]; ramp(o['ramp']); b,f,top=L(),L(),[]; o['hair'](b,f,top); im=Image.new('RGBA',(W,H)); K=hx(HAIR['K'])
-    im.alpha_composite(ed(crisp(b.small()))); im.alpha_composite(body()); im.alpha_composite(face2(o,mood)); im.alpha_composite(BODYCOL())
-    im.alpha_composite(plug(ed(plug(crisp(f.small())),K))); brows(im,o,mood)
-    for t in top: l=L(); t(l); im.alpha_composite(ed(l.small(),hx('#1a0c14')))
+import colorsys
+def lum(c): return .3*c[0]+.59*c[1]+.11*c[2]
+def sat(c): m=max(c[:3]); return 0 if not m else (m-min(c[:3]))/m
+RAMP.update(honey=['#2a1210','#6a3418','#9c5a22','#cf8a34','#f0b850','#ffe08e'],rose=['#2a0c14','#6e1f1c','#a63a20','#d6602c','#f58f4a','#ffc68a'],ginger=['#2e0d0e','#7a2410','#b44614','#e2701e','#f99a3a','#ffcc78'],brown=['#1f0f12','#4c261a','#754022','#a0642e','#c98e48','#efc67e'])
+SMI={'M':'#a85f55','R':'#ee8672','O':'#8c3036','T':'#fff7ee'}
+def mouth(p,x,y,mood,w=6):   # x,y: middle top
+    a=x-w//2
+    if mood=='smile': q=[(a,y,'M'),(a+w-1,y,'M')]+[(a+i,y+1,'R' if 1<i<w-2 else 'M') for i in range(1,w-1)]
+    elif mood=='talk': q=[(a,y,'M'),(a+w-1,y,'M')]+[(a+i,y,'T') for i in range(1,w-1)]+[(a+i,y+1,'O' if i in(1,w-2) else 'R') for i in range(1,w-1)]+[(a+i,y+2,'M') for i in range(2,w-2)]
+    else: q=[(a+i,y,'O') for i in range(w)]+[(a+i,y+1,'T') for i in range(1,w-1)]+[(a,y+1,'O'),(a+w-1,y+1,'O')]+[(a+i,y+2,'R' if 1<i<w-2 else 'O') for i in range(1,w-1)]
+    for i,j,c in q: p[i,j]=hx(SMI[c])
+def place(c,dx,dy): im=Image.new('RGBA',(W,H)); im.alpha_composite(c,(0,0)) if 0 else im.paste(c,(OX+dx,OY+dy)); return im
+def neck():
+    n=L(); n.poly([(26.6,31),(33,31),(33.2,38),(34.6,41),(29,42.4),(26.2,40.2),(27,37)],SKN['m']); n.poly([(26,32),(34,31),(33.4,36.4),(30,37.6),(27,37)],SKN['d']); return n.small()
+def ink(c): return abs(c[0]-36)<8 and abs(c[1]-20)<8 and abs(c[2]-31)<9
+FN={}
+def build3(k,m='smile'): return FN[k](m)
+SK={'b':'#fff3e6','m':'#fdeadb','p':'#fcc9b8','s':'#eba98a','d':'#c97a62'}
+def eileen_src():
+    d=ROYAL/'a09/cast/eileen'; m=json.load(open(d/'art.json'))['frames']['down0']
+    return Image.open(d/'art.png').convert('RGBA').crop((m['x'],m['y'],m['x']+m['w'],m['y']+m['h']))
+def facecore(iris,mood,brow,lash='#241018'):
+    """原画的脸：结构不动，只换瞳色、眉和嘴。"""
+    s=eileen_src(); q=s.load(); o=Image.new('RGBA',s.size); p=o.load(); I=[hx(c) for c in IR[iris]]
+    L0={17:(15,33),18:(14,34),19:(14,34),20:(14,33),21:(14,33),22:(15,32),23:(15,32),24:(15,32),25:(15,32),26:(15,32),27:(16,31),28:(17,30),29:(18,30),30:(19,28),31:(20,27)}
+    for y in range(8,32):
+        a,b=L0.get(y,(15,33))
+        for x in range(a,b+1):
+            c=q[x,y]; l=lum(c)
+            if y<18: p[x,y]=hx(SK['m']); continue
+            eye=(y==18 and (x<20 or x>27)) or (19<=y<=22 and (x<=20 or x>=27))
+            if not eye: 
+                pink=c[0]>245 and c[1]<215 and c[2]<205 and y in(23,24,25) and (x<20 or x>28)
+                p[x,y]=hx(SK['p'] if pink else SK['b'] if y>=27 and l>248 else SK['s'] if l<205 and y>=26 else SK['m'])
+            elif c[2]>c[0]+8 and sat(c)>.12 and l<225 and c[2]>100: p[x,y]=I[0] if l<78 else I[1] if l<112 else I[2] if l<150 else hx('#eef0fa')
+            elif l>200 and c[2]>240 and c[1]<215: p[x,y]=hx('#ffffff')
+            elif l<75: p[x,y]=hx(lash) if (l<30 or c[2]<c[0]+14) else I[0]
+            elif c[0]>240 and c[2]<235: p[x,y]=hx(SK['m'])
+            else: p[x,y]=hx('#e8e6f2') if l>140 else hx(SK['s'])
+    for x in (15,16,31,32): 
+        if p[x,17][3]: p[x,17]=hx(SK['m'])
+    # brows: calm open arcs, mirrored
+    for i,(x,y) in enumerate(((15,16),(16,15),(17,15),(18,15),(19,15),(20,16))):
+        p[x,y]=p[47-x+0,y]=hx(brow)
+    p[24,24]=p[23,24]=hx(SK['m']); p[24,24]=hx(SK['s'])
+    if mood=='grin':
+        for y in range(18,23):
+            for x in list(range(14,22))+list(range(26,35)): 
+                if p[x,y][3]: p[x,y]=hx(SK['m'])
+        for x0 in (15,27):
+            for i,d in enumerate((21,20,19,19,20,21)): p[x0+i,d]=hx(lash)
+    mouth(p,24,27,mood,6); return o
+FN.clear()
+
+RAMP.update(chest=['#231013','#55291c','#86481f','#b26a2c','#d8954a','#f6cc85'],ginger=['#2e0d0e','#7e2612','#b84818','#e6742a','#fb9f48','#ffd08a'],wine=['#240a14','#5a1526','#8c2433','#b83e42','#dd6a58','#f9a884'])
+EL=['.KKKKK.','KK1w11K','Ke1wK2.','.e21K2.','..2332.']
+ER=['.KKKKK.','K1w11KK','.2wK1eK','.21K2e.','.2332..']
+def eyes(p,iris,lash):
+    I=[hx(c) for c in IR[iris]]; m={'K':hx(lash),'1':I[0],'2':I[1],'3':I[2],'w':hx('#ffffff'),'e':hx('#e9e6f2')}
+    for x0,E in ((14,EL),(27,ER)):
+        for j,r in enumerate(E):
+            for i,c in enumerate(r): p[x0+i,18+j]=m[c] if c!='.' else hx(SK['m'])
+def head(iris,mood,rm,brow,sweep,lash='#2a1016'):
+    s=eileen_src(); q=s.load(); R=[hx(c) for c in RAMP[rm]]; o=facecore(iris,mood,brow,lash); p=o.load()
+    if mood!='grin': eyes(p,iris,lash)
+    for x in range(15,33):
+        for y in (15,16): p[x,y]=hx(SK['m'])          # 眉毛藏在刘海里
+    jaw={27:(16,31),28:(17,30),29:(18,30),30:(19,28),31:(20,27)}
+    for y in range(33):
+        for x in range(s.width):
+            c=q[x,y]; l=lum(c)
+            if not c[3]: continue
+            a,b=jaw.get(y,(15,32) if y>=23 else (14,33))
+            warm=c[0]>c[2]+14
+            if y>=18 and a<=x<=b: continue
+            if y<18 and warm and 15<=x<=33 and y>8: 
+                if l<150 and not(16<=x<=31 and y>=16): p[x,y]=R[1] if l<95 else hx(SK['s'])
+                continue
+            if 12<=y<=17 and 26<=x<=30 and l>248: p[x,y]=hx(SK['b']); continue
+            if y==17 or y==16:
+                if 16<=x<=31 and (l<158 and c[2]<c[0]+4) : continue
+            if ink(c): p[x,y]=INK if (x<12 or x>35 or y<2) else R[0]; continue
+            if y>=26 and (x<=10 or x>=37) and c[2]>c[0]+40: p[x,y]=R[0]; continue
+            p[x,y]=R[1] if warm or c[2]>c[0]+40 else R[0] if l<48 else R[1] if l<118 else R[2] if l<186 else R[3] if l<244 else R[4]
+    for x,y in ((21,17),(22,18),(23,18),(24,18),(25,18)): pass
+    for y in range(18,21):                       # 刘海尖收在眉心
+        for x in range(21,27): p[x,y]=hx(SK['m'])
+    for x,y,t in ((22,17,1),(23,17,2),(24,17,1),(23,18,1)): p[x,y]=R[t]
+    # 头顶一圈柔光
+    for x,y in ((13,9),(14,8),(15,8),(16,7),(17,7),(18,7),(19,7),(28,7),(29,7),(30,8),(31,8),(32,9),(20,6),(27,6)): p[x,y]=R[5]
+    if sweep:                                    # 斜刘海：左边缺口盖上，额头只露右边
+        HAIR.update(dict(zip('KDdmlh',RAMP[rm]))); t=L()
+        for pts,w,c,li in (([(30,8),(25,11.5),(20,15),(14.6,18)],4.4,'d',1),([(30,9.6),(26,13),(22.4,16.2),(18.6,17.6)],3.6,'m',2),([(30,7.6),(23,8.6),(16.4,12),(12.6,19)],4.4,'m',2)): lock(t,pts,w,c,li,side=-1,start=.35,end=.12,edge='D')
+        g=crisp(t.small()).crop((OX,OY,OX+s.width,OY+40)); gp=g.load()
+        for y in range(5,19):
+            for x in range(11,31):
+                if gp[x,y][3] and p[x,y][3] and p[x,y]!=INK and not(y==18 and x>13): p[x,y]=gp[x,y]
+    return o
+def comp(mood,iris,rm,brow,sweep,backs=(),fronts=(),tie=None,shape=None):
+    HAIR.update(dict(zip('KDdmlh',RAMP[rm]))); im=Image.new('RGBA',(W,H))
+    b=L()
+    if shape: b.poly(shape,HAIR['D'])
+    for a in backs: wave(b,*a)
+    if shape or backs: im.alpha_composite(ed(crisp(b.small())))
+    im.alpha_composite(body()); im.alpha_composite(neck()); im.alpha_composite(BODYCOL()); f=L()
+    for a in fronts: wave(f,*a)
+    if fronts: im.alpha_composite(ed(crisp(f.small()),hx(HAIR['K'])))
+    h=head(iris,mood,rm,brow,sweep); im.alpha_composite(place(h,4,4))
+    if tie: t=L(); bow(t,*tie); im.alpha_composite(ed(t.small(),hx('#1a0c14')))
     return edge_out(im)
+def buildP(m): return comp(m,'amber','chest','#8a4c26',1,fronts=[(39.4,34,4,22,1.4,-1,'d',1,1.2,.08),(43.6,34,4.6,22,1.4,1,'d',1,1.2,.08),(41.4,33,5.2,27,1.6,1,'m',2,1.3,.08)],tie=(41.6,38.6))
+def buildQ(m): return comp(m,'green','ginger','#a4481c',0,shape=[(15,14),(41,14),(43.6,32),(44.4,48),(38,47),(33,42),(23,42),(18,47),(11.4,48),(12.4,32)],backs=[(16.6,22,5.4,30,1.8,-1,'d',2,1,.12,'K',-1),(39.6,22,5.4,32,1.8,1,'d',2,1,.12,'K',1)],fronts=[(15.4,31,4.8,22,1.4,-1,'m',2,1.2,.08,'K',-.6),(40.8,31,5,24,1.4,1,'m',2,1.2,.08,'K',.6)])
+def buildR(m): return comp(m,'hazel','wine','#7d1c2c',1)
+FN.update({'P':buildP,'Q':buildQ,'R':buildR})
 if __name__=='__main__':
     out=Image.new('RGBA',(4*460,1010),(90,90,110,255))
-    for i,k in enumerate(OPT2):
-        im=build2(k); a=im.crop((OX+5,OY-6,OX+51,OY+48)); out.alpha_composite(a.resize((a.width*10,a.height*10),0),(i*460,0)); out.alpha_composite(im.resize((W*4,H*4),0),(i*460+20,540))
-        for j,m in enumerate(('talk','grin')): t=build2(k,m).crop((OX+8,OY-3,OX+46,OY+40)); out.alpha_composite(t.resize((t.width*4,t.height*4),0),(i*460+290,570+j*200))
-    out.convert('RGB').save('sheet2.png')
+    for i,k in enumerate(FN):
+        im=build3(k); a=im.crop((OX+5,OY-2,OX+51,OY+52)); out.alpha_composite(a.resize((a.width*10,a.height*10),0),(i*460,0)); out.alpha_composite(im.resize((W*4,H*4),0),(i*460+20,540))
+        for j,m in enumerate(('talk','grin')): t=build3(k,m).crop((OX+8,OY,OX+46,OY+43)); out.alpha_composite(t.resize((t.width*4,t.height*4),0),(i*460+290,570+j*200))
+    out.convert('RGB').save('sheet5.png')

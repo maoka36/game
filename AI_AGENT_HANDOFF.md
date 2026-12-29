@@ -1537,3 +1537,14 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 - **推荐**　F。与红发的艾拉区别最大，低侧马尾最像照顾人的大姐姐。想留原来的橙发就选 H。
 - **状态**　候选图，游戏里仍是旧脸。[大头](docs/collab/claude/next-blade/nora/faces.png)，[街景](docs/collab/claude/next-blade/nora/street.png)，画法 `capital/next-blade/tools/nora_heads.py`。Python 与 Pillow 绘制，没有用外部生图。
 - **未开始**　[九项精修](docs/collab/claude/next-blade/STAGING-REVIEW.md)等脸定下后一起做。
+
+## 35. Claude · 诺拉新脸第三轮（2026-12-29，分支 `claude/p1-next-blade`）
+
+- **主创反馈**　第二轮 E–H 都不好看，脸有点歪。E–H 作废，图和画法已替换。
+- **歪的原因**　脸的轮廓近乎正面，五官却往左偏，两只眼一宽一窄。
+- **新做法**　不再从零画脸。以艾琳正面原画的脸和发顶为底，双眼左右镜像逐格重画，嘴改成微笑，瞳色、刘海、长发另画。
+- **三版**　P 栗色侧马尾、斜刘海、琥珀眼。Q 橙色长发、绿眼。R 酒红短发、斜刘海、榄绿眼。各有微笑、说话、大笑。
+- **推荐**　P。发色发型和艾琳、艾拉都分得开。Q、R 的发型轮廓更接近艾琳原型。
+- **试过没用**　以酒馆老板娘和买菜女子的四分之三侧脸为底，远侧眼被切掉一半，仍显歪；中分露额，脸又显长。
+- **Liblib**　只查了连接状态，没有生成，没有花积分。
+- **状态**　候选图，游戏里仍是旧脸。[大头](docs/collab/claude/next-blade/nora/faces.png)，[街景](docs/collab/claude/next-blade/nora/street.png)，画法 `capital/next-blade/tools/nora_heads.py`。九项精修仍未开始。
