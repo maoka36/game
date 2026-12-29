@@ -1511,3 +1511,14 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **检查**：新增 `pixel/test-stop.mjs`，旧版 18 项不过，新版 23 项全过；A09 的 faces、walk、stage 测试重跑全过。
 - **给 Codex**：换两处即可，见 `docs/collab/claude/stop/README.md`。莱恩、艾拉以外的人以后重画侧面时，也要过这个检查。
 - **工具**：Shell、Python、Node、Playwright、Read。
+
+---
+
+## 艾拉三号定稿造型与表情（2026-12-29，没有进游戏，分支 `claude/a09-expressions`）
+
+- **主创选择**：“艾拉用三号”。
+- **做了**：三号精细化，四个角度、六处服饰细节、十一个表情、游戏大小站姿。文件与服饰清单见 `docs/collab/claude/ella/README.md`，`docs/玩法设计.md` 决定记录已同步。
+- **手工改动**：平常的嘴收平；正面弯眉；锤头由斧形改成方头；口袋补爱心；发夹由橄榄绿改成黄铜；背面擦掉多画的一只蝴蝶结；羞的腮红减淡；委屈嘴角水滴、疲累大片煤灰去掉；“专注”两次画稿不合用（太凶、像睡着），改为平常脸手画眉嘴。
+- **检查**：由 `raw/src` 重做，结果一致；目检游戏大小。没有动画，所以没有动作测试。
+- **没做、下一步**：主创看过造型后，做走路停步、打铁、看剑手势和小人表情，替换 A09 里旧艾拉的手臂小层；正式接入由 Codex 负责。
+- **工具**：Shell、Python、本机 FLUX.2 klein 4B（17 张）、Read、SendUserFile。

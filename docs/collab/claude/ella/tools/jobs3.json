@@ -1,0 +1,188 @@
+[
+{
+"name": "mT",
+"w": 640,
+"h": 800,
+"seed": 1,
+"ref": [
+"k/lc.png"
+],
+"p": "The same girl as image 1, same face, same hair, same pose facing left, now with a more detailed and refined costume. Ella, a sweet girl-next-door blacksmith, a young adult woman of twenty: fair skin, soft peach blush, a few tiny freckles over the nose, big round honey amber eyes with white highlights, thin soft arched auburn eyebrows, wavy copper red shoulder length hair half tied up with a big teal ribbon bow at the back, a small brass flower hair clip at the side. Costume: cream linen blouse with a rounded collar edged in thin teal stitching and soft sleeves rolled to the elbow with a small button; small brass goggles with teal lenses hanging at her collar on a thin leather strap; teal pinafore dress to the knees with a cream embroidered hem of tiny flowers; a caramel tan leather smith apron with neat pale stitching all around, crossed brown shoulder straps with brass buckles, a golden anvil emblem on the chest, a patched pocket with a small heart stitched on it and a folded cloth peeking out; a slim brown belt with a small hammer hanging in a leather loop at the hip; dark brown leggings; soft brown leather boots with a buckle strap and folded tops; short brown leather gloves with stitched cuffs. Relaxed closed mouth, gentle calm face. Slender natural figure, modest clothes. Richly detailed clean pixel art with crisp dark outlines, soft shading, same chibi proportions. Full body, both feet flat on the ground, both hands empty and hanging down, plain flat magenta background, no text."
+},
+{
+"name": "mP",
+"w": 512,
+"h": 512,
+"seed": 1,
+"ref": [
+"k/mT.png"
+],
+"p": "Bust portrait of the girl from image 1 for a game dialogue box: head and shoulders filling the picture, three-quarter view facing left. Ella, a sweet girl-next-door blacksmith, a young adult woman of twenty: fair skin, soft peach blush, a few tiny freckles over the nose, big round honey amber eyes with white highlights, thin soft arched auburn eyebrows, wavy copper red shoulder length hair half tied up with a big teal ribbon bow at the back, a small brass flower hair clip at the side. Cream blouse with rounded collar, brass goggles with teal lenses hanging at her collar, brown apron straps with brass buckles, teal pinafore, top of the tan leather apron with the golden anvil emblem. Lovely gentle friendly face. Detailed clean pixel art, crisp dark outlines. Relaxed closed mouth, soft high arched eyebrows, no frown. Plain flat magenta background, no text."
+},
+{
+"name": "mF",
+"w": 512,
+"h": 640,
+"seed": 1,
+"ref": [
+"k/mT.png",
+"k/gF.png"
+],
+"p": "The girl from image 1 in exactly the standing pose of image 2: strict front view, standing straight, both arms hanging down apart from the body, legs slightly apart, both hands empty. Only the pose comes from image 2, no armour, no cloak. Keep her identity, copper red half tied hair with the teal bow visible behind her head, face, and every part of the costume, colours and pixel art style of image 1: cream blouse, goggles at the collar, tan leather apron with golden anvil, teal pinafore with pale hem, brown leggings, brown boots, brown gloves. Calm gentle face, soft arched eyebrows. Plain flat magenta background, no text."
+},
+{
+"name": "nP",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/mP.png",
+"k/lc.png"
+],
+"p": "Image 1 is the picture to edit, image 2 shows her correct face. Redraw only her face, everything else stays exactly the same: same hair, bow, clothes, pose, position and size, same drawing style. A sweet innocent girl-next-door face: very big round shining amber eyes, tall round irises with a large white highlight, looking gently ahead, delicate long eyelashes, thin soft high arched auburn eyebrows far above the eyes, small nose, soft peach blush, a few tiny freckles, a small relaxed closed pink mouth, calm, not smiling. Plain flat magenta background, no text."
+},
+{
+"name": "nT",
+"w": 640,
+"h": 800,
+"seed": 3,
+"ref": [
+"k/mT.png",
+"k/lc.png"
+],
+"p": "Image 1 is the picture to edit, image 2 shows her correct face. Redraw only her face, everything else stays exactly the same: same hair, bow, clothes, pose, position and size, same drawing style. A sweet innocent girl-next-door face: very big round shining amber eyes, tall round irises with a large white highlight, looking gently ahead, delicate long eyelashes, thin soft high arched auburn eyebrows far above the eyes, small nose, soft peach blush, a few tiny freckles, a small relaxed closed pink mouth, calm, not smiling. The tool at her belt is a small square headed blacksmith hammer. No shadow on the ground. Plain flat magenta background, no text."
+},
+{
+"name": "nF",
+"w": 512,
+"h": 640,
+"seed": 3,
+"ref": [
+"k/mF.png",
+"k/lc.png"
+],
+"p": "Image 1 is the picture to edit, image 2 shows her correct face. Redraw only her face, front view, everything else stays exactly the same. A sweet innocent girl-next-door face: very big round shining amber eyes, tall round irises with a large white highlight, delicate long eyelashes, thin soft high arched auburn eyebrows curved like little rainbows, not slanted, not angry, small nose, soft peach blush, a few tiny freckles, a small relaxed closed pink mouth, calm. A row of small white embroidered flowers along the lower edge of the apron. The tool at her belt is a small square headed blacksmith hammer. No shadow on the ground. Plain flat magenta background, no text."
+},
+{
+"name": "nS",
+"w": 512,
+"h": 640,
+"seed": 2,
+"ref": [
+"k/mF.png",
+"k/mT.png"
+],
+"p": "Character turnaround, side view: the same girl as image 1, seen in strict profile from the side, facing left, standing still and upright, legs together, both feet flat on the ground, near arm hanging straight down at her side. Same copper red wavy shoulder length hair half tied up with a big teal ribbon bow at the back of her head, cream blouse with sleeves rolled to the elbow, teal pinafore dress, caramel tan leather apron with pale stitching, brown shoulder straps with brass buckles, slim brown belt, dark brown leggings, tall soft brown leather boots, short brown gloves. A brass flower hair clip on the side of her hair above the ear. Big amber eye, soft arched eyebrow, small relaxed mouth. Small square headed hammer hanging at her belt. A row of small white embroidered flowers along the lower edge of the apron. Same height, same chibi proportions, same clean drawing style and colours as image 1. No shadow. Plain flat magenta background, no text."
+},
+{
+"name": "nU",
+"w": 512,
+"h": 640,
+"seed": 2,
+"ref": [
+"k/mF.png",
+"k/mT.png"
+],
+"p": "Character turnaround, back view: the same girl as image 1, seen strictly from behind, same pose, same slender body and size as image 1. We see the back of her head, no face: copper red wavy shoulder length hair, the upper half gathered under a big teal ribbon bow in the middle. Teal pinafore dress back, two brown leather apron straps crossing in an X over the cream blouse and teal back, the apron strings tied in a neat bow at the waist, cream sleeves rolled to the elbow, dark brown leggings, tall brown boots, brown gloves. Same clean drawing style and colours as image 1. No shadow. Plain flat magenta background, no text."
+},
+{
+"name": "nP_happy",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: a bright warm happy laugh, eyes closed in soft happy upward curves, eyebrows relaxed and gently arched high, open smiling mouth, pink blush on both cheeks. Sweet and radiant. Plain flat magenta background, no text."
+},
+{
+"name": "nP_proud",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: proud of her work: chin slightly up, sparkling confident eyes, one eyebrow raised, a cheeky closed mouth grin on one side. Plain flat magenta background, no text."
+},
+{
+"name": "nP_focus",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: concentrating hard on careful work: eyes focused looking down in front of her, eyebrows gently lowered but not angry, lips pressed together with the tip of her tongue peeking out at the corner of her mouth. Plain flat magenta background, no text."
+},
+{
+"name": "nP_surprise",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: delighted surprise: thin eyebrows raised high and curved, amber eyes wide open and shining, small round open mouth. Plain flat magenta background, no text."
+},
+{
+"name": "nP_worry",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: worried for someone: inner ends of the eyebrows raised, soft anxious eyes, small mouth slightly turned down. Plain flat magenta background, no text."
+},
+{
+"name": "nP_shy",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: shy after being praised: strong pink blush across both cheeks and nose, eyes glancing down to the side, small wavy embarrassed closed smile. Plain flat magenta background, no text."
+},
+{
+"name": "nP_pout",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: pouting and annoyed in a cute way: puffed cheeks, small pouting closed lips, eyebrows lowered, half narrowed eyes looking at someone. Plain flat magenta background, no text."
+},
+{
+"name": "nP_sad",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: about to cry: eyebrows raised in the middle, big watery eyes with small tears at the corners, trembling small mouth turned down. Plain flat magenta background, no text."
+},
+{
+"name": "nP_tired",
+"w": 512,
+"h": 512,
+"seed": 3,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: tired but content after a long day at the forge: half closed sleepy eyes, relaxed eyebrows, small sigh from slightly open lips, a small smudge of soot on her cheek. Plain flat magenta background, no text."
+},
+{
+"name": "nP_focus2",
+"w": 512,
+"h": 512,
+"seed": 5,
+"ref": [
+"k/nP.png"
+],
+"p": "Keep image 1 exactly the same: same girl, same position and size, same hair, bow, clothes, goggles, amber eyes, freckles, drawing style and plain magenta background. Change only her facial expression: calmly absorbed in delicate work: her amber eyes look down at something small in her hands, upper eyelids gently lowered with long lashes, eyebrows relaxed, soft and level, a small quiet closed mouth. Peaceful, attentive, gentle, not angry, no frown. Plain flat magenta background, no text."
+}
+]
