@@ -1,6 +1,6 @@
 # Group H · 独立交叉样本
 
-基线提交 `1e7dce17cdefd44d386be7da1016b1768c396344` 已包含在当前分支。本组样本写在 `samples.json`，检查入口 `run.mjs`。未采用其他组的通过结论。
+基线提交 `1e7dce17cdefd44d386be7da1016b1768c396344` 已包含在当前分支。本组样本写在 `samples.json`，检查入口 `run.mjs`。交叉复跑记录在 `CROSSCHECK.md`。未采用其他组的通过结论。
 
 复跑：
 
@@ -83,10 +83,61 @@ node docs/collab/p1/forge-audit/run.mjs --quick --group H --seed 104729
 
 未覆盖：第二炉、后台恢复、滑出取消、真机。
 
+## 交叉复跑后仍成立的高优先级
+
+四条事务反例在交叉复跑后重做，原始输出在 `crosscheck/tx-repro.json`。标签都是 **有证据**。
+
+### H1 交货层信任调用方 `evalRes`
+
+- 最短复现：造一把 `8` 铁 `2` 钢单手剑，调用 `applyItemDestination(id, 'deliver:order', { orderId:'heavyBreaker', evalRes:{eligible:true, base:168, tip:16, total:184} })`。
+- 原始输入：见上。诚实判定 `needTwoHand`。
+- 期望：拒收，金币 80，剑留在仓库。实际：`paid: 184`，金币 `80 → 264`，归属 `sold:bran`。
+- 标签：有证据。
+
+### H2 未知订单号回落到白羽单
+
+- 最短复现：同一把可交莉雅的剑，`applyItemDestination(..., { orderId:'nope', evalRes })`，其中 `evalRes` 来自 `evaluateCraftOrder(getOrderSpecById('nope'), item)`。
+- 原始输入：`orderId: "nope"`，剑 `grip: one`，重量 12，纯钢 2。
+- 期望：未知订单号拒收。实际：解析成 `order-white-feather-01`，`paid: 138`，金币 218，归属 `sold:lea`。
+- 标签：有证据。
+
+### H3 十格未知材料仍能成剑且不扣料
+
+- 最短复现：`commitForgedSword({ metrics: computeBilletMetrics(Array(10).fill('unobtanium')), technique:{ formed:true, ... } })`。
+- 原始输入：十格 `unobtanium`。metrics 为 `slotCount: 10`，`counts: {}`，`weight: 0`。
+- 期望：拒绝。实际：`ok: true`，成品重量 1，轻铁仍 18。
+- 标签：有证据。当前十格 UI 选不到该材料，这一点是仅推断。
+
+### H4 `committedOps` 只留 64 条
+
+- 最短复现：仓库 2000 轻铁，提交 `op-0`…`op-65`，再提交 `op-0` 与 `op-65`。
+- 原始输入：每次十份轻铁，`opId` 如上。
+- 期望：两次重放都 `duplicate_op`。实际：`op-65` 拒绝，`op-0` 再次成功，轻铁 `1345 → 1335`，窗口长度仍 64。
+- 标签：有证据。
+
+### H7 重剑单最低重量在去渣后不够用
+
+- 最短复现：`computeBilletMetrics(6 iron + 4 steel)` 得重量 14；`evaluateCraftOrder(heavyBreaker, preview)` 为 ok；`evaluateTechniqueOutcome({ trimmedScrap: 0.4 })` 得 13.6；再交货 `tooLight`。
+- 原始输入：`counts={iron:6,steel:4}`，`grip: two`，`handle: leather`，`trim: 0.4`。
+- 期望：预览合格的最低重量成品在正常去渣后仍可交，或预览事先显示会不够。实际：预览 ok，成品 13.6 被拒。
+- 标签：有证据。这是后来的破壳重剑单，不是布兰客料首单。首单最大损耗后重量仍为 14。
+
+## 仅推断
+
+- 柜台 UI 会重算订单，H1 在当前柜台点击路径上可能走不到。
+- 开局锻造写死双手，H6 在当前开局 UI 上可能走不到。
+- 未知材料 H3 在当前十格 UI 上选不到。
+- `bookPlans` 把预览握法写成订单握法。铁砧若停在另一剑型，手记仍可能显示 fits。未在浏览器里点手记核对。
+
 ## 未完成
 
-- 未把其他组已发布检查当作本组通过依据。其他组产物落地后可另做交叉复跑。
+- D 无 `run.mjs`，D 运行器未复跑。`d/targeted.mjs` 与 10 万条随机账本未跑。
+- B/F 只复跑了 quick，没有复跑 full / 10000 条。
+- C 只复跑了 quick 8 条，没有复跑 full 四工序和第二炉。
+- E 的 `mix.mjs` 全量结果本轮没有另存独立枚举器重算，只复跑了 `boundary.mjs`。
+- G 的 14/24 净工钱仍是假设，未当实装。
 - 未改正式玩法、数值、剧情、素材、根入口、存档、配置。
+
 
 ## 独立样本里对上的边界
 

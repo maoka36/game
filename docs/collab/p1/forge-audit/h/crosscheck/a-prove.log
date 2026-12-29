@@ -1,0 +1,17 @@
+PASS unknown group Z fails
+PASS seed 104729 group A
+PASS resume seed 196613 recomputes instead of reusing 104729
+PASS seed 196613 traces differ from 104729
+PASS exact resume hit for 196613
+PASS holdout seed 271828
+PASS holdout traces differ from tuning seed 104729
+PASS deterministic rerun
+PASS chunk-merge matches serial run
+PASS jobs=2 actually starts two processes
+PASS prime cache before corrupt test
+PASS cache artifact written
+PASS corrupt cache fails
+PASS prime cache before stale test
+PASS stale cache fails
+PASS abnormal group exit fails
+{"passed":true,"seeds":{"first":104729,"resume":196613,"holdout":271828}}

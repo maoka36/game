@@ -1,0 +1,15 @@
+{
+  "headWhenRerun": "63a016b2cfecc017be705d5d9d2fdfbe632137d9",
+  "note": "H re-ran published checks. Exit codes below are observations of those commands, not copied pass claims.",
+  "commands": [
+    {"id": "A-quick-check", "cmd": "node docs/collab/p1/forge-audit/a/quick-check.mjs", "exit": 0, "observed": "PASS unknown Z, A seed 104729, resume 196613"},
+    {"id": "A-prove", "cmd": "node docs/collab/p1/forge-audit/a/prove.mjs", "exit": 0, "observed": "resume/holdout/chunk/jobs/corrupt/stale/abnormal proofs printed PASS"},
+    {"id": "B-run", "cmd": "node docs/collab/p1/forge-audit/b/run.mjs --quick --seed 104729", "exit": 0, "observed": {"passed": true, "stuckTotal": 0, "gold": "80->95", "paid": 15}},
+    {"id": "E-boundary", "cmd": "node docs/collab/p1/forge-audit/e/boundary.mjs", "exit": 0, "observed": {"ok": true, "mixChecked": 43758, "findingsCount": 7}},
+    {"id": "F-quick", "cmd": "node docs/collab/p1/forge-audit/f/run.mjs --quick --seed 104729", "exit": 0, "observed": {"passed": true, "holdoutSeed": 271828, "failedClaims": []}},
+    {"id": "G-jam", "cmd": "node docs/collab/p1/forge-audit/g/jam-recovery.mjs", "exit": 0, "observed": {"ok": true, "jamGold": 95, "recoveredGold": 203}},
+    {"id": "G-wage", "cmd": "node docs/collab/p1/forge-audit/g/wage-compare.mjs", "exit": 0, "observed": {"ok": true, "shippedQuotes": {"leather": 98, "wood": 108}, "hypothesisNetWage": {"leather": 14, "wood": 24}}},
+    {"id": "C-run", "cmd": "node docs/collab/p1/forge-audit/c/run.mjs --quick --seed 104729 --samples 8", "exit": 0, "observed": {"passed": true, "mismatches": 0, "n": 8}},
+    {"id": "D-run", "cmd": null, "exit": null, "observed": "d/run.mjs absent; D runner not re-run"}
+  ]
+}

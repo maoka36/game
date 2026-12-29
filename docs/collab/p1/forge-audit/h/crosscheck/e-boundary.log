@@ -1,0 +1,121 @@
+{
+  "ok": true,
+  "mixChecked": 43758,
+  "findings": 7,
+  "gripCases": [
+    {
+      "label": "heavyBreaker",
+      "orderGrip": "two",
+      "counts": {
+        "iron": 4,
+        "steel": 6
+      },
+      "weight": 16,
+      "one": {
+        "eligible": false,
+        "reason": "needTwoHand"
+      },
+      "two": {
+        "eligible": true,
+        "reason": "ok"
+      },
+      "none": {
+        "eligible": false,
+        "reason": "needTwoHand"
+      }
+    },
+    {
+      "label": "branFirst",
+      "orderGrip": "two",
+      "counts": {
+        "iron": 4,
+        "steel": 6
+      },
+      "weight": 16,
+      "one": {
+        "eligible": false,
+        "reason": "needTwoHand"
+      },
+      "two": {
+        "eligible": true,
+        "reason": "ok"
+      },
+      "none": {
+        "eligible": false,
+        "reason": "needTwoHand"
+      }
+    },
+    {
+      "label": "smallGuildBatch",
+      "orderGrip": "one",
+      "counts": {
+        "iron": 8,
+        "steel": 2
+      },
+      "weight": 12,
+      "one": {
+        "eligible": true,
+        "reason": "ok"
+      },
+      "two": {
+        "eligible": false,
+        "reason": "needOneHand"
+      },
+      "none": {
+        "eligible": true,
+        "reason": "ok"
+      }
+    },
+    {
+      "label": "whiteFeather",
+      "orderGrip": "one",
+      "counts": {
+        "iron": 8,
+        "steel": 2
+      },
+      "weight": 12,
+      "one": {
+        "eligible": true,
+        "reason": "ok"
+      },
+      "two": {
+        "eligible": false,
+        "reason": "needOneHand"
+      },
+      "none": {
+        "eligible": true,
+        "reason": "ok"
+      }
+    }
+  ],
+  "nearMinAtHeavy14": {
+    "order": "heavyBreaker",
+    "counts": {
+      "iron": 6,
+      "steel": 4
+    },
+    "minWeight": 14,
+    "maxWeight": 18,
+    "billet": 14,
+    "preview": {
+      "eligible": true,
+      "reason": "ok"
+    },
+    "trim0": {
+      "weight": 14,
+      "eligible": true,
+      "reason": "ok"
+    },
+    "trim04": {
+      "weight": 13.6,
+      "eligible": false,
+      "reason": "tooLight"
+    },
+    "trim2": {
+      "weight": 12,
+      "eligible": false,
+      "reason": "tooLight"
+    }
+  },
+  "chapter1SixSteel": false
+}

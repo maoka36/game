@@ -1,0 +1,4 @@
+PASS 未知组 Z 失败且未 skip
+PASS 种子 104729 组 A quick 通过
+PASS 换种子 196613 续跑未复用 104729
+{"passed":true,"check":"old-resume-skip-jobs"}

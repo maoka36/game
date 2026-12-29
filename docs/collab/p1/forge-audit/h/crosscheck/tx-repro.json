@@ -1,0 +1,108 @@
+{
+  "h1": {
+    "input": {
+      "item": {
+        "grip": "one",
+        "weight": 12,
+        "steel": 2
+      },
+      "orderId": "heavyBreaker",
+      "evalRes": {
+        "eligible": true,
+        "total": 184
+      }
+    },
+    "honest": {
+      "eligible": false,
+      "reason": "needTwoHand",
+      "base": 0,
+      "tip": 0,
+      "total": 0
+    },
+    "dest": {
+      "ok": true,
+      "owner": "sold:bran",
+      "paid": 184,
+      "grossTotal": 184,
+      "depositDeducted": 0,
+      "receiptNo": "OD-8392",
+      "ledgerId": "led-1"
+    },
+    "gold0": 80,
+    "gold1": 264,
+    "owner": "sold:bran"
+  },
+  "h2": {
+    "input": {
+      "orderId": "nope",
+      "item": {
+        "grip": "one",
+        "weight": 12,
+        "steel": 2
+      }
+    },
+    "slip": "order-white-feather-01",
+    "ev": {
+      "eligible": true,
+      "reason": "ok",
+      "base": 126,
+      "tip": 12,
+      "total": 138
+    },
+    "dest": {
+      "ok": true,
+      "owner": "sold:lea",
+      "paid": 138,
+      "grossTotal": 138,
+      "depositDeducted": 0,
+      "receiptNo": "WY-8393",
+      "ledgerId": "led-1"
+    },
+    "gold": 218,
+    "owner": "sold:lea"
+  },
+  "h3": {
+    "input": {
+      "slots": [
+        "unobtanium",
+        "unobtanium",
+        "unobtanium",
+        "unobtanium",
+        "unobtanium",
+        "unobtanium",
+        "unobtanium",
+        "unobtanium",
+        "unobtanium",
+        "unobtanium"
+      ],
+      "metrics": {
+        "slotCount": 10,
+        "counts": {},
+        "weight": 0
+      }
+    },
+    "result": {
+      "ok": true,
+      "weight": 1,
+      "counts": {}
+    },
+    "beforeIron": 18,
+    "afterIron": 18
+  },
+  "h4": {
+    "input": {
+      "ops": "op-0..op-65 then replay op-0 and op-65",
+      "ironStock": 2000
+    },
+    "replay0": {
+      "ok": true
+    },
+    "replay65": {
+      "ok": false,
+      "reason": "duplicate_op"
+    },
+    "ops": 64,
+    "ironBefore": 1345,
+    "ironAfter": 1335
+  }
+}
