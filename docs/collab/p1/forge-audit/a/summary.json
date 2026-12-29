@@ -1,0 +1,17 @@
+{
+  "group": "A",
+  "quick": "node docs/collab/p1/forge-audit/a/quick-check.mjs",
+  "prove": "node docs/collab/p1/forge-audit/a/prove.mjs",
+  "runnerQuick": "node docs/collab/p1/forge-audit/run.mjs --quick --group A --seed 104729",
+  "seeds": {
+    "tune": 104729,
+    "resume": 196613,
+    "holdout": 271828
+  },
+  "closedBugs": [
+    "resume no longer reuses seed 104729 summary as 196613",
+    "unknown group Z fails instead of skipped+passed",
+    "jobs starts real child processes"
+  ],
+  "passed": true
+}
