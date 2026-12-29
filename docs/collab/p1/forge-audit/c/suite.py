@@ -57,6 +57,10 @@ CASES = [
     {"id": "play-land", "viewport": "844x390", "input": "touch", "kind": "play"},
     {"id": "mouse-heavy-320", "viewport": "320x568", "input": "mouse", "kind": "hold", "hold": 360},
     {"id": "direct-reheat-390", "viewport": "390x844", "input": "direct", "kind": "direct-reheat"},
+    {"id": "threshold-light-390", "viewport": "390x844", "input": "touch", "kind": "hold", "hold": 180},
+    {"id": "threshold-heavy-390", "viewport": "390x844", "input": "touch", "kind": "hold", "hold": 250},
+    {"id": "background-hold-390", "viewport": "390x844", "input": "touch", "kind": "background"},
+    {"id": "quench-hot-390", "viewport": "390x844", "input": "touch", "kind": "quench-hot"},
 ]
 
 
@@ -258,6 +262,43 @@ def play_smelt(page, cdp, input_kind):
     tap_sel(page, cdp, "#fb-pour", input_kind)
     wait_mode(page, "hammer")
     page.wait_for_timeout(200)
+
+
+def dunk_drag(page, cdp, input_kind):
+    s = see(page)
+    x0, y0 = bench_to_client(s, 90, 130)
+    x1, y1 = bench_to_client(s, 90, 186)
+    if input_kind == "mouse":
+        page.mouse.move(x0, y0); page.mouse.down(); page.mouse.move(x1, y1, steps=8); page.mouse.up()
+    else:
+        touch(cdp, "touchStart", x0, y0)
+        for k in range(1, 9):
+            touch(cdp, "touchMove", x0, y0 + (y1 - y0) * k / 8)
+            page.wait_for_timeout(16)
+        touch(cdp, "touchEnd")
+    page.wait_for_timeout(180)
+
+
+def play_hammer_to_fit(page, cdp, input_kind):
+    for _ in range(46):
+        s = see(page)
+        goal = (15, 14, 9) if s["craft"]["form"] == "broad" else (10, 12.5, 6)
+        d = [v - g for v, g in zip(s["craft"]["w"], goal)]
+        if 100 - 2.9 * sum(abs(v) for v in d) >= 88:
+            return
+        if s["craft"]["heat"] < 0.24 and page.locator("#fb-reheat").is_enabled():
+            tap_sel(page, cdp, "#fb-reheat", input_kind)
+            continue
+        if s["craft"]["spots"]:
+            sp = s["craft"]["spots"][0]
+            x, y = bench_to_client(s, 90, BY - sp["t"] * s["disp"]["len"])
+            hold_at(page, cdp, input_kind, x, y, 40)
+            continue
+        if max(d) <= 0.2:
+            return
+        i = d.index(max(d))
+        x, y = bench_to_client(s, 90, BY - (0.14, 0.5, 0.86)[i] * s["disp"]["len"])
+        hold_at(page, cdp, input_kind, x, y, 300 if max(d) > 4 else 40)
 
 
 def play_hammer(page, cdp, input_kind):
@@ -507,6 +548,53 @@ def run_case(browser, url, case, shot_dir):
                 if gained < 1:
                     mismatches.append({"case": case["id"], "field": "rapid-none", "gained": gained})
                 detail["gained"] = gained
+            elif case["kind"] == "background":
+                x, y = bench_to_client(before, 90, 150)
+                arm_ptr(page)
+                touch(cdp, "touchStart", x, y)
+                page.wait_for_timeout(80)
+                page.evaluate("""() => {
+                  Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+                  document.dispatchEvent(new Event('visibilitychange'));
+                  window.dispatchEvent(new Event('blur'));
+                }""")
+                page.wait_for_timeout(200)
+                mid = see(page)
+                page.evaluate("""() => {
+                  Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+                  document.dispatchEvent(new Event('visibilitychange'));
+                  window.dispatchEvent(new Event('focus'));
+                }""")
+                touch(cdp, "touchEnd")
+                page.wait_for_timeout(160)
+                after = see(page)
+                if mid["craft"]["w"] != before["craft"]["w"]:
+                    mismatches.append({"case": case["id"], "field": "background-struck-while-hidden", "before": before["craft"]["w"], "mid": mid["craft"]["w"]})
+                detail["after_hidden"] = mid["craft"]["light"]
+                detail["after_resume"] = after["craft"]["light"]
+                detail["ptr_after"] = after.get("ptr")
+            elif case["kind"] == "quench-hot":
+                play_hammer_to_fit(page, cdp, "touch")
+                s = see(page)
+                if s["craft"]["heat"] <= 0.86 and page.locator("#fb-reheat").is_enabled():
+                    tap_sel(page, cdp, "#fb-reheat", "touch")
+                    s = see(page)
+                if s["craft"]["heat"] <= 0.86:
+                    mismatches.append({"case": case["id"], "field": "heat-before-dunk", "heat": s["craft"]["heat"]})
+                dunk_drag(page, cdp, "touch")
+                warned = see(page)
+                if warned["mode"] != "hammer" or warned["craft"].get("quench"):
+                    mismatches.append({"case": case["id"], "field": "hot-quench-first", "expected": "hammer warning", "actual": warned["mode"], "quench": warned["craft"].get("quench"), "heat": warned["craft"]["heat"]})
+                dunk_drag(page, cdp, "touch")
+                page.wait_for_timeout(200)
+                after = see(page)
+                if after["mode"] not in ("quench", "grind") or not after["craft"].get("quench"):
+                    mismatches.append({"case": case["id"], "field": "hot-quench-second", "actual": after["mode"], "quench": after["craft"].get("quench")})
+                elif not after["craft"]["quench"].get("boil"):
+                    mismatches.append({"case": case["id"], "field": "hot-quench-boil", "expected": True, "actual": after["craft"]["quench"]})
+                detail["mode"] = after["mode"]
+                detail["heat"] = warned["craft"]["heat"]
+                detail["quench"] = after["craft"].get("quench")
             elif case["kind"] == "reheat":
                 for n in range(2):
                     for _ in range(12):

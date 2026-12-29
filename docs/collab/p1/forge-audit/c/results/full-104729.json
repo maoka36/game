@@ -1,0 +1,228 @@
+{
+  "group": "C",
+  "mode": "full",
+  "seed": 104729,
+  "samples": 20,
+  "strategyVersion": "four-process-v1",
+  "strategyParams": {},
+  "chunk": 0,
+  "chunks": 1,
+  "passed": true,
+  "summary": {
+    "cases": [
+      "touch-light-390",
+      "touch-heavy-390",
+      "touch-light-320",
+      "touch-light-land",
+      "mouse-light-390",
+      "direct-strike-390",
+      "drag-cancel-390",
+      "rotate-hold-390",
+      "edge-release-390",
+      "rapid-taps-390",
+      "reheat-twice-390",
+      "play-390",
+      "play-320",
+      "play-land",
+      "mouse-heavy-320",
+      "direct-reheat-390",
+      "threshold-light-390",
+      "threshold-heavy-390",
+      "background-hold-390",
+      "quench-hot-390"
+    ],
+    "traces": [
+      {
+        "i": 0,
+        "id": "touch-light-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 118.2
+      },
+      {
+        "i": 1,
+        "id": "touch-heavy-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 399.4
+      },
+      {
+        "i": 2,
+        "id": "touch-light-320",
+        "viewport": "320x568",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 116.0
+      },
+      {
+        "i": 3,
+        "id": "touch-light-land",
+        "viewport": "844x390",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 117.7
+      },
+      {
+        "i": 4,
+        "id": "mouse-light-390",
+        "viewport": "390x844",
+        "input": "mouse",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 67.3
+      },
+      {
+        "i": 5,
+        "id": "direct-strike-390",
+        "viewport": "390x844",
+        "input": "direct",
+        "kind": "direct",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 6,
+        "id": "drag-cancel-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "cancel",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 133.9
+      },
+      {
+        "i": 7,
+        "id": "rotate-hold-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "rotate",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 8,
+        "id": "edge-release-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "edge",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 9,
+        "id": "rapid-taps-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "rapid",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 10,
+        "id": "reheat-twice-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "reheat",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 11,
+        "id": "play-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "play",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 12,
+        "id": "play-320",
+        "viewport": "320x568",
+        "input": "touch",
+        "kind": "play",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 13,
+        "id": "play-land",
+        "viewport": "844x390",
+        "input": "touch",
+        "kind": "play",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 14,
+        "id": "mouse-heavy-320",
+        "viewport": "320x568",
+        "input": "mouse",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 368.3
+      },
+      {
+        "i": 15,
+        "id": "direct-reheat-390",
+        "viewport": "390x844",
+        "input": "direct",
+        "kind": "direct-reheat",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 16,
+        "id": "threshold-light-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 236.9
+      },
+      {
+        "i": 17,
+        "id": "threshold-heavy-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "hold",
+        "passed": true,
+        "mismatchCount": 0,
+        "held_ms": 319.3
+      },
+      {
+        "i": 18,
+        "id": "background-hold-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "background",
+        "passed": true,
+        "mismatchCount": 0
+      },
+      {
+        "i": 19,
+        "id": "quench-hot-390",
+        "viewport": "390x844",
+        "input": "touch",
+        "kind": "quench-hot",
+        "passed": true,
+        "mismatchCount": 0
+      }
+    ],
+    "mismatches": [],
+    "n": 20
+  }
+}
