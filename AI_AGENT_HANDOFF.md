@@ -1528,3 +1528,12 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 - **推荐**　C。艾拉也是红发琥珀眼，绿眼和辫子能让两人分开。
 - **状态**　只是候选图，游戏里还是旧脸。选定后再替换街头立绘、说话表情、走路帧、扉页插画。
 - **文件**　画法在 `capital/next-blade/tools/nora_heads.py`，[大头](docs/collab/claude/next-blade/nora/faces.png)，[街景](docs/collab/claude/next-blade/nora/street.png)。用 Python 与 Pillow 绘制，Playwright 拼图，没有用外部生图。
+
+## 34. Claude · 诺拉新脸第二轮（2026-12-29，分支 `claude/p1-next-blade`）
+
+- **主创反馈**　上一轮 A–D 都不好看，长脸不行，全部推倒，要大姐姐类型。A–D 作废，图和画法已被本轮替换。
+- **脸型依据**　量了艾拉和梅芙。脸宽约 20 格，眼睛到下巴约 8 格，下巴圆，嘴小而淡。新脸照此逐格手画，头发改成六级硬明暗。
+- **四版**　E 橙棕长波浪、青绿发箍、绿眼、眼角痣。F 栗色低侧马尾、青绿蝴蝶结、琥珀眼。G 酒红齐颌短发、露耳金坠、榄绿眼。H 橙色大卷半扎、绿眼、雀斑。
+- **推荐**　F。与红发的艾拉区别最大，低侧马尾最像照顾人的大姐姐。想留原来的橙发就选 H。
+- **状态**　候选图，游戏里仍是旧脸。[大头](docs/collab/claude/next-blade/nora/faces.png)，[街景](docs/collab/claude/next-blade/nora/street.png)，画法 `capital/next-blade/tools/nora_heads.py`。Python 与 Pillow 绘制，没有用外部生图。
+- **未开始**　[九项精修](docs/collab/claude/next-blade/STAGING-REVIEW.md)等脸定下后一起做。
