@@ -108,3 +108,9 @@ python3 capital/tests/journey.py http://127.0.0.1:5180/ --route plans --size 320
 - interrupt 先按住摇杆转屏，再按住锤头转屏。测试滑出、双指和系统取消，压印前切手记，确认返回后锤数不变。上架后触发失焦并重载，剑坯不应复活。
 - plans 用白羽单学会标准钢剑，夹普通铁剑书签，刷新后回铁砧。检查锁格冲突的取消、保留和解除，验证切重剑再撤回、换握柄再撤回，以及删除书签。整条路线不应扣钱、扣料或制造物品。
 - 多页面保护通过存储事件、恢复页面时复核、写入与删除前比对原值实现。localStorage 没有原子比较并交换操作，避免在多个页面同时操作。跨设备同步和云存档尚未实现。
+
+## 开场与锻造台
+
+[forge](forge) 保存四步锻造台、雨夜开场和首单结尾。规则在 [craft-rules.js](../docs/collab/gemini/world/src/craft-rules.js)，首单状态在 [bran-commission.js](../docs/collab/gemini/world/src/bran-commission.js)。新增台词后要检查像素字体是否缺字，缺的字补进 `forge/art/px-forge.woff2`。
+
+浏览器路线由 [bench.py](tests/bench.py) 用真实指针打完一炉。跑长路线时别改源码，开发服务器会刷新页面，建议对着打包后的页面跑。

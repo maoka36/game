@@ -16,6 +16,7 @@ const FINN = face => ({ id: 'finn', name: '芬恩', face });
 export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, save, commit, done, exit = null }) {
   const st = createStage({ label: '锻造台', steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => leave()) });
   function leave() {
+    if (item) return; // The sword exists. It leaves through its own button.
     if (!exit.drop) return exit.keep();
     const box = document.createElement('div'); box.innerHTML = '<p>料还没扣。先放着，下次接着打。</p>'; box.style.textAlign = 'center'; st.panel(box); paused = true;
     st.acts([{ id: 'fb-keep-hot', text: '先放着', kind: 'btn-gold', run: () => exit.keep() }, { id: 'fb-drop', text: '不打了', run: () => exit.drop() }, { id: 'fb-back', text: '接着打', run: () => { paused = false; st.panel(null); ui(); } }]);
@@ -281,7 +282,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
 
   /* ---------- the sword itself ---------- */
   function reveal() {
-    mode = 'done'; A = 0; st.stepTo(4); final = swordCells(item.look, item.handle, { mark: !first }); snd.ding(); ps.clear();
+    mode = 'done'; A = 0; st.stepTo(4); st.el.querySelector('.fb-exit')?.remove(); final = swordCells(item.look, item.handle, { mark: !first }); snd.ding(); ps.clear();
     st.need(C.wishStatus({ ...c }, metrics, wishes)); st.acts([]); talk();
   }
   function showResult() {

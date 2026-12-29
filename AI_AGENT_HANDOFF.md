@@ -1473,3 +1473,21 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 - **本次操作**　`docs/玩法设计.md` 决定记录加一行，本文件加本节，提交并推送到 `claude/determined-rubin-xbdhzl`。试玩页内容未再改动，未建合并请求，未并入主分支。
 - **交接入口**　[试玩页](docs/collab/p01/forge-lab/claude/smelt-hammer.html)，单文件，下载后用浏览器打开即可玩。
 - **待确认**　是否接入正式游戏。接入属于大块改动，需先和主创定方案。
+
+---
+
+## 30. Claude · 四步锻造、开场与首单接入正式游戏（2026-12-29，分支 `claude/p1-first-forge`）
+
+- **主创指令**　按 `claude/determined-rubin-xbdhzl` 的玩法接入。开场做一段小动画，整体动画做好，用对话框做新手指导，UI 要好。美术与动画由 Claude 负责。
+- **取消的旧提案**　画泥与刃纹、河泥罐、缠皮条和铆钉单独一步、每炉解锁新东西。三锤修剑、先弹营业执照也不再出现。
+- **规则层**　新增 `docs/collab/gemini/world/src/craft-rules.js`，含熔炼、锤打、对折、入水、开刃、落柄、数值换算、成品外观与手法记录。`forge-rules.js` 接收 `craft.fit`，`forge-tx.js` 的 `commitForgedSword` 写入 `grip`、`look`、`history`，新增 `nameFreshSword`，只有货架上的剑能改名。`forge-data.js` 新增 `BRAN_FIRST_ORDER`、`gripText`，订单可带 `grip`。
+- **首单**　新增 `bran-commission.js`。状态依次是 none、forging、ready、epilogue、done，另有 closed 表示旧版已修过剑。订单号 `order-bran-first-01`，来料 4 轻铁 6 精钢不进库存，工钱 15 金只付一次。`signCommission` 写入名字、外观和炉印。
+- **画面层**　新增 `capital/forge/`：`stage.js` 舞台与对话框、`bench.js` 台面、`scenes.js` 开场与结尾、`sword.js` 按手法画剑、`people.js` 人物与头像、`sound.js`、`pixels.js`、`index.js` 接入、`forge.css`、`art/px-forge.woff2` 补字。补字只含 Fusion Pixel 原字体缺的 127 个字。
+- **接线**　`capital/main.js` 提供 `openBench` 和 `story` 两个钩子。`boot.js` 启动时先问 `story`，新档或未收尾的首单会自动继续；旧档要找布兰说话才接新单。`forge-overlay.js` 在有钩子时用新台面，旧草稿自动转换；“先放下”可留可弃，弃掉不扣料。
+- **旧存档**　`bran_repair` 已付的不重演。未修完的给新单，玩家自己的在锻剑坯不动。旧剑没有 `look`，继续用旧画法。
+- **引导**　`guide.js` 在首炉后指向莉雅。未修完旧档指向布兰。
+- **修过的问题**　台面样式与配料台都用 `fb-` 前缀，已限定在 `.fb` 内。剑打成后不再能点“不打了”。横屏对话框移到人物脚下。首次白亮入水会先提醒。
+- **测试**　`npm test` 98 项。`capital/tests/bench.py` 用真实指针打完整一炉，`journey.py` 全部路线改走新开场，`drive.js` 会绕开铺门外的布兰，`camera.py`、`timing.py`、`save-tabs.py` 同步更新。@@ROUTES@@
+- **工具**　Playwright Chromium 截图与录屏、fontTools 取字、Vite 打包。
+- **未验证**　真人用时与是否想再打、实体手机的声音和触感。没有改 main，没有建合并请求。
+- **详情与截图**　[首炉进度](docs/collab/claude/first-forge/PROGRESS.md)。

@@ -36,6 +36,10 @@ class Bench:
             if s["spots"]: self.press(*s["spots"][0]); continue
             if max(d) <= .2: break
             self.press(90, 196-(.14, .5, .86)[d.index(max(d))]*s["len"], 300 if max(d) > 4 else 30)
+        for _ in range(8):
+            s = self.see()
+            if s["heat"] <= .86: break
+            self.press(90, 196-.86*s["len"])
         self.drag((90, 130), (90, 186)); self.p.wait_for_timeout(1700)
     def grind(self):
         s = self.see(); self.drag((108, 194), (108, 197-s["edge"]), steps=50); self.tap("#fb-ground"); self.p.wait_for_timeout(700)
