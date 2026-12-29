@@ -1,0 +1,482 @@
+{
+  "schemaVersion": "p01-three-day-trace-v1",
+  "sourceTag": "synthetic_fixture",
+  "note": "由固定种子场景推演生成，展示 Day 1 -> Day 2 -> Day 3 状态轨迹、跨日留存与顺序无关性。",
+  "scenarios": [
+    {
+      "scenarioId": "standard_first_work_and_trade",
+      "title": "场景 A：首作、交易与跨日留存（三日）",
+      "seed": 1001,
+      "steps": [
+        {
+          "index": 1,
+          "day": 1,
+          "phase": "open",
+          "step": "Day1 开铺",
+          "quietMorning": false,
+          "operatingWithoutTasks": true,
+          "gold": 80,
+          "cashConserved": true,
+          "firstPatrolVerified": false,
+          "patrolBeforeGreven": false,
+          "registerState": "plain",
+          "rackState": "empty",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 0
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 2,
+          "day": 1,
+          "phase": "open",
+          "step": "Day1 完成首作与首把巡防剑",
+          "quietMorning": false,
+          "operatingWithoutTasks": true,
+          "gold": 203,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 3,
+          "day": 2,
+          "phase": "closed",
+          "step": "Day1 主动收铺",
+          "quietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 203,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 4,
+          "day": 2,
+          "phase": "open",
+          "step": "Day2 安静的早晨开铺",
+          "quietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 203,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 5,
+          "day": 3,
+          "phase": "closed",
+          "step": "Day2 携带订金/半成品/暂存主动收铺",
+          "quietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 238,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": true,
+            "depositAmount": 35,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-baker-quiet-bread:accepted"
+            ],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 6,
+          "day": 3,
+          "phase": "open",
+          "step": "Day3 开铺核验跨日留存",
+          "quietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 238,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": true,
+            "depositAmount": 35,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-baker-quiet-bread:accepted"
+            ],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 7,
+          "day": 4,
+          "phase": "closed",
+          "step": "Day3 结清续单与暂存并收铺",
+          "quietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 347,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 1,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        }
+      ]
+    },
+    {
+      "scenarioId": "patrol_before_greven",
+      "title": "场景 B：先完成巡防再见格雷文（非固定顺序三日）",
+      "seed": 2002,
+      "steps": [
+        {
+          "index": 1,
+          "day": 1,
+          "phase": "open",
+          "step": "Day1 未见格雷文先完成巡防剑",
+          "quietMorning": false,
+          "operatingWithoutTasks": true,
+          "gold": 188,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 2,
+          "day": 2,
+          "phase": "open",
+          "step": "Day2 先巡防后再见格雷文",
+          "quietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 188,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": false,
+          "registerState": "pencilled",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 3,
+          "day": 3,
+          "phase": "open",
+          "step": "Day3 双端核验艾琳巡哨与后屋剑架",
+          "quietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 188,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": false,
+          "registerState": "pencilled",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        }
+      ]
+    },
+    {
+      "scenarioId": "quiet_shop_no_tasks",
+      "title": "场景 C：无任务也能营业与休息（三日）",
+      "seed": 3003,
+      "steps": [
+        {
+          "index": 1,
+          "day": 1,
+          "phase": "open",
+          "step": "Day1 无任务照常营业与休息",
+          "quietMorning": false,
+          "operatingWithoutTasks": true,
+          "gold": 80,
+          "cashConserved": true,
+          "firstPatrolVerified": false,
+          "patrolBeforeGreven": false,
+          "registerState": "plain",
+          "rackState": "empty",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 0
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 2,
+          "day": 2,
+          "phase": "open",
+          "step": "Day2 安静早晨仅暂缓不接急活",
+          "quietMorning": true,
+          "operatingWithoutTasks": false,
+          "gold": 80,
+          "cashConserved": true,
+          "firstPatrolVerified": false,
+          "patrolBeforeGreven": false,
+          "registerState": "plain",
+          "rackState": "empty",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [
+              "evt-baker-quiet-bread:deferred"
+            ],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 0
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 3,
+          "day": 3,
+          "phase": "open",
+          "step": "Day3 婉拒后仍无惩罚照常营业",
+          "quietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 80,
+          "cashConserved": true,
+          "firstPatrolVerified": false,
+          "patrolBeforeGreven": false,
+          "registerState": "plain",
+          "rackState": "empty",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 0
+          },
+          "unverifiedFlagsCount": 0
+        }
+      ]
+    },
+    {
+      "scenarioId": "carryover_and_clock_tamper",
+      "title": "场景 D：跨日保留、防篡改时钟与订金退款（三日）",
+      "seed": 4004,
+      "steps": [
+        {
+          "index": 1,
+          "day": 1,
+          "phase": "open",
+          "step": "Day1 刷新/切后台/改系统时间零获利核验",
+          "quietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 223,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": true,
+            "depositAmount": 35,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-baker-quiet-bread:accepted"
+            ],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 2,
+          "day": 2,
+          "phase": "open",
+          "step": "Day2 跨日保留订金与半成品",
+          "quietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 223,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": true,
+            "depositAmount": 35,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-baker-quiet-bread:accepted"
+            ],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 3,
+          "day": 2,
+          "phase": "open",
+          "step": "Day2 订金退款对账无误",
+          "quietMorning": true,
+          "operatingWithoutTasks": false,
+          "gold": 188,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-baker-quiet-bread:accepted"
+            ],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        },
+        {
+          "index": 4,
+          "day": 3,
+          "phase": "open",
+          "step": "Day3 跨日承诺唯一结算与防重",
+          "quietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 188,
+          "cashConserved": true,
+          "firstPatrolVerified": true,
+          "patrolBeforeGreven": true,
+          "registerState": "plain",
+          "rackState": "delivered",
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": true,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 1,
+            "worldMemories": 1
+          },
+          "unverifiedFlagsCount": 0
+        }
+      ]
+    }
+  ]
+}

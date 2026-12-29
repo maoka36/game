@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>七号铺的第二天 · P01 隔离触屏样片</title>
+  <link rel="stylesheet" href="./demo.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-bar">
+      <div class="top-title-row">
+        <h1 class="brand-title">铁匠街七号 · 第二天隔离样片</h1>
+        <span class="badge badge-isolated" id="badge-isolation">隔离样片 · 不写正式存档</span>
+      </div>
+      <div class="top-meta-row">
+        <span class="pill pill-day" id="hud-day">第 1 天 · 待开铺</span>
+        <span class="pill pill-source" id="hud-source">合成存档预设</span>
+        <span class="pill pill-quiet hidden" id="hud-quiet">安静的早晨</span>
+        <span class="pill pill-gold" id="hud-gold">80 金</span>
+      </div>
+    </header>
+
+    <main class="main-scroll" id="main-scroll">
+      <!-- View 1: 营业与跨日（主操作置顶，确保 320×568 首屏零滚动零遮挡） -->
+      <section class="tab-panel" data-panel="shop" id="panel-shop">
+        <div class="card action-card">
+          <div class="card-head">
+            <h2>每日营业控制</h2>
+            <span class="sub-tag" id="shop-task-status">无任务也能营业</span>
+          </div>
+          <p class="small-copy" id="shop-phase-copy">初日不强制收铺；仅玩家主动点击「主动收铺」才进入次日。</p>
+          <div class="primary-actions">
+            <button type="button" class="btn btn-primary" id="btn-start-day">开启当日营业</button>
+            <button type="button" class="btn btn-accent" id="btn-close-day">主动收铺 · 进次日</button>
+          </div>
+          <div class="anti-exploit-row">
+            <button type="button" class="btn btn-ghost" id="btn-sim-reload">模拟刷新重载</button>
+            <button type="button" class="btn btn-ghost" id="btn-sim-clock">改系统时间 +72h</button>
+            <button type="button" class="btn btn-ghost" id="btn-sim-autoclose">尝试自动收铺</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-demo">重置样片</button>
+          </div>
+          <div class="feedback-line" id="shop-feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="card notice-card">
+          <div class="notice-head">
+            <strong>合成存档预设（隔离样片）</strong>
+            <span class="tag-inline">零改正式键 forge_world_v01</span>
+          </div>
+          <p class="small-copy">
+            仅读写样片专用键 <code>gemini_p01_shop_journal_demo_v2</code>；正式服真实路径冒烟见 <code>reports/smoke-before.md</code> / <code>smoke-after.md</code>。
+          </p>
+          <div class="preset-row" id="preset-row" role="group" aria-label="合成存档预设">
+            <button type="button" class="btn btn-chip" data-preset="fresh" id="preset-fresh">初日开张</button>
+            <button type="button" class="btn btn-chip" data-preset="patrol_done" id="preset-patrol">已交首把巡防剑</button>
+            <button type="button" class="btn btn-chip" data-preset="deposit_draft" id="preset-deposit">35金订金+半成品</button>
+            <button type="button" class="btn btn-chip" data-preset="patrol_before_greven" id="preset-order">先巡防再见格雷文</button>
+            <button type="button" class="btn btn-chip" data-preset="low_iron" id="preset-shortage">缺料推辞/暂缓</button>
+          </div>
+        </div>
+
+        <div class="card carryover-card">
+          <div class="card-head">
+            <h2>跨日保留清单（只读实据）</h2>
+            <span class="sub-tag" id="carryover-badge">0 项在途</span>
+          </div>
+          <div class="carryover-grid" id="carryover-grid"></div>
+          <div class="facts-strip" id="facts-strip"></div>
+        </div>
+      </section>
+
+      <!-- View 2: 六件小事 -->
+      <section class="tab-panel hidden" data-panel="events" id="panel-events">
+        <div class="card">
+          <div class="card-head">
+            <h2>街坊六件事（两选一 + 回访差异）</h2>
+            <span class="sub-tag">单节点 ≤ 2 句短对白</span>
+          </div>
+          <p class="small-copy">覆盖梅芙、面包师傅、布兰、诺拉、艾琳、酒馆掌柜；含暂存、借物、修补、指定剑四种可验证条件，不强制打铁、恋爱、战斗或入会。</p>
+          <div class="events-list" id="events-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>首把巡防剑防冒充校验台</h2>
+            <span class="sub-tag">五重锚点实测</span>
+          </div>
+          <p class="small-copy">验证旧剑、寄售、已佩戴、训练坯、续单均不可冒充首把巡防剑：</p>
+          <div class="preset-row" id="sword-test-row">
+            <button type="button" class="btn btn-chip" data-sword-check="sw-forged-p01-patrol-01" id="chk-sword-real">真首把巡防剑</button>
+            <button type="button" class="btn btn-chip" data-sword-check="sw-starter-01" id="chk-sword-old">旧剑 sw-starter-01</button>
+            <button type="button" class="btn btn-chip" data-sword-check="sw-demo-consigned" id="chk-sword-consigned">公会寄售剑</button>
+            <button type="button" class="btn btn-chip" data-sword-check="sw-demo-equipped" id="chk-sword-equipped">已佩戴剑</button>
+            <button type="button" class="btn btn-chip" data-sword-check="sw-demo-training" id="chk-sword-training">未成形训练坯</button>
+            <button type="button" class="btn btn-chip" data-sword-check="sw-forged-p01-followup-02" id="chk-sword-followup">续单第二把剑</button>
+          </div>
+          <div class="feedback-line" id="sword-check-result">点击上方任意剑样，立即核验 receipt + ledger + item + 买方 + 执用人。</div>
+        </div>
+      </section>
+
+      <!-- View 3: 人物回响 -->
+      <section class="tab-panel hidden" data-panel="reactions" id="panel-reactions">
+        <div class="card">
+          <div class="card-head">
+            <h2>只读回响接口 <code>getReactions()</code></h2>
+            <span class="sub-tag" id="reactions-count">0 条回响</span>
+          </div>
+          <div class="filter-row">
+            <label class="filter-field">
+              <span>场景</span>
+              <select id="filter-scene">
+                <option value="shop">自家七号铺 (shop)</option>
+                <option value="capital">王都广场 (capital)</option>
+                <option value="bakery-front">面包房前店 (bakery-front)</option>
+                <option value="kettle-tavern">铜壶酒馆 (kettle-tavern)</option>
+                <option value="lamp-backroom">街灯后屋 (lamp-backroom)</option>
+                <option value="royal-hall">金狮大厅 (royal-hall)</option>
+                <option value="mine">青石矿洞（无关场景 → 空）</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>主题守卫</span>
+              <select id="filter-topic">
+                <option value="">正常营业</option>
+                <option value="bell_clapper">后续剧透：钟舌（应返回空）</option>
+                <option value="star_chime_steel">后续剧透：星鸣钢（应返回空）</option>
+              </select>
+            </label>
+          </div>
+          <div class="primary-actions">
+            <button type="button" class="btn btn-primary" id="btn-mark-seen">标记本页回响已读（防重开复庆）</button>
+          </div>
+          <div class="reactions-list" id="reactions-list"></div>
+        </div>
+      </section>
+
+      <!-- View 4: 意图与独立手记 -->
+      <section class="tab-panel hidden" data-panel="journal" id="panel-journal">
+        <div class="card">
+          <div class="card-head">
+            <h2>上游解耦意图日志 (<code>intents</code>)</h2>
+            <span class="sub-tag" id="intents-count">0 条意图</span>
+          </div>
+          <p class="small-copy">所有操作均不直接修改世界金币或仓库库存，仅输出可序列化意图供 Codex 正式服接线层消费。</p>
+          <pre class="code-box" id="intents-log">[]</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>独立手记 v2 状态与容错自检</h2>
+            <span class="sub-tag" id="journal-size-badge">0 B</span>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="btn btn-chip" id="btn-test-v1">测 v1 老档迁移</button>
+            <button type="button" class="btn btn-chip" id="btn-test-corrupt">测损坏 JSON 保护</button>
+            <button type="button" class="btn btn-chip" id="btn-test-v99">测 v99 异版本保护</button>
+          </div>
+          <div class="feedback-line" id="journal-test-result">点击上方按钮可实时检验版本化迁移与防覆盖只读回退。</div>
+          <pre class="code-box" id="journal-preview">{}</pre>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="样片分页导航">
+      <button type="button" class="nav-btn active" data-tab="shop" id="nav-shop">营业</button>
+      <button type="button" class="nav-btn" data-tab="events" id="nav-events">六件事</button>
+      <button type="button" class="nav-btn" data-tab="reactions" id="nav-reactions">回响</button>
+      <button type="button" class="nav-btn" data-tab="journal" id="nav-journal">手记</button>
+    </nav>
+  </div>
+
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>
