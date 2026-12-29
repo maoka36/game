@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "p01-demo-touch-report-v1",
+  "sourceTag": "isolated_demo_synthetic_presets",
+  "verifiedVia": "host-built-in-browser (http://127.0.0.1:5187/docs/collab/gemini/p01-shop-life/demo/index.html)",
+  "storageIsolationNote": "Demo only reads/writes isolated key gemini_p01_shop_journal_demo_v2; static checks in run.mjs verify zero writes to forge_world_v01 / gemini_world_v1 / forge-squad-v1 / gemini_feather_proto_v1.",
+  "viewports": [
+    {
+      "viewport": "320x568",
+      "horizontalOverflowPx": 0,
+      "obscuredPrimaryButtonsAtScroll0": 0,
+      "measurements": {
+        "bannerBottom": 114.68,
+        "navTop": 512,
+        "btnStartDay": { "y": 205.42, "bottom": 245.42 },
+        "btnCloseDay": { "y": 252.42, "bottom": 292.42 },
+        "btnAccBaker0": { "y": 444.43, "bottom": 482.43 }
+      },
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "status": "PASS"
+    },
+    {
+      "viewport": "390x844",
+      "horizontalOverflowPx": 0,
+      "obscuredPrimaryButtonsAtScroll0": 0,
+      "day2CarryoverVerified": {
+        "dayNumber": 2,
+        "heldDeposit": "35g (led-dep-3)",
+        "unfinishedDraft": "10 slots · hammer",
+        "activeCustodyCount": 1
+      },
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "status": "PASS"
+    },
+    {
+      "viewport": "844x390",
+      "horizontalOverflowPx": 0,
+      "obscuredPrimaryButtonsAtScroll0": 0,
+      "reactionsNoRepeatVerified": true,
+      "unrelatedSceneEmptyVerified": true,
+      "journalV99GuardVerified": true,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "status": "PASS"
+    }
+  ],
+  "screenshots": [
+    "screenshots/demo-day1-320x568.png",
+    "screenshots/demo-events-320x568.png",
+    "screenshots/demo-day2-carryover-390x844.png",
+    "screenshots/demo-reactions-844x390.png"
+  ],
+  "unmeasuredNote": "Verified in desktop built-in browser at mobile/landscape viewports; physical Android/iOS devices and Bilibili Toy container have NOT yet been tested."
+}
