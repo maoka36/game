@@ -1,0 +1,90 @@
+{
+  "url": "http://127.0.0.1:8765/",
+  "size": "390x844",
+  "input": "touch",
+  "ok": true,
+  "mismatches": [],
+  "skip": {
+    "name": "skip",
+    "selector": ".fb-skip",
+    "client": [
+      333.0,
+      19.0
+    ]
+  },
+  "pour_client": [
+    195.0,
+    810.0
+  ],
+  "light_tap": {
+    "bench": [
+      90,
+      150
+    ],
+    "client": [
+      196.0,
+      462.0
+    ],
+    "clock": {
+      "events": [
+        {
+          "type": "pointerdown",
+          "t": 3010.800000000003,
+          "x": 196,
+          "y": 462,
+          "id": 4,
+          "pointerType": "touch"
+        },
+        {
+          "type": "pointerup",
+          "t": 3091.600000000006,
+          "x": 196,
+          "y": 462,
+          "id": 4,
+          "pointerType": "touch"
+        }
+      ],
+      "held_ms": 80.8,
+      "heavy_ms": 220
+    },
+    "held_ptr": {
+      "id": 4,
+      "x": 98,
+      "y": 231,
+      "x0": 98,
+      "y0": 231,
+      "at": 3010.600000000006,
+      "far": 0
+    },
+    "before": {
+      "stage": "hammer",
+      "w": [
+        23,
+        22,
+        20
+      ],
+      "heat": 1,
+      "light": 0,
+      "heavy": 0,
+      "took": 0,
+      "easy": true,
+      "form": "broad",
+      "reheats": 0
+    },
+    "after": {
+      "stage": "hammer",
+      "w": [
+        22.67,
+        20.2,
+        19.72
+      ],
+      "heat": 0.948,
+      "light": 1,
+      "heavy": 0,
+      "took": 0,
+      "easy": true,
+      "form": "broad",
+      "reheats": 0
+    }
+  }
+}
