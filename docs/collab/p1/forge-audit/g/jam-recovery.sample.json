@@ -1,0 +1,317 @@
+{
+  "group": "G",
+  "kind": "shortest-jam-recovery",
+  "baselineHint": "run against grok/p1-forge-audit; rules from docs/collab/gemini/world/src",
+  "cityReachable": [
+    "shop",
+    "capital streets",
+    "bakery-front",
+    "lamp-backroom",
+    "royal-hall",
+    "kettle-tavern"
+  ],
+  "notCity": [
+    "overworld",
+    "mine",
+    "windmill village",
+    "riverpost",
+    "west bridge",
+    "ash fort"
+  ],
+  "sixTracks": {
+    "branCustomerStock": "BRAN_FIRST_ORDER.suppliedCounts 4 iron + 6 steel; commitForgedSword(commission) skips player inventory",
+    "playerInventory": "warehouse 13 iron + 2 steel, bag 5 iron + 2 steel, gold 80; shelf swords already forged",
+    "freeForging": "commitForgedSword without commission deducts player inventory, 10 slots required",
+    "leaOrder": "whiteFeather 126/138, shelf swords eligible, independent of patrol payment",
+    "patrolSword": "smallGuildBatch 98/108 after Maeve guarantee; Maeve currently supplies no metal",
+    "neighbors": "shop-notes repair_with_iron consumes 1 iron; cold straighten consumes 0; gold unchanged"
+  },
+  "shippedFacts": {
+    "fresh": {
+      "start": "none",
+      "stock": {
+        "gold": 80,
+        "iron": 18,
+        "steel": 4,
+        "warehouseIron": 13,
+        "warehouseSteel": 2,
+        "cashOk": true
+      },
+      "shelfPlainPatrol": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 10,
+        "total": 108
+      },
+      "shelfPrefLea": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 126,
+        "tip": 12,
+        "total": 138
+      },
+      "maevesShippedAid": "guarantee only; chapter1 Maeve accept writes flags, zero materials"
+    },
+    "bran": {
+      "track": "branCustomerStock",
+      "suppliedCounts": {
+        "iron": 4,
+        "steel": 6
+      },
+      "playerStockUnchanged": true,
+      "paid": 15,
+      "goldAfter": 95
+    },
+    "neighborHook": {
+      "before": {
+        "gold": 95,
+        "iron": 18,
+        "steel": 4,
+        "warehouseIron": 13,
+        "warehouseSteel": 2,
+        "cashOk": true
+      },
+      "after": {
+        "gold": 95,
+        "iron": 17,
+        "steel": 4,
+        "warehouseIron": 12,
+        "warehouseSteel": 2,
+        "cashOk": true
+      },
+      "ironSpent": 1,
+      "goldUnchanged": true
+    },
+    "onePracticeIsNotJam": {
+      "stock": {
+        "gold": 95,
+        "iron": 8,
+        "steel": 4,
+        "warehouseIron": 3,
+        "warehouseSteel": 2,
+        "cashOk": true
+      },
+      "canForgePatrol82": {
+        "ok": true,
+        "missing": []
+      },
+      "note": "one 10-iron free forge is not a jam: 8 iron + 4 steel still fills the patrol/Liya recipe"
+    }
+  },
+  "shortestJam": {
+    "inputs": [
+      {
+        "action": "freeForge",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "handle": "wood",
+        "opId": "g-jam-82-a"
+      },
+      {
+        "action": "freeForge",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "handle": "leather",
+        "opId": "g-jam-82-b"
+      }
+    ],
+    "startAfterBran": {
+      "gold": 95,
+      "iron": 18,
+      "steel": 4,
+      "warehouseIron": 13,
+      "warehouseSteel": 2,
+      "cashOk": true
+    },
+    "after": {
+      "gold": 95,
+      "iron": 2,
+      "steel": 0,
+      "warehouseIron": 0,
+      "warehouseSteel": 0,
+      "cashOk": true
+    },
+    "checks": {
+      "canForge82": {
+        "ok": false,
+        "missing": [
+          {
+            "matId": "iron",
+            "name": "轻铁",
+            "need": 8,
+            "have": 2,
+            "lack": 6,
+            "sourceHint": "王都补给 / 草甸侧路 / 萤火矿营露头"
+          },
+          {
+            "matId": "steel",
+            "name": "精钢",
+            "need": 2,
+            "have": 0,
+            "lack": 2,
+            "sourceHint": "风车溪村试料 / 东木桥矿营 / 河湾商驿商队"
+          }
+        ]
+      },
+      "canForge91": {
+        "ok": false,
+        "missing": [
+          {
+            "matId": "iron",
+            "name": "轻铁",
+            "need": 9,
+            "have": 2,
+            "lack": 7,
+            "sourceHint": "王都补给 / 草甸侧路 / 萤火矿营露头"
+          },
+          {
+            "matId": "steel",
+            "name": "精钢",
+            "need": 1,
+            "have": 0,
+            "lack": 1,
+            "sourceHint": "风车溪村试料 / 东木桥矿营 / 河湾商驿商队"
+          }
+        ]
+      },
+      "canForge10Iron": {
+        "ok": false,
+        "missing": [
+          {
+            "matId": "iron",
+            "name": "轻铁",
+            "need": 10,
+            "have": 2,
+            "lack": 8,
+            "sourceHint": "王都补给 / 草甸侧路 / 萤火矿营露头"
+          }
+        ]
+      },
+      "thirdForge": {
+        "ok": false,
+        "reason": "insufficient_materials",
+        "handle": "wood",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "formed": true,
+        "weight": 11.4
+      }
+    },
+    "whyShortest": "start 18 iron + 4 steel = 22 units; a 10-slot forge spends 10; one forge leaves 12 units and 8+2 still works; two forges leave 2 units"
+  },
+  "recovery": {
+    "cityMaterials": "none: market is dialogue, Maeve gives no steel, no recycle of finished swords",
+    "cityOrdersWithoutRestock": {
+      "deliverShelfPlainToPatrol": {
+        "ok": true,
+        "owner": "sold:hark",
+        "paid": 108,
+        "grossTotal": 108,
+        "depositDeducted": 0
+      },
+      "stockAfter": {
+        "gold": 203,
+        "iron": 2,
+        "steel": 0,
+        "warehouseIron": 0,
+        "warehouseSteel": 0,
+        "cashOk": true
+      },
+      "remainingLeaShelf": "sw-shelf-pref still in warehouse unless separately delivered or sold"
+    },
+    "materialRecoveryLeavesCity": {
+      "from": {
+        "iron": 2,
+        "steel": 0
+      },
+      "inputs": [
+        {
+          "where": "ashfortSupply",
+          "y": 1130,
+          "grants": {
+            "iron": 3
+          },
+          "detail": "灰烬前哨备用轻铁 ×3"
+        },
+        {
+          "where": "mineOutcrop",
+          "y": 2015,
+          "grants": {
+            "iron": 3,
+            "steel": 3
+          },
+          "detail": "萤火矿营露头"
+        }
+      ],
+      "adds": [
+        {
+          "matId": "iron",
+          "added": 3
+        },
+        {
+          "matId": "iron",
+          "added": 3
+        },
+        {
+          "matId": "steel",
+          "added": 3
+        }
+      ],
+      "after": {
+        "gold": 203,
+        "iron": 8,
+        "steel": 3,
+        "warehouseIron": 0,
+        "warehouseSteel": 0,
+        "cashOk": true
+      },
+      "thenForge82": {
+        "ok": true,
+        "reason": null,
+        "handle": "wood",
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "formed": true,
+        "weight": 11.4
+      },
+      "nearMissMeadowThenOutcrop": {
+        "stock": {
+          "gold": 95,
+          "iron": 7,
+          "steel": 3,
+          "warehouseIron": 0,
+          "warehouseSteel": 0,
+          "cashOk": true
+        },
+        "canForge82": {
+          "ok": false,
+          "missing": [
+            {
+              "matId": "iron",
+              "name": "轻铁",
+              "need": 8,
+              "have": 7,
+              "lack": 1,
+              "sourceHint": "王都补给 / 草甸侧路 / 萤火矿营露头"
+            }
+          ]
+        }
+      },
+      "walkDistance": "unverified in this sample; grants copied from explore-overlays.js quantities"
+    }
+  },
+  "unverified": [
+    "browser walk from north gate to ash fort / outcrop / meadow cache",
+    "whether combat iron drops can supply the missing +1 iron after meadow+outcrop",
+    "capital demo wiring of apprentice claim (claim still requires leaving town in world-engine)"
+  ]
+}
