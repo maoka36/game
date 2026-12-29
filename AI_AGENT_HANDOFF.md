@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+**第二炉并行任务已发布**　[任务入口与启动词](docs/management/p1-second/README.md)。基线 1559239，Claude 0a017bb、Gemini 2fba3c7、Grok bcdea33。已核对远端，等待各模型启动和交付。
+
 **连玩版 1559239**　[代码与构建入口](https://github.com/maoka36/game/tree/1559239/capital/next-blade) · [验收记录](docs/management/p1-market/README.md)。codex/p1-next-play 合入 Claude 7c9956e、Gemini becd6f1 与集市 b86f9b0。构建用 `node capital/next-blade/build.mjs --play`。首炉、落印、收款、空钩到梅芙推料已接，下一炉未开放，main 未动。
 
 **P1 三方复核**　[结果、证据与下一步](docs/management/p1-market/README.md)。Claude 7119c51 门口短样、Gemini 90d1566 返工前三项、Grok ffb6cb3 四组报告。Codex b86f9b0 修正集市卡点。临时组合 155 项通过。待补交易实走、艾琳指引和后五项演出。main 未动。
