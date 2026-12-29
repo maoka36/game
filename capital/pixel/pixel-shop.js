@@ -7,14 +7,14 @@ import { FINN, createFinn } from './pixel-finn.js';
 import { BEAM, FIRE, INTERACT, LIGHTS, POINTS, PROPS, ROOM, SPOT, baseAt, slide, walkable } from './shop-scene.js';
 const load = (src) => { const i = new Image(); i.src = src; return i; };
 
-export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine, INTERIORS, mutateWorld }, art) {
+export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine, INTERIORS, mutateWorld, stage }, art) {
   const bg = load(art.shop), sheet = load(art.people), P = art.meta, room = INTERIORS.shop;
   Object.assign(room, { width: ROOM.width, height: ROOM.height, entrySpawn: ROOM.entrySpawn, obstacles: [] }); Object.assign(room.exitPoint, { x: SPOT.door[0], y: SPOT.door[1] + 8, radius: 34 });
   for (const it of room.interactables) if (INTERACT[it.id]) [it.x, it.y, it.radius] = INTERACT[it.id];
   Object.assign(room.exitPoint, { targetArea: 'capital', targetX: 160, targetY: 356 });
   const finnAt = room.interactables.find((i) => i.id === 'shop-apprentice');
   mutateWorld((s) => { if (s.location.area === 'shop' && !walkable(s.location.x, s.location.y)) { s.location.x = ROOM.entrySpawn.x; s.location.y = ROOM.entrySpawn.y; } }, false);
-  const hero = createHero(150); let folk = [];
+  const hero = createHero(150); let folk = []; stage?.adopt('shop', hero);
   const go = (x, y, dx, dy) => sidestep(x, y, ...slide(x, y, dx, dy), folk, walkable);
   const stepOld = Engine.prototype.stepInterior;
   Engine.prototype.stepInterior = function (dt, v, s, area) {
@@ -39,7 +39,7 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
 
     const lx = s.location.x, ly = s.location.y;
 
-    const {x: cx, y: cy} = shopCamera(lx, ly, vw, vh);
+    let {x: cx, y: cy} = shopCamera(lx, ly, vw, vh); if (stage) [cx, cy] = stage.view('shop', cx, cy, vw, vh, dt);
 
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#1a1018'; g.fillRect(0, 0, vw, vh); g.translate(-cx, -cy); g.drawImage(bg, 0, 0);
     fire.step(calm ? 0 : dt); fire.draw(g);
@@ -63,9 +63,10 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
     if (finn.step(dt, job, calm)) for (let i = 0; i < 9; i++) sparks.push({ x: FINN.iron[0], y: FINN.iron[1], vx: (Math.random() - 0.4) * 90, vy: -25 - Math.random() * 60, l: 0.8 });
     if (finnAt) { finnAt.x = finn.x; finnAt.y = finn.mode === 'work' ? finn.y - 6 : finn.y + 4; if (finn.mode === 'work') finnAt.x += 34; }
     actor('finn', '芬恩', finn.x, finn.y, false, 0, { r: 17, draw: (x, y) => finn.draw(cast, x, y, t), after: (x, y) => finn.over(g, cast, x, y, t) });
-    folk = Q.map((q) => ({ x: q.x, y: q.y, r: 27 }));
+    stage?.cast('shop', Q, { g, t, dt });
+    folk = Q.filter((q) => q.solid !== false).map((q) => ({ x: q.x, y: q.y, r: 27 }));
     const who = s.smith.gender === 1 && P.ella ? 'ella' : 'ryan';
-    actor(who, '', lx, ly, false, 0, { draw: (x, y) => cast.draw(who, hero.gait.pose, x, y, t) });
+    actor(who, '', lx, ly, false, 0, { draw: (x, y) => stage?.hero(g, who, hero.gait.pose, x, y, t) || cast.draw(who, hero.gait.pose, x, y, t) });
     Q.sort((a, b) => a.y - b.y); for (const q of Q) cast.shadow(q.x, q.y, q.r); hero.drawDust(g, dt, '214,178,132');
     for (const q of Q) { q.fn(q.x, q.y); for (const p of props) if (q.y < baseAt(p.base, q.x) && q.x + 45 > p.x && q.x - 45 < p.x + p.c.width) g.drawImage(p.c, p.x, p.y); q.after?.(q.x, q.y); }
 
@@ -81,6 +82,7 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
 
     for (const q of Q) cast.label(q, t);
     const pt = this.engine.nearby && POINTS[this.engine.nearby.id]; if (pt) arrow(g, pt[0], pt[1] + (Math.sin(t * 5) > 0 ? 1 : 0));
+    stage?.over?.('shop', g, cx, cy, vw, vh, t);
 
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, Math.ceil(vw * k), Math.ceil(vh * k)); ctx.restore();
   };
@@ -89,7 +91,8 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
 // 家具、招牌这类前景：从背景里按轮廓抠出来，盖在后面的角色身上
 export const cutProps = (bg, list) => list.map(({ base, poly }) => { const all = poly.flat(), x = Math.min(...all.map((p) => p[0])), y = Math.min(...all.map((p) => p[1])), c = document.createElement('canvas'); c.width = Math.max(...all.map((p) => p[0])) - x + 1; c.height = Math.max(...all.map((p) => p[1])) - y + 1; const q = c.getContext('2d'); q.translate(-x, -y); q.beginPath(); for (const L of poly) { L.forEach((p, i) => (i ? q.lineTo(...p) : q.moveTo(...p))); q.closePath(); } q.clip(); q.drawImage(bg, 0, 0); return { base, x, y, c }; });
 // 铺满屏幕的最小整数倍；室内外共用，人物大小才一致
-export function viewScale({ width, height }) { const k = Math.max(1, Math.ceil(height / 605), Math.ceil(width / 470)); return { k, vw: Math.ceil(width / k), vh: Math.ceil(height / k) }; }
+export function viewScale({ width, height }) { const k = Math.max(1, Math.max(1, Math.ceil(height / 605), Math.ceil(width / 470)) + viewScale.closer); return { k, vw: Math.ceil(width / k), vh: Math.ceil(height / k) }; }
+viewScale.closer = 0;   // 演出推近时加一档整数倍
 export function glow(g, x, y, r, c, a) { // 分级光圈，保持像素质感
   g.fillStyle = `rgba(${c},${(a / 5).toFixed(3)})`;
   for (let i = 1; i <= 5; i++) { const R = Math.round(r * i / 5); g.beginPath(); for (let v = -R; v <= R; v += 3) { const w = Math.round(Math.sqrt(R * R - v * v) / 3) * 3; g.rect(Math.round(x) - w, Math.round(y) + v, w * 2, 3); } g.fill(); }

@@ -45,6 +45,8 @@ import { configureWorldProfile, subscribeWorld } from '../docs/collab/gemini/wor
 import { queryGuildRoomDisplays } from '../docs/collab/gemini/world/src/city-life-facts.js';
 import { northGate, restoreScene, streetStops } from './space.js';
 
+// An isolated trial page may hand in its own staging. The game itself never sets this.
+const sample = globalThis.__CAPITAL_SAMPLE__;
 const bakeryRoom = market.rooms['bakery-front'];
 // Keep the bread basket reachable beside the baker, independent of the talk target.
 const allRooms = {
@@ -68,12 +70,13 @@ function createArt({ front5, occ, scene, folk, folkMeta }) {
 }
 const splash = document.getElementById('load');
 function prepare() {
-  configureWorldProfile({ storageKey: 'forge_world_v01', areas: ['capital', ...Object.keys(allRooms)], shopSpawn: { x: 236, y: 462 } });
+  configureWorldProfile({ storageKey: sample?.storageKey || 'forge_world_v01', areas: ['capital', ...Object.keys(allRooms)], shopSpawn: { x: 236, y: 462 } });
 }
 
 function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast }) {
-  const core = { WorldEngine, WorldRenderer, INTERIORS, getWorldState, mutateWorld };
+  const core = { WorldEngine, WorldRenderer, INTERIORS, getWorldState, mutateWorld, stage: sample?.stage };
   INTERIORS.capital = { id: 'capital', name: '晨曦王都', entrySpawn: { x: 160, y: 356 }, obstacles: [], interactables: [] };
+  sample?.seed?.();
   const s = getWorldState();
   restoreScene(s, allRooms);
   installPixelShop(core, { shop, people, meta });
@@ -93,7 +96,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   registerPixelSwords(window.__CLAUDE_ART_HOOKS__);
   registerPixelCard(window.__CLAUDE_ART_HOOKS__, { bg, fg, order: ORDER_SLIPS.whiteFeather });
 
-  return {
+  const scenery = {
     forgeContext,
     onUnformed: moods.miss,
     openBench,
@@ -135,6 +138,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
       };
     },
   };
+  return sample?.install?.(core, scenery, { district, rooms, rooms_: allRooms, showToast }) ?? scenery;
 }
 
 async function start() {
@@ -155,7 +159,7 @@ async function start() {
     confirmReset: () => window.confirm('清除本机的「无名铁匠」进度并从头开始？'),
     afterReset: () => location.reload(),
   });
-  requestAnimationFrame(() => splash.remove());
+  requestAnimationFrame(() => { splash.remove(); sample?.begin?.(); });
 }
 
 start().catch(err => {

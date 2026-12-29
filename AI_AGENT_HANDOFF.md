@@ -1497,3 +1497,14 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 - **工具**　Playwright Chromium 截图与录屏、fontTools 取字、Vite 打包。
 - **未验证**　真人用时与是否想再打、实体手机的声音和触感。没有改 main，没有建合并请求。
 - **详情与截图**　[首炉进度](docs/collab/claude/first-forge/PROGRESS.md)。
+
+## 31. Claude · 《下一把剑》样片第一阶段（2026-12-29，分支 `claude/p1-next-blade`）
+
+- **主创指令**　先做 B01–B05 推可试玩版，再做 C01–E02，A05 单独修。人物动作、接触、让位、因果和竖屏优先。另要求把诺拉右眼改好看，改完直接用。
+- **诺拉的脸**　原单片镜画成黄黑圈，像淤青。去掉单片镜，双眼改成对称琥珀色。改了 `royal/play/art/folk.png` 和 `faces/art/faces.png` 两处，后者的旧表情会在说话时贴回来。脚本 `capital/next-blade/tools/nora_face.py`。
+- **样片入口**　`capital/next-blade/`：`main.js` 按顺序载入 `sandbox.js`（内存存档）、`setup.js`（演出与样式）、正式 `capital/main.js`。`show.js` 是演出调度，`story.js` 是剧情，`ui.js` 是扉页、章卡、目标签、手记和分段页，`build.mjs` 打成单文件到 `dist/next-blade/`。
+- **正式代码的接口**　`globalThis.__CAPITAL_SAMPLE__` 存在时才启用 `stage`，含取景、加人、主角画法和上层绘制。涉及 `capital/main.js`、`pixel/pixel-shop.js`、`royal/play/pixel-district.js`、`halls/play/pixel-rooms.js`。`forge/stage.js` 增加透明台面与外来头像。没有样片变量时行为不变。
+- **决定**　掌柜锁镜结束后在铺内门边交还移动，目标用小签提示，不做强制带路。莉雅不在样片出现。
+- **工具**　`tools/route.mjs` 用正式地面数据算可走路线。`tools/glyphs.py` 补三个缺字。
+- **检查**　`npm test` 105 项通过，`npm run build` 通过。Playwright Chromium 手机模拟：390×844 从扉页连续走到公会门；320×568、844×390 看完 B 段；跳过、连点、按住方向、减弱动态、章卡中转屏均通过，无控制台报错。不是实体手机。
+- **进度**　[样片进度](docs/collab/claude/next-blade/PROGRESS.md)。

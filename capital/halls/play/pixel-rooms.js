@@ -12,10 +12,10 @@ const load = (src) => { if (src instanceof HTMLCanvasElement) return src; const 
 const SPEED = 168, OPEN = 0.42;   // 走路速度和街上一样；墙剖开用时
 export const streetAim = (x, y, vw, vh) => { const side = sideOf(sideOf('front', x, y), x, y); return camLimit(side, x, y - Math.max(vh * lookAt(side, x), Math.min(vh - 14, 150)), vw, vh); };
 
-export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine, INTERIORS, mutateWorld, getWorldState }, art, { district, pop }) {
+export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine, INTERIORS, mutateWorld, getWorldState, stage }, art, { district, pop }) {
   const ROOMS = art.rooms, front = art.front.map(load), back = load(art.back), occI = load(art.occ), folkI = load(art.folk), sheet = load(art.people), crew = load(art.crew), over = load(art.overlays), base = {}, cut = {}; const { origin: [OX, OY], occ, back: BK } = art.scene;
   for (const [k, r] of Object.entries(ROOMS)) { base[k] = load(art.base[k]); cut[k] = load(art.cut[k]); INTERIORS[k] = { id: k, name: r.name, width: r.size[0], height: r.size[1], entrySpawn: { x: r.points.entry.at[0], y: r.points.entry.at[1] }, exitPoint: { x: -999, y: -999, radius: 0, targetArea: 'capital', targetX: r.exit.landing.street[0], targetY: r.exit.landing.street[1] }, obstacles: [], interactables: [] }; }
-  const buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, art.meta), town = createCast(g, folkI, art.folkMeta), team = createCast(g, crew, art.crewMeta), hero = createHero(SPEED), PM = art.meta, CM = art.crewMeta;
+  const buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, art.meta), town = createCast(g, folkI, art.folkMeta), team = createCast(g, crew, art.crewMeta), hero = createHero(SPEED), PM = art.meta, CM = art.crewMeta; stage?.adopt('rooms', hero);
   // state：陈设和表演只活在内存里，刷新就没了，从不写存档
   let rackTicket;
   const look = { register: 'plain', rack: 'empty' }; let actor = {}, met = {}, cross = null, open = 0, cam = null, last = 0, speech = null, card = null, crowd = [], clutter = 0, colFade = 1, lost = false, quiet = 0, pencil = 0, renderer = null, visits = 0;
@@ -135,13 +135,14 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     if (!cam) cam = { x: tx, y: ty };
     if (cross?.kind === 'out' && cross.dir > 0) { cross.cam0 ||= { ...cam }; const u = ease(Math.max(cross.d / Math.max(1, cross.path.len) * 0.999, 0) * 1), q = Math.min(u, 1), z = cross.d >= cross.path.len ? 1 : q; cam.x = cross.cam0.x + (sa[0] - cross.cam0.x) * z; cam.y = cross.cam0.y + (sa[1] - cross.cam0.y) * z; }
     else { if (cross) cross.cam0 = null; const e = 1 - Math.exp(-dt * (calm ? 40 : 4.2)); cam.x += (tx - cam.x) * e; cam.y += (ty - cam.y) * e; }
-    const cx = Math.round(cam.x), cy = Math.round(cam.y), o1 = ease(open);
+    let cx = Math.round(cam.x), cy = Math.round(cam.y); if (stage) [cx, cy] = stage.view(area, cx, cy, vw, vh, dt, r.origin); const o1 = ease(open);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#16142a'; g.fillRect(0, 0, vw, vh); g.translate(-cx, -cy); street(cx, cy, vw, vh, t, r, calm);
     if (open > 0) { g.fillStyle = `rgba(20,18,44,${(0.74 * o1).toFixed(3)})`; g.fillRect(cx, cy, vw, vh); g.globalAlpha = o1; g.drawImage(base[area], ox, oy); overlay(r, ox, oy); flames(r, ox, oy, calm ? 0 : t); g.globalAlpha = 1; }
     // 人
     const Q = [], who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan', put = (o) => Q.push({ ...o, x: Math.round(o.x), y: Math.round(o.y) });
     if (open > 0.02) for (const q of r.people) { const C = CM[q.key] || CM[q.key + '_' + actor[q.key]?.frame] ? team : art.folkMeta[q.key] ? town : null; if (!C) continue; const a = actor[q.key], name = a ? `${q.key}_${a.frame}` : q.key; if (!C.P[name]) continue; put({ C, x: q.at[0] + ox, y: q.at[1] + oy, r: 20, top: C.P[name].ay, label: q.label, lead: !!a, solid: true, body: q.r, flat: !!q.lift, fn: (x, y) => C.idle(name, x, y - (q.lift || 0), (q.face || 1) < 0, t, (q.at[0] % 7)) }); }
-    crowd = Q.map((q) => ({ x: q.x - ox, y: q.y - oy, r: q.body || 26 })); put({ x: lx, y: ly, r: 20, top: 108, me: true, fn: (x, y) => cast.draw(who, hero.gait.pose, x, y, t) }); const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y);
+    stage?.cast(area, Q, { g, t, dt, ox, oy, open });
+    crowd = Q.filter((q) => q.solid !== false).map((q) => ({ x: q.x - ox, y: q.y - oy, r: q.body || 26 })); put({ x: lx, y: ly, r: 20, top: 108, me: true, fn: (x, y) => stage?.hero(g, who, hero.gait.pose, x, y, t) || cast.draw(who, hero.gait.pose, x, y, t) }); const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y);
     for (const q of Q) { g.globalAlpha = q.me ? 1 : o1; if (!q.flat) cast.shadow(q.x, q.y, q.r); } g.globalAlpha = 1; hero.drawDust(g, dt, '206,196,190');
     lost = false; const mx = me.x - ox, my = me.y - oy, list = art.cutMeta[area], hid = list.some((o) => o.tall && my < baseAt(o.base, mx) && mx + 16 > o.x && mx - 16 < o.x + o.w && my - 100 < o.y + o.h); colFade += ((hid ? 0.38 : 1) - colFade) * (1 - Math.exp(-dt * 9)); lost = hid;
     for (const q of Q) { g.globalAlpha = q.me ? 1 : o1; q.fn(q.x, q.y); const x = q.x - ox, y = q.y - oy; if (!q.flat) for (const o of list) { if (x + 45 < o.x || x - 45 > o.x + o.w || y >= baseAt(o.base, x) || y - q.top > o.y + o.h) continue; g.globalAlpha = o1 * (q.me && o.tall ? colFade : 1); g.drawImage(cut[area], o.sx, o.sy, o.w, o.h, o.x + ox, o.y + oy, o.w, o.h); if (o.key === 'desk' || o.key === 'table') props(r, ox, oy, o1); } } g.globalAlpha = 1;
@@ -149,7 +150,7 @@ export function installPixelRooms({ WorldRenderer: Renderer, WorldEngine: Engine
     g.globalCompositeOperation = 'lighter'; const fl = calm ? 0.5 : 0.5 + 0.25 * Math.sin(t * 6.1) + 0.25 * Math.sin(t * 10.3 + 1); for (const G of r.lights) glow(g, G[0] + ox, G[1] + oy, G[2] * (0.96 + 0.06 * fl), G[3], G[4] * o1 * (0.85 + 0.3 * fl)); g.globalCompositeOperation = 'source-over'; if (!calm && open > 0.5) motes(cx, cy, vw, vh, t, r, ox, oy);
     if (!cross) for (const q of Q) if (q.label && (q.lead || Math.hypot(q.x - lx, q.y - ly) < 62) && Math.hypot(q.x - lx, q.y - ly) < 150 && !(speech && Math.hypot(q.x - ox - speech.x, q.y - oy - speech.y) < 8)) q.C.label(q, t);
     if (!cross) { const e = r.points.exit.at; if (Math.hypot(lx - ox - e[0], ly - oy - e[1]) < 90) { const ax = Math.round(e[0] + ox + (area === 'royal-hall' ? 4 : 3)), ay = Math.round(e[1] + oy + 24 + (Math.sin(t * 5) > 0 ? 1 : 0)); arrow(g, ax, ay); inkText(g, r.points.exit.text, ax, ay + 22, '#ffe7ae'); } }
-    if (speech) bubble(g, { ...speech, x: speech.x + ox, y: speech.y + oy }, t, cx, cy, vw); if (card) closeup(cx, cy, vw, vh);
+    if (speech) bubble(g, { ...speech, x: speech.x + ox, y: speech.y + oy }, t, cx, cy, vw); stage?.over(area, g, cx, cy, vw, vh, t); if (card) closeup(cx, cy, vw, vh);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, vw * k, vh * k); ctx.restore();
   };
   // 烛火、炉口：每朵火各跳各的

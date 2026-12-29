@@ -30,9 +30,9 @@ function createFollower(stride, gap) {
   };
 }
 
-export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Engine }, art, { onEdge } = {}) {
+export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Engine, stage }, art, { onEdge } = {}) {
   const front = art.front.map(load), back = load(art.back), occI = load(art.occ), folkI = load(art.folk), sheet = load(art.people), { origin: [OX, OY], occ, back: BK } = art.scene;
-  const hero = createHero(168), buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, art.meta), town = createCast(g, folkI, art.folkMeta), PM = art.meta;
+  const hero = createHero(168); stage?.adopt('capital', hero); const buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, art.meta), town = createCast(g, folkI, art.folkMeta), PM = art.meta;
   let side = 'front', fade = 0, cam = null, look = 0.62, last = 0, edge = 0, parked = false, crowd = [], speech = null; const trail = [], bran = createFollower(62, 54), lea = createFollower(58, 96), leaWalk = { gait: createGait(58), x: 0, y: 0, on: false }, smoke = [], spray = [], leaves = Array.from({ length: 10 }, (_, i) => ({ u: (i * 0.618) % 1, v: (i * 0.37) % 1, s: 0.6 + ((i * 0.73) % 1) * 0.6 }));
   const reset = (x, y) => { side = onFloor('front', x, y) || !onFloor('back', x, y) ? 'front' : 'back'; fade = side === 'back' ? 1 : 0; cam = null; trail.length = 0; trail.push([x, y]); bran.off(); lea.off(); speech = null; };
 
@@ -133,7 +133,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     const t = this.engine.time, dt = Math.min(0.05, Math.max(0, t - last)); last = t; const calm = !!s.settings.reduceFlash, { x: lx, y: ly } = s.location;
     const want = lookAt(side, lx), aim = (u) => camLimit(side, lx, ly - Math.max(vh * u, Math.min(vh - 14, 150)), vw, vh);
     if (!cam) { look = want; const [x, y] = aim(look); cam = { x, y }; } look += (want - look) * (1 - Math.exp(-dt * 2.2)); const [tx, ty] = aim(look), e = 1 - Math.exp(-dt * 6.5); cam.x += (tx - cam.x) * e; cam.y += (ty - cam.y) * e;
-    const cx = Math.round(cam.x), cy = Math.round(cam.y); fade = side === 'back' ? Math.min(1, fade + dt / 0.22) : Math.max(0, fade - dt / 0.22);
+    let cx = Math.round(cam.x), cy = Math.round(cam.y); if (stage) [cx, cy] = stage.view('capital', cx, cy, vw, vh, dt); fade = side === 'back' ? Math.min(1, fade + dt / 0.22) : Math.max(0, fade - dt / 0.22);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.translate(-cx, -cy); let px = OX; for (const i of front) { if (px < cx + vw && px + i.width > cx) g.drawImage(i, px, OY); px += i.width; }
     if (fade > 0) { g.globalAlpha = fade; g.drawImage(back, BK[0], BK[1]); g.globalAlpha = 1; }
     ripples(g, calm ? 0 : t, cx, cy, vw, vh, fade);
@@ -162,8 +162,9 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
         fn: (x,y) => patrol.draw(g,x,y,t,calm,weapon)
       });
     }
-    crowd = side === 'front' ? Q.filter((q) => q.solid).map((q) => ({ x: q.x, y: q.y, r: 27 })) : [];
-    const who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan'; put(cast, who, '', lx, ly, 20, (x, y) => cast.draw(who, hero.gait.pose, x, y, t), false);
+    stage?.cast('capital', Q, { g, t, dt, side, fade });
+    crowd = side === 'front' || stage ? Q.filter((q) => q.solid).map((q) => ({ x: q.x, y: q.y, r: 27 })) : [];
+    const who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan'; put(cast, who, '', lx, ly, 20, (x, y) => stage?.hero(g, who, hero.gait.pose, x, y, t) || cast.draw(who, hero.gait.pose, x, y, t), false);
     const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y); for (const q of Q) cast.shadow(q.x, q.y, q.r); hero.drawDust(g, dt, '196,190,196');
     let lost = false;
     for (const q of Q) { q.fn(q.x, q.y); for (const o of occ) {
@@ -183,11 +184,11 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
       for (const f of leaves) { const q = (f.v + t * 0.045 * f.s) % 1, x = cx + Math.round((((f.u + q * 0.35 - cx / 900) % 1 + 1) % 1) * vw + Math.sin(t * 1.4 + f.u * 20) * 9), y = cy + Math.round(q * vh), a = Math.sin(t * 5 * f.s + f.u * 9); g.fillStyle = f.s > 0.9 ? '#d98a3a' : '#a9b04a'; g.fillRect(x, y, a > 0 ? 3 : 2, a > 0 ? 1 : 2); }
     }
     for (const q of Q) if (Math.hypot(q.x - lx, q.y - ly) < 170 && !(speech && Math.hypot(q.x - speech.x, q.y - speech.y) < 4)) q.C.label(q, t);
-    if (Math.hypot(lx - DOOR[0], ly - DOOR[1]) < 70) { arrow(g, DOOR[0], DOOR[1] - 96 + (Math.sin(t * 5) > 0 ? 1 : 0)); inkText(g, '铁匠街七号', DOOR[0], DOOR[1] - 102, '#ffe7ae'); }
-    if (Math.hypot(lx - 430, ly - 302) < 216) {
+    if (!stage?.locked && Math.hypot(lx - DOOR[0], ly - DOOR[1]) < 70) { arrow(g, DOOR[0], DOOR[1] - 96 + (Math.sin(t * 5) > 0 ? 1 : 0)); inkText(g, '铁匠街七号', DOOR[0], DOOR[1] - 102, '#ffe7ae'); }
+    if (!stage?.locked && Math.hypot(lx - 430, ly - 302) < 216) {
       arrow(g, 430, 289); inkText(g, '北门 · 原野', 430, 267, '#ffe7ae');
     }
-    if (speech) bubble(g, speech, t, cx, cy, vw);
+    if (speech) bubble(g, speech, t, cx, cy, vw); stage?.over('capital', g, cx, cy, vw, vh, t);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, vw * k, vh * k); ctx.restore();
   };
   return api;
@@ -213,4 +214,4 @@ function ripples(g, t, cx, cy, vw, vh, fade) {
   { const [x, y, a, b] = WATER.pool; if (fade < 1) for (let i = 0; i < 16; i++) { const [u, v, p] = seeds[i], q = Math.sin(t * (1.6 + u) + p), r = Math.sqrt(v); if (q > 0.3) spark(x + Math.cos(u * 6.283) * a * r * 0.85, y + Math.sin(u * 6.283) * b * r * 0.8, 3, q); } }
   const G = WATER.gutter; for (const [i, j] of [[0, 1], [2, 3], [3, 4]]) { if (j === 4 && fade < 1) { /* 拱内那段也亮 */ } const [ax, ay] = G[i], [bx, by] = G[j], n = Math.round(Math.hypot(bx - ax, by - ay) / 14); for (let k = 0; k < n; k++) { const u = (seeds[k][0] + t * 0.05) % 1, a = Math.sin(t * 2.4 + seeds[k][2]); if (a > 0.45) spark(ax + (bx - ax) * u, ay + (by - ay) * u + (seeds[k][1] - 0.5) * 3, 3, a); } }
 }
-export { at };
+export { at, bubble };

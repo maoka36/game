@@ -7,9 +7,9 @@ import { facePicture } from './people.js';
 
 const HAND = ['...11.......', '..1221......', '..1221......', '..1221......', '..1221111...', '..1221221211', '.112212212221', '12122222222221', '122222222222 1', '.12222222222 1', '..1222222221', '...12222221.', '...12222221.', '...11111111.'].map(r => r.replace(/ /g, '2'));
 
-export function createStage({ label, steps = null, exit = null, skip = null, room: need = [178, 256], cover = 0, parent = document.getElementById('world-app') }) {
+export function createStage({ label, steps = null, exit = null, skip = null, room: need = [178, 256], cover = 0, glass = false, parent = document.getElementById('world-app') }) {
   const el = document.createElement('section');
-  el.className = 'fb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
+  el.className = glass ? 'fb glass' : 'fb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
   el.innerHTML = `<canvas class="fb-cv" aria-label="${label}"></canvas>
     <div class="fb-side">
       <div class="fb-top"><ol class="fb-steps">${(steps || []).map(s => `<li>${s}</li>`).join('')}</ol>
@@ -29,7 +29,7 @@ export function createStage({ label, steps = null, exit = null, skip = null, roo
     // Who is speaking, in what mood. The same words never start typing twice.
     say(words, who = null, { next = false } = {}) {
       const id = (who?.name || '') + words; q('.fb-next').hidden = !next;
-      if (who) { const f = JSON.stringify([who.id, who.face]); if (f !== shown) { shown = f; const c = q('.fb-face').getContext('2d'); facePicture(c, who.id, who.face, 64); } }
+      if (who) { const f = JSON.stringify([who.id, who.face]); if (f !== shown) { shown = f; const c = q('.fb-face').getContext('2d'); if (who.picture) who.picture(c, 64); else facePicture(c, who.id, who.face, 64); } }
       if (id === said) return; said = id; line = words; typed = calm ? words.length : 0;
       el.classList.toggle('silent', !words); q('.fb-who').textContent = who?.name || ''; el.dataset.speaker = who?.id || '';
       text.innerHTML = [...words].map(c => `<span class="px-big">${c}</span>`).join(''); text.setAttribute('aria-label', words); if (calm) text.classList.add('all'); else text.classList.remove('all');
@@ -98,7 +98,7 @@ export function createStage({ label, steps = null, exit = null, skip = null, roo
     }
     if (st.closed || !st.W) return;
     st.sx = Math.round((Math.random() - 0.5) * shake); st.sy = Math.round((Math.random() - 0.5) * shake);
-    g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, st.sx, st.sy); st.draw?.(g); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = false; if (glass) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, st.W, st.H); out.clearRect(0, 0, cv.width, cv.height); } g.setTransform(1, 0, 0, 1, st.sx, st.sy); st.draw?.(g); g.setTransform(1, 0, 0, 1, 0, 0);
     out.imageSmoothingEnabled = false; out.drawImage(low, 0, 0, cv.width, cv.height);
   });
   measure();
