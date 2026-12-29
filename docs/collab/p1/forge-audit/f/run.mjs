@@ -7,7 +7,7 @@
  *   node docs/collab/p1/forge-audit/run.mjs --quick --group F --seed 104729
  *
  * 只用 craft-rules / forge-rules / forge-data 的真实入口。
- * 假设策略的过关率不是真人留存。本轮先交现状数值的留出检查。
+ * 假设策略的过关率不是真人留存。先留出现状数值，再交三套最小变动试算。
  */
 import { createHash } from 'node:crypto';
 import * as C from '../../../../collab/gemini/world/src/craft-rules.js';
@@ -16,6 +16,8 @@ import { BRAN_FIRST_ORDER, expandRecipeToSlots } from '../../../../collab/gemini
 import { HOLDOUT_SEED, parseArgs } from '../lib/cli.mjs';
 
 const TUNE_SEEDS = Object.freeze([104729, 196613]);
+const TRIAL_HOLDOUT_SEEDS = Object.freeze([314159, 161803, 424243]);
+const TRIALS = Object.freeze(['keep', 'squeeze', 'cool55']);
 const START = Object.freeze({
   iron: 4,
   steel: 6,
@@ -108,6 +110,23 @@ function grindPasses(craft, passes) {
   }
 }
 
+function squeezeSpots(craft) {
+  let guard = 0;
+  while (craft.spots.length && guard++ < 20) {
+    if (craft.heat < 0.25 && !C.reheat(craft)) break;
+    const spot = craft.spots[0];
+    const p = C.placeOf(craft, spot);
+    C.strike(craft, p.x, p.y, false);
+  }
+}
+
+function coolTo(craft, target) {
+  let guard = 0;
+  while (craft.heat > target && guard++ < 12) {
+    C.strike(craft, 0, 0.5 * C.lengthOf(craft), false);
+  }
+}
+
 function snapshot(craft, metrics) {
   const formed = C.formed(craft);
   const quenched = craft.stage === 'grind' || craft.stage === 'fit';
@@ -196,6 +215,21 @@ function play(factor, seed) {
     for (const x of [1, -2, 0]) C.dropPart(craft, x);
   }
   return { factor, seed, ...snapshot(craft, metrics) };
+}
+
+function playTrial(trial, seed) {
+  const { metrics, craft } = startCraft(seed);
+  skimBlack(craft);
+  C.pour(craft);
+  hammerToFit(craft);
+  if (!C.formed(craft)) return { trial, seed, ...snapshot(craft, metrics) };
+  if (trial === 'squeeze') squeezeSpots(craft);
+  if (trial === 'cool55') coolTo(craft, 0.55);
+  if (!C.quenchBlade(craft)) return { trial, seed, ...snapshot(craft, metrics) };
+  grindPasses(craft, 1);
+  C.startFit(craft, metrics);
+  for (const x of [1, -2, 0]) C.dropPart(craft, x);
+  return { trial, seed, numbers: 'current', ...snapshot(craft, metrics) };
 }
 
 function digestOf(value) {
@@ -393,6 +427,168 @@ function holdoutCheck() {
   };
 }
 
+function compact(row) {
+  return {
+    fit: row.fit,
+    grade: row.grade,
+    sharp: row.sharp,
+    tough: row.tough,
+    weight: row.weight,
+    loss: row.loss,
+    spots: row.spots,
+    hammers: row.hammers,
+    eligible: row.eligible,
+    formed: row.formed,
+    wishes: row.wishes,
+    quenchHeat: row.quenchHeat,
+  };
+}
+
+function wishCount(row) {
+  return (row.wishes || []).filter((w) => w.ok).length;
+}
+
+function trialClaims(keep, cand, trial) {
+  const claims = [
+    {
+      id: `${trial}_forms_and_pays`,
+      ok: cand.formed && cand.eligible && cand.pay === 15 && cand.weight >= 14 && cand.weight <= 18,
+      actual: { formed: cand.formed, eligible: cand.eligible, pay: cand.pay, weight: cand.weight },
+    },
+  ];
+  if (trial === 'keep') {
+    claims.push({
+      id: 'keep_replays_current_skilled',
+      ok: cand.fit === keep.fit && cand.sharp === keep.sharp && cand.tough === keep.tough && cand.spots === keep.spots,
+      actual: compact(cand),
+    });
+  }
+  if (trial === 'squeeze') {
+    claims.push({
+      id: 'squeeze_clears_spots_and_tough_wish',
+      ok: cand.spots === 0 && cand.tough > keep.tough && wishCount(cand) > wishCount(keep) && cand.hammers > keep.hammers,
+      actual: { spots: cand.spots, tough: cand.tough, keepTough: keep.tough, wishes: wishCount(cand), keepWishes: wishCount(keep), hammers: cand.hammers },
+    });
+  }
+  if (trial === 'cool55') {
+    claims.push({
+      id: 'cool55_meets_tough_wish_with_one_extra_tap',
+      ok: cand.tough > keep.tough && cand.wishes.find((w) => w.key === 'tough')?.ok === true && cand.hammers === keep.hammers + 1,
+      actual: { tough: cand.tough, keepTough: keep.tough, hammers: cand.hammers, keepHammers: keep.hammers, heat: cand.quenchHeat },
+    });
+  }
+  return claims;
+}
+
+function tuneTrials() {
+  const tuned = {};
+  for (const seed of TUNE_SEEDS) {
+    const keep = playTrial('keep', seed);
+    tuned[seed] = {};
+    for (const trial of TRIALS) {
+      const row = playTrial(trial, seed);
+      tuned[seed][trial] = { row: compact(row), claims: trialClaims(keep, row, trial) };
+    }
+  }
+  return tuned;
+}
+
+function holdoutTrials() {
+  const out = {};
+  for (const trial of TRIALS) {
+    const rows = [];
+    const failed = [];
+    for (const seed of TRIAL_HOLDOUT_SEEDS) {
+      const keep = playTrial('keep', seed);
+      const cand = playTrial(trial, seed);
+      const claims = trialClaims(keep, cand, trial);
+      const bad = claims.filter((c) => !c.ok);
+      rows.push({ seed, keep: compact(keep), cand: compact(cand), claims });
+      for (const c of bad) failed.push({ seed, id: c.id, actual: c.actual });
+    }
+    const nClaims = rows.reduce((n, r) => n + r.claims.length, 0);
+    out[trial] = {
+      numbers: 'current',
+      change: trial === 'keep'
+        ? '维持现状手法与正式数值'
+        : trial === 'squeeze'
+          ? '只加轻敲挤出残留黑点，不改正式数值'
+          : '只在入水前轻敲降温到约 0.55，不改正式数值',
+      holdoutSeeds: [...TRIAL_HOLDOUT_SEEDS],
+      errorRate: Number((failed.length / nClaims).toFixed(4)),
+      failedClaims: failed,
+      counterexamples: failed,
+      rows,
+    };
+  }
+  return out;
+}
+
+function analysis(seed) {
+  const rows = runFactorSet(seed);
+  const base = rows.skilled;
+  const marginal = {};
+  for (const factor of FACTORS) {
+    if (factor === 'skilled') continue;
+    const r = rows[factor];
+    marginal[factor] = {
+      dFit: r.fit - base.fit,
+      dGrade: r.grade - base.grade,
+      dSharp: r.sharp == null || base.sharp == null ? null : Number((r.sharp - base.sharp).toFixed(2)),
+      dTough: r.tough == null || base.tough == null ? null : Number((r.tough - base.tough).toFixed(2)),
+      dWeight: Number((r.weight - base.weight).toFixed(2)),
+      dLoss: Number((r.loss - base.loss).toFixed(2)),
+      dHammers: r.hammers - base.hammers,
+      dSpots: r.spots - base.spots,
+      eligible: r.eligible,
+    };
+  }
+  const useless = FACTORS.filter((f) => f !== 'skilled' && rows[f].eligible === base.eligible && rows[f].pay === base.pay);
+  const dominated = [];
+  if (rows.scoop_all.tough > base.tough && rows.scoop_all.spots === 0 && rows.scoop_all.eligible) {
+    dominated.push({ winner: 'scoop_all', loser: 'skilled', reason: '同过关下韧性更高、黑点更少，代价是失重 0.8' });
+  }
+  if (rows.grind_curl.tough < base.tough && rows.grind_curl.sharp <= base.sharp) {
+    dominated.push({ winner: 'skilled', loser: 'grind_curl', reason: '过磨同时掉锋利和韧性' });
+  }
+  if (rows.quench_boil.cap === 1 && rows.quench_boil.eligible) {
+    dominated.push({ winner: 'skilled', loser: 'quench_boil', reason: '白亮入水仍能交货，但裂纹封顶且韧性大降' });
+  }
+  const dirtyThenCool = (() => {
+    const { metrics, craft } = startCraft(seed);
+    C.pour(craft);
+    hammerToFit(craft);
+    coolTo(craft, 0.55);
+    if (C.quenchBlade(craft)) {
+      grindPasses(craft, 1);
+      C.startFit(craft, metrics);
+      for (const x of [1, -2, 0]) C.dropPart(craft, x);
+    }
+    return snapshot(craft, metrics);
+  })();
+  return {
+    seed,
+    baseline: compact(base),
+    marginal,
+    uselessForPay: useless,
+    dominated,
+    quality: qualityDist(FACTORS.map((f) => rows[f])),
+    cost: {
+      skilledHammers: base.hammers,
+      skilledLoss: base.loss,
+      scoopLoss: rows.scoop_all.loss,
+      lightHammers: rows.always_light.hammers,
+      heavyHammers: rows.always_heavy.hammers,
+      payIfEligible: 15,
+    },
+    interaction: {
+      dirty_and_cool55: compact(dirtyThenCool),
+      note: '脏浇留下的黑点不会被降温单独消掉；交互看韧性是否仍低于干净坯。',
+    },
+    note: 'uselessForPay 只说明这些动作仍能拿到 15 金，不是说它们对品质无影响。过关率不是真人留存。',
+  };
+}
+
 function sampleTrace(seed, i) {
   const factor = FACTORS[i % FACTORS.length];
   const row = play(factor, mixSeed(seed, i));
@@ -422,6 +618,9 @@ function main() {
 
   const identity = identityCheck();
   const holdout = args.chunk === 0 ? holdoutCheck() : null;
+  const tune = args.chunk === 0 ? tuneTrials() : null;
+  const trials = args.chunk === 0 ? holdoutTrials() : null;
+  const report = args.chunk === 0 ? analysis(args.seed) : null;
   const traces = [];
   for (let i = 0; i < args.samples; i++) {
     if (i % args.chunks !== args.chunk) continue;
@@ -433,7 +632,10 @@ function main() {
   const holdoutOk = holdout
     ? holdout.replayMatch && !holdout.tuneLeak && holdout.failedClaims.length === 0
     : true;
-  const passed = identity.ok && skilledOk && holdoutOk && traces.every((t) => t.fit >= 0);
+  const trialsOk = trials
+    ? TRIALS.every((t) => trials[t].failedClaims.length === 0)
+    : true;
+  const passed = identity.ok && skilledOk && holdoutOk && trialsOk && traces.every((t) => t.fit >= 0);
 
   const out = {
     group: 'F',
@@ -449,10 +651,13 @@ function main() {
       start: { ...START, order: 'branFirst', minWeight: 14, maxWeight: 18 },
       identity,
       holdout,
+      analysis: report,
+      tuneTrials: tune,
+      trials,
       traces,
       digest,
       n: traces.length,
-      note: '同料同型固定起点。单因素一次只改一个动作。过关率是规则判定，不是真人留存。',
+      note: '同料同型固定起点。单因素一次只改一个动作。三套试算都维持正式数值。过关率是规则判定，不是真人留存。',
     },
   };
   process.stdout.write(`${JSON.stringify(out)}\n`);
