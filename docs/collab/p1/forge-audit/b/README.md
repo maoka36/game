@@ -20,6 +20,10 @@ node docs/collab/p1/forge-audit/run.mjs --full --group B --seed 104729 --samples
 node docs/collab/p1/forge-audit/b/run.mjs --full --seed 104729 --samples 10000 --jobs 2
 ```
 
-结论见 [FINDINGS.md](FINDINGS.md)，压缩统计见 [full-summary.json](full-summary.json)。
+结论见 [FINDINGS.md](FINDINGS.md)，压缩统计见 [full-summary.json](full-summary.json)。留出种子见 [HOLDOUT.md](HOLDOUT.md)。
+
+```sh
+node docs/collab/p1/forge-audit/b/run.mjs --full --seed 271828 --samples 10000 --jobs 2
+```
 
 同一 `seed` 作为 `newCraft` 起点。样本差异来自操作序列；重复哈希不计独立样本。
