@@ -1,5 +1,7 @@
 # 无名铁匠 · 七号铺接续
 
+**本轮优先**　[第一章退单与四工序试玩 fde67bc](p1-slip/README.md) · [Gemini 和 Grok 新任务](p1-slip/START.md)。让剧情带路，手记只显示亲历线索。仅在独立分支，main 仍为 401cdfa。实机体验、配音与缺料救济待验。下方为此前记录。
+
 **[当前试玩 401cdfa · 复验和截图](p01-merge/README.md)**　游戏分支 main、codex/v01-integration 和 codex/p01-city-merge 一致。Gemini 到 a4ca403，Claude 表情到 1c2da44，锻造小样到 aa14518，已整合。后续只查这些提交之后的增量。
 
 先由主创选定是否将新工序加入首炉。艾拉三号还需补行走和手部动作，真机需覆盖切后台。Grok 与 DeepSeek 维持各自原验收状态。

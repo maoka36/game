@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+**本轮优先**　[第一章退单与四工序试玩 fde67bc](docs/management/p1-slip/README.md) · [Gemini 和 Grok 新任务](docs/management/p1-slip/START.md)。让剧情带路，手记只显示亲历线索。仅在独立分支，main 仍为 401cdfa。实机体验、配音与缺料救济待验。下方为此前记录。
+
 **Grok 第二轮 fdb87f1 部分通过**　[复验与缺项](docs/management/p1-forge/README.md) · [第一章提案](docs/management/p1-forge/P1.md)。讨论素材独立分支 codex/p01-forge-lab，c65ccf8。没有修改正式游戏和价格。
 
 [四组最新启动词](docs/management/P01_START.md) · [bc02009 验收](docs/management/seven-shop/README.md)　新增 DeepSeek 独立复算。Claude A09 已带入 A08 的艾琳素材。
