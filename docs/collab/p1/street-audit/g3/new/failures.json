@@ -1,0 +1,61 @@
+{
+  "stuck": [],
+  "pockets": [],
+  "tunnels8": [
+    {
+      "side": "front",
+      "from": [
+        630,
+        580
+      ],
+      "to": [
+        622,
+        588
+      ],
+      "at": [
+        628,
+        582
+      ],
+      "step": 8,
+      "key": "ArrowLeft+ArrowDown"
+    },
+    {
+      "side": "front",
+      "from": [
+        1140,
+        480
+      ],
+      "to": [
+        1132,
+        472
+      ],
+      "at": [
+        1132.7,
+        472.7
+      ],
+      "step": 8,
+      "key": "ArrowLeft+ArrowUp"
+    },
+    {
+      "side": "front",
+      "from": [
+        1250,
+        360
+      ],
+      "to": [
+        1258,
+        352
+      ],
+      "at": [
+        1250.7,
+        359.3
+      ],
+      "step": 8,
+      "key": "ArrowRight+ArrowUp"
+    }
+  ],
+  "randomBare": [],
+  "randomFolk": [],
+  "routes": [],
+  "interiors": []
+}

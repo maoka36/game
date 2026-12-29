@@ -1,0 +1,475 @@
+{
+  "version": "old",
+  "root": "/tmp/street-old",
+  "seed": 20261230,
+  "commitHint": "90b05bb3f46b8607a6ca1fd75600937810ff02f9",
+  "walkStreet": false,
+  "walkableGrid12": 6273,
+  "solids": 31,
+  "save": {
+    "n": 1527,
+    "inside": 0,
+    "cannotWalk": 6,
+    "recoveredFromSolid": 752,
+    "teleportedDoor": 752,
+    "fails": 6
+  },
+  "lowfps": {
+    "byDt": {
+      "60fps": {
+        "n": 367,
+        "tunnel": 0,
+        "inside": 0,
+        "stuck": 0,
+        "maxStep": 2.7
+      },
+      "raf-clamp-20fps": {
+        "n": 367,
+        "tunnel": 0,
+        "inside": 0,
+        "stuck": 0,
+        "maxStep": 8.4
+      },
+      "10fps": {
+        "n": 367,
+        "tunnel": 43,
+        "inside": 0,
+        "stuck": 0,
+        "maxStep": 16.8
+      },
+      "5fps": {
+        "n": 367,
+        "tunnel": 121,
+        "inside": 0,
+        "stuck": 0,
+        "maxStep": 33.6
+      },
+      "2fps": {
+        "n": 367,
+        "tunnel": 189,
+        "inside": 0,
+        "stuck": 0,
+        "maxStep": 84
+      }
+    },
+    "n": 1835,
+    "tunnel": 353,
+    "inside": 0,
+    "stuck": 0
+  },
+  "rotate": {
+    "n": 264,
+    "offscreen": 0,
+    "bySize": {
+      "320x568": {
+        "n": 88,
+        "offscreen": 0,
+        "vw": 320,
+        "vh": 568
+      },
+      "390x844": {
+        "n": 88,
+        "offscreen": 0,
+        "vw": 195,
+        "vh": 422
+      },
+      "844x390": {
+        "n": 88,
+        "offscreen": 0,
+        "vw": 422,
+        "vh": 195
+      }
+    }
+  },
+  "failureCount": 120,
+  "stuckCount": 6,
+  "tunnelSamples": [
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "front-1",
+      "from": [
+        "front",
+        798.1,
+        518.5
+      ],
+      "to": [
+        "front",
+        818.9,
+        432.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "front-1",
+      "from": [
+        "front",
+        798.1,
+        474.5
+      ],
+      "to": [
+        "front",
+        785.6,
+        632.9
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "front-2",
+      "from": [
+        "front",
+        799.1,
+        587.7
+      ],
+      "to": [
+        "front",
+        818.8,
+        442.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "front-2",
+      "from": [
+        "front",
+        799.1,
+        563.7
+      ],
+      "to": [
+        "front",
+        793.5,
+        726.3
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "back-1",
+      "from": [
+        "back",
+        1227,
+        272.1
+      ],
+      "to": [
+        "back",
+        1236.3,
+        224
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "back-1",
+      "from": [
+        "back",
+        1227,
+        248.1
+      ],
+      "to": [
+        "front",
+        1221.4,
+        410.8
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1664.2,
+        238.9
+      ],
+      "to": [
+        "back",
+        1469.4,
+        233.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1620.2,
+        238.9
+      ],
+      "to": [
+        "front",
+        1815,
+        244.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        250.9
+      ],
+      "to": [
+        "back",
+        1661,
+        190.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        260.9
+      ],
+      "to": [
+        "back",
+        1663,
+        189.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        226.9
+      ],
+      "to": [
+        "front",
+        1636.6,
+        389.6
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "front",
+        1642.2,
+        216.9
+      ],
+      "to": [
+        "front",
+        1635.5,
+        378.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1664.2,
+        238.9
+      ],
+      "to": [
+        "back",
+        1469.4,
+        233.7
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1620.2,
+        238.9
+      ],
+      "to": [
+        "front",
+        1815,
+        244.2
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        250.9
+      ],
+      "to": [
+        "back",
+        1661,
+        190.1
+      ]
+    },
+    {
+      "kind": "lowfps-tunnel",
+      "dt": "10fps",
+      "name": "both-0",
+      "from": [
+        "back",
+        1642.2,
+        260.9
+      ],
+      "to": [
+        "back",
+        1663,
+        189.7
+      ]
+    }
+  ],
+  "stuckSaves": [
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "afterStep": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "onFloor": true,
+      "walkBest": 1.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2542,
+        114.2
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2542,
+        114.2
+      ],
+      "afterStep": [
+        "front",
+        2542,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "afterStep": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "onFloor": true,
+      "walkBest": 1.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2542,
+        114.2
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2542,
+        114.2
+      ],
+      "afterStep": [
+        "back",
+        2542,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "front",
+        2543.5,
+        116
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2543.5,
+        116
+      ],
+      "afterStep": [
+        "front",
+        2543.5,
+        116
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "back",
+        2543.5,
+        116
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2543.5,
+        116
+      ],
+      "afterStep": [
+        "back",
+        2543.5,
+        116
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    }
+  ],
+  "rafNote": "boot.js 把 RAF dt 钳到 0.05；10/5/2fps 是直接调用 hero.step 的边界反例。穿模按单帧两端在实体对侧且连线穿过实体统计。"
+}

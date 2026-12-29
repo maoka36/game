@@ -1,0 +1,638 @@
+{
+  "version": "new",
+  "seed": 20261230,
+  "url": "http://127.0.0.1:5174/capital/",
+  "browser": true,
+  "chrome": "/usr/local/bin/google-chrome",
+  "sizes": {
+    "320x568": {
+      "errors": []
+    },
+    "390x844": {
+      "errors": []
+    },
+    "844x390": {
+      "errors": []
+    }
+  },
+  "saves": [
+    {
+      "size": "320x568",
+      "name": "westHouse",
+      "saved": [
+        "front",
+        628.2,
+        487.4
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 697.2,
+        "y": 487.4,
+        "streetSide": "front"
+      },
+      "moved": 72.19999999999993,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 769.4,
+        "y": 487.4
+      }
+    },
+    {
+      "size": "320x568",
+      "name": "stairWest",
+      "saved": [
+        "front",
+        885,
+        504
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 893.5,
+        "y": 512.5,
+        "streetSide": "front"
+      },
+      "moved": 66.20000000000005,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 959.7,
+        "y": 512.5
+      }
+    },
+    {
+      "size": "320x568",
+      "name": "eastHouse",
+      "saved": [
+        "front",
+        1440,
+        317
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1446.9,
+        "y": 333.6,
+        "streetSide": "front"
+      },
+      "moved": 72.59999999999991,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1519.5,
+        "y": 333.6
+      }
+    },
+    {
+      "size": "320x568",
+      "name": "fountain-old-save",
+      "saved": [
+        "front",
+        1202,
+        590
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1202,
+        "y": 635,
+        "streetSide": "front"
+      },
+      "moved": 68.90000000000009,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1270.9,
+        "y": 635
+      }
+    },
+    {
+      "size": "320x568",
+      "name": "lampHouse",
+      "saved": [
+        "front",
+        1818,
+        155.6
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1829.5,
+        "y": 183.3,
+        "streetSide": "back"
+      },
+      "moved": 69,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1898.5,
+        "y": 183.3
+      }
+    },
+    {
+      "size": "320x568",
+      "name": "shopCorner",
+      "saved": [
+        "front",
+        290,
+        345
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 293.4,
+        "y": 353.3,
+        "streetSide": "front"
+      },
+      "moved": 74.10000000000002,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 367.5,
+        "y": 353.3
+      }
+    },
+    {
+      "size": "320x568",
+      "name": "market-lamp-rim",
+      "saved": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 2532.9,
+        "y": 100.1,
+        "streetSide": "front"
+      },
+      "moved": 1.6155494421403545,
+      "canWalk": false,
+      "afterWalk": {
+        "x": 2532.3,
+        "y": 99.6
+      }
+    },
+    {
+      "size": "390x844",
+      "name": "westHouse",
+      "saved": [
+        "front",
+        628.2,
+        487.4
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 697.2,
+        "y": 487.4,
+        "streetSide": "front"
+      },
+      "moved": 65.89999999999998,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 763.1,
+        "y": 487.4
+      }
+    },
+    {
+      "size": "390x844",
+      "name": "stairWest",
+      "saved": [
+        "front",
+        885,
+        504
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 893.5,
+        "y": 512.5,
+        "streetSide": "front"
+      },
+      "moved": 78.89999999999998,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 972.4,
+        "y": 512.5
+      }
+    },
+    {
+      "size": "390x844",
+      "name": "eastHouse",
+      "saved": [
+        "front",
+        1440,
+        317
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1446.9,
+        "y": 333.6,
+        "streetSide": "front"
+      },
+      "moved": 69.09999999999991,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1516,
+        "y": 333.6
+      }
+    },
+    {
+      "size": "390x844",
+      "name": "fountain-old-save",
+      "saved": [
+        "front",
+        1202,
+        590
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1202,
+        "y": 635,
+        "streetSide": "front"
+      },
+      "moved": 69.29999999999995,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1271.3,
+        "y": 635
+      }
+    },
+    {
+      "size": "390x844",
+      "name": "lampHouse",
+      "saved": [
+        "front",
+        1818,
+        155.6
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1829.5,
+        "y": 183.3,
+        "streetSide": "back"
+      },
+      "moved": 69.59999999999991,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1899.1,
+        "y": 183.3
+      }
+    },
+    {
+      "size": "390x844",
+      "name": "shopCorner",
+      "saved": [
+        "front",
+        290,
+        345
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 293.4,
+        "y": 353.3,
+        "streetSide": "front"
+      },
+      "moved": 69,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 362.4,
+        "y": 353.3
+      }
+    },
+    {
+      "size": "390x844",
+      "name": "market-lamp-rim",
+      "saved": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 2532.9,
+        "y": 100.1,
+        "streetSide": "front"
+      },
+      "moved": 1.6155494421403545,
+      "canWalk": false,
+      "afterWalk": {
+        "x": 2531.6,
+        "y": 99.7
+      },
+      "shot": "new/shot-390x844-market-lamp-rim.png"
+    },
+    {
+      "size": "844x390",
+      "name": "westHouse",
+      "saved": [
+        "front",
+        628.2,
+        487.4
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 697.2,
+        "y": 487.4,
+        "streetSide": "front"
+      },
+      "moved": 69.59999999999991,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 766.8,
+        "y": 487.4
+      }
+    },
+    {
+      "size": "844x390",
+      "name": "stairWest",
+      "saved": [
+        "front",
+        885,
+        504
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 893.5,
+        "y": 512.5,
+        "streetSide": "front"
+      },
+      "moved": 72.5,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 966,
+        "y": 512.5
+      }
+    },
+    {
+      "size": "844x390",
+      "name": "eastHouse",
+      "saved": [
+        "front",
+        1440,
+        317
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1446.9,
+        "y": 333.6,
+        "streetSide": "front"
+      },
+      "moved": 72.09999999999991,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1519,
+        "y": 333.6
+      }
+    },
+    {
+      "size": "844x390",
+      "name": "fountain-old-save",
+      "saved": [
+        "front",
+        1202,
+        590
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1202,
+        "y": 635,
+        "streetSide": "front"
+      },
+      "moved": 72.20000000000005,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1274.2,
+        "y": 635
+      }
+    },
+    {
+      "size": "844x390",
+      "name": "lampHouse",
+      "saved": [
+        "front",
+        1818,
+        155.6
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 1829.5,
+        "y": 183.3,
+        "streetSide": "back"
+      },
+      "moved": 68.90000000000009,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 1898.4,
+        "y": 183.3
+      }
+    },
+    {
+      "size": "844x390",
+      "name": "shopCorner",
+      "saved": [
+        "front",
+        290,
+        345
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 293.4,
+        "y": 353.3,
+        "streetSide": "front"
+      },
+      "moved": 66.5,
+      "canWalk": true,
+      "afterWalk": {
+        "x": 359.9,
+        "y": 353.3
+      }
+    },
+    {
+      "size": "844x390",
+      "name": "market-lamp-rim",
+      "saved": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 2532.9,
+        "y": 100.1,
+        "streetSide": "front"
+      },
+      "moved": 1.6155494421403545,
+      "canWalk": false,
+      "afterWalk": {
+        "x": 2533,
+        "y": 99.5
+      }
+    }
+  ],
+  "lowfps": [
+    {
+      "size": "320x568",
+      "throttle": 8,
+      "ms": 1434,
+      "before": {
+        "x": 868,
+        "y": 540
+      },
+      "after": {
+        "x": 785.3,
+        "y": 540
+      },
+      "moved": 82.70000000000005,
+      "area": "capital"
+    },
+    {
+      "size": "390x844",
+      "throttle": 8,
+      "ms": 1216,
+      "before": {
+        "x": 868,
+        "y": 540
+      },
+      "after": {
+        "x": 801.5,
+        "y": 540
+      },
+      "moved": 66.5,
+      "area": "capital"
+    },
+    {
+      "size": "844x390",
+      "throttle": 8,
+      "ms": 1417,
+      "before": {
+        "x": 868,
+        "y": 540
+      },
+      "after": {
+        "x": 763,
+        "y": 540
+      },
+      "moved": 105,
+      "area": "capital"
+    }
+  ],
+  "rotate": [
+    {
+      "size": "320x568",
+      "spawn": {
+        "area": "capital",
+        "x": 868,
+        "y": 540,
+        "streetSide": "front"
+      },
+      "beforeTurn": {
+        "x": 899.2,
+        "y": 540,
+        "joy": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "turned": {
+        "x": 907.1,
+        "y": 540,
+        "joyActive": false,
+        "joy": {
+          "x": 0,
+          "y": 0
+        },
+        "area": "capital"
+      },
+      "walkAfterTurn": {
+        "moved": 66.39999999999998,
+        "canWalk": true,
+        "x": 973.5,
+        "y": 540
+      },
+      "back": {
+        "x": 973.5,
+        "y": 540
+      },
+      "walkAfterBack": {
+        "moved": 65.59999999999991,
+        "canWalk": true
+      },
+      "inputCleared": true
+    },
+    {
+      "size": "390x844",
+      "spawn": {
+        "area": "capital",
+        "x": 868,
+        "y": 540,
+        "streetSide": "front"
+      },
+      "beforeTurn": {
+        "x": 890.1,
+        "y": 540,
+        "joy": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "turned": {
+        "x": 900.7,
+        "y": 540,
+        "joyActive": false,
+        "joy": {
+          "x": 0,
+          "y": 0
+        },
+        "area": "capital"
+      },
+      "walkAfterTurn": {
+        "moved": 72.09999999999991,
+        "canWalk": true,
+        "x": 972.8,
+        "y": 540
+      },
+      "back": {
+        "x": 972.8,
+        "y": 540
+      },
+      "walkAfterBack": {
+        "moved": 69.20000000000005,
+        "canWalk": true
+      },
+      "inputCleared": true
+    },
+    {
+      "size": "844x390",
+      "spawn": {
+        "area": "capital",
+        "x": 868,
+        "y": 540,
+        "streetSide": "front"
+      },
+      "beforeTurn": {
+        "x": 890.1,
+        "y": 540,
+        "joy": {
+          "x": 1,
+          "y": 0
+        }
+      },
+      "turned": {
+        "x": 898.2,
+        "y": 540,
+        "joyActive": false,
+        "joy": {
+          "x": 0,
+          "y": 0
+        },
+        "area": "capital"
+      },
+      "walkAfterTurn": {
+        "moved": 72.39999999999998,
+        "canWalk": true,
+        "x": 970.6,
+        "y": 540
+      },
+      "back": {
+        "x": 970.9,
+        "y": 540
+      },
+      "walkAfterBack": {
+        "moved": 77.69999999999993,
+        "canWalk": true
+      },
+      "inputCleared": true
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,331 @@
+{
+  "ver": "new",
+  "sha": "815ede43137250de25d8a6c21568153b313ec3f4",
+  "seed": 20261230,
+  "dt": 0.016666666666666666,
+  "circuits": 2,
+  "loopSec": 20.0703,
+  "sampleCount": 2410,
+  "bbox": {
+    "minX": 850,
+    "maxX": 1003.6,
+    "minY": 546.8,
+    "maxY": 573.4
+  },
+  "props": {
+    "clerk": [
+      737.8,
+      529.9
+    ],
+    "lampCenter": [
+      799.1,
+      575.7
+    ],
+    "fountainCenter": [
+      1201.8,
+      590.2
+    ],
+    "lionWestBase": [
+      [
+        877.3,
+        508.3
+      ],
+      [
+        902,
+        504.3
+      ]
+    ],
+    "lionEastBase": [
+      [
+        1130.3,
+        467.2
+      ],
+      [
+        1155,
+        463.2
+      ]
+    ]
+  },
+  "simClearance": {
+    "clerk": {
+      "d": 119.8384,
+      "t": 0,
+      "gx": 850,
+      "gy": 572,
+      "target": [
+        737.8,
+        529.9
+      ]
+    },
+    "lamp": {
+      "d": 38.132,
+      "inside": false,
+      "hit": [
+        812.1,
+        576.2
+      ],
+      "t": 0,
+      "gx": 850,
+      "gy": 572
+    },
+    "fountain": {
+      "d": 115.5004,
+      "inside": false,
+      "hit": [
+        1112,
+        586.7
+      ],
+      "t": 11.0333,
+      "gx": 1003.6,
+      "gy": 546.828
+    },
+    "noticeBoard": {
+      "d": 77.1765,
+      "inside": false,
+      "hit": [
+        837.6223,
+        495.8225
+      ],
+      "t": 0,
+      "gx": 850,
+      "gy": 572
+    },
+    "lionWestBase": {
+      "d": 64.036,
+      "t": 24.0167,
+      "gx": 877.264,
+      "gy": 572.336,
+      "base": [
+        [
+          877.3,
+          508.3
+        ],
+        [
+          902,
+          504.3
+        ]
+      ]
+    },
+    "lionEastBase": {
+      "d": 149.6297,
+      "t": 11.05,
+      "gx": 1003.6,
+      "gy": 546.8,
+      "base": [
+        [
+          1130.3,
+          467.2
+        ],
+        [
+          1155,
+          463.2
+        ]
+      ]
+    },
+    "lionWestSolid": {
+      "d": 58.3117,
+      "inside": false,
+      "hit": [
+        876,
+        514
+      ],
+      "t": 39.6333,
+      "gx": 875.344,
+      "gy": 572.308
+    },
+    "lionEastSolid": {
+      "d": 147.3859,
+      "inside": false,
+      "hit": [
+        1130,
+        471
+      ],
+      "t": 11.05,
+      "gx": 1003.6,
+      "gy": 546.8
+    },
+    "overall": {
+      "d": 38.132,
+      "name": "lamp",
+      "t": 0,
+      "gx": 850,
+      "gy": 572
+    }
+  },
+  "offFloor": 0,
+  "journal": {
+    "worldPin": {
+      "id": "eileenPatrol",
+      "name": "晨曦广场 · 巡哨艾琳",
+      "x": 1120,
+      "y": 3312
+    },
+    "streetPin": {
+      "x": 907.6,
+      "y": 572.56
+    },
+    "pinOnFloor": true,
+    "closestTalkMetric": 0.2697,
+    "closestTalkAt": {
+      "t": 18.9167,
+      "gx": 907.504,
+      "gy": 572.728
+    },
+    "canTalkFromPin": true
+  },
+  "clerkWithin27": 0,
+  "clerkTalkClash": {
+    "samples": 0,
+    "eileenStealsClerkTalk": 0,
+    "first": null
+  },
+  "facing": {
+    "setPausedMatchesStreetSide": true,
+    "samples": [
+      {
+        "phase": 0,
+        "playerX": 814,
+        "guardX": 850,
+        "look": 1022.5,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 0,
+        "playerX": 886,
+        "guardX": 850,
+        "look": 1097.5,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 3.4,
+        "playerX": 814,
+        "guardX": 850,
+        "look": 1022.5,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 3.4,
+        "playerX": 886,
+        "guardX": 850,
+        "look": 1097.5,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 6.2,
+        "playerX": 924.4,
+        "guardX": 960.4,
+        "look": 1137.5,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 6.2,
+        "playerX": 996.4,
+        "guardX": 960.4,
+        "look": 1212.5,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 10.1,
+        "playerX": 947.632,
+        "guardX": 983.632,
+        "look": 1161.7,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 10.1,
+        "playerX": 1019.632,
+        "guardX": 983.632,
+        "look": 1236.7,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 14.4,
+        "playerX": 967.6,
+        "guardX": 1003.6,
+        "look": 1182.5,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 14.4,
+        "playerX": 1039.6,
+        "guardX": 1003.6,
+        "look": 1257.5,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      },
+      {
+        "phase": 18.9,
+        "playerX": 872.368,
+        "guardX": 908.368,
+        "look": 1083.3,
+        "facing": -1,
+        "expectStreet": -1,
+        "match": true
+      },
+      {
+        "phase": 18.9,
+        "playerX": 944.368,
+        "guardX": 908.368,
+        "look": 1158.3,
+        "facing": 1,
+        "expectStreet": 1,
+        "match": true
+      }
+    ],
+    "streetSpriteLooksDownWhenPaused": true
+  },
+  "sword": {
+    "emptyVerified": false,
+    "flagOnly": {
+      "verified": false,
+      "status": "unverified_flag_only"
+    },
+    "delivered": {
+      "verified": true,
+      "itemId": "sw-1",
+      "patternId": "standard_steel_sword"
+    },
+    "source": {
+      "interactUsesSimPoint": true,
+      "drawUsesGuardX": true,
+      "hasDrawOffset": false,
+      "swordFromVerifiedDelivery": true,
+      "armedFromWeapon": true,
+      "pausedLooksDown": true,
+      "talkPausesWithLook": true,
+      "patrolLookConvertsStreetX": true,
+      "newCollisionPresent": true
+    }
+  },
+  "guideWrong": {
+    "count": 795,
+    "samples": 1205,
+    "first": {
+      "t": 5.1167,
+      "playerX": 915.632,
+      "guardX": 935.632,
+      "text": "往左下去广场"
+    }
+  },
+  "draw": null,
+  "failureCount": 3
+}

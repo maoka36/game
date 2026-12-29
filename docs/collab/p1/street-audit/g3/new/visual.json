@@ -1,0 +1,460 @@
+{
+  "label": "new",
+  "root": "/tmp/g3-worktrees/new",
+  "probeCount": 25,
+  "mismatchCount": 0,
+  "mismatches": [],
+  "probes": [
+    {
+      "id": "west-house-wall",
+      "kind": "foundation",
+      "x": 640,
+      "y": 456,
+      "side": "front",
+      "note": "西屋灰泥墙",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        209,
+        199,
+        171
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "west-house-base",
+      "kind": "foundation",
+      "x": 680,
+      "y": 500,
+      "side": "front",
+      "note": "西屋石基",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        135,
+        112,
+        121
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "west-house-front",
+      "kind": "eave",
+      "x": 680,
+      "y": 590,
+      "side": "front",
+      "note": "西屋基座前的街砖，屋檐只遮挡",
+      "onFront": true,
+      "onBack": false,
+      "rgb": [
+        121,
+        119,
+        135
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "east-house-brick",
+      "kind": "foundation",
+      "x": 1350,
+      "y": 320,
+      "side": "front",
+      "note": "东屋砖墙",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        93,
+        94,
+        115
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "east-house-front",
+      "kind": "eave",
+      "x": 1350,
+      "y": 360,
+      "side": "front",
+      "note": "东屋墙根前街砖",
+      "onFront": true,
+      "onBack": false,
+      "rgb": [
+        124,
+        117,
+        127
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "shop-corner",
+      "kind": "foundation",
+      "x": 290,
+      "y": 345,
+      "side": "front",
+      "note": "七号铺墙角",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        98,
+        104,
+        118
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "shop-barrel-l",
+      "kind": "foundation",
+      "x": 30,
+      "y": 356,
+      "side": "front",
+      "note": "铺门左桶",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        27,
+        29,
+        43
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "shop-barrel-r",
+      "kind": "foundation",
+      "x": 250,
+      "y": 325,
+      "side": "front",
+      "note": "铺门右桶",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        59,
+        29,
+        32
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "shop-eave-step",
+      "kind": "eave",
+      "x": 160,
+      "y": 362,
+      "side": "front",
+      "note": "铺门台阶，屋檐下可站",
+      "onFront": true,
+      "onBack": false,
+      "rgb": [
+        172,
+        153,
+        133
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "stair-lion-e",
+      "kind": "foundation",
+      "x": 1130,
+      "y": 467,
+      "side": "front",
+      "note": "东侧石狮底座",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        41,
+        36,
+        38
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "stair-center",
+      "kind": "eave",
+      "x": 968,
+      "y": 427,
+      "side": "front",
+      "note": "台阶中间通行",
+      "onFront": true,
+      "onBack": false,
+      "rgb": [
+        122,
+        113,
+        123
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "arch-under",
+      "kind": "eave",
+      "x": 1217,
+      "y": 320,
+      "side": "front",
+      "note": "拱腹下通道",
+      "onFront": true,
+      "onBack": true,
+      "rgb": [
+        100,
+        91,
+        103
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "arch-under-back",
+      "kind": "eave",
+      "x": 1217,
+      "y": 300,
+      "side": "back",
+      "note": "拱后河岸地面",
+      "onFront": true,
+      "onBack": true,
+      "rgb": [
+        54,
+        73,
+        131
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "fountain-water",
+      "kind": "foundation",
+      "x": 1202,
+      "y": 590,
+      "side": "front",
+      "note": "喷泉池心",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        157,
+        146,
+        153
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "fountain-rim-south",
+      "kind": "eave",
+      "x": 1202,
+      "y": 640,
+      "side": "front",
+      "note": "喷泉南沿外街砖",
+      "onFront": true,
+      "onBack": false,
+      "rgb": [
+        97,
+        96,
+        112
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "lamp-house-wall",
+      "kind": "foundation",
+      "x": 1760,
+      "y": 176,
+      "side": "back",
+      "note": "绿灯后屋石墙",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        80,
+        81,
+        102
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "lamp-door-step",
+      "kind": "eave",
+      "x": 1833,
+      "y": 184,
+      "side": "back",
+      "note": "后屋门阶",
+      "onFront": true,
+      "onBack": true,
+      "rgb": [
+        0,
+        230,
+        230
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "yard-barrel",
+      "kind": "foundation",
+      "x": 1930,
+      "y": 140,
+      "side": "back",
+      "note": "后巷木桶堆",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        1,
+        1,
+        2
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "river-quay",
+      "kind": "eave",
+      "x": 1300,
+      "y": 250,
+      "side": "back",
+      "note": "河岸步道",
+      "onFront": false,
+      "onBack": true,
+      "rgb": [
+        121,
+        108,
+        104
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "river-water",
+      "kind": "foundation",
+      "x": 1300,
+      "y": 180,
+      "side": "back",
+      "note": "河面",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        43,
+        36,
+        29
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "bakery-awning",
+      "kind": "eave",
+      "x": 2257,
+      "y": 200,
+      "side": "front",
+      "note": "面包房雨棚下街砖",
+      "onFront": true,
+      "onBack": true,
+      "rgb": [
+        227,
+        179,
+        111
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "bakery-wall",
+      "kind": "foundation",
+      "x": 2200,
+      "y": 160,
+      "side": "front",
+      "note": "面包房墙身",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        82,
+        87,
+        122
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "north-gate-path",
+      "kind": "eave",
+      "x": 430,
+      "y": 329,
+      "side": "front",
+      "note": "北门通道",
+      "onFront": true,
+      "onBack": false,
+      "rgb": [
+        9,
+        20,
+        47
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    },
+    {
+      "id": "north-gate-wall",
+      "kind": "foundation",
+      "x": 360,
+      "y": 300,
+      "side": "front",
+      "note": "北门西侧屋墙",
+      "onFront": false,
+      "onBack": false,
+      "rgb": [
+        58,
+        69,
+        97
+      ],
+      "onFloor": false,
+      "expectWalk": false,
+      "match": true
+    },
+    {
+      "id": "guild-stairs-top",
+      "kind": "eave",
+      "x": 949,
+      "y": 328,
+      "side": "front",
+      "note": "金狮台阶上门口",
+      "onFront": true,
+      "onBack": false,
+      "rgb": [
+        84,
+        99,
+        157
+      ],
+      "onFloor": true,
+      "expectWalk": true,
+      "match": true
+    }
+  ],
+  "note": "屋檐点要求脚下落在可见地面且可走；基座点要求画面上是墙/水/桶且不可走。颜色只作记录，结论以叠图目视为准。"
+}

@@ -1,0 +1,17 @@
+{
+  "side": "front",
+  "from": [
+    630,
+    580
+  ],
+  "to": [
+    622,
+    588
+  ],
+  "at": [
+    628,
+    582
+  ],
+  "step": 8,
+  "key": "ArrowLeft+ArrowDown"
+}

@@ -1,0 +1,796 @@
+{
+  "seed": 20261230,
+  "n": 34,
+  "items": [
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2543.3,
+        106.2
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2543.3,
+        115.2
+      ],
+      "afterStep": [
+        "front",
+        2543.3,
+        115.2
+      ],
+      "onFloor": true,
+      "walkBest": 2.2,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2539.3,
+        102.7
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2533.8,
+        100.4
+      ],
+      "afterStep": [
+        "front",
+        2533.8,
+        100.4
+      ],
+      "onFloor": true,
+      "walkBest": 2.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2536.1,
+        101.4
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2533.3,
+        100.3
+      ],
+      "afterStep": [
+        "front",
+        2533.3,
+        100.3
+      ],
+      "onFloor": true,
+      "walkBest": 2.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "afterStep": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "onFloor": true,
+      "walkBest": 1.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2513.3,
+        100.5
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2534.3,
+        100.5
+      ],
+      "afterStep": [
+        "front",
+        2534.3,
+        100.5
+      ],
+      "onFloor": true,
+      "walkBest": 2.8,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2533.4,
+        118.5
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2541.7,
+        115.1
+      ],
+      "afterStep": [
+        "front",
+        2541.7,
+        115.1
+      ],
+      "onFloor": true,
+      "walkBest": 3.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2537,
+        117.5
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2542.5,
+        115.2
+      ],
+      "afterStep": [
+        "front",
+        2542.5,
+        115.2
+      ],
+      "onFloor": true,
+      "walkBest": 2.3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2539.5,
+        115.9
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2542.3,
+        114.7
+      ],
+      "afterStep": [
+        "front",
+        2542.3,
+        114.7
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2542,
+        114.2
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2542,
+        114.2
+      ],
+      "afterStep": [
+        "front",
+        2542,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3.3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2543.2,
+        112.3
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2543.2,
+        115.3
+      ],
+      "afterStep": [
+        "front",
+        2543.2,
+        115.3
+      ],
+      "onFloor": true,
+      "walkBest": 2.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2544.3,
+        110.3
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2533.7,
+        99.7
+      ],
+      "afterStep": [
+        "front",
+        2533.7,
+        99.7
+      ],
+      "onFloor": true,
+      "walkBest": 1.9,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2543.3,
+        106.2
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2543.3,
+        115.2
+      ],
+      "afterStep": [
+        "back",
+        2543.3,
+        115.2
+      ],
+      "onFloor": true,
+      "walkBest": 2.2,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2539.3,
+        102.7
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2533.8,
+        100.4
+      ],
+      "afterStep": [
+        "back",
+        2533.8,
+        100.4
+      ],
+      "onFloor": true,
+      "walkBest": 2.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2536.1,
+        101.4
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2533.3,
+        100.3
+      ],
+      "afterStep": [
+        "back",
+        2533.3,
+        100.3
+      ],
+      "onFloor": true,
+      "walkBest": 2.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "afterStep": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "onFloor": true,
+      "walkBest": 1.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2513.3,
+        100.5
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2534.3,
+        100.5
+      ],
+      "afterStep": [
+        "back",
+        2534.3,
+        100.5
+      ],
+      "onFloor": true,
+      "walkBest": 2.8,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2533.4,
+        118.5
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2541.7,
+        115.1
+      ],
+      "afterStep": [
+        "back",
+        2541.7,
+        115.1
+      ],
+      "onFloor": true,
+      "walkBest": 3.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2537,
+        117.5
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2542.5,
+        115.2
+      ],
+      "afterStep": [
+        "back",
+        2542.5,
+        115.2
+      ],
+      "onFloor": true,
+      "walkBest": 2.3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2539.5,
+        115.9
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2542.3,
+        114.7
+      ],
+      "afterStep": [
+        "back",
+        2542.3,
+        114.7
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2542,
+        114.2
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2542,
+        114.2
+      ],
+      "afterStep": [
+        "back",
+        2542,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3.3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2543.2,
+        112.3
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2543.2,
+        115.3
+      ],
+      "afterStep": [
+        "back",
+        2543.2,
+        115.3
+      ],
+      "onFloor": true,
+      "walkBest": 2.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2544.3,
+        110.3
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2533.7,
+        99.7
+      ],
+      "afterStep": [
+        "back",
+        2533.7,
+        99.7
+      ],
+      "onFloor": true,
+      "walkBest": 1.9,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "front",
+        2546.7,
+        117.2
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2543.9,
+        116.1
+      ],
+      "afterStep": [
+        "front",
+        2543.9,
+        116.1
+      ],
+      "onFloor": true,
+      "walkBest": 3.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "front",
+        2543.5,
+        116
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2543.5,
+        116
+      ],
+      "afterStep": [
+        "front",
+        2543.5,
+        116
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "front",
+        2540.2,
+        114.7
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2543.2,
+        114.7
+      ],
+      "afterStep": [
+        "front",
+        2543.2,
+        114.7
+      ],
+      "onFloor": true,
+      "walkBest": 2.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "front",
+        2536.3,
+        114.2
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2542.3,
+        114.2
+      ],
+      "afterStep": [
+        "front",
+        2542.3,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3.2,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "front",
+        2524.2,
+        114.1
+      ],
+      "beforeOn": false,
+      "restored": [
+        "front",
+        2542.2,
+        114.1
+      ],
+      "afterStep": [
+        "front",
+        2542.2,
+        114.1
+      ],
+      "onFloor": true,
+      "walkBest": 3.2,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "back",
+        2546.7,
+        117.2
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2543.9,
+        116.1
+      ],
+      "afterStep": [
+        "back",
+        2543.9,
+        116.1
+      ],
+      "onFloor": true,
+      "walkBest": 3.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "back",
+        2543.5,
+        116
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2543.5,
+        116
+      ],
+      "afterStep": [
+        "back",
+        2543.5,
+        116
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "back",
+        2540.2,
+        114.7
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2543.2,
+        114.7
+      ],
+      "afterStep": [
+        "back",
+        2543.2,
+        114.7
+      ],
+      "onFloor": true,
+      "walkBest": 2.1,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "back",
+        2536.3,
+        114.2
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2542.3,
+        114.2
+      ],
+      "afterStep": [
+        "back",
+        2542.3,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3.2,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "back",
+        2524.2,
+        114.1
+      ],
+      "beforeOn": false,
+      "restored": [
+        "back",
+        2542.2,
+        114.1
+      ],
+      "afterStep": [
+        "back",
+        2542.2,
+        114.1
+      ],
+      "onFloor": true,
+      "walkBest": 3.2,
+      "canWalk": false
+    },
+    {
+      "kind": "lowfps-cannot-walk",
+      "dt": "5fps",
+      "name": "lamp-d",
+      "at": [
+        "front",
+        2683.7,
+        108.6
+      ],
+      "walkBest": 0.3
+    },
+    {
+      "kind": "lowfps-cannot-walk",
+      "dt": "5fps",
+      "name": "lamp-d",
+      "at": [
+        "front",
+        2683.7,
+        108.6
+      ],
+      "walkBest": 0.3
+    }
+  ]
+}

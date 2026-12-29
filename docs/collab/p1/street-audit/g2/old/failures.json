@@ -1,0 +1,71 @@
+{
+  "ver": "old",
+  "sha": "90b05bb3f46b8607a6ca1fd75600937810ff02f9",
+  "seed": 20261230,
+  "failures": [
+    {
+      "kind": "sim-clerk-overlap",
+      "t": 0,
+      "gx": 715.2,
+      "gy": 538,
+      "clerk": [
+        737.8,
+        529.9
+      ],
+      "dist": 24.0077,
+      "metric": 27.8065
+    },
+    {
+      "kind": "drawn-off-floor",
+      "t": 0,
+      "sim": [
+        715.2,
+        538
+      ],
+      "drawn": [
+        668.586,
+        538
+      ],
+      "player": [
+        720,
+        500
+      ],
+      "off": -46.614
+    },
+    {
+      "kind": "drawn-clerk-overlap",
+      "d": 8.1198,
+      "t": 0,
+      "sim": [
+        715.2,
+        538
+      ],
+      "drawn": [
+        738.3665,
+        538
+      ],
+      "player": [
+        688,
+        580
+      ],
+      "off": 23.1665
+    },
+    {
+      "kind": "clerk-talk-stolen",
+      "t": 0,
+      "gx": 715.2,
+      "gy": 538,
+      "dE": 25.659,
+      "clerk": [
+        737.8,
+        529.9
+      ],
+      "stolen": 761,
+      "overlapTalkSamples": 791
+    },
+    {
+      "kind": "talk-facing-looks-down",
+      "note": "setPaused 算出朝向，街上绘制在 paused 时强制 look(down)"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "seed": 20261230,
+  "n": 6,
+  "items": [
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "afterStep": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "onFloor": true,
+      "walkBest": 1.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "front",
+        2542,
+        114.2
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2542,
+        114.2
+      ],
+      "afterStep": [
+        "front",
+        2542,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "afterStep": [
+        "back",
+        2532.9,
+        100.1
+      ],
+      "onFloor": true,
+      "walkBest": 1.5,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-a",
+      "from": [
+        "back",
+        2542,
+        114.2
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2542,
+        114.2
+      ],
+      "afterStep": [
+        "back",
+        2542,
+        114.2
+      ],
+      "onFloor": true,
+      "walkBest": 3,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "front",
+        2543.5,
+        116
+      ],
+      "beforeOn": true,
+      "restored": [
+        "front",
+        2543.5,
+        116
+      ],
+      "afterStep": [
+        "front",
+        2543.5,
+        116
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    },
+    {
+      "kind": "save-cannot-walk",
+      "group": "boundary",
+      "name": "barrel-b",
+      "from": [
+        "back",
+        2543.5,
+        116
+      ],
+      "beforeOn": true,
+      "restored": [
+        "back",
+        2543.5,
+        116
+      ],
+      "afterStep": [
+        "back",
+        2543.5,
+        116
+      ],
+      "onFloor": true,
+      "walkBest": 2.7,
+      "canWalk": false
+    }
+  ]
+}
