@@ -9,7 +9,7 @@ import { baseAt } from '../../pixel/shop-scene.js';
 import { arrow, glow, viewScale } from '../../pixel/pixel-shop.js';
 import { DOOR, EDGE, FOLK, LIGHTS, P as at, SMOKE, SPOTS, WATER, camLimit, lookAt, onFloor, sideOf, slide, zone } from '../../market/play/scene.js';
 const load = (src) => { if (src instanceof HTMLCanvasElement) return src; const i = new Image(); i.src = src; return i; }, ready = (i) => i instanceof HTMLCanvasElement || i.complete && i.naturalWidth > 0;
-import { northGate, placeStreet, patrolPoint, square } from '../../space.js';
+import { northGate, placeStreet, patrolPoint, square, canPassOnStreet, guardSpace } from '../../space.js';
 import { verifyOrderDelivery } from '../../../docs/collab/gemini/world/src/city-life-facts.js';
 const LEA_ROAD = [[168, 360], [250, 392], [350, 384], [410, 344], [434, 300], [440, 262], [441, 244]];
 function leaAt(x, y) { // 引擎里莉雅先往右上走 205×80，再笔直向北 300；画面里贴着弯街走
@@ -30,12 +30,30 @@ function createFollower(stride, gap) {
   };
 }
 
+// Small steps prevent skipping thin posts on slow frames. If walking around
+// one actor would move into another, keep the last valid pair of feet.
+export function walkStreet(side, x, y, dx, dy, solid) {
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dy * 2) / 4));
+  const ok = (a, b) => onFloor(side, a, b);
+  for (let i = 0; i < n; i++) {
+    const [a, b] = sidestep(x, y, ...slide(side, x, y, dx / n, dy / n), solid, ok);
+    if (solid.some(p => Math.hypot(a - p.x, 2 * (b - p.y)) + 1e-6 <
+        Math.min(p.r, Math.hypot(x - p.x, 2 * (y - p.y))))) break;
+    x = a; y = b;
+  }
+  return [x, y];
+}
+
 export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Engine, stage }, art, { onEdge } = {}) {
   const front = art.front.map(load), back = load(art.back), occI = load(art.occ), folkI = load(art.folk), sheet = load(art.people), { origin: [OX, OY], occ, back: BK } = art.scene;
   const hero = createHero(168); stage?.adopt('capital', hero); const buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, art.meta), town = createCast(g, folkI, art.folkMeta), PM = art.meta;
   let side = 'front', fade = 0, cam = null, look = 0.62, last = 0, edge = 0, parked = false, crowd = [], speech = null; const trail = [], bran = createFollower(62, 54), lea = createFollower(58, 96), leaWalk = { gait: createGait(58), x: 0, y: 0, on: false }, smoke = [], spray = [], leaves = Array.from({ length: 10 }, (_, i) => ({ u: (i * 0.618) % 1, v: (i * 0.37) % 1, s: 0.6 + ((i * 0.73) % 1) * 0.6 }));
   const reset = (x, y) => { side = onFloor('front', x, y) || !onFloor('back', x, y) ? 'front' : 'back'; fade = side === 'back' ? 1 : 0; cam = null; trail.length = 0; trail.push([x, y]); bran.off(); lea.off(); speech = null; };
 
+  // The simulation calls this after the player moves, before advancing the patrol.
+  let streetPlayer;
+  Engine.prototype.canPatrolMove = (from, to) =>
+    !streetPlayer || side !== 'front' || canPassOnStreet(from, to, streetPlayer, crowd);
   const stepOld = Engine.prototype.stepInterior;
   Engine.prototype.stepInterior = function (dt, v, s, area, gesture) {
     if (area !== 'capital') return stepOld.call(this, dt, v, s, area, gesture);
@@ -45,8 +63,9 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
       if (s.location.streetSide === 'back' && onFloor('back', x, y)) { side = 'back'; fade = 1; }
     }
     [x, y] = onFloor(side, x, y) ? [x, y] : slide(side, x, y, 0, 0);
-    const solid = crowd, ok = (a, b) => onFloor(side, a, b);
-    [x, y] = hero.step(dt, v, x, y, (a, b, c, d) => sidestep(a, b, ...slide(side, a, b, c, d), solid, ok));
+    streetPlayer = s.location;
+    const solid = side === 'front' ? [...crowd, { ...patrolPoint(this), r: guardSpace }] : crowd;
+    [x, y] = hero.step(dt, v, x, y, (a, b, c, d) => walkStreet(side, a, b, c, d, solid));
     const next = sideOf(side, x, y); if (next !== side && onFloor(next, x, y)) side = next;
     if (Math.abs(v.x) > 0.08 * Math.hypot(v.x, v.y)) s.location.facing = v.x >= 0 ? 1 : -1;
     placeStreet(s, x, y, side);
@@ -65,7 +84,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
   const enter = Engine.prototype.enterArea;
   Engine.prototype.enterArea = function (to, ...a) {
     hero.stopNow(); hero.gait.pose.dir = 'down'; trail.length = 0;
-    cam = null; side = 'front'; fade = 0; speech = null; crowd = []; bran.off(); lea.off();
+    streetPlayer = null; cam = null; side = 'front'; fade = 0; speech = null; crowd = []; bran.off(); lea.off();
     if (to === 'overworld' && a[0] === 1100 && a[1] === 3350) return enter.call(this, 'capital', ...square, a[2]);
     return enter.call(this, to, ...a);
   };
@@ -122,7 +141,6 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
   const nextLine = () => { if (++speech.i >= speech.lines.length) speech = null; else speech.t = 1.4 + speech.lines[speech.i].length * 0.12; };
   const api = { get speaker() { return speech?.who; }, say(q) { const { x, y } = q; speech = { x, y, who: q.speaker, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
 
-  let guardOffset = 0;
   const patrol = createPatrolActor();
   // Advance the walk cycle by distance on the projected street, even on slow frames.
   const roomRender = Renderer.prototype.renderInterior;
@@ -149,16 +167,8 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
       const fact = verifyOrderDelivery(s, 'order-small-guild-01');
       const weapon = fact.verified ? s.items[fact.itemId] : null;
       if (weapon) this.lastRenderedWeapons.push({ actor: 'eileen', itemId: weapon.itemId, patternId: weapon.patternId, customName: weapon.customName });
-      const offset = guard.x - lx;
-      // Leave room for both silhouettes when stopping to talk. Both actors stay
-      // at the same simulation coordinates and the interaction radius stays fixed.
-      const space = Math.max(0, Math.min(1, (77 - Math.abs(guard.y - ly)) / 42));
-      const near = Math.max(0, 55 - Math.abs(offset)) * space;
-      const shift = (offset >= 0 ? 1 : -1) * near;
-      guardOffset += (shift - guardOffset) * (1 - Math.exp(-dt * 8));
-      const gx = guard.x + guardOffset;
       patrol.step(guard, dt, weapon);
-      Q.push({ C: town, label: '艾琳', x: gx, y: guard.y, top: 112, r: 20, solid: false,
+      Q.push({ C: town, label: '艾琳', x: guard.x, y: guard.y, top: 112, r: 20, solid: false,
         fn: (x,y) => patrol.draw(g,x,y,t,calm,weapon)
       });
     }

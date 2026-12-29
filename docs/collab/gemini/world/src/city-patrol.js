@@ -121,6 +121,8 @@ export class CityPatrolManager {
         npcId: id,
         phaseSec: wrapped,
         paused: false,
+        direction: 1,
+        waiting: 0,
         overrideFacing: null,
         route,
         loopDuration: tl.loopDuration,
@@ -128,12 +130,24 @@ export class CityPatrolManager {
     }
   }
 
-  step(dt) {
+  step(dt, canMove) {
     if (!Number.isFinite(dt) || dt <= 0) return;
     const clamped = Math.min(0.1, dt);
     for (const actor of this.actors.values()) {
       if (actor.paused) continue;
-      actor.phaseSec = (actor.phaseSec + clamped) % actor.loopDuration;
+      const next = (actor.phaseSec + actor.direction * clamped + actor.loopDuration) % actor.loopDuration;
+      // Never move the sprite independently of patrol time. A pedestrian who
+      // remains in the way makes the guard retrace her steps, without a snap.
+      if (canMove && !canMove(evaluatePatrolAt(actor.npcId, actor.phaseSec), evaluatePatrolAt(actor.npcId, next))) {
+        actor.waiting += clamped;
+        if (actor.waiting >= 1) {
+          actor.direction *= -1;
+          actor.waiting = 0;
+        }
+        continue;
+      }
+      actor.waiting = 0;
+      actor.phaseSec = next;
     }
   }
 
@@ -168,6 +182,11 @@ export class CityPatrolManager {
         paused: true,
         facing: actor.overrideFacing ?? pose.facing,
       };
+    }
+    if (actor.waiting) return { ...pose, paused: false, moving: false, state: 'waiting' };
+    if (actor.direction < 0 && pose.moving) {
+      return { ...pose, paused: false, facing: -pose.facing, stopId: pose.nextStopId, nextStopId: pose.stopId,
+        stopLabel: actor.route.waypoints.find(w => w.id === pose.nextStopId).label };
     }
     return { ...pose, paused: false };
   }

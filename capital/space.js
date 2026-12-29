@@ -1,5 +1,5 @@
 // A coordinate is meaningful only within its own scene. Never pass art pixels to WorldSim.
-import { DOOR, onFloor, P } from './market/play/scene.js';
+import { DOOR, onFloor, nearestStreet, P } from './market/play/scene.js';
 import { onRoom } from './halls/play/walk.js';
 import { walkable, ROOM } from './pixel/shop-scene.js';
 
@@ -44,12 +44,37 @@ export function restoreScene(s, rooms) {
   if (area === 'shop' && !walkable(x, y)) Object.assign(loc, ROOM.entrySpawn);
   if (area === 'capital') {
     const front = onFloor('front', x, y), back = onFloor('back', x, y);
-    if (!front && !back) placeStreet(s, ...DOOR, 'front');
+    if (!front && !back) {
+      const side = loc.streetSide === 'back' ? 'back' : 'front';
+      const safe = nearestStreet(side, x, y);
+      if (safe) placeStreet(s, ...safe, side);
+      else placeStreet(s, ...DOOR, 'front');
+    }
     else placeStreet(s, x, y, back && (!front || loc.streetSide === 'back') ? 'back' : 'front');
   }
 }
 
+// South apron of the stairs, east of the clerk and lamp. Preserve the
+// world patrol phase and convert only at the street boundary.
+const patrolX = 850, patrolScale = 0.96;
+export const patrolLookX = x => 1060 + (x - patrolX) / patrolScale;
+export function streetGuard(guard) {
+  return { ...guard, x: patrolX + (guard.x - 1060) * patrolScale, y: 572 + (guard.y - 3310) * 0.28 };
+}
 export function patrolPoint(engine) {
-  const guard = engine.cityPatrol.getActor('eileen');
-  return { ...guard, x: 720 + (guard.x - 1065) * 0.96, y: 566 + (guard.y - 3485) * 0.16 };
+  return streetGuard(engine.cityPatrol.getActor('eileen'));
+}
+
+export const guardSpace = 42;
+export function canPassOnStreet(from, to, player, crowd) {
+  if (from.npcId !== 'eileen') return true;
+  const a = streetGuard(from), b = streetGuard(to);
+  if (!onFloor('front', b.x, b.y)) return false;
+  // Same footprint as the player's sidestep. Allow separating when loading
+  // an older save in which the two feet already overlapped.
+  const closing = p => {
+    const next = Math.hypot(b.x - p.x, 2 * (b.y - p.y));
+    return next < guardSpace && next < Math.hypot(a.x - p.x, 2 * (a.y - p.y)) - 1e-6;
+  };
+  return !closing(player) && !crowd.some(closing);
 }
