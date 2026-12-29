@@ -1508,7 +1508,7 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **查法**：先怀疑弹窗时停止更新，查 `boot.js` 后排除（弹窗时照样更新）。再逐张看站姿图，找到原因；又用模拟找到同伴慢走的问题。在正式版 `bc02009` 的临时副本里复现，再确认修好。
 - **原因与改动**：① `pixel/tools/rig.py` 侧面站定漏了腿，五个人都停在迈步的一格。补上双脚平放的站姿，`pixel/tools/stand.py` 只重画图集里那五格，格子、锚点、其他帧一像素不动。② `royal/play/pixel-district.js` 同伴跟随走一帧停一帧，改成按距离平顺跟上，停步距离由 2 改成 0.5。
 - **没问题的**：艾琳新旧两版站姿本来就并脚；掌柜收脚的步态代码没有改。
-- **检查**：新增 `pixel/test-stop.mjs`，旧版 18 项不过，新版 23 项全过；A09 的 faces、walk、stage 测试重跑全过。
+- **检查**：新增 `pixel/test-stop.mjs`，旧版 17 项不过，新版 23 项全过；A09 的 faces、walk、stage 测试重跑全过。
 - **给 Codex**：换两处即可，见 `docs/collab/claude/stop/README.md`。莱恩、艾拉以外的人以后重画侧面时，也要过这个检查。
 - **工具**：Shell、Python、Node、Playwright、Read。
 
@@ -1521,4 +1521,4 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **手工改动**：平常的嘴收平；正面弯眉；锤头由斧形改成方头；口袋补爱心；发夹由橄榄绿改成黄铜；背面擦掉多画的一只蝴蝶结；羞的腮红减淡；委屈嘴角水滴、疲累大片煤灰去掉；“专注”两次画稿不合用（太凶、像睡着），改为平常脸手画眉嘴。
 - **检查**：由 `raw/src` 重做，结果一致；目检游戏大小。没有动画，所以没有动作测试。
 - **没做、下一步**：主创看过造型后，做走路停步、打铁、看剑手势和小人表情，替换 A09 里旧艾拉的手臂小层；正式接入由 Codex 负责。
-- **工具**：Shell、Python、本机 FLUX.2 klein 4B（17 张）、Read、SendUserFile。
+- **工具**：Shell、Python、本机 FLUX.2 klein 4B（18 张）、Read、SendUserFile。
