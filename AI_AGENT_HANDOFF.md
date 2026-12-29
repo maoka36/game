@@ -1518,3 +1518,11 @@ Codex 从 e301e746d8ca8e7e198fd206b310d3a9cc2ec8a3 建立 gemini/save-durability
 - **构建注意**　正式版用 `npm run build`，产物在 `dist/capital/index.html`。直接跑 `vite build` 打的是根目录旧成品页，看不到新改动。
 - **工具**　本轮用 Bash 编辑、Python 与 Pillow 出素材、Playwright 走全程和录屏、ffmpeg 转码。没有用外部生图。
 - **检查与已知问题**　[样片进度](docs/collab/claude/next-blade/PROGRESS.md)。
+
+## 33. Claude · 诺拉新脸四版待选（2026-12-29，分支 `claude/p1-next-blade`）
+
+- **主创反馈**　诺拉的五官不协调，要漂亮，要像热心肠大姐姐，让玩家信得过。先做几版来看。
+- **四版**　A 蓬松短卷、琥珀眼。B 披肩长卷、绿眼。C 侧麻花辫、绿眼、青绿发带。D 盘发插铅笔、琥珀眼。都重画了头发、眉眼、下颌和嘴，衣服没动。各有微笑、说话、大笑三种表情。
+- **推荐**　C。艾拉也是红发琥珀眼，绿眼和辫子能让两人分开。
+- **状态**　只是候选图，游戏里还是旧脸。选定后再替换街头立绘、说话表情、走路帧、扉页插画。
+- **文件**　画法在 `capital/next-blade/tools/nora_heads.py`，[大头](docs/collab/claude/next-blade/nora/faces.png)，[街景](docs/collab/claude/next-blade/nora/street.png)。用 Python 与 Pillow 绘制，Playwright 拼图，没有用外部生图。
