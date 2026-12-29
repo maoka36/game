@@ -1,0 +1,161 @@
+[
+  {
+    "size": "320x568",
+    "first": {
+      "gold": 80,
+      "materials": {
+        "iron": 18,
+        "steel": 4,
+        "copper": 0,
+        "silver": 0,
+        "gold": 0,
+        "mithril": 0,
+        "redCopperSteel": 0,
+        "featherSteel": 0,
+        "goldGleamSteel": 0,
+        "scrap": 0
+      },
+      "swords": [
+        [
+          "two",
+          16,
+          "reserved"
+        ]
+      ]
+    },
+    "second": {
+      "gold": 95,
+      "materials": {
+        "iron": 8,
+        "steel": 4,
+        "copper": 0,
+        "silver": 0,
+        "gold": 0,
+        "mithril": 0,
+        "redCopperSteel": 0,
+        "featherSteel": 0,
+        "goldGleamSteel": 0,
+        "scrap": 0
+      },
+      "swords": [
+        [
+          "two",
+          16,
+          "sold:bran"
+        ],
+        [
+          "one",
+          9.4,
+          "warehouse"
+        ]
+      ]
+    },
+    "result": "PASS first 320x568"
+  },
+  {
+    "size": "390x844",
+    "first": {
+      "gold": 80,
+      "materials": {
+        "iron": 18,
+        "steel": 4,
+        "copper": 0,
+        "silver": 0,
+        "gold": 0,
+        "mithril": 0,
+        "redCopperSteel": 0,
+        "featherSteel": 0,
+        "goldGleamSteel": 0,
+        "scrap": 0
+      },
+      "swords": [
+        [
+          "two",
+          15.6,
+          "reserved"
+        ]
+      ]
+    },
+    "second": {
+      "gold": 95,
+      "materials": {
+        "iron": 8,
+        "steel": 4,
+        "copper": 0,
+        "silver": 0,
+        "gold": 0,
+        "mithril": 0,
+        "redCopperSteel": 0,
+        "featherSteel": 0,
+        "goldGleamSteel": 0,
+        "scrap": 0
+      },
+      "swords": [
+        [
+          "two",
+          15.6,
+          "sold:bran"
+        ],
+        [
+          "one",
+          9.4,
+          "warehouse"
+        ]
+      ]
+    },
+    "result": "PASS first 390x844"
+  },
+  {
+    "size": "844x390",
+    "first": {
+      "gold": 80,
+      "materials": {
+        "iron": 18,
+        "steel": 4,
+        "copper": 0,
+        "silver": 0,
+        "gold": 0,
+        "mithril": 0,
+        "redCopperSteel": 0,
+        "featherSteel": 0,
+        "goldGleamSteel": 0,
+        "scrap": 0
+      },
+      "swords": [
+        [
+          "two",
+          16,
+          "reserved"
+        ]
+      ]
+    },
+    "second": {
+      "gold": 95,
+      "materials": {
+        "iron": 8,
+        "steel": 4,
+        "copper": 0,
+        "silver": 0,
+        "gold": 0,
+        "mithril": 0,
+        "redCopperSteel": 0,
+        "featherSteel": 0,
+        "goldGleamSteel": 0,
+        "scrap": 0
+      },
+      "swords": [
+        [
+          "two",
+          16,
+          "sold:bran"
+        ],
+        [
+          "one",
+          9.4,
+          "warehouse"
+        ]
+      ]
+    },
+    "result": "PASS first 844x390"
+  }
+]

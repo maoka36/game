@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "jamAfter": {
+    "gold": 95,
+    "iron": 2,
+    "steel": 0,
+    "warehouseIron": 0,
+    "warehouseSteel": 0,
+    "cashOk": true
+  },
+  "recoveredAfter": {
+    "gold": 203,
+    "iron": 8,
+    "steel": 3,
+    "warehouseIron": 0,
+    "warehouseSteel": 0,
+    "cashOk": true
+  },
+  "recoveredForge": true,
+  "sample": "docs/collab/p1/forge-audit/g/jam-recovery.sample.json"
+}

@@ -1,0 +1,159 @@
+{
+  "mode": "full",
+  "seed": 104729,
+  "jobs": 1,
+  "samples": 64,
+  "strategyVersion": "four-process-v1",
+  "strategyParams": {},
+  "baseline": "fde67bc33ad215f4eb2ee3d029e78796e7668d90",
+  "codeHash": "09ffbf1d69a84ed277acbc2f33d5ca8a39c3d77882593bc7c6bd45b22ef28e7b",
+  "rulesHash": "6f49e3444a260ed384a12b9e9c7620fc7fc7c766ed2b469513ed579fc74cddda",
+  "elapsedMs": 505285,
+  "results": {
+    "A": {
+      "group": "A",
+      "mode": "full",
+      "seed": 104729,
+      "samples": 64,
+      "strategyVersion": "four-process-v1",
+      "strategyParams": {},
+      "chunk": 0,
+      "chunks": 1,
+      "passed": true,
+      "resumed": false,
+      "jobsUsed": 1,
+      "n": 64
+    },
+    "B": {
+      "group": "B",
+      "mode": "full",
+      "seed": 104729,
+      "samples": 64,
+      "strategyVersion": "four-process-v1",
+      "strategyParams": {},
+      "chunk": 0,
+      "chunks": 1,
+      "passed": true,
+      "resumed": false,
+      "jobsUsed": 1,
+      "n": 64
+    },
+    "C": {
+      "group": "C",
+      "seed": 104729,
+      "passed": false,
+      "error": "abnormal_exit",
+      "status": 1,
+      "workers": [
+        {
+          "pid": 111951,
+          "chunk": 0,
+          "status": 1,
+          "signal": null
+        }
+      ]
+    },
+    "D": {
+      "group": "D",
+      "seed": 104729,
+      "passed": false,
+      "error": "group_failed",
+      "workers": [
+        {
+          "pid": 117905,
+          "chunk": 0,
+          "status": 0,
+          "signal": null
+        }
+      ]
+    },
+    "E": {
+      "group": "E",
+      "mode": "full",
+      "seed": 104729,
+      "samples": 64,
+      "strategyVersion": "four-process-v1",
+      "strategyParams": {},
+      "chunk": 0,
+      "chunks": 1,
+      "passed": true,
+      "resumed": false,
+      "jobsUsed": 1,
+      "n": 64,
+      "checked": 43758
+    },
+    "F": {
+      "group": "F",
+      "mode": "full",
+      "seed": 104729,
+      "samples": 64,
+      "strategyVersion": "four-process-v1",
+      "strategyParams": {},
+      "chunk": 0,
+      "chunks": 1,
+      "passed": true,
+      "resumed": false,
+      "jobsUsed": 1,
+      "n": 64,
+      "trials": {
+        "keep": {
+          "seeds": [
+            314159,
+            161803,
+            424243
+          ],
+          "failedClaims": [],
+          "errorRate": 0
+        },
+        "squeeze": {
+          "seeds": [
+            314159,
+            161803,
+            424243
+          ],
+          "failedClaims": [],
+          "errorRate": 0
+        },
+        "cool55": {
+          "seeds": [
+            314159,
+            161803,
+            424243
+          ],
+          "failedClaims": [],
+          "errorRate": 0
+        }
+      }
+    },
+    "G": {
+      "group": "G",
+      "mode": "full",
+      "seed": 104729,
+      "samples": 64,
+      "strategyVersion": "four-process-v1",
+      "strategyParams": {},
+      "chunk": 0,
+      "chunks": 1,
+      "passed": true,
+      "resumed": false,
+      "jobsUsed": 1,
+      "n": 64
+    },
+    "H": {
+      "group": "H",
+      "seed": 104729,
+      "passed": false,
+      "error": "group_failed",
+      "workers": [
+        {
+          "pid": 117949,
+          "chunk": 0,
+          "status": 0,
+          "signal": null
+        }
+      ]
+    }
+  },
+  "passed": false,
+  "note": "精简副本，保留各组结果与样本数，未包含逐次轨迹与长摘要。"
+}

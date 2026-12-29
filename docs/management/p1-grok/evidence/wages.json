@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "shippedQuotes": {
+    "leather": 98,
+    "wood": 108
+  },
+  "hypothesisNetWage": {
+    "leather": 14,
+    "wood": 24
+  },
+  "shippedShelfPaid": 108,
+  "sample": "docs/collab/p1/forge-audit/g/wage-compare.sample.json"
+}

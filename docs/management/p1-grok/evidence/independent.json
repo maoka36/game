@@ -1,0 +1,429 @@
+{
+ "parallel": {
+  "resume": true,
+  "serialKeys": [
+   "boundaries",
+   "delivery",
+   "digest",
+   "notes",
+   "order",
+   "start",
+   "strategies",
+   "stuckTotal",
+   "traces",
+   "uniqueOk"
+  ],
+  "afterParallelKeys": [
+   "digest",
+   "mergedFrom",
+   "smoke",
+   "traces"
+  ],
+  "sameTraces": true
+ },
+ "forge-quote.js": {
+  "unchanged": true,
+  "resumed": true
+ },
+ "forge-overlay.js": {
+  "unchanged": true,
+  "resumed": true
+ },
+ "resale": {
+  "before": 80,
+  "afterReload": {
+   "gold": 163,
+   "owner": "warehouse",
+   "consignments": 0
+  },
+  "retry": {
+   "ok": false,
+   "reason": "duplicate_op"
+  },
+  "resale": {
+   "ok": true,
+   "owner": "sold:shop",
+   "paid": 72,
+   "ledgerId": "led-2"
+  },
+  "afterResale": 235,
+  "owner": "sold:shop",
+  "ledger": [
+   [
+    "init",
+    0
+   ],
+   [
+    "guild_consignment",
+    83
+   ],
+   [
+    "surplus_sale",
+    72
+   ]
+  ]
+ },
+ "samplesPerStrategy": 10000,
+ "sampleZeroPayments": [
+  {
+   "seed": 104729,
+   "name": "skip_tutorial",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 12,
+    "boil": false,
+    "cracks": 3,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "scoop_all",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 25.9,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "black_only",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 24.6,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "unblown_deep",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 14,
+    "boil": false,
+    "cracks": 3,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "always_light",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 27.4,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "always_heavy",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 21.6,
+    "boil": false,
+    "cracks": 1,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "fold_repair",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 34,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "quench_white",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 11.3,
+    "boil": true,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "quench_orange",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 26.1,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "grind_thin",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 12,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "crooked_grip",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 22.1,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 104729,
+   "name": "skilled",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 26.2,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "skip_tutorial",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 12,
+    "boil": false,
+    "cracks": 3,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "scoop_all",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 26,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "black_only",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 22,
+    "boil": false,
+    "cracks": 1,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "unblown_deep",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 14,
+    "boil": false,
+    "cracks": 3,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "always_light",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 27.4,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "always_heavy",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 21.6,
+    "boil": false,
+    "cracks": 1,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "fold_repair",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 34,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "quench_white",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 11.4,
+    "boil": true,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "quench_orange",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 26.1,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "grind_thin",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 12,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "crooked_grip",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 22.2,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  },
+  {
+   "seed": 271828,
+   "name": "skilled",
+   "unique": 10000,
+   "payment": {
+    "paid": 15,
+    "gold": 95,
+    "owner": "sold:bran",
+    "receipts": 1,
+    "toughness": 26.2,
+    "boil": false,
+    "cracks": 0,
+    "second": false
+   }
+  }
+ ]
+}

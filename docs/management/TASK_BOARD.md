@@ -1,5 +1,7 @@
 # 七号铺 · 任务与启动词
 
+**[P1 四工序验收](p1-grok/README.md)**　分支 grok/p1-forge-audit 到 23a23d8。补证清单已记录，暂未派新一轮。游戏侧优先交剑、存档与报价预览。故事走《下一把剑》试拍，退单仅留作历史。下方是往轮任务。
+
 **[P1 城内试玩方案](p1-forge/P1.md)** · [Grok 验收及复验脚本](p1-forge/README.md) · [Claude 新工序启动词](https://github.com/maoka36/game/blob/c65ccf85d212914ce24707fc4aea9fb5560d03a1/docs/collab/p01/forge-lab/START.md)
 
 Grok 已到 fdb87f1，部分通过，待补证据。下方原始发单基线只用于追溯。主创先与 Claude 讨论新增工序，保留既有敲打。Codex 负责竖屏、第一章剧情引导和整合。

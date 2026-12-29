@@ -1,0 +1,1 @@
+[('heavyBreaker', 'light', 'needTwoHand', 0), ('heavyBreaker', 'armorPiercer', 'ok', 1), ('smallGuildBatch', 'light', 'ok', 1), ('smallGuildBatch', 'armorPiercer', 'needOneHand', 0)]

@@ -1,0 +1,18 @@
+PASS first-order-80-to-95-refresh-repeat
+PASS counter-one-payment-tags
+PASS consign-and-personal-use
+PASS claim-return-slip-no-gold
+PASS old-save-repaired-closed
+PASS old-save-unfixed-can-take-new-order
+PASS old-save-draft-kept-through-commission
+PASS split-store-deduction
+PASS split-store-deposit-conserves
+FAIL partial-write-consign-cash-without-owner :: consign_paid_owner_not_locked
+FAIL partial-write-commission-cash-without-receipt :: payment_without_receipt
+PASS partial-json-load-keeps-raw
+PASS control-copied-references-detected
+PASS control-missed-deduction-detected
+PASS control-double-payment-detected
+PASS cross-ref-wearer-warehouse-buyer-receipt-tag
+
+14 passed, 2 failed

@@ -1,0 +1,30 @@
+{
+  "preview": {
+    "verdict": "ok",
+    "verdictText": "① 硬条件：达标 · 总价 184 金\n高出料值 76 金",
+    "weight": 14,
+    "weightText": "14",
+    "quoteGap": "76",
+    "steel4": true,
+    "profile": "armorPiercer",
+    "handle": "leather"
+  },
+  "skim": {
+    "loss": 0.4,
+    "gray": 1,
+    "took": 3
+  },
+  "weightAfterSkim": 13.6,
+  "finishedItem": {
+    "weight": 13,
+    "grip": "two",
+    "handle": "leather",
+    "pureSteel": 4,
+    "counts": {
+      "iron": 6,
+      "steel": 4
+    }
+  },
+  "textHasTooLight": true,
+  "previewMismatchEvidencedInUi": true
+}

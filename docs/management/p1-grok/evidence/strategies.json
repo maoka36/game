@@ -1,0 +1,916 @@
+{
+ "104729": {
+  "eligible": 120000,
+  "refused": 0,
+  "stuck": 0,
+  "statsMatchIgnoringBranLines": true,
+  "uploadedReplacementCharacters": 196,
+  "strategies": {
+   "skip_tutorial": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 33.2,
+     "max": 36.4
+    },
+    "toughness": {
+     "min": 12,
+     "max": 13.6
+    },
+    "grade": {
+     "min": 0,
+     "max": 1
+    },
+    "rounds": {
+     "min": 3,
+     "max": 4
+    },
+    "boil": 0,
+    "cracks": 10000,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这儿留着道裂口。我悠着使，你也记着点。"
+    ]
+   },
+   "scoop_all": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0.8,
+     "max": 0.8
+    },
+    "weight": {
+     "min": 15.2,
+     "max": 15.2
+    },
+    "sharpness": {
+     "min": 31.9,
+     "max": 33.4
+    },
+    "toughness": {
+     "min": 25.1,
+     "max": 26.1
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 5,
+     "max": 6
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   },
+   "black_only": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.9,
+     "max": 33.4
+    },
+    "toughness": {
+     "min": 21.1,
+     "max": 24.7
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 5,
+     "max": 6
+    },
+    "boil": 0,
+    "cracks": 5250,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这几个黑点我认得，是我那块精钢。",
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这儿留着道裂口。我悠着使，你也记着点。"
+    ]
+   },
+   "unblown_deep": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.9,
+     "max": 33.4
+    },
+    "toughness": {
+     "min": 13.1,
+     "max": 16.6
+    },
+    "grade": {
+     "min": 1,
+     "max": 1
+    },
+    "rounds": {
+     "min": 5,
+     "max": 6
+    },
+    "boil": 0,
+    "cracks": 10000,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这儿留着道裂口。我悠着使，你也记着点。"
+    ]
+   },
+   "always_light": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 29.1,
+     "max": 30.5
+    },
+    "toughness": {
+     "min": 27.4,
+     "max": 28.2
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 11,
+     "max": 12
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。",
+     "刃钝了些，靠分量也压开了。 | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   },
+   "always_heavy": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 30.5,
+     "max": 32.9
+    },
+    "toughness": {
+     "min": 21.6,
+     "max": 25.6
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 5,
+     "max": 6
+    },
+    "boil": 0,
+    "cracks": 5300,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这儿留着道裂口。我悠着使，你也记着点。",
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 这几个黑点我认得，是我那块精钢。",
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这几个黑点我认得，是我那块精钢。"
+    ]
+   },
+   "fold_repair": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0.4,
+     "max": 0.4
+    },
+    "weight": {
+     "min": 15.6,
+     "max": 15.6
+    },
+    "sharpness": {
+     "min": 23,
+     "max": 23.6
+    },
+    "toughness": {
+     "min": 34,
+     "max": 34
+    },
+    "grade": {
+     "min": 1,
+     "max": 1
+    },
+    "rounds": {
+     "min": 13,
+     "max": 14
+    },
+    "boil": 0,
+    "cracks": 10000,
+    "folds": 10000,
+    "branLines": [
+     "刃钝了些，靠分量也压开了。 | 第二剑也收得住，手不麻。 | 这道折纹，是裂过又救回来的吧？它比我命硬。"
+    ]
+   },
+   "quench_white": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0.6,
+     "max": 0.6
+    },
+    "weight": {
+     "min": 15.4,
+     "max": 15.4
+    },
+    "sharpness": {
+     "min": 39.4,
+     "max": 40.1
+    },
+    "toughness": {
+     "min": 11.2,
+     "max": 11.4
+    },
+    "grade": {
+     "min": 1,
+     "max": 1
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 10000,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 剑身有一声不对劲。押完这趟，你再给我看看。"
+    ]
+   },
+   "quench_orange": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.6,
+     "max": 32.3
+    },
+    "toughness": {
+     "min": 26,
+     "max": 26.2
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   },
+   "grind_thin": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 28,
+     "max": 28.9
+    },
+    "toughness": {
+     "min": 12,
+     "max": 12.3
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "刃卷了一段，好在分量够，砸开了。 | 第二剑抬得起来，就是震手。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   },
+   "crooked_grip": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.6,
+     "max": 32.3
+    },
+    "toughness": {
+     "min": 22,
+     "max": 22.2
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 柄有点歪。挺好，丢了我也认得出来。"
+    ]
+   },
+   "skilled": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.6,
+     "max": 32.4
+    },
+    "toughness": {
+     "min": 26,
+     "max": 26.2
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   }
+  }
+ },
+ "271828": {
+  "eligible": 120000,
+  "refused": 0,
+  "stuck": 0,
+  "statsMatchIgnoringBranLines": true,
+  "uploadedReplacementCharacters": 201,
+  "strategies": {
+   "skip_tutorial": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 33.2,
+     "max": 36.4
+    },
+    "toughness": {
+     "min": 12,
+     "max": 15.7
+    },
+    "grade": {
+     "min": 0,
+     "max": 1
+    },
+    "rounds": {
+     "min": 3,
+     "max": 4
+    },
+    "boil": 0,
+    "cracks": 10000,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这儿留着道裂口。我悠着使，你也记着点。"
+    ]
+   },
+   "scoop_all": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0.8,
+     "max": 0.8
+    },
+    "weight": {
+     "min": 15.2,
+     "max": 15.2
+    },
+    "sharpness": {
+     "min": 31.9,
+     "max": 33.4
+    },
+    "toughness": {
+     "min": 25.1,
+     "max": 26.1
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 5,
+     "max": 6
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   },
+   "black_only": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.9,
+     "max": 33.4
+    },
+    "toughness": {
+     "min": 21.1,
+     "max": 24.7
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 5,
+     "max": 6
+    },
+    "boil": 0,
+    "cracks": 9850,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这儿留着道裂口。我悠着使，你也记着点。",
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这几个黑点我认得，是我那块精钢。"
+    ]
+   },
+   "unblown_deep": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.9,
+     "max": 33.4
+    },
+    "toughness": {
+     "min": 13.1,
+     "max": 14.1
+    },
+    "grade": {
+     "min": 1,
+     "max": 1
+    },
+    "rounds": {
+     "min": 5,
+     "max": 6
+    },
+    "boil": 0,
+    "cracks": 10000,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这儿留着道裂口。我悠着使，你也记着点。"
+    ]
+   },
+   "always_light": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 29.1,
+     "max": 30.5
+    },
+    "toughness": {
+     "min": 27.4,
+     "max": 28.3
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 11,
+     "max": 12
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。",
+     "刃钝了些，靠分量也压开了。 | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   },
+   "always_heavy": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 30.5,
+     "max": 32.9
+    },
+    "toughness": {
+     "min": 21.6,
+     "max": 25.6
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 5,
+     "max": 6
+    },
+    "boil": 0,
+    "cracks": 9852,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这儿留着道裂口。我悠着使，你也记着点。",
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 这几个黑点我认得，是我那块精钢。",
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 这几个黑点我认得，是我那块精钢。"
+    ]
+   },
+   "fold_repair": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0.4,
+     "max": 0.4
+    },
+    "weight": {
+     "min": 15.6,
+     "max": 15.6
+    },
+    "sharpness": {
+     "min": 23,
+     "max": 23.6
+    },
+    "toughness": {
+     "min": 34,
+     "max": 34
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 13,
+     "max": 14
+    },
+    "boil": 0,
+    "cracks": 10000,
+    "folds": 10000,
+    "branLines": [
+     "刃钝了些，靠分量也压开了。 | 第二剑也收得住，手不麻。 | 这道折纹，是裂过又救回来的吧？它比我命硬。"
+    ]
+   },
+   "quench_white": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0.6,
+     "max": 0.6
+    },
+    "weight": {
+     "min": 15.4,
+     "max": 15.4
+    },
+    "sharpness": {
+     "min": 39.4,
+     "max": 40.1
+    },
+    "toughness": {
+     "min": 11.2,
+     "max": 11.4
+    },
+    "grade": {
+     "min": 1,
+     "max": 1
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 10000,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 剑身有一声不对劲。押完这趟，你再给我看看。"
+    ]
+   },
+   "quench_orange": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.6,
+     "max": 32.3
+    },
+    "toughness": {
+     "min": 26,
+     "max": 26.2
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   },
+   "grind_thin": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 28,
+     "max": 28.9
+    },
+    "toughness": {
+     "min": 12,
+     "max": 12.3
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "刃卷了一段，好在分量够，砸开了。 | 第二剑抬得起来，就是震手。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   },
+   "crooked_grip": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.6,
+     "max": 32.3
+    },
+    "toughness": {
+     "min": 22,
+     "max": 22.2
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑抬得起来，就是震手。 | 柄有点歪。挺好，丢了我也认得出来。"
+    ]
+   },
+   "skilled": {
+    "n": 10000,
+    "unique": 10000,
+    "stuck": 0,
+    "refused": 0,
+    "eligible": 10000,
+    "scrap": {
+     "min": 0,
+     "max": 0
+    },
+    "weight": {
+     "min": 16,
+     "max": 16
+    },
+    "sharpness": {
+     "min": 31.6,
+     "max": 32.3
+    },
+    "toughness": {
+     "min": 26,
+     "max": 26.2
+    },
+    "grade": {
+     "min": 1,
+     "max": 2
+    },
+    "rounds": {
+     "min": 7,
+     "max": 7
+    },
+    "boil": 0,
+    "cracks": 0,
+    "folds": 0,
+    "branLines": [
+     "一剑就开！好利的刃！ | 第二剑也收得住，手不麻。 | 剑面干干净净，一个黑点都没有。"
+    ]
+   }
+  }
+ }
+}

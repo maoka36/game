@@ -1,0 +1,113 @@
+{
+  "elapsedMs": 368522,
+  "passed": false,
+  "groups": {
+    "A": {
+      "passed": true,
+      "resumed": true,
+      "error": null
+    },
+    "B": {
+      "passed": true,
+      "resumed": true,
+      "error": null
+    },
+    "C": {
+      "passed": true,
+      "resumed": false,
+      "error": null
+    },
+    "D": {
+      "passed": false,
+      "resumed": null,
+      "error": "group_failed"
+    },
+    "E": {
+      "passed": true,
+      "resumed": true,
+      "error": null
+    },
+    "F": {
+      "passed": true,
+      "resumed": true,
+      "error": null
+    },
+    "G": {
+      "passed": true,
+      "resumed": true,
+      "error": null
+    },
+    "H": {
+      "passed": false,
+      "resumed": null,
+      "error": "group_failed"
+    }
+  },
+  "cCases": [
+    "touch-light-390",
+    "touch-heavy-390",
+    "touch-light-320",
+    "touch-light-land",
+    "mouse-light-390",
+    "direct-strike-390",
+    "drag-cancel-390",
+    "rotate-hold-390",
+    "edge-release-390",
+    "rapid-taps-390",
+    "reheat-twice-390",
+    "play-390",
+    "play-320",
+    "play-land",
+    "mouse-heavy-320",
+    "direct-reheat-390",
+    "threshold-light-390",
+    "threshold-heavy-390",
+    "background-hold-390",
+    "quench-hot-390",
+    "mouse-light-390",
+    "direct-strike-390",
+    "drag-cancel-390",
+    "rotate-hold-390",
+    "touch-light-390",
+    "touch-heavy-390",
+    "touch-light-320",
+    "touch-light-land",
+    "mouse-light-390",
+    "direct-strike-390",
+    "drag-cancel-390",
+    "rotate-hold-390",
+    "touch-light-390",
+    "touch-heavy-390",
+    "touch-light-320",
+    "touch-light-land",
+    "mouse-light-390",
+    "direct-strike-390",
+    "drag-cancel-390",
+    "rotate-hold-390",
+    "touch-light-390",
+    "touch-heavy-390",
+    "touch-light-320",
+    "touch-light-land",
+    "mouse-light-390",
+    "direct-strike-390",
+    "drag-cancel-390",
+    "rotate-hold-390",
+    "touch-light-390",
+    "touch-heavy-390",
+    "touch-light-320",
+    "touch-light-land",
+    "mouse-light-390",
+    "direct-strike-390",
+    "drag-cancel-390",
+    "rotate-hold-390",
+    "touch-light-390",
+    "touch-heavy-390",
+    "touch-light-320",
+    "touch-light-land",
+    "mouse-light-390",
+    "direct-strike-390",
+    "drag-cancel-390",
+    "rotate-hold-390"
+  ],
+  "failedCases": []
+}

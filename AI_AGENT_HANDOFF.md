@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+**[P1 四工序验收](docs/management/p1-grok/README.md)**　Grok 23a23d8 部分通过。首炉丢帧会错过交剑，寄售存档写到一半可能重复变现。临时帧时序试改只在浏览器响应里验证，无正式修复。Claude 试拍任务见 [adfe24e](https://github.com/maoka36/game/tree/adfe24e3d12d16ae4c8954d1bae4b1b947da2f19/docs/collab/claude/next-blade)，采用《下一把剑》，前版退单剧情已作废。
+
 **本轮优先**　[第一章退单与四工序试玩 fde67bc](docs/management/p1-slip/README.md) · [Gemini 和 Grok 新任务](docs/management/p1-slip/START.md)。让剧情带路，手记只显示亲历线索。仅在独立分支，main 仍为 401cdfa。实机体验、配音与缺料救济待验。下方为此前记录。
 
 **Grok 第二轮 fdb87f1 部分通过**　[复验与缺项](docs/management/p1-forge/README.md) · [第一章提案](docs/management/p1-forge/P1.md)。讨论素材独立分支 codex/p01-forge-lab，c65ccf8。没有修改正式游戏和价格。
