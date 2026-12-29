@@ -1,5 +1,9 @@
 # 无名铁匠 · V0.1 接续
 
+**当前试拍分支 claude/p1-next-blade**　[任务](docs/collab/claude/next-blade/START.md) · [分镜](docs/collab/claude/next-blade/BOARD.md)。基线 ddea3e8 选取 8568606 的姓名、炉印、提示与测试，保留 fde67bc 的预览修复和原玩法。重建通过，105 项测试通过。走位预演通过 1,406 个采样及占位反例，只说明几何脚点。尚未做游戏动画或整合外部分支的供料与经济变更。检查点 B、C–E、A05。历史提案中的生病理由、多选指路、担保及重心不再适用。
+
+**剧情讨论记录**　[玩家视角复盘与新分镜](docs/剧情档案.md#guild-pitch)。对照 fde67bc 竖屏的柜台、门外台阶和诺拉三个实际画面。当前试玩仍是退单版。本轮只记提案，未改程序、派单或更新 main。入会、街灯供料和以后续单均不能按已实现对外描述。
+
 **P1 剧情分支 codex/p1-returned-slip**　以 Claude 首炉 3259eef 为底。见[序章和第一章](docs/剧情档案.md#ch0)。新增退单、路引和小单签名的手记呈现，熟客回访从 talk-greven 进入，初访从 interact-royal-steps 进入。复用首炉结算、巡防剑凭据、原存档。修复配料预览未传握法，补上工艺切换提示和真实双向握法测试。下方为历史记录。
 
 **Claude 启动前剑型核对**　[完整提示词](docs/collab/claude/first-forge/PROMPT.md) 和任务单已记录四组同重异型验收。双手握持是建议实现目标，尚未实装。首炉新造方向不变。
