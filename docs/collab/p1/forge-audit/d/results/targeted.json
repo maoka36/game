@@ -1,0 +1,155 @@
+{
+  "group": "D",
+  "kind": "targeted",
+  "baseline": "1e7dce17cdefd44d386be7da1016b1768c396344",
+  "passed": 14,
+  "failed": 2,
+  "cases": [
+    {
+      "name": "first-order-80-to-95-refresh-repeat",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "counter-one-payment-tags",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "consign-and-personal-use",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "claim-return-slip-no-gold",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "old-save-repaired-closed",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "old-save-unfixed-can-take-new-order",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "old-save-draft-kept-through-commission",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "split-store-deduction",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "split-store-deposit-conserves",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "partial-write-consign-cash-without-owner",
+      "ok": false,
+      "reason": "consign_paid_owner_not_locked"
+    },
+    {
+      "name": "partial-write-commission-cash-without-receipt",
+      "ok": false,
+      "reason": "payment_without_receipt"
+    },
+    {
+      "name": "partial-json-load-keeps-raw",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "control-copied-references-detected",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "control-missed-deduction-detected",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "control-double-payment-detected",
+      "ok": true,
+      "reason": null
+    },
+    {
+      "name": "cross-ref-wearer-warehouse-buyer-receipt-tag",
+      "ok": true,
+      "reason": null
+    }
+  ],
+  "failures": [
+    {
+      "name": "partial-write-consign-cash-without-owner",
+      "reason": "consign_paid_owner_not_locked",
+      "trace": [
+        "commit stock sword",
+        "consign:guild",
+        "fail second setItem after recordCash",
+        "reload",
+        "retry consign"
+      ],
+      "diskGold": 191,
+      "diskOwner": "warehouse",
+      "retry": {
+        "ok": false,
+        "reason": "duplicate_op"
+      },
+      "issues": [
+        {
+          "code": "consign_paid_owner_not_locked",
+          "detail": {
+            "itemId": "sw-forged-my8jsx9p-te7",
+            "owner": "warehouse",
+            "ledgerId": "led-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "partial-write-commission-cash-without-receipt",
+      "reason": "payment_without_receipt",
+      "trace": [
+        "finish commission sword",
+        "sign",
+        "deliverCommission",
+        "fail owner/receipt write",
+        "reload"
+      ],
+      "diskGold": 95,
+      "diskOwner": "reserved",
+      "retry": {
+        "ok": true,
+        "paid": 15,
+        "receiptNo": "BL-1135",
+        "ledgerId": "led-1"
+      },
+      "issues": [
+        {
+          "code": "payment_without_receipt",
+          "detail": {
+            "kind": "bran_commission",
+            "refId": "order-bran-first-01",
+            "ledgerId": "led-1"
+          }
+        },
+        {
+          "code": "payment_without_sold_owner",
+          "detail": {
+            "kind": "bran_commission",
+            "itemId": "sw-forged-my8jsx9q-bsw",
+            "owner": "reserved"
+          }
+        }
+      ]
+    }
+  ]
+}
