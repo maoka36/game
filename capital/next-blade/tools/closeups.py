@@ -35,6 +35,29 @@ def hand(kind, pal, sleeve, deg, name, ringed=False, cuff=None, w=8.4):
     over(q)
     for i, f in enumerate(P['front']): finger(f, i)
     q = layer(); q.poly(R([(-11.5, 1), (11.5, 1), (12.5, 11), (-12.5, 11)]), cuff[1] if cuff else A); m = q.mask(); q.poly(R([(-11.5, 1), (11.5, 1), (11.6, 4), (-11.6, 4)]), cuff[0] if cuff else hx and '#ffffff' if sleeve in ('hero', 'maeve') else A, clip=m); q.poly(R([(-12, 8), (12, 8), (12.5, 11), (-12.5, 11)]), cuff[2] if cuff else B, clip=m); over(q); p.save(name)
+def swing():      # 布兰的前臂连着锤子：原点在肘，往上依次是袖子、铁护腕、握着锤柄的拳头、锤头；敲的那一面朝左
+    p = Pad(120, 270, 60, 240); q = Pad(120, 270, 60, 240); A, B, C = '#9a5c34', '#7a4526', '#54301e'; hi, mid, lo, top = SKIN
+    def put(q): q.ink(); p.im.alpha_composite(q.im)
+    q.poly([(-4.5, -208), (4.5, -208), (5.5, -96), (-5.5, -96)], '#a8703e'); m = q.mask(); q.poly([(-4.5, -208), (-1.5, -208), (-2, -96), (-5.5, -96)], '#d29a5e', clip=m); q.poly([(3, -208), (5, -208), (6, -96), (3.4, -96)], '#6e4224', clip=m); put(q)
+    q = Pad(120, 270, 60, 240); q.poly([(-24, -207), (18, -207), (27, -199), (27, -189), (18, -181), (-24, -181), (-27, -184), (-27, -204)], '#7b8696'); m = q.mask(); q.poly([(-27, -207), (30, -207), (30, -200), (-27, -200)], '#c3ced9', clip=m); q.poly([(-27, -187), (30, -187), (30, -180), (-27, -180)], '#4b5463', clip=m); q.poly([(-28, -208), (-21, -208), (-21, -180), (-28, -180)], '#e6eef5', clip=m); q.line([(-19, -207), (-19, -181)], 1.6, '#4b5463', clip=m); q.line([(-14, -203), (10, -203)], 1.4, '#eef4f8', clip=m); put(q)
+    q = Pad(120, 270, 60, 240); q.poly([(-13, -82), (13, -82), (21, 26), (-21, 26)], B); m = q.mask(); q.poly([(-13, -82), (-4, -82), (-8, 26), (-21, 26)], A, clip=m); q.poly([(8, -82), (13, -82), (21, 26), (13, 26)], C, clip=m)
+    for y in (-52, -30, -6): q.line([(-9, y), (4, y+5), (16, y+1)], 1.6, C, clip=m)
+    put(q); q = Pad(120, 270, 60, 240); q.oval(1, -104, 15, 17, mid); m = q.mask(); q.oval(4, -98, 13, 16, lo, clip=m); q.oval(-1, -105, 12, 14, mid, clip=m); put(q)
+    for y in (-118, -109, -100, -92): f = Pad(120, 270, 60, 240); f.line([(-9, y+1), (8, y-1)], 8.6, mid); f.oval(-10, y+1, 4.4, 4.3, mid); f.oval(8, y-1, 4.3, 4.3, mid); m = f.mask(); f.line([(-10, y-1), (6, y-3)], 3, hi, clip=m); f.line([(-8, y+4), (9, y+2.6)], 1.8, lo, clip=m); put(f)
+    f = Pad(120, 270, 60, 240); f.line([(12, -92), (15, -104), (9, -115)], 8, mid); [f.oval(x, y, 4, 4, mid) for x, y in ((12, -92), (15, -104), (9, -115))]; m = f.mask(); f.line([(10, -93), (13, -104), (7, -115)], 2.6, hi, clip=m); put(f)
+    q = Pad(120, 270, 60, 240); q.poly([(-15, -88), (15, -88), (18, -62), (-18, -62)], '#6d7b92'); m = q.mask(); q.poly([(-15, -88), (-6, -88), (-8, -62), (-18, -62)], '#c4ceda', clip=m); q.poly([(9, -88), (15, -88), (18, -62), (11, -62)], '#3a4460', clip=m); q.line([(-17, -83), (17, -83)], 1.6, '#e6eef5', clip=m); q.line([(-19, -67), (19, -67)], 1.8, '#3a4460', clip=m); put(q); p.save('bran_swing')
+swing()
+def sign_big():   # 七号铺的大招牌：原点在左上角那颗老钉子
+    p = Pad(230, 90, 14, 12); p.poly([(-8, -6), (202, -6), (204, 58), (-8, 58)], '#9c6238'); m = p.mask(); p.poly([(-8, -6), (204, -6), (204, 0), (-8, 0)], '#c98f5a', clip=m); p.poly([(-8, 50), (204, 50), (204, 60), (-8, 60)], '#6d4027', clip=m); r = random.Random(3)
+    for _ in range(46): x = r.randint(-6, 180); y = r.randint(3, 48); p.line([(x, y), (x + r.randint(8, 40), y)], 1, r.choice(('#8a5530', '#8a5530', '#b0743f')), clip=m)
+    for x, y in ((38, 40), (150, 12)): p.oval(x, y, 5, 3, '#7a4828', clip=m); p.oval(x, y, 2.4, 1.4, '#5a321e', clip=m)
+    p.ink(); t = Image.open(OUT.parent/'tools/sign_text.png').convert('L'); w = t.load(); q = p.im.load(); ox, oy = 14 + (196 - t.width)//2, 12 + 26 - t.height//2
+    for a, b, c in ((2, 2, '#4a2614'), (0, 0, '#ffe7ae')):
+        for y in range(t.height):
+            for x in range(t.width):
+                if w[x, y] > 128: q[ox+x+a, oy+y+b] = hx(c)
+    p.oval(0, 0, 4.4, 4.4, '#3a3440'); p.oval(-.6, -.6, 3.2, 3.2, '#9aa4b2'); p.oval(-1.4, -1.4, 1.2, 1.2, '#eef4f8'); p.save('sign_big')
+sign_big()
 STRAP = ('#8a5a36', '#6b4028', '#432518')
 hand('point', GLOVE, 'finn', -24, 'finn_point', cuff=STRAP); hand('pinch', GLOVE, 'finn', 28, 'finn_pinch', cuff=STRAP)
 hand('pinch', GLOVE, 'hero', -14, 'hero_pinch', cuff=STRAP); hand('palm', GLOVE, 'hero', -30, 'hero_palm', cuff=STRAP); hand('flat', GLOVE, 'hero', -30, 'hero_rest', cuff=STRAP)
@@ -154,15 +177,47 @@ def steps():   # 公会门前的石阶，斜着铺
     shade(p, (.5, .45, .4, 7)); p.save('bg_steps')
 steps()
 
+# ---------- 老铁匠的怀里：呢子大衣敞着，里子上缝着一只口袋 ----------
+def coat():
+    r = random.Random(11); p = Pad(W, H, 0, 0); p.poly([(0, 0), (W, 0), (W, H), (0, H)], '#3c5a5e')
+    def cloth(q, x0, x1, y0, y1, cols, n, m=None):       # 呢子的短绒
+        for _ in range(n): x = r.randint(x0, x1); y = r.randint(y0, y1); q.line([(x, y), (x + r.randint(3, 9), y + r.choice((0, 1)))], 1, r.choice(cols), clip=m)
+    cloth(p, 0, 120, 40, H, ('#456a6c', '#34504f', '#2f484c'), 190)
+    p.poly([(0, 60), (26, 70), (14, H), (0, H)], '#2f484c'); p.line([(60, 74), (48, 150), (56, H)], 3, '#2f484c'); p.line([(62, 74), (50, 150), (58, H)], 1, '#5b8280')
+    p.poly([(100, 40), (222, 40), (232, H), (92, H)], '#8a5a36'); p.poly([(100, 40), (112, 40), (106, H), (92, H)], '#a8703e'); p.poly([(204, 40), (222, 40), (232, H), (212, H)], '#6b4028')      # 皮围裙
+    for _ in range(40): x = r.randint(108, 200); y = r.randint(60, H-6); p.line([(x, y), (x + r.randint(4, 16), y + r.choice((-1, 0, 1)))], 1, r.choice(('#7a4c2c', '#9a683e', '#74462a')))
+    for y in range(56, H, 9): p.line([(117, y), (117, y+5)], 1.4, '#c99a62')
+    p.poly([(214, 44), (W, 30), (W, H), (226, H)], '#4a3038'); p.poly([(214, 44), (226, 44), (240, H), (226, H)], '#2f1e28')      # 大衣里子
+    for y in range(66, H+60, 15): p.line([(222, y), (W, y-34)], 1, '#5c3e46')
+    p.poly([(236, 108), (322, 96), (322, 124), (238, 134)], '#23151f')                                       # 袋口里面是黑的
+    p.poly([(0, 0), (W, 0), (W, 36), (300, 50), (236, 44), (196, 66), (150, 70), (108, 58), (66, 66), (24, 58), (0, 66)], '#c58f35')      # 围巾
+    p.poly([(0, 0), (W, 0), (W, 12), (240, 24), (170, 34), (90, 26), (0, 34)], '#dcab52'); p.line([(0, 46), (70, 42), (150, 54), (230, 34), (W, 24)], 3, '#9a6a26'); p.line([(20, 58), (100, 48), (160, 62), (214, 48)], 2, '#8a5c20'); p.line([(0, 67), (24, 59), (66, 67), (108, 59), (150, 71), (196, 67), (236, 45), (300, 51), (W, 37)], 2, '#5c3a1c')
+    shade(p, (.6, .5, .42, 8)); p.save('bg_coat')
+    q = Pad(120, 130, 20, 20); q.poly([(0, 12), (86, 0), (90, 82), (78, 94), (12, 100), (0, 90)], '#5c3e46'); m = q.mask(); q.poly([(0, 12), (86, 0), (86, 8), (0, 20)], '#7d5860', clip=m); q.poly([(74, 0), (90, 0), (90, 100), (76, 100)], '#4a3038', clip=m)
+    for i in range(9): q.line([(5 + i*9, 25 - i*1.2), (10 + i*9, 24.4 - i*1.2)], 1.4, '#c9a08a', clip=m); q.line([(6, 28 + i*7), (6, 32 + i*7)], 1.4, '#c9a08a', clip=m); q.line([(80, 18 + i*7), (80, 22 + i*7)], 1.4, '#a07c70', clip=m)
+    q.ink(); q.save('coat_pocket')
+    q = Pad(200, 260, 40, 20); q.poly([(0, 26), (22, 4), (150, -10), (150, 230), (16, 230)], '#4a6e70'); m = q.mask(); cloth(q, 10, 140, 10, 220, ('#547b7b', '#3f5f62', '#3c5a5e'), 170, m)      # 衣襟：合上时盖住口袋
+    q.poly([(0, 26), (22, 4), (30, 2), (12, 40), (26, 230), (16, 230)], '#d8b27a', clip=m); q.poly([(26, 4), (66, -4), (52, 74), (24, 92), (14, 42)], '#5b8280', clip=m); q.line([(66, -4), (52, 74), (24, 92)], 2, '#2f484c', clip=m); q.line([(34, 8), (22, 40), (30, 78)], 1, '#7da3a0', clip=m)
+    for y in (128, 186): q.oval(38, y, 7, 7, '#5c3a1c', clip=m); q.oval(37, y-1, 5.4, 5.4, '#c58f35', clip=m); q.oval(35.6, y-2.6, 1.8, 1.8, '#ffe9a6', clip=m)
+    q.ink(); q.save('coat_flap')
+coat()
+def lamp_in():      # 绿灯侧门开着时看进去的一角，直接取后屋原图：挂板、面粉袋、地板
+    from cast import ROOT
+    im = Image.open(ROOT/'halls/play/art/lamp-backroom.png').convert('RGBA').crop((197, 108, 235, 212)); q = im.load()
+    for y in range(im.height):
+        for x in range(im.width): r, g, b, a = q[x, y]; k = 1.16 if y > 74 else 1.02 if y > 34 else .82; q[x, y] = (min(255, int(r*k*1.05)), min(255, int(g*k)), int(b*k*.86), 255)
+    frames['lamp_in'] = (im, 0, 0)
+lamp_in()
+
 # ---------- 扉页：登记处。诺拉把系着「七」字木牌的钥匙推过来 ----------
 def cover():
     import json as J; from PIL import ImageFont
-    from nora_face import face; from cast import ROOT, raw
+    from nora_face import front; from cast import ROOT
     hall = Image.open(ROOT/'halls/play/art/royal-hall.png').convert('RGBA').crop((192, 236, 362, 351)); im = Image.new('RGBA', (W, H), hx('#2a1a26')); im.alpha_composite(hall.resize((W, H), 0)); q = im.load()
     for y in range(H):
         for x in range(W):
             r, g, b, a = q[x, y]; d = math.hypot((x-150)/170, (y-70)/130); k = max(.34, min(1, 1.12 - math.floor(d*7 + ((x ^ y) & 1)*.4)/9)); q[x, y] = (int(r*k*1.04), int(g*k*.9), int(b*k*.82), 255)
-    n = face(raw, 'up', 'calm', 'smile'); n = n.resize((n.width*2, n.height*2), 0); im.alpha_composite(n.crop((0, 0, n.width, 150)), (112, 26))
+    n = front('tender'); n = n.resize((n.width*2, n.height*2), 0); im.alpha_composite(n.crop((0, 0, n.width, 150)), (112, 26))
     p = Pad(W, H, 0, 0); p.im.alpha_composite(im); planks(p, 0, 152, W, H, ('#a8683f', '#8a4f34', '#6f3b29', '#3f2019'), 26); p.line([(0, 152), (W, 152)], 3, '#d99a5c'); p.line([(0, 150), (W, 150)], 1.6, '#2a1620')
     K = Pad(W, H, 0, 0)  # 钥匙和木牌
     K.oval(196, 188, 13, 13, GOLD[2]); K.oval(195, 187, 11, 11, GOLD[1]); K.oval(196, 188, 6, 6, '#000001'); K.line([(208, 189), (246, 193)], 6, GOLD[1]); K.line([(208, 187.6), (246, 191.6)], 2, GOLD[0]); K.poly([(234, 194), (240, 195), (239, 205), (233, 204)], GOLD[1]); K.poly([(243, 195), (248, 196), (247, 203), (242, 202)], GOLD[1])

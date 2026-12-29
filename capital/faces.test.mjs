@@ -90,7 +90,21 @@ test('all expression offsets land inside the source sprites and the patch sheet'
       }
     }
   }
-  assert.equal(keys.size,143);
+  assert.equal(keys.size,114);
+  // Finn, the smith and Bran have packs of their own: brow, eyes and mouth apart, and the bodies and arms of the acts.
+  const packed = new Set();
+  for (const id of ['finn','smith','bran']) {
+    const pack = JSON.parse(read(`a09/cast/${id}/art.json`)), sheet = read(`a09/cast/${id}/art.png`), W = sheet.readUInt32BE(16), H = sheet.readUInt32BE(20);
+    for (const [view,q] of Object.entries(pack.views)) for (const [key,[ox,oy]] of Object.entries(q.at)) {
+      const frame = frames[key]; assert.ok(frame && !packed.has(key),key); packed.add(key);
+      for (const part of ['brow','eyes','mouth']) for (const [name,r] of Object.entries(q[part])) if (r) {
+        assert.ok(r.x>=0 && r.y>=0 && r.x+r.w<=W && r.y+r.h<=H,`${view} ${part} ${name}`);
+        assert.ok(ox+r.dx>=0 && oy+r.dy>=0 && ox+r.dx+r.w<=frame.w && oy+r.dy+r.h<=frame.h,`${key} ${part} ${name}`);
+      }
+    }
+    for (const group of ['bodies','arms','mid']) for (const [name,r] of Object.entries(pack[group] || {})) if (r?.w) assert.ok(r.x+r.w<=W && r.y+r.h<=H,`${id} ${group} ${name}`);
+  }
+  assert.equal([...packed].filter(k=>k.startsWith('finn')).length,38);
 });
 
 test('a verified first look is timed once, pauses and never replays from a saved sword',()=>{

@@ -11,21 +11,22 @@ export function createFigures({ meta, sheets, packs = {}, old = null }) {
   const slot = (table, name, dflt) => { let n = name; for (let i = 0; i < 3 && n != null; i++) { if (n in table) return table[n]; n = NEXT[n]; } return dflt in table ? table[dflt] : 0; };
   const faceKey = (f) => (!f ? '' : typeof f === 'string' ? f : `${f.brow || ''},${f.eyes || ''},${f.mouth || ''}`);
   // 拼好的一整格（含脸），按「帧|脸|去掉哪只手臂」缓存
-  function cell(name, face, hide) {
-    const id = name + '|' + faceKey(face) + '|' + (hide || ''), hit = cache.get(id); if (hit) return hit;
+  function cell(name, face, hide, cut) {
+    const id = name + '|' + faceKey(face) + '|' + (hide || '') + '|' + (cut?.id || ''), hit = cache.get(id); if (hit) return hit;
     const f = meta[name]; if (!f) return null; const e = view.get(name), body = hide && e?.pack?.json.bodies[e.v + '-' + hide], b = body || f;
     const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'); g.drawImage(body ? e.img : sheets(name), b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
     if (e) { const ox = e.at[0] + b.ax - f.ax, oy = e.at[1] + b.ay - f.ay, put = (r) => { if (r) g.drawImage(e.img, r.x, r.y, r.w, r.h, ox + r.dx, oy + r.dy, r.w, r.h); };
       if (e.whole) { const n = typeof face === 'string' ? face : face?.mouth === 'smile' || face?.mouth === 'corner' ? 'smile' : 'calm', r = (e.whole[n] || e.whole.calm)?.[name.endsWith('_blink') ? 'blink' : 'all']; if (r) g.drawImage(e.img, r[0], r[1], r[2], r[3], ox + r[4], oy + r[5], r[2], r[3]); }
       else { const p = typeof face === 'string' ? { brow: face, eyes: face, mouth: face } : face || {}; put(slot(e.q.brow, p.brow)); if (!name.endsWith('_blink')) put(slot(e.q.eyes, p.eyes)); put(slot(e.q.mouth, p.mouth, 'calm')); } }
+    cut?.run(g, b);          // 动作库伸手时，把垂着的那条胳膊让开
     const out = { c, w: b.w, h: b.h, ax: b.ax, ay: b.ay, neck: Math.round(f.h * 0.43) - f.ay, waist: (f.waist ?? Math.round(f.h * 0.58)) - f.ay }; if (cache.size > 600) cache.clear(); cache.set(id, out); return out;
   }
   const canShut = (name) => { const e = view.get(name); return !!(e && e.q.eyes && 'shut' in e.q.eyes); };
-  function draw(g, name, x, y, { flip = false, face = null, arm = null, chest = 0, head = null, t = 0, seed = 0, calm = false, walking = false } = {}) {
+  function draw(g, name, x, y, { flip = false, face = null, arm = null, chest = 0, head = null, t = 0, seed = 0, calm = false, walking = false, cut = null } = {}) {
     if (!meta[name]) return false; const e = view.get(name), A = arm && !walking && e?.pack ? e.pack.json.arms[arm] || e.pack.json.mid[arm] : null, hide = A && e.pack.json.bodies[e.v + '-' + A.hide] ? A.hide : null;
     let fc = face, key = name; const blinking = !calm && !walking && (t + seed * 1.7) % 3.9 < 0.13, eyes = typeof face === 'object' && face ? face.eyes : null;
     if (blinking && !['shut', 'joy'].includes(eyes) && face !== 'joy') { if (canShut(name)) fc = typeof face === 'string' ? { brow: face, eyes: 'shut', mouth: face } : { ...(face || {}), eyes: 'shut' }; else if (meta[name + '_blink']) key = name + '_blink'; }
-    const s = cell(key, fc, hide); if (!s) return false; const br = (d) => (!calm && !walking && Math.sin((t - d) * 2.1 + seed) > 0.25 ? 1 : 0), dc = walking ? 0 : Math.round(chest + br(0)), dh = walking ? 0 : Math.round(chest + (head?.[1] || 0) + br(0.16)), hx = walking ? 0 : Math.round(head?.[0] || 0);
+    const s = cell(key, fc, hide, cut); if (!s) return false; const br = (d) => (!calm && !walking && Math.sin((t - d) * 2.1 + seed) > 0.25 ? 1 : 0), dc = walking ? 0 : Math.round(chest + br(0)), dh = walking ? 0 : Math.round(chest + (head?.[1] || 0) + br(0.16)), hx = walking ? 0 : Math.round(head?.[0] || 0);
     g.save(); g.translate(Math.round(x), Math.round(y)); if (flip) g.scale(-1, 1);
     if (!dc && !dh && !hx) g.drawImage(s.c, -s.ax, -s.ay);
     else { const part = (a, b, dx, dy) => { const y0 = Math.max(0, a + s.ay), y1 = Math.min(s.h, b + s.ay); if (y1 > y0) g.drawImage(s.c, 0, y0, s.w, y1 - y0, -s.ax + dx, y0 - s.ay + dy, s.w, y1 - y0); };

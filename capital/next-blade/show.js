@@ -4,14 +4,16 @@ import P from '../pixel/art/people.json';
 import { figure } from '../forge/people.js';
 import { createFigures } from '../a09/kit/figure.js';
 import { createGait, walkTracks } from '../pixel/motion.js';
+import { createMoves, dress } from '../a09/kit/moves.js';
 import { createStage } from '../forge/stage.js';
 import { snd } from '../forge/sound.js';
 import { viewScale } from '../pixel/pixel-shop.js';
 import { walkable } from '../pixel/shop-scene.js';
-import { bubble } from '../royal/play/pixel-district.js';
 import { inkText } from '../pixel/pixel-text.js';
 import { camLimit, onFloor } from '../market/play/scene.js';
 import { onRoom } from '../halls/play/walk.js';
+import townMeta from '../market/play/art/town.json';
+import townURL from '../market/play/art/town.png?inline';
 import castMeta from './art/cast.json';
 import castURL from './art/cast.png?inline';
 import crewMeta from '../halls/play/art/people.json';
@@ -22,11 +24,12 @@ import closeMeta from './art/close.json';
 import closeURL from './art/close.png?inline';
 
 const load = src => Object.assign(new Image(), { src });
-export const img = { cast: load(castURL), crew: load(crewURL), props: load(propURL), close: load(closeURL) };
+export const img = { cast: load(castURL), crew: load(crewURL), town: load(townURL), props: load(propURL), close: load(closeURL) };
 export const artReady = () => Promise.all(Object.values(img).map(i => i.decode()));
 const PACK = {
   people: { P, fig: figure },
   cast: { P: castMeta, fig: createFigures({ meta: castMeta, sheets: () => img.cast }) },
+  town: { P: townMeta, fig: createFigures({ meta: townMeta, sheets: () => img.town }) },
   crew: { P: crewMeta, fig: createFigures({ meta: crewMeta, sheets: () => img.crew }) },
 };
 for (const p of Object.values(PACK)) p.frame = walkTracks(p.P);
@@ -37,6 +40,16 @@ export const ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * 
 export const apart = (a, b) => Math.hypot(a.x - b.x, 2 * (a.y - b.y));
 export const SPACE = 52;
 const SKIP = Symbol('skip');
+// 气泡：样子和街上的一样，多了两件事，一行可以窄些，小尖角可以朝上或朝旁边。标点不落到行首
+function wrap(g, text, n) { const rows = []; for (let i = 0; i < text.length;) { let e = Math.min(text.length, i + n); if (e < text.length && '，。？！、'.includes(text[e])) e++; rows.push(text.slice(i, e)); i = e; } g.font = '12px PX'; return { rows, w: Math.ceil(Math.max(...rows.map(r => g.measureText(r).width))) + 18, h: rows.length * 16 + 12 }; }
+const inks = new Map();
+function ink(g, text, x, y) { let c = inks.get(text); if (!c) { if (!document.fonts.check('12px PX', text)) { document.fonts.load('12px PX', text); return; } c = document.createElement('canvas'); let q = c.getContext('2d'); q.font = '12px PX'; c.width = Math.ceil(q.measureText(text).width) + 2; c.height = 16; q = c.getContext('2d', { willReadFrequently: true }); q.font = '12px PX'; q.fillStyle = '#3a1c1e'; q.fillText(text, 0, 12); const d = q.getImageData(0, 0, c.width, 16); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0; q.putImageData(d, 0, 0); inks.set(text, c); } g.drawImage(c, x, y); }
+function paper(g, { rows, w, h }, x, y, tail, at) {
+  x = Math.round(x); y = Math.round(y); const r = (c, a, b, u, v) => { g.fillStyle = c; g.fillRect(a, b, u, v); }; r('#2a1620', x + 2, y, w - 4, h); r('#2a1620', x, y + 2, w, h - 4); r('#fff0c8', x + 2, y + 2, w - 4, h - 4); r('#e2c48c', x + 2, y + h - 4, w - 4, 2);
+  if (tail === 'down' || tail === 'up') { const m = Math.round(clamp(at, x + 8, x + w - 12)), d = tail === 'down'; r('#2a1620', m - 3, d ? y + h : y - 2, 8, 2); r('#2a1620', m - 1, d ? y + h + 2 : y - 4, 4, 2); r('#fff0c8', m - 1, d ? y + h - 2 : y - 1, 4, 3); }
+  else { const m = Math.round(clamp(at, y + 8, y + h - 12)), L = tail === 'left', X = L ? x : x + w; r('#2a1620', L ? X - 2 : X, m - 3, 2, 8); r('#2a1620', L ? X - 4 : X + 2, m - 1, 2, 4); r('#fff0c8', L ? X - 1 : X - 2, m - 1, 3, 4); }
+  rows.forEach((q, i) => ink(g, q, x + 9, y + 5 + i * 16));
+}
 
 export function createShow({ calm }) {
   const actors = new Map(), life = [], heroes = {}, things = [], stats = { min: {}, free: {}, stuck: 0 };
@@ -46,12 +59,14 @@ export function createShow({ calm }) {
 
   /* ---------- people ---------- */
   const floor = (a, x, y) => (a === 'shop' ? walkable(x, y) : a === 'capital' ? onFloor('front', x, y) || onFloor('back', x, y) : onRoom(rooms[a], x, y));
-  const others = me => [...actors.values()].filter(a => a !== me && a.on && a.solid && a.area === me.area);
-  const me = { id: 'hero', on: true, solid: true, get area() { return here(); }, get x() { return state().location.x; }, get y() { return state().location.y; } };
+  // 街上本来就有的人（卫兵、文书、巡逻的艾琳）也算在内：剧情里的人一样要绕开他们
+  const others = me => [...actors.values()].filter(a => a !== me && a.on && a.solid && a.area === me.area).concat(api.bystanders?.(me.area) || []);
+  const me = { id: 'hero', fx: null, get who() { return state().smith.gender ? 'ella' : 'ryan'; }, view: () => { const p = heroes.now?.gait.pose || { dir: 'down', face: 1 }; return { dir: p.dir, flip: p.dir === 'side' && p.face > 0 }; }, on: true, solid: true, get area() { return here(); }, get x() { return state().location.x; }, get y() { return state().location.y; } };
   const blockedBy = (a, x, y) => [...others(a), ...(a === me ? [] : me.area === a.area ? [me] : [])].find(o => { const n = apart({ x, y }, o); return n < SPACE && n < apart(a, o) - 1e-6; });
   function actor(id, o = {}) {
     const a = { id, who: id, pack: 'cast', label: '', r: 20, area: null, x: 0, y: 0, on: true, solid: true, face: null, sprite: null, flip: false, dy: 0, arm: null, speed: 96, run: false, path: null, seed: id.length, gait: createGait(o.stride), under: null, over: null, ...o };
     a.turn = (dir, face = a.gait.pose.face) => { a.gait.stop(); a.gait.pose.dir = dir; a.gait.pose.face = face; a.sprite = null; return a; };
+    a.view = () => { const p = a.gait.pose; return { dir: p.dir, flip: p.dir === 'side' && p.face * (PACK[a.pack].P[a.who + '_side']?.face || 1) < 0 }; };
     a.at = (where, x, y) => { Object.assign(a, { area: where, x, y, path: null, on: true }); a.gait.stop(); return a; };
     a.go = (points, { speed = 96, run = false, clock = null } = {}) => { a.path = points.map(p => [...p]); a.speed = speed; a.run = run; a.sprite = null; a.wait = 0; return (clock || scene?.until || until)(() => !a.path); };
     a.draw = (g, x, y, t) => {
@@ -59,7 +74,8 @@ export function createShow({ calm }) {
       if (pose.walking) { name = a.run && pose.dir === 'side' && K.P[a.who + '_run0'] ? `${a.who}_run${Math.floor(pose.phase * 10) % 10}` : K.frame(a.who, pose); if ((pose.via || pose.dir) === 'side') flip = pose.face * (K.P[name]?.face || 1) < 0; }
       if (!name && a.sprite) { name = a.sprite; flip = a.flip; }
       if (!name) { name = [`${a.who}_${pose.dir}`, a.who + '_down', a.who].find(n => K.P[n]); if (pose.dir === 'side') flip = pose.face * (K.P[name].face || 1) < 0; }
-      a.under?.(g, x, y, t); K.fig.draw(g, name, x, y + a.dy, { flip, face: a.face, arm: a.arm, t, seed: a.seed, walking: pose.walking, calm }); a.over?.(g, x, y, t);
+      const body = () => { a.under?.(g, x, y, t); dress(g, a, x, y + a.dy, pose.dir, flip, o => K.fig.draw(g, name, x + (o.dx || 0), y + a.dy + (o.dy || 0), { flip, face: o.face || a.face, head: o.head, chest: o.chest, cut: o.cut, arm: a.arm, t, seed: a.seed, walking: pose.walking, calm }), { walking: pose.walking }); a.over?.(g, x, y, t); };
+      if (a.clip) { g.save(); a.clip(g); g.clip(); body(); g.restore(); } else body();
     };
     actors.set(id, a); return a;
   }
@@ -94,12 +110,15 @@ export function createShow({ calm }) {
   const run = (list, dt) => { for (const j of [...list]) if (j.fn(dt)) { const i = list.indexOf(j); if (i >= 0) list.splice(i, 1); j.done(); } };
   const until = fn => add(life, fn), wait = s => { let k = 0; return until(dt => (k += dt) >= s); };
 
+  // 动作库：剧情里跟着这一场的时钟走（跳过时一起停），平时跟着走路的时钟走
+  const moves = createMoves({ until: fn => (scene ? scene.until(fn) : until(fn)), calm });
+
   /* ---------- a locked scene ---------- */
   const heroPath = { path: null, wait: 0 };
   async function play(label, body, settle, { skip = true } = {}) {
     if (scene) return; const jobs = []; let skipped = false, tap = false;
     const drop = () => { if (skipped) return; skipped = true; for (const j of jobs.splice(0)) j.fail(SKIP); };
-    lock(true); const st = createStage({ label, skip: skip ? drop : null, glass: true, room: innerWidth > innerHeight * 1.1 ? [300, 150] : [240, 246] }); st.el.classList.add('scene', 'nb'); st.say('');
+    chat = null; lock(true); const st = createStage({ label, skip: skip ? drop : null, glass: true, room: innerWidth > innerHeight * 1.1 ? [300, 150] : [240, 246] }); st.el.classList.add('scene', 'nb'); st.say('');
     const S = scene = {
       st, wipe: 0, panel: null, jobs,
       until: fn => (skipped ? (() => { const p = Promise.reject(SKIP); p.catch(() => {}); return p; })() : add(jobs, fn)),
@@ -129,7 +148,7 @@ export function createShow({ calm }) {
     heroPath.path = null; for (const a of actors.values()) if (a.path && a.area === here()) { a.path = null; }
     settle?.(skipped);
     if (skipped || S.wipe > 0) await new Promise(done => { let k = 1; const f = () => { S.wipe = k; if (k <= 0) done(); else { k -= 0.14; setTimeout(f, 24); } }; f(); });
-    window.removeEventListener('keydown', key, true); st.close(); scene = null; look = null; lock(false); return skipped;
+    window.removeEventListener('keydown', key, true); st.close(); scene = null; look = null; me.fx = null; lock(false); return skipped;
   }
   // A close view, like one panel of a comic page laid over the room.
   function panel(g, st, p) {
@@ -155,7 +174,7 @@ export function createShow({ calm }) {
       if (locked || api.held) { v = drive(dt); if (where === 'shop' || where === 'capital') this.doorCooldown = Math.max(this.doorCooldown, 0.3); }
       else if (mute) { if (Math.hypot(v.x, v.y) < 0.05 || mute.fresh) mute = null; else v = { x: 0, y: 0 }; }
       const now = here(); if (now !== where) return; step.call(this, dt, v, s, where, seq);
-      for (const a of actors.values()) if (a.on && a.solid && a.area === here()) for (const b of [me, ...others(a)]) if (b === me || a.id < b.id) { const k = [a.id, b.id].sort().join('/'), d = apart(a, b), m = locked ? stats.min : stats.free; if (!(m[k] <= d)) m[k] = Math.round(d * 10) / 10; }
+      for (const a of actors.values()) if (a.on && a.solid && a.area === here()) for (const b of [me, ...others(a)]) if (b === me || (b.id && a.id < b.id)) { const k = [a.id, b.id].sort().join('/'), d = apart(a, b), m = locked ? stats.min : stats.free; if (!(m[k] <= d)) m[k] = Math.round(d * 10) / 10; }
       api.each?.(dt);
     };
     E.findNearestInteractable = function (s) { if (locked || api.held) return null; const q = near.call(this, s); return q && api.offer ? api.offer(q, s) : q; };
@@ -163,6 +182,7 @@ export function createShow({ calm }) {
   }
   // Whatever was held during a scene stays ignored until it is let go or a new finger comes down.
   document.getElementById('game-cv').addEventListener('pointerdown', () => { if (mute) mute.fresh = true; }, true);
+  window.addEventListener('keydown', e => { if (mute && !e.repeat) mute.fresh = true; }, true);
   function drive(dt) {
     const h = heroPath; if (!h.path) return { x: 0, y: 0 }; if (!h.path.length) { h.path = null; return { x: 0, y: 0 }; }
     const [tx, ty] = h.path[0], dx = tx - me.x, dy = ty - me.y, d = Math.hypot(dx, dy), last = h.path.length === 1;
@@ -187,17 +207,25 @@ export function createShow({ calm }) {
       for (const a of actors.values()) if (a.on && a.area === where && !(where === 'capital' && a.side === 'back' && k.fade < 0.5)) Q.push({ C: null, id: a.id, x: Math.round(a.x + ox), y: Math.round(a.y + oy), r: a.r, top: 112, label: a.label && !locked ? a.label : '', solid: a.solid, body: 26, fn: (x, y) => a.draw(k.g, x, y, k.t) });
       for (const p of things) if (p.area === where) Q.push({ x: Math.round(p.x + ox), y: Math.round(p.y + oy), r: p.r || 0, top: p.top || 40, label: '', solid: !!p.solid, body: p.body || 18, flat: !p.r, fn: (x, y) => p.draw(k.g, x, y, k.t) });
       if (locked) for (const q of Q) q.label = '';
-      for (const q of Q) q.C ||= { label: o => o.label && inkText(k.g, o.label, o.x, o.y - (o.top || 112) - 4, '#fff1cf') };
+      // 名牌：剧情里的人只亮离主角最近的那一块；还挤在一起的往上错开
+      let best = 1e9, who = null; for (const q of Q) if (q.id && q.label) { const d = Math.hypot(q.x - ox - me.x, q.y - oy - me.y); if (d < best) { best = d; who = q; } } for (const q of Q) if (q.id && q !== who) q.label = '';
+      const tags = []; for (const q of Q) { const C = q.C, put = C ? (o, t) => C.label(o, t) : o => o.label && inkText(k.g, o.label, o.x, o.y - (o.top || 112) - 4, '#fff1cf'); q.C = { label(o, t) { if (!o.label) { put(o, t); return; } const w = o.label.length * 12 + 8; let top = o.top || 112; for (let i = 0; i < 6 && tags.some(b => Math.abs(b.x - o.x) < (b.w + w) / 2 && Math.abs(b.y - o.y + top) < 14); i++) top += 14; tags.push({ x: o.x, y: o.y - top, w }); put({ ...o, top }, t); } }; }
     },
     hero(g, who, pose, x, y, t) {
-      if (!locked && !look) return false; if (pose.walking) { look?.under?.(g, x, y, t); figure.draw(g, PACK.people.frame(who, pose) || who + '_side', x, y, { flip: (pose.via || pose.dir) === 'side' && pose.face * (P[who + '_side'].face || 1) < 0, face: look?.face || null, t, walking: true, calm }); look?.over?.(g, x, y, t); return true; }
-      const name = pose.dir === 'down' ? who + '_down' : who + '_' + pose.dir, n = P[name] ? name : who; look?.under?.(g, x, y, t);
-      figure.draw(g, n, x + (look?.dx || 0), y + (look?.dy || 0), { flip: pose.dir === 'side' ? pose.face * (P[n].face || 1) < 0 : !!look?.flip, face: look?.face || null, arm: look?.arm || null, head: look?.head || null, t, seed: 1, calm }); look?.over?.(g, x, y, t); return true;
+      if (!locked && !look && !me.fx) return false; if (look?.gone) return true; if (pose.walking) { look?.under?.(g, x, y, t); figure.draw(g, PACK.people.frame(who, pose) || who + '_side', x, y, { flip: (pose.via || pose.dir) === 'side' && pose.face * (P[who + '_side'].face || 1) < 0, face: look?.face || null, t, walking: true, calm }); look?.over?.(g, x, y, t); return true; }
+      const name = pose.dir === 'down' ? who + '_down' : who + '_' + pose.dir, n = P[name] ? name : who; look?.under?.(g, x, y, t); const flip = pose.dir === 'side' ? pose.face * (P[n].face || 1) < 0 : !!look?.flip;
+      dress(g, me, x, y, pose.dir, flip, o => figure.draw(g, n, x + (look?.dx || 0) + (o.dx || 0), y + (look?.dy || 0) + (o.dy || 0), { flip, face: o.face || look?.face || null, arm: look?.arm || null, head: o.head || look?.head || null, chest: o.chest, cut: o.cut, t, seed: 1, calm })); look?.over?.(g, x, y, t); return true;
     },
     over(where, g, cx, cy, vw, vh, t) {
       { const o = rooms[where]?.origin; if (o) { g.save(); g.translate(o[0], o[1]); } api.air?.(where, g, t); if (o) g.restore(); }
       if (dim) { const { x, y, r, a } = dim; g.fillStyle = `rgba(14,6,20,${(a / 4).toFixed(3)})`; for (let i = 0; i < 4; i++) { const R = r * (0.6 + i * 0.45); for (let j = Math.floor(cy); j < cy + vh; j += 2) { const d = j - y, w = Math.abs(d) < R ? Math.round(Math.sqrt(R * R - d * d) / 2) * 2 : 0; if (w) { if (x - w > cx) g.fillRect(cx, j, x - w - cx, 2); if (x + w < cx + vw) g.fillRect(x + w, j, cx + vw - x - w, 2); } else g.fillRect(cx, j, vw, 2); } } }
-      if (chat && chat.area === where) { const o = rooms[where]?.origin || [0, 0], p = chat.who === 'hero' ? me : actors.get(chat.who); if (p) bubble(g, { lines: [chat.text], i: 0, x: p.x + o[0], y: p.y + o[1], over: 112 }, t, cx, cy, vw); }
+      if (chat && chat.area === where) { const o = rooms[where]?.origin || [0, 0], p = chat.who === 'hero' ? me : actors.get(chat.who); if (p || chat.at) {
+          const [x, y] = chat.at || [p.x + o[0], p.y + o[1]], H = [me.x + o[0], me.y + o[1]], out = p !== me && H[0] > x ? -1 : 1, top = cy + 52;
+          // 头顶放得下就放头顶；躺着的手机放不下，依次试外侧、脚下、窄一点的外侧、里侧，要整个在画面里，也不盖住主角
+          const box = k => { const [kind, n] = k.split(' '), B = wrap(g, chat.text, +n), { w, h } = B, s = kind === 'in' ? -out : out, side = kind === 'out' || kind === 'in'; let a = side ? (s > 0 ? x + 32 : x - 32 - w) : clamp(x - w / 2, cx + 6, Math.max(cx + 6, cx + vw - w - 6)), b = side ? Math.max(top, y - 84 - h / 2) : kind === 'under' ? y + 14 : y - 120 - h; if (chat.at) b = Math.max(top, y - h - 8); return { B, a, b, w, h, tail: side ? (s > 0 ? 'left' : 'right') : kind === 'under' ? 'up' : 'down', at: side ? y - 76 : x }; };
+          const good = k => { const { a, b, w, h } = box(k); return a >= cx + 5 && a + w <= cx + vw - 5 && b >= top - 1 && b + h <= cy + vh - 4 && (p === me || a > H[0] + 26 || a + w < H[0] - 26 || b > H[1] + 4 || b + h < H[1] - 110); };
+          const k = chat.at ? 'over 15' : chat.spot && good(chat.spot) ? chat.spot : ['over 15', 'out 15', 'under 15', 'out 10', 'under 30', 'in 10', 'out 7'].find(good) || (y - 120 < top + 28 ? 'under 30' : 'over 15'), q = box(k); chat.spot = k; paper(g, q.B, q.a, clamp(q.b, top, cy + vh - q.h - 4), q.tail, q.at);
+        } }
     },
   };
   // The middle of the picture that the words leave free, as a share of the game canvas.
@@ -206,15 +234,15 @@ export function createShow({ calm }) {
     const a = Math.max(c.top, f.top), b = Math.min(c.bottom, f.bottom); return [0.5, clamp(((a + b) / 2 - c.top) / c.height, 0.3, 0.72)];
   }
   const api = {
-    stage, install, actor, actors, things, play, until, wait, stats, me, apart, way, floor: (x, y, a = here()) => floor(a, x, y),
-    each: null, entered: null, offer: null, hide: null, ground: null, air: null, held: false,
+    stage, install, actor, actors, things, play, until, wait, moves, stats, me, apart, way, floor: (x, y, a = here()) => floor(a, x, y),
+    each: null, bystanders: null, entered: null, offer: null, hide: null, ground: null, air: null, held: false,
     get locked() { return locked; }, get engine() { return engine; }, get area() { return here(); }, get time() { return time; }, get scene() { return scene; }, get view() { return view; }, get chat() { return chat; },
     shot(at, { cut = false, rate = 4.5, side } = {}) { shot = at ? { at, cut, rate, side, area: here() } : null; if (!at && cut) pos = null; },
     dim(d) { dim = d; }, look(o) { look = o ? { ...look, ...o } : null; },
     face(dir, f) { for (const h of Object.values(heroes)) { h.gait.stop(); h.gait.pose.dir = dir; if (f) h.gait.pose.face = f; h.gait.pose.still = 0.2; } if (f) state().location.facing = f; },
     put(x, y) { const L = state().location; L.x = x; L.y = y; heroPath.path = null; for (const h of Object.values(heroes)) h.stopNow(); },
     enter(to, x, y) { shot = null; pos = null; heroPath.path = null; engine.enterArea(to, x, y); engine.doorCooldown = 0.6; },
-    talk(who, text, s = 1.8 + text.length * 0.13) { chat = { who, text, t: s, area: here() }; return wait(s); },
+    talk(who, text, s = 1.8 + text.length * 0.13, at = null) { chat = { who, text, t: s, at, area: here() }; return wait(s); },
     // A face for the dialogue box, from any sheet.
     portrait: (pack, name, dy = 3) => (g, size) => { const K = PACK[pack], c = K.fig.cell(name, null); g.imageSmoothingEnabled = false; g.fillStyle = '#46333b'; g.fillRect(0, 0, size, size); if (c) g.drawImage(c.c, Math.round(size / 2 - c.ax), dy); },
   };
