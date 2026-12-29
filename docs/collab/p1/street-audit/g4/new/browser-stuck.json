@@ -1,0 +1,72 @@
+{
+  "n": 3,
+  "items": [
+    {
+      "kind": "browser-save-cannot-walk",
+      "size": "320x568",
+      "name": "market-lamp-rim",
+      "saved": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 2532.9,
+        "y": 100.1,
+        "streetSide": "front"
+      },
+      "moved": 1.6155494421403545,
+      "canWalk": false,
+      "afterWalk": {
+        "x": 2532.3,
+        "y": 99.6
+      }
+    },
+    {
+      "kind": "browser-save-cannot-walk",
+      "size": "390x844",
+      "name": "market-lamp-rim",
+      "saved": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 2532.9,
+        "y": 100.1,
+        "streetSide": "front"
+      },
+      "moved": 1.6155494421403545,
+      "canWalk": false,
+      "afterWalk": {
+        "x": 2531.6,
+        "y": 99.7
+      },
+      "shot": "new/shot-390x844-market-lamp-rim.png"
+    },
+    {
+      "kind": "browser-save-cannot-walk",
+      "size": "844x390",
+      "name": "market-lamp-rim",
+      "saved": [
+        "front",
+        2532.9,
+        100.1
+      ],
+      "loaded": {
+        "area": "capital",
+        "x": 2532.9,
+        "y": 100.1,
+        "streetSide": "front"
+      },
+      "moved": 1.6155494421403545,
+      "canWalk": false,
+      "afterWalk": {
+        "x": 2533,
+        "y": 99.5
+      }
+    }
+  ]
+}

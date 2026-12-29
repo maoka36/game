@@ -1,0 +1,31 @@
+{
+  "seed": 20261230,
+  "size": "390x844",
+  "note": "补测新版 restore 落到市场木桶边缘、以及 lamp-d 低帧落点。",
+  "items": [
+    {
+      "name": "barrel-a-center",
+      "saved": [2523.3, 109.5],
+      "loaded": [2508.5, 124.3, "front"],
+      "after": [2485.7, 125.1],
+      "moved": 22.8,
+      "canWalk": true
+    },
+    {
+      "name": "restore-rim",
+      "saved": [2543.3, 106.2],
+      "loaded": [2543.3, 115.2, "front"],
+      "after": [2542.6, 113.3],
+      "moved": 2.0,
+      "canWalk": false
+    },
+    {
+      "name": "lamp-d-lowfps",
+      "saved": [2683.7, 108.6],
+      "loaded": [2689.7, 108.6, "front"],
+      "after": [2685.6, 108.3],
+      "moved": 4.1,
+      "canWalk": false
+    }
+  ]
+}

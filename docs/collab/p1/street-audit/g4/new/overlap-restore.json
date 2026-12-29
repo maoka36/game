@@ -1,0 +1,369 @@
+{
+  "seed": 20261230,
+  "note": "旧版可走、新版实体内的坐标，经新版 restoreScene 与首步 slide 后的结果。",
+  "n": 1467,
+  "grid4": 346,
+  "grid2": 1425,
+  "randomHits": 42,
+  "randomTries": 20000,
+  "ok": 1467,
+  "stillInside": 0,
+  "cannotWalk": 0,
+  "sideSwitched": 266,
+  "nearestStreetFail": 0,
+  "fails": [],
+  "samples": [
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        240,
+        338
+      ],
+      "restored": [
+        "front",
+        242.1,
+        340.1
+      ],
+      "afterStep": [
+        "front",
+        242.1,
+        340.1
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        242,
+        338
+      ],
+      "restored": [
+        "front",
+        244.1,
+        340.1
+      ],
+      "afterStep": [
+        "front",
+        244.1,
+        340.1
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        244,
+        338
+      ],
+      "restored": [
+        "front",
+        245.1,
+        340.8
+      ],
+      "afterStep": [
+        "front",
+        245.1,
+        340.8
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        246,
+        338
+      ],
+      "restored": [
+        "front",
+        247.1,
+        340.8
+      ],
+      "afterStep": [
+        "front",
+        247.1,
+        340.8
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        246,
+        340
+      ],
+      "restored": [
+        "front",
+        248.8,
+        341.1
+      ],
+      "afterStep": [
+        "front",
+        248.8,
+        341.1
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        248,
+        338
+      ],
+      "restored": [
+        "front",
+        248,
+        341
+      ],
+      "afterStep": [
+        "front",
+        248,
+        341
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        248,
+        340
+      ],
+      "restored": [
+        "front",
+        250.1,
+        342.1
+      ],
+      "afterStep": [
+        "front",
+        250.1,
+        342.1
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        250,
+        338
+      ],
+      "restored": [
+        "front",
+        252.3,
+        343.5
+      ],
+      "afterStep": [
+        "front",
+        252.3,
+        343.5
+      ],
+      "dist": 6,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        250,
+        340
+      ],
+      "restored": [
+        "front",
+        252.1,
+        342.1
+      ],
+      "afterStep": [
+        "front",
+        252.1,
+        342.1
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        252,
+        338
+      ],
+      "restored": [
+        "front",
+        254.3,
+        343.5
+      ],
+      "afterStep": [
+        "front",
+        254.3,
+        343.5
+      ],
+      "dist": 6,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        252,
+        340
+      ],
+      "restored": [
+        "front",
+        253.1,
+        342.8
+      ],
+      "afterStep": [
+        "front",
+        253.1,
+        342.8
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        254,
+        338
+      ],
+      "restored": [
+        "front",
+        256.3,
+        343.5
+      ],
+      "afterStep": [
+        "front",
+        256.3,
+        343.5
+      ],
+      "dist": 6,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        254,
+        340
+      ],
+      "restored": [
+        "front",
+        254,
+        343
+      ],
+      "afterStep": [
+        "front",
+        254,
+        343
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        254,
+        342
+      ],
+      "restored": [
+        "front",
+        256.8,
+        343.1
+      ],
+      "afterStep": [
+        "front",
+        256.8,
+        343.1
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        256,
+        338
+      ],
+      "restored": [
+        "front",
+        260.2,
+        342.2
+      ],
+      "afterStep": [
+        "front",
+        260.2,
+        342.2
+      ],
+      "dist": 6,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    },
+    {
+      "src": "grid2",
+      "from": [
+        "front",
+        256,
+        340
+      ],
+      "restored": [
+        "front",
+        257.1,
+        342.8
+      ],
+      "afterStep": [
+        "front",
+        257.1,
+        342.8
+      ],
+      "dist": 3,
+      "onFloor": true,
+      "walkBest": 305.5,
+      "canWalk": true
+    }
+  ]
+}
