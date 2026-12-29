@@ -109,7 +109,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
     }
 
     const branRecordTxt = s.bran.repaired
-      ? `你把布兰那张 <b>15 金</b>的修剑回执摊在桌上。`
+      ? `你把布兰那张 <b>15 金</b>的收据摊在桌上。`
       : `你把刚盖过章的营业执照往前推了一点。`;
 
     const responseLabel = c1.grevenResponse === 'polite_wait'
@@ -153,7 +153,7 @@ export function mountRoyalStepsOverlay(layerEl, { onToast, onClose }) {
           ` : ''}
           <p style="font-size:13px;color:#381e10;line-height:1.55;margin:0 0 8px;padding:7px 9px;border-radius:7px;background:rgba(56,33,21,0.08)" id="ch1-greven-speech">
             格雷文没接。他用铅笔点了点名册上空着的那一栏。<br>
-            <b>“${s.bran.repaired ? '一把剑，你修得来。' : '这张纸准你开门。'}可要是一车刀都得返修，谁替你担保？”</b><br>
+            <b>“${s.bran.repaired ? '一把剑，你打得来。' : '这张纸准你开门。'}可要是一车刀都得返修，谁替你担保？”</b><br>
             身后有人清了清嗓子。格雷文的笔尖还悬在纸上。
           </p>
           <div id="ch1-register-status" data-register-state="${reg.state}" style="font-size:11px;color:#654427;margin-bottom:7px">

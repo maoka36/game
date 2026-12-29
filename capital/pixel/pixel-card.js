@@ -1,5 +1,6 @@
 // 像素版接单演出：莉雅把羽锋的单子交给你。仍走 Gemini 预留的 orderAccept 接口。
 //   registerPixelCard(hooks, { bg, fg, order })   bg / fg 是同尺寸的低分辨率像素图（背景 / 透明底人物）
+import { GRIP_LABELS } from '../../docs/collab/gemini/world/src/forge-data.js';
 const HOLD = 9000; let live = null;
 const load = (src) => Object.assign(new Image(), { src });
 
@@ -18,7 +19,7 @@ function play(B, F, order, { reduceFlash }) {
   const calm = reduceFlash || matchMedia('(prefers-reduced-motion: reduce)').matches, el = document.createElement('div');
   el.className = `pc${calm ? ' calm' : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `${order.customer}的委托`);
   el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="pc-box"><b class="pc-name">${order.customer}·白羽</b><h3 class="px-big">${order.purpose.replace(/\s*·\s*/g, '·')}</h3>
-    <p>单手剑　重量 ≤ ${order.maxWeight}　精钢 ≥ ${order.minSteel}</p><p>货款 ${order.baseGold} 金，皮缠柄再加 ${order.tipGold} 金</p><i class="pc-seal"></i><button type="button" class="btn btn-gold">带着单子去铁砧</button></div>`;
+    <p>${GRIP_LABELS[order.grip] || '长剑'}　重量 ≤ ${order.maxWeight}　精钢 ≥ ${order.minSteel}</p><p>货款 ${order.baseGold} 金，皮缠柄再加 ${order.tipGold} 金</p><i class="pc-seal"></i><button type="button" class="btn btn-gold">带着单子去铁砧</button></div>`;
   const h = mount(el, HOLD), cv = el.querySelector('canvas'), c = cv.getContext('2d'), low = document.createElement('canvas'), g = low.getContext('2d'); el.addEventListener('click', h.dismiss);
   const P = Array.from({ length: 22 }, (_, i) => ({ u: (i * 0.618) % 1, v: (i * 0.377) % 1, s: 0.6 + ((i * 0.73) % 1), r: i }));
   const t0 = performance.now();

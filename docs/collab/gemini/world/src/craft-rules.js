@@ -217,6 +217,7 @@ export function shapeOf(c, metrics, extra = {}) {
     metrics, profileId: c.profileId, w: c.w.map((v, i) => round(v / T[i] * p.targetW[i])), len: round(lengthOf(c) / FORM[c.form].L * p.targetLen),
     quenchScore: q === undefined ? 0 : c.quench.boil ? 55 : Math.round(clamp(98 - Math.abs(q - 0.55) * 85, 55, 98)),
     honeScore: cover < 0.1 ? 0 : Math.round(clamp(50 + 48 * cover - E.burr * 60, 40, 98)),
+    keepRidge: !!c.ridge, guardFold: c.guard || 'standard',
     handle: c.handle, trimmedScrap: c.loss, craft: marksOf(c), ...extra,
   });
 }

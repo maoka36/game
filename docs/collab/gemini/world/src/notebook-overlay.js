@@ -340,7 +340,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
             <div style="margin-bottom:7px" id="nb-memories">
               <b>🤝 人物个人经历（只记实事，不设好感数字）</b>
               ${(s.notebook.memories || []).length === 0
-                ? `<div style="color:#6d4a2b">随着修剑、通车、返修与探矿，相识的熟客会留下各自的真实经历。</div>`
+                ? `<div style="color:#6d4a2b">随着打剑、通车、返修与探矿，相识的熟客会留下各自的真实经历。</div>`
                 : s.notebook.memories.map((m) => `<div style="padding:4px 6px;border-radius:5px;background:#fff8e4;margin-top:3px"><b>${m.who}</b>：${m.text}</div>`).join('')}
             </div>
 
@@ -412,7 +412,7 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
             : { kind: '草图', title: '自拟下一炉配料草图', detail: '回铁砧十格试配并点「存方案」，手记会自动记下你的配方', targetLandmark: null },
           friend: metOut
             ? { kind: '朋友约定', title: '拜访风车溪村米拉与河湾罗兰', detail: '聊聊通车与磨坊近况，顺路看看有没有新原料', targetLandmark: { id: 'windmill', name: '风车溪村', x: 1520, y: 2660 } }
-            : { kind: '朋友约定', title: '去铺内见布兰与莉雅', detail: '替布兰接好断剑，或听听莉雅对西桥佩剑的要求', targetLandmark: null },
+            : { kind: '朋友约定', title: '去铺内见布兰与莉雅', detail: '看看布兰的重剑单，或听听莉雅对西桥佩剑的要求', targetLandmark: null },
           route: knowMine
             ? { kind: '探索路线', title: '过东木桥前往萤火矿营', detail: '按已知路线采矿带回铁匠铺试炉', targetLandmark: { id: 'mineCamp', name: '萤火矿营', x: 1690, y: 1960 } }
             : { kind: '探索路线', title: '出北门沿草甸岔路探路', detail: '向西看受困粮车，或向东探访风车溪村', targetLandmark: { id: 'westBridge', name: '西石桥', x: 550, y: 2315 } },

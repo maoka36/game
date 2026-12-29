@@ -4,11 +4,10 @@ import { sfx } from '../../docs/collab/gemini/audio/sfx.js';
 import { INK, particles, rect } from './pixels.js';
 import { snd } from './sound.js';
 import { facePicture } from './people.js';
-import './forge.css';
 
 const HAND = ['...11.......', '..1221......', '..1221......', '..1221......', '..1221111...', '..1221221211', '.112212212221', '12122222222221', '122222222222 1', '.12222222222 1', '..1222222221', '...12222221.', '...12222221.', '...11111111.'].map(r => r.replace(/ /g, '2'));
 
-export function createStage({ label, steps = null, exit = null, skip = null, parent = document.getElementById('world-app') }) {
+export function createStage({ label, steps = null, exit = null, skip = null, room: need = [178, 256], parent = document.getElementById('world-app') }) {
   const el = document.createElement('section');
   el.className = 'fb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
   el.innerHTML = `<canvas class="fb-cv" aria-label="${label}"></canvas>
@@ -22,7 +21,7 @@ export function createStage({ label, steps = null, exit = null, skip = null, par
   parent.append(el);
   const q = s => el.querySelector(s), cv = q('.fb-cv'), out = cv.getContext('2d'), low = document.createElement('canvas'), g = low.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ps = particles(), text = q('.fb-paper p');
-  let said = '', shown = null, buttons = null, needs = '', shake = 0, raf = 0, last = 0, debt = 0, typed = 0, line = '', cardTimer = 0;
+  let said = null, shown = null, buttons = null, needs = '', shake = 0, raf = 0, last = 0, debt = 0, typed = 0, line = '', cardTimer = 0;
   const st = {
     el, g, ps, calm, W: 0, H: 0, tick: 0, k: 1, wide: false, free: { x0: 0, y0: 0, x1: 1, y1: 1 }, ptr: null, sx: 0, sy: 0,
     step: null, draw: null, down: null, move: null, up: null, resized: null, closed: false,
@@ -71,7 +70,7 @@ export function createStage({ label, steps = null, exit = null, skip = null, par
     el.style.setProperty('--fb-text', `${12 * Math.max(1, Math.round((d === 1 ? 14 : 18) * d / 12)) / d}px`);
     const box = el.getBoundingClientRect(), gap = q('.fb-gap').getBoundingClientRect(), side = q('.fb-side').getBoundingClientRect();
     const room = wide ? { x: side.right - box.left, y: 0, w: w - (side.right - box.left), h } : { x: 0, y: gap.top - box.top, w, h: gap.height };
-    const k = Math.max(1, Math.floor(Math.min(room.w * d / 178, room.h * d / 256))), W = Math.ceil(w * d / k), H = Math.ceil(h * d / k), a = v => v * d / k;
+    const k = Math.max(1, Math.floor(Math.min(room.w * d / need[0], room.h * d / need[1]))), W = Math.ceil(w * d / k), H = Math.ceil(h * d / k), a = v => v * d / k;
     if (cv.width !== W * k || cv.height !== H * k) { cv.width = W * k; cv.height = H * k; cv.style.width = W * k / d + 'px'; cv.style.height = H * k / d + 'px'; }
     if (low.width !== W || low.height !== H) { low.width = W; low.height = H; }
     const free = { x0: Math.ceil(a(room.x)), y0: Math.ceil(a(room.y)), x1: Math.floor(a(room.x + room.w)), y1: Math.floor(a(room.y + room.h)) }, o = st.free;

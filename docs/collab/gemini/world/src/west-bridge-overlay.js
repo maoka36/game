@@ -29,7 +29,7 @@ function getWeaponSummary(s, escortRole) {
       };
     }
     return {
-      label: s.bran.repaired ? '修好的旧重剑（默认）' : '缺口旧重剑（默认）',
+      label: '随身旧重剑（默认）',
       detail: '重16 · 木柄（未交付新重剑时使用默认剑）',
       makerMark: '旧铺修补',
       itemId: 'bran-default',

@@ -825,7 +825,7 @@ export class WorldEngine {
     const escortName = role === 'lea' ? '莉雅' : role === 'bran' ? '布兰' : s.smith.name;
     const weaponLabel = item
       ? (item.customName ? `${item.customName}（${item.label}）` : item.label)
-      : (role === 'bran' ? '修好的旧重剑（默认）' : '随身短刃');
+      : (role === 'bran' ? '随身旧重剑（默认）' : '随身短刃');
     const makerMark = item ? item.makerMark : (role === 'bran' ? '旧铺修补' : `${s.smith.name}·${s.smith.makerMark}`);
     const handleTxt = item ? (HANDLE_LABELS[item.handle] || item.handle) : '木柄';
 
@@ -1021,7 +1021,7 @@ export class WorldEngine {
         ? (s.lea.deliveredItemId ? s.items[s.lea.deliveredItemId] : null)
         : (s.bran.assignedWeaponId && s.items[s.bran.assignedWeaponId]
           ? s.items[s.bran.assignedWeaponId]
-          : { itemId: 'bran-default', label: '修好的旧重剑', weight: 16, sharpness: 24, toughness: 24, handle: 'wood', technique: { craftCritRate: 0.04, craftCritMult: 1.5, durability: 75 } });
+          : { itemId: 'bran-default', label: '随身旧重剑', weight: 16, sharpness: 24, toughness: 24, handle: 'wood', technique: { craftCritRate: 0.04, craftCritMult: 1.5, durability: 75 } });
       if (liveWolves.length > 0) {
         const target = liveWolves[0];
         const dx = target.x - actor.x;

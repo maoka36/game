@@ -39,6 +39,16 @@ export function finishCommissionSword(craft) {
     handleChoice: craft.handle, look: lookOf(craft), history: historyOf(craft), commission: ORDER,
   });
 }
+// The first mark. The player's name and looks are chosen here, and this sword takes them.
+export function signCommission(gender, name) {
+  const s = getWorldState(); if (commissionStage(s) !== 'ready') return;
+  mutateWorld(st => {
+    Object.assign(st.smith, { gender, name, [gender ? 'femaleName' : 'maleName']: name, smithId: `smith-${gender}-${name}`, licensed: true });
+    const mark = { creatorId: st.smith.smithId, creatorName: name, makerMark: `${name}·${st.smith.makerMark}` };
+    Object.assign(st.items[st.bran.commission.itemId], mark);
+    for (const id of ['sw-shelf-plain', 'sw-shelf-pref']) if (st.items[id]) Object.assign(st.items[id], { creatorName: name, makerMark: mark.makerMark });
+  });
+}
 // Payment, receipt and ownership in one go. A second click finds the receipt and stops.
 export function deliverCommission() {
   const s = getWorldState(), it = s.items[s.bran.commission.itemId];
@@ -75,6 +85,6 @@ export function closeEpilogue() {
   mutateWorld(st => {
     st.bran.commission.epilogue = true;
     st.smith.signboardHung = true;
-    Object.assign(st.bran, { state: 'walking', x: 340, y: 206 });
+    Object.assign(st.bran, { state: 'atSquare', x: 968, y: 3435 });
   });
 }

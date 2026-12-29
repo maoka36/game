@@ -17,7 +17,8 @@ function sword(g,a,weapon) {
   g.save();
   g.translate(a.x,a.y);
   g.rotate(a.kind==='hip' ? 1.06+0.04*(a.sway-1) : -1.98);
-  g.drawImage(swordCanvas({...weapon,swallow:weapon.patternId==='swallow_return'}),-12,-10,62,20);
+  const art = swordCanvas({...weapon,swallow:weapon.patternId==='swallow_return'});
+  g.drawImage(art,-12,-10,art.width/2,20);
   g.restore();
 }
 

@@ -7,35 +7,13 @@ import { queryAcquaintanceDialogues } from './city-life-facts.js';
 import { sfx } from '../../audio/sfx.js';
 
 export function mountBranOverlay(layerEl, { onToast, onClose }) {
-  let repairHits = 0;
-
   function render() {
     const s = getWorldState();
-    const repaired = s.bran.repaired;
     const assigned = s.bran.assignedWeaponId ? s.items[s.bran.assignedWeaponId] : null;
     layerEl.hidden = false;
     layerEl.className = 'overlay-layer';
 
-    if (!repaired) {
-      layerEl.innerHTML = `
-        <section class="parchment" role="dialog" aria-modal="true" aria-label="布兰的断剑首单">
-          <div class="sheet-head">
-            <h2>布兰·石肩 · 断剑修补首单</h2>
-            <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
-          </div>
-          <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px">
-            “${s.smith.name}老板，我这把旧重剑赶麦车时磕断了！帮我敲三锤接上，工钱 <b>15 金</b>，我还替你用车板削一块写你名字的新招牌！”
-          </p>
-          <p style="font-size:11.5px;color:#744b2a;margin:0 0 10px">
-            本单与莉雅的白羽定制单完全独立；修好后布兰会付一次工钱、挂牌并走出店铺，重复交谈不会重复收费。
-          </p>
-          <div class="row">
-            <button type="button" class="btn btn-gold grow" id="btn-bran-hit">🔨 挥锤接剑（${repairHits}/3）</button>
-            <button type="button" class="btn btn-wood btn-sm" id="ov-dismiss">稍后再修</button>
-          </div>
-        </section>
-      `;
-    } else {
+    {
       const branReaction = s.westCart.cleared
         ? (s.westCart.escortActual === 'bran'
           ? `「西桥第 ${s.westCart.tripNo} 车麦那回硬是让咱们护过去了，绳子一断车轮就滚起来，痛快！」`
@@ -48,11 +26,11 @@ export function mountBranOverlay(layerEl, { onToast, onClose }) {
             <button type="button" class="sheet-close" id="ov-close" aria-label="关闭">✕</button>
           </div>
           <p style="font-size:13px;color:#4a2b17;line-height:1.55;margin:0 0 8px" id="bran-reaction-speech">
-            “${s.smith.name}掌柜，招牌「${s.smith.name}铁匠铺」挂得结结实实！当前我手里拿的是：<b>${assigned ? `${assigned.customName ? `${assigned.customName}（${assigned.label}）` : assigned.label}（${assigned.makerMark}）` : '修好的默认旧重剑'}</b>。”
+            “${s.smith.name}掌柜，招牌「${s.smith.name}铁匠铺」挂得结结实实！当前我手里拿的是：<b>${assigned ? `${assigned.customName ? `${assigned.customName}（${assigned.label}）` : assigned.label}（${assigned.makerMark}）` : '早先那把旧重剑'}</b>。”
             ${branReaction ? `<br><span style="color:#1b5a2e">${branReaction}</span>` : ''}
           </p>
           <p style="font-size:11.5px;color:#744b2a;margin:0 0 10px">
-            修剑工钱（15 金）已结清一次，不会重复付款。可以邀我同行护路，或让我先去西桥盯麦车。
+            工钱早就结清了。可以邀我同行护路，或让我先去西桥盯麦车。
           </p>
           <div class="row">
             <button type="button" class="btn ${s.bran.following ? 'btn-wood' : 'btn-teal'} grow" id="btn-bran-follow">
@@ -73,34 +51,6 @@ export function mountBranOverlay(layerEl, { onToast, onClose }) {
     };
     layerEl.querySelector('#ov-close')?.addEventListener('click', close);
     layerEl.querySelector('#ov-dismiss')?.addEventListener('click', close);
-
-    layerEl.querySelector('#btn-bran-hit')?.addEventListener('click', () => {
-      repairHits += 1;
-      sfx.hammer(0.65 + repairHits * 0.1);
-      if (repairHits >= 3) {
-        const entry = recordCash(15, 'bran_repair', '布兰断剑修补工钱（首单）', 'bran-repair-once');
-        mutateWorld((st) => {
-          st.bran.repaired = true;
-          st.bran.repairFeePaid = true;
-          if (entry) st.bran.repairLedgerId = entry.id;
-          st.smith.signboardHung = true;
-          st.bran.state = 'walking';
-          st.bran.x = 340;
-          st.bran.y = 206;
-          if (!st.notebook.memories.some((m) => m.id === 'mem-bran-repair')) {
-            st.notebook.memories.push({ id: 'mem-bran-repair', who: '布兰', text: '在铺内三锤接好断重剑，顺手用车板削挂起店铺新招牌。' });
-          }
-          if (!st.notebook.contributions.some((c) => c.id === 'contrib-bran-01')) {
-            st.notebook.contributions.push({ id: 'contrib-bran-01', org: '晨曦驮队', text: '修补护卫布兰的旧重剑（首单 15 金）' });
-          }
-        });
-        sfx.coin();
-        onToast?.(`布兰断剑修好！实收 15 金，招牌「${getWorldState().smith.name}铁匠铺」已挂起`);
-        close();
-      } else {
-        render();
-      }
-    });
 
     layerEl.querySelector('#btn-bran-follow')?.addEventListener('click', () => {
       sfx.select();

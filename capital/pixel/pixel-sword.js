@@ -1,4 +1,5 @@
 // 五档像素剑（124×40）。走 registerPatternRenderer 接口；剑柄材质、品级、剑型都读物品数据。
+import { swordFlat, swordHeld } from '../forge/sword.js';
 const G = [
   { b: ['#e3e7ec', '#b9c0ca', '#8d95a3', '#666e80', '#454b5e'], m: ['#c9cdd4', '#8c93a0', '#555c6c'], n: 0 },
   { b: ['#f4f9fc', '#cddbe6', '#9db3c8', '#6f88a5', '#475a7c'], m: ['#ffdf8e', '#d09a45', '#86532a'], n: 1 },
@@ -7,7 +8,9 @@ const G = [
   { b: ['#ffffff', '#fff0c4', '#ffd884', '#dd9c48', '#96562e'], m: ['#fff6cc', '#ffcd58', '#b56a28'], n: 4 },
 ];
 const K = '#23121c', cache = new Map();
-export function swordCanvas({ grade = 0, handle = 'wood', swallow = false, damagedGuard = false }) {
+// A sword forged on the bench carries its own look, cut down to this slot. Older ones keep the drawing below.
+export function swordCanvas({ grade = 0, handle = 'wood', swallow = false, damagedGuard = false, look = null }) {
+  if (look && !swallow && !damagedGuard) return swordHeld(look, handle);
   const key = [grade, handle, swallow, damagedGuard].join(); if (cache.has(key)) return cache.get(key);
   const S = G[grade] || G[0], W = 124, H = 40, cy = 20, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), M = new Map();
   const p = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) M.set(y * W + x, c); }, r = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p(x + i, y + j, c); };
@@ -35,11 +38,11 @@ export function swordCanvas({ grade = 0, handle = 'wood', swallow = false, damag
 }
 const urls = new WeakMap();
 export function swordURL(options) {
-  const cv = swordCanvas(options);
+  const cv = options.big && options.look && !options.swallow && !options.damagedGuard ? swordFlat(options.look, options.handle) : swordCanvas(options);
   if (!urls.has(cv)) urls.set(cv,cv.toDataURL());
   return urls.get(cv);
 }
 export function registerPixelSwords(hooks) {
-  const html = (swallow) => ({ grade, handle, damagedGuard }) => `<img class="px-sword" alt="" src="${swordURL({ grade, handle, swallow, damagedGuard })}">`;
+  const html = (swallow) => ({ grade, handle, damagedGuard, item }) => `<img class="px-sword" alt="" src="${swordURL({ grade, handle, swallow, damagedGuard, look: item?.look && { ...item.look, tier: grade > 2 ? 2 : grade > 0 ? 1 : 0 }, big: true })}">`;
   hooks.registerPatternRenderer('standard', html(false)); hooks.registerPatternRenderer('swallow_return', html(true));
 }

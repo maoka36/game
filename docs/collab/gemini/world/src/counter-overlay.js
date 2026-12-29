@@ -5,7 +5,7 @@
 
 import { getWorldState, mutateWorld } from './state.js';
 import { WORLD_REASON_TEXT } from './pricing.js';
-import { getOrderSpecById, ORDER_SLIPS } from './forge-data.js';
+import { getOrderSpecById, gripText, ORDER_SLIPS } from './forge-data.js';
 import { evaluateCraftOrder, latestMatchingBlade } from './forge-rules.js';
 import { applyItemDestination, takeSmallGuildDeposit, refundSmallGuildDeposit } from './forge-tx.js';
 import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
@@ -105,7 +105,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
             <span class="slip-sig">${slipMeta.signature}</span>
           </div>
           <div style="font-size:11.5px;line-height:1.45">
-            ② 硬条件：<b>单手剑</b> ·
+            ② 硬条件：<b>${gripText(slipMeta)}</b> ·
             ${slipMeta.requirePureMaterial === 'gold'
               ? `<b>十格纯黄金</b>`
               : `${slipMeta.minWeight ? `重量 <span class="slip-num">${slipMeta.minWeight}–${slipMeta.maxWeight}</span>` : `重量 ≤ <span class="slip-num">${slipMeta.maxWeight}</span>`} · 精钢 ≥ <span class="slip-num">${slipMeta.minSteel}</span>${slipMeta.acceptAlloySteelEquiv ? '（认可钢当量）' : '（限纯精钢）'}`}<br>

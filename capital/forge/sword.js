@@ -1,6 +1,6 @@
 // The finished sword, drawn from what the player actually did. Shapes, palettes and trims are the
 // approved ones from the ore-to-sword sketch. Bran's broad sword gets a hilt long enough for two hands.
-import { FORM, widthAt, edgeLimit } from '../../docs/collab/gemini/world/src/craft-rules.js';
+import { FORM, widthAt } from '../../docs/collab/gemini/world/src/craft-rules.js';
 import { clamp, hash, INK } from './pixels.js';
 
 export const SW = 80, SH = 284, GY = 190, NC = 32, WS = 0.74;
@@ -9,7 +9,7 @@ export const partMiddle = form => [GY + 2, GY + 7 + GL[form] / 2, GY + 13 + GL[f
 const BLUE = ['#ffffff', '#dcebf4', '#b4cadb', '#89a4be', '#627e9d', '#445a78'], WARM = ['#fffdf2', '#e6e3d9', '#c2c0bb', '#999a9d', '#737680', '#535762'];
 const TRIM = [['#d5dae0', '#959ca8', '#5c6372'], ['#ffd99a', '#c98f45', '#7d4f26'], ['#fff0ae', '#eab54a', '#a0632a']];
 const WRAP = { broad: ['#a8623c', '#7d4329', '#4e2819'], willow: ['#4fc0ae', '#22877f', '#15585a'] }, WOOD = ['#e0ae6e', '#b57a44', '#744424'];
-const FLAME = ['..1..', '.11..', '.121.', '11221', '12321', '.131.'];
+export const MARK = ['1.....1', '11...11', '121.121', '.12321.', '..131..', '...1...'];
 
 export const plainLook = form => ({ v: 1, form, w: [...FORM[form].T], L: FORM[form].L, spots: [], cracks: [], folds: 0, luck: null, hot: true, boil: false, th: Array(NC).fill(1), lim: 2.5, tier: 0, off: [0, 0, 0] });
 export const halfWidth = (o, t) => widthAt(o.w, t, o.form) * WS;
@@ -35,7 +35,7 @@ export function swordCells(o, handle = 'leather', { only = null, mark = false } 
   const p = (x, y, c) => { x = Math.round(x + dx); y = Math.round(y); if (c && x >= 0 && x < SW && y >= 0 && y < SH) M[y * SW + x] = c; };
   if (on('blade')) {
     for (let y = 0; y < o.L; y++) { const t = y / (o.L - 1), h = Math.max(0, Math.round(halfWidth(o, t))); for (let d = -h; d <= h; d++) p(cx + d, GY - 1 - y, steelAt(o, t, d, h || 1, y)); }
-    if (mark) FLAME.forEach((r, i) => [...r].forEach((c, j) => { if (c !== '.') p(cx - 2 + j, GY - 17 + i, c === '3' ? '#ffe28a' : c === '2' ? '#f08a3c' : '#6b2420'); }));
+    if (mark) MARK.forEach((r, i) => [...r].forEach((c, j) => { if (c !== '.') p(cx - 3 + j, GY - 17 + i, c === '3' ? '#ffe28a' : c === '2' ? '#f08a3c' : '#6b2420'); }));
   }
   dx = off[1];
   if (on('grip')) {
@@ -81,4 +81,9 @@ export function swordFlat(look, handle, options) {
   const up = swordUp(look, handle, options), s = up.width; cv = document.createElement('canvas'); cv.width = up.height; cv.height = Math.round(s * 0.78);
   const g = cv.getContext('2d'); g.translate(up.height, 0); g.rotate(Math.PI / 2); g.drawImage(up, -Math.round(s * 0.11), 0); cache.set(key, cv); return cv;
 }
-export { edgeLimit };
+// Tip right with the middle of the grip at (24, 20), the size and anchor the walking figures expect.
+export function swordHeld(look, handle) {
+  const key = 'held' + JSON.stringify([look, handle]); let cv = cache.get(key); if (cv) return cv;
+  const up = swordUp(look, handle, { half: true }); cv = document.createElement('canvas'); cv.width = 142; cv.height = 40;
+  const g = cv.getContext('2d'); g.translate(24 + (GY + 7 + GL[look.form] / 2) / 2, 0); g.rotate(Math.PI / 2); g.drawImage(up, 0, 0); cache.set(key, cv); return cv;
+}

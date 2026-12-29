@@ -11,6 +11,8 @@ import { INTERIORS } from '../docs/collab/gemini/world/src/interiors.js';
 import { mutateWorld, getWorldState } from '../docs/collab/gemini/world/src/state.js';
 import { ORDER_SLIPS } from '../docs/collab/gemini/world/src/forge-data.js';
 import css from './pixel/pixel-ui.css?inline';
+import { createStory, openBench } from './forge/index.js';
+import forgeCss from './forge/forge.css?inline';
 import { installPixelShop } from './pixel/pixel-shop.js';
 import { forgeContext } from './pixel/pixel-forge.js';
 import { installPixelIcons } from './pixel/pixel-icons.js';
@@ -94,6 +96,8 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   return {
     forgeContext,
     onUnformed: moods.miss,
+    openBench,
+    story: createStory({ shop, street: [f0, f1] }),
     beforeRender(st, dt, paused) {
       const area = st.location.area;
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
@@ -135,7 +139,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
 
 async function start() {
   document.head.append(Object.assign(document.createElement('style'), {
-    textContent: [css, boardCss, skinCss, hallsCss, fontCss, marketFont, polish].join('\n'),
+    textContent: [css, boardCss, skinCss, hallsCss, fontCss, marketFont, polish, forgeCss].join('\n'),
   }));
   const [market] = await Promise.all([composeMarket(), facesReady(), patrolReady()]);
   const art = createArt(market);

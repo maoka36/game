@@ -31,7 +31,8 @@ import {
   checkForgeMaterialAvailability,
   smeltAlloyPure,
 } from './forge-rules.js';
-import { commitForgedSword, applyItemDestination } from './forge-tx.js';
+import { newCraft, validCraft, craftFromOldAnvil, shapeOf, lookOf, historyOf } from './craft-rules.js';
+import { commitForgedSword, nameFreshSword, applyItemDestination } from './forge-tx.js';
 import { consumeMaterialUnifiedMut, addMaterialToWarehouseMut } from './inventory.js';
 import { simulateSparringTrial } from './forge-combat.js';
 import { renderWeaponUnifiedSVG, playPresentationBanner } from './art-theme.js';
@@ -40,7 +41,7 @@ import { sfx } from '../../audio/sfx.js';
 
 const SEG_NAMES = ['剑根', '剑腹', '剑尖'];
 
-export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChanged, forgeContext, onUnformed }) {
+export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChanged, forgeContext, onUnformed, openBench }) {
   const initState = getWorldState();
   const initActiveSlip = initState.forge.activeOrderSlip && initState.forge.orderStates?.[initState.forge.activeOrderSlip.orderId] !== 'settled'
     ? getOrderSpecById(initState.forge.activeOrderSlip.orderId)
@@ -85,6 +86,11 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   let destLock = false;
   let pendingLockConflict = null; // R11: { label, targetSlots, targetMeta }
 
+  // The hands-on bench replaces the old anvil and stamp sheets wherever the page provides one.
+  let craft = savedDraft && validCraft(savedDraft.craft) ? savedDraft.craft : null;
+  let bench = null;
+  if (openBench && phase === 'stamp') phase = 'anvil';
+
   const initProf = FORGE_PROFILES[profileId] || FORGE_PROFILES.light;
   const sim = {
     t: 0,
@@ -123,6 +129,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         namePrefix,
         nameSuffix,
         stampOpId,
+        ...(craft ? { craft: structuredClone(craft) } : {}),
         sim: {
           w: sim.w.map((v) => Number(v.toFixed(2))),
           len: Number(sim.len.toFixed(2)),
@@ -180,6 +187,8 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
   function closeAll({ skipPersist = false } = {}) {
     if (!skipPersist && (phase === 'anvil' || phase === 'stamp')) persistDraft();
     cancelStrike();
+    bench?.close();
+    bench = null;
     window.removeEventListener('resize', cancelStrike);
     window.removeEventListener('pagehide', onForgeInterrupt);
     window.removeEventListener('blur', onForgeInterrupt);
@@ -232,9 +241,54 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
     stampOpId = `forge-op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
     confirmDest = null;
     destLock = false;
+    craft = null;
     phase = 'anvil';
     persistDraft();
     render();
+  }
+
+  // 熔炼、锻打、开刃、落柄 on one stage. Materials leave the store only when the last rivet lands.
+  function mountBench(activeSlip) {
+    const metrics = getMetrics();
+    const options = { metrics, profileId, handle: handleChoice, seed: Date.now() & 0x7fffffff };
+    craft ||= sim.strikes ? craftFromOldAnvil(sim, options) : newCraft(options);
+    craft.ridge = keepRidge;
+    craft.guard = guardFold;
+    persistDraft();
+    layerEl.hidden = true;
+    layerEl.innerHTML = '';
+    bench = openBench({
+      craft, metrics, order: activeSlip,
+      save: () => persistDraft(),
+      commit(c) {
+        handleChoice = c.handle;
+        const res = commitForgedSword({
+          opId: stampOpId, metrics, technique: shapeOf(c, metrics), profileId, handleChoice, keepRidge, guardFold,
+          namePrefix, nameSuffix, look: lookOf(c), history: historyOf(c),
+        });
+        if (res.ok) {
+          forgedItemId = res.itemId;
+          newlyDiscoveredPattern = res.discovered || null;
+          phase = 'reveal';
+        }
+        return res;
+      },
+      done() {
+        bench = null;
+        if (newlyDiscoveredPattern) {
+          playPresentationBanner('firstDiscovery', { name: newlyDiscoveredPattern.name, subtitle: '护手内折的样子已拓进手记。' },
+            { reduceFlash: getWorldState().settings.reduceFlash, skipAnim: getWorldState().settings.skipAnim });
+        }
+        render();
+      },
+      exit: { keep: () => closeAll(), drop() {
+        phase = 'setup';
+        craft = null;
+        mutateWorld((st) => { st.forge.draftSlots = null; st.forge.draftState = null; });
+        onToast?.('这炉不打了，料一份没动');
+        closeAll({ skipPersist: true });
+      } },
+    });
   }
 
   function applyStrike(seg, power) {
@@ -867,6 +921,11 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
       return;
     }
 
+    if (phase === 'anvil' && openBench) {
+      if (!bench) mountBench(activeSlip);
+      return;
+    }
+
     if (phase === 'anvil') {
       const prof = getProfile();
       const tech = getLiveTechnique();
@@ -1190,9 +1249,13 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
             `).join('')}
           </div>
           </details>
+          ${realItem.history ? `<div class="wf-history">${realItem.history.map((line) => `<span>${line}</span>`).join('')}</div>` : ''}
         </div>
         </div>
         <div class="wf-options">
+        ${openBench && isFreeWarehouse ? `<details id="wf-name" ${realItem.customName ? '' : 'open'}><summary>${realItem.customName ? `名字　${realItem.customName}` : '给它取个名字'}</summary>
+          <div class="wf-names">${WEAPON_NAME_PREFIXES.map((p) => `<button type="button" class="btn btn-sm ${namePrefix === p ? 'btn-teal' : 'btn-wood'}" data-rename-p="${p}">${p}</button>`).join('')}</div>
+          <div class="wf-names">${WEAPON_NAME_SUFFIXES.map((p) => `<button type="button" class="btn btn-sm ${nameSuffix === p ? 'btn-teal' : 'btn-wood'}" data-rename-s="${p}">${p}</button>`).join('')}</div></details>` : ''}
 
         <div style="font-size:11.5px;padding:6px 8px;border-radius:6px;background:rgba(56,33,21,0.08);margin-bottom:7px;color:#492a16;line-height:1.45">
           重 <b>${realItem.weight}</b> · 锋 <b>${realItem.sharpness}</b> · 韧 <b>${realItem.toughness}</b> · 暴击 <b>${Math.round((realItem.technique?.craftCritRate || 0.03) * 100)}%/${realItem.technique?.craftCritMult || 1.5}×</b> · 耐久 <b>${realItem.technique?.durability || 60}</b>（修 ${realItem.technique?.repairCost || 8}金）<br>
@@ -1244,6 +1307,13 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         render();
       });
     });
+
+    layerEl.querySelectorAll('[data-rename-p],[data-rename-s]').forEach((b) => b.addEventListener('click', () => {
+      sfx.select();
+      if (b.dataset.renameP) namePrefix = b.dataset.renameP; else nameSuffix = b.dataset.renameS;
+      if (namePrefix && nameSuffix) nameFreshSword(forgedItemId, `${namePrefix}·${nameSuffix}`);
+      render();
+    }));
 
     layerEl.querySelector('#wf-quick-trial')?.addEventListener('click', () => {
       sfx.drawSword();

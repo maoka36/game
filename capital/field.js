@@ -24,12 +24,12 @@ export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, 
     previous = {x,y,t};
 
     if (weapon) {
-      const key = [weapon.grade,weapon.handle,weapon.patternId,weapon.damagedGuard].join('/');
+      const key = [weapon.grade,weapon.handle,weapon.patternId,weapon.damagedGuard,weapon.itemId].join('/');
       if (key !== weaponKey) {
         weaponKey = key;
         weaponArt = Object.assign(new Image(), {src:swordURL({
           grade:weapon.grade, handle:weapon.handle, damagedGuard:weapon.damagedGuard,
-          swallow:weapon.patternId === 'swallow_return',
+          swallow:weapon.patternId === 'swallow_return', look:weapon.look,
         })});
       }
     }

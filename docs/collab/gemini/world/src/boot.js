@@ -202,6 +202,7 @@ function handleInteract(target) {
     closeForge = mountWorldForgeOverlay(overlayLayer, {
       forgeContext: scenery.forgeContext,
       onUnformed: scenery.onUnformed,
+      openBench: scenery.openBench,
       onToast: showToast,
       onClose: closeOverlay,
       onEquipChanged: () => engine.syncEquippedStats(),
@@ -218,6 +219,7 @@ function handleInteract(target) {
     return;
   }
   if (target.action === 'talk-bran') {
+    if (scenery.story?.(s, { onDone: endStory, asked: true })) return;
     mountBranOverlay(overlayLayer, { onToast: showToast, onClose: closeOverlay });
     return;
   }
@@ -447,8 +449,17 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
   });
 });
 
+function endStory() {
+  engine.syncEquippedStats();
+  closeOverlay();
+  syncHudUI();
+}
+
 function openLicenseIfNeeded() {
   const s = getWorldState();
+  setModalOpen(true);
+  if (scenery.story?.(s, { onDone: endStory })) return;
+  setModalOpen(false);
   if (!s.smith.licensed) {
     setModalOpen(true);
     mountLicenseOverlay(overlayLayer, {

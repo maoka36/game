@@ -22,7 +22,7 @@ export const INTERIORS = {
       { id: 'shop-anvil', x: 198, y: 128, radius: 52, label: '铁砧开炉锻打', action: 'open-forge' },
       { id: 'shop-hearth', x: 82, y: 112, radius: 50, label: '查看炉火与账本', action: 'open-ledger' },
       { id: 'shop-counter', x: 314, y: 158, radius: 58, label: '柜台接单 / 交剑（莉雅）', action: 'open-counter' },
-      { id: 'shop-bran', x: 365, y: 196, radius: 54, label: '与布兰交谈（断剑首单）', action: 'talk-bran', dynamic: 'branInShop' },
+      { id: 'shop-bran', x: 365, y: 196, radius: 54, label: '和布兰说话（重剑单）', action: 'talk-bran', dynamic: 'branInShop' },
       { id: 'shop-apprentice', x: 74, y: 232, radius: 52, label: '学徒芬恩 · 代班委派', action: 'open-apprentice' },
     ],
   },

@@ -193,6 +193,16 @@ export function commitForgedSword({
   };
 }
 
+// A finished sword may be named while it still lies in the shop. Ownership and numbers stay as they are.
+export function nameFreshSword(itemId, name) {
+  if (getWorldState().items[itemId]?.owner !== 'warehouse') return false;
+  mutateWorld((st) => {
+    st.items[itemId].customName = name;
+    if (st.forge.lastForgeSnapshot?.itemId === itemId) st.forge.lastForgeSnapshot.label = name;
+  });
+  return true;
+}
+
 /**
  * Helper to record the first real wielder of an item (and sync discoveredPatterns if it was the discovery blade!)
  * NEVER overwrites an existing firstWielder on later ownership transfers (R15).

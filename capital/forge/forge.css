@@ -34,3 +34,10 @@
 .fb-id-pics { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; } .fb-id-pics button { padding: 4px; border: 0; background: #dcc08a; cursor: pointer; } .fb-id-pics canvas { width: 48px; height: 48px; display: block; image-rendering: pixelated; } .fb-id-pics [aria-pressed=true] { background: #1c7f78; }
 .fb-id-names { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .fb-id-names button { min-height: 38px; border: 0; padding: 0 2px; background: #fff0c8; color: #3a1c1e; cursor: pointer; } .fb-id-names [aria-pressed=true] { background: #1c7f78; color: #f2fff4; } .fb-id-names .more { background: #dcc08a; }
 @media (max-height: 420px) { .fb-panel { padding: 8px 10px !important; } .fb-id-names button { min-height: 30px; } .fb.wide .fb-acts .btn, .fb.wide .fb-acts { min-height: 42px; } }
+/* scenes: words stay on top, and the painting fills the rest */
+.fb.scene .fb-top { background: none; } .fb.scene .fb-steps { display: none; } .fb.scene .fb-talk { background: none; box-shadow: none; } .fb.scene .fb-paper { box-shadow: 0 0 0 2px #8a4b32, 0 0 0 4px #1a0c14, inset 0 2px #fff4d2; } .fb.scene .fb-face { box-shadow: 0 0 0 2px #1a0c14, 0 0 0 4px #c98a3c, 0 0 0 6px #1a0c14; }
+.fb.scene .fb-bar { background: none; box-shadow: none; } .fb.scene .fb-need { display: none; } .fb.scene .fb-card { top: 40%; }
+.fb.scene.wide .fb-side { background: none; box-shadow: none; } .fb.scene.wide .fb-paper { min-height: 74px; }
+.fb-id p { margin-bottom: 6px; } .fb-id ~ .fb-need { display: none; }
+.fb-slip { position: relative; min-width: 250px; background: #fbeec8 !important; box-shadow: inset 0 0 0 2px #2a1620 !important; } .fb-slip h3 { padding-bottom: 6px; border-bottom: 2px dashed #c98a3c; } .fb-slip p { line-height: 24px; } .fb-slip u { display: inline-block; width: 110px; height: 14px; border-bottom: 2px solid #3a1c1e; text-decoration: none; } .fb-slip .blank { color: #b8382f; }
+.fb-slip i { position: absolute; right: 16px; top: 44px; width: 46px; height: 46px; display: grid; place-content: center; font-style: normal; font-size: 24px !important; color: #b8382f; border: 3px solid #b8382f; transform: rotate(-12deg); }

@@ -29,7 +29,9 @@ export function direction(s, goal = workshopGoal(s)) {
   const c = s.chapter1, guild = s.social.smallGuild;
   if (area === 'shop') {
     if (!s.smith.licensed) return '';
+    if (s.bran?.state === 'inShop' && !s.bran.repaired) return '往上，布兰等着订剑';
     if (goal) return goal;
+    if (s.forge?.lastForgeSnapshot && s.lea?.state === 'atShopCounter' && !s.lea.deliveredItemId && !target && !c.grevenAsked) return '莉雅在柜台等你接单';
     if (guild.smallOrderAccepted && !guild.smallOrderDone) return '往右，到柜台拿巡防单';
     if (target && target.x !== 895) return '往下出门，沿街走';
     if (guild.smallOrderDone && !s.cityLife?.eileenMet) return '往下出门，去广场看看';
