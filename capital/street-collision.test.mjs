@@ -6,7 +6,7 @@ import { canPassOnStreet, guardSpace, patrolLookX, patrolPoint, restoreScene } f
 import { walkStreet } from './royal/play/pixel-district.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, 2 * (a.y - b.y));
-const crowd = FOLK.map(({ at: [x, y] }) => ({ x, y, r: 27 }));
+const crowd = FOLK.map(({ at: [x, y] }) => ({ x: Math.round(x), y: Math.round(y), r: 27 }));
 
 test('two full patrol circuits avoid the clerk, street furniture and other stationary people', () => {
   const engine = { cityPatrol: new CityPatrolManager() };
@@ -71,5 +71,38 @@ test('physical bases stop feet, but not entrances or the passage under the arch'
     restoreScene(s, {});
     assert.ok(onFloor('front',s.location.x,s.location.y));
     assert.ok(Math.hypot(s.location.x-x,s.location.y-y) < 90);
+  }
+});
+
+test('the market wall has no walkable pockets behind the barrels or bench', () => {
+  // Includes actual endpoints from both a saved position and a low-FPS walk.
+  for (const side of ['front', 'back']) {
+    for (const [x,y] of [[2532.9,100.1],[2533.8,100.4],[2543.3,115.2],[2542.2,114.1],[2683.7,108.6],[2666,111.5]]) {
+      assert.equal(onFloor(side, x, y), false, side + ' ' + [x,y]);
+    }
+  }
+});
+
+test('old market saves recover within the market and can leave with normal player input', () => {
+  for (const streetSide of ['front','back']) {
+    for (const [x,y] of [[2543.3,106.2],[2532.9,100.1],[2543.3,115.2],[2683.7,108.6],[2666,111.5],[2429,212],[2426,213.5],[2511,121]]) {
+      const s = {location:{area:'capital',streetSide,x,y,overworldPos:{}},map:{visited:[]}};
+      restoreScene(s, {});
+      const {x:a,y:b,streetSide:plane} = s.location;
+      assert.ok(onFloor(plane,a,b) && Math.hypot(a-x,b-y)<60);
+      const once = structuredClone(s);
+      restoreScene(s, {});
+      assert.deepEqual(s, once);
+      // A point can pass onFloor but still be cut off from the rest of the street.
+      const canLeave = [[0,1],[-1,0],[1,0],[0,-1],[-1,-1],[1,-1],[1,1],[-1,1]].some(([dx,dy]) => {
+        let px = a, py = b;
+        for (let i=0; i<28; i++) {
+          [px,py] = walkStreet(plane,px,py,2*dx,2*dy,crowd);
+          if (Math.hypot(px-a,py-b)>24) return true;
+        }
+        return false;
+      });
+      assert.ok(canLeave, 'trapped at ' + [a,b]);
+    }
   }
 });
