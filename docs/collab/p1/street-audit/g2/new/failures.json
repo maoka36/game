@@ -1,0 +1,28 @@
+{
+  "ver": "new",
+  "sha": "815ede43137250de25d8a6c21568153b313ec3f4",
+  "seed": 20261230,
+  "failures": [
+    {
+      "kind": "talk-facing-looks-down",
+      "note": "setPaused 算出朝向，街上绘制在 paused 时强制 look(down)"
+    },
+    {
+      "kind": "journal-guide-mismatch",
+      "t": 5.1167,
+      "playerX": 915.632,
+      "guardX": 935.632,
+      "text": "往左下去广场",
+      "count": 795,
+      "samples": 1205
+    },
+    {
+      "kind": "lamp-clearance-below-guardSpace",
+      "d": 38.132,
+      "t": 0,
+      "gx": 850,
+      "gy": 572,
+      "guardSpace": 42
+    }
+  ]
+}
