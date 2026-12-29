@@ -1499,3 +1499,15 @@ Codex 在 claude/art-direction 写入 [Claude 美术工作台](https://github.co
 - **文件**：`docs/collab/claude/ella/`（比较图、`raw/`、`tools/{fix,looks,pick}.py`、`jobs1/2.json`、`README.md`）。`docs/玩法设计.md` 决定记录加了一条。旧素材和 `a09/` 没有动。
 - **没做**：四视图、表情、走路、打铁和看剑手势。选定后，A09 里艾拉的手臂小层要按新衣服重出；莱恩不受影响，但两人不再共用手臂。
 - **工具**：Shell、Python、本机 FLUX.2 klein 4B（10 张）、Read、SendUserFile。
+
+---
+
+## 停步卡脚修复（2026-12-29，正式版等 Codex 换，分支 `claude/a09-expressions`）
+
+- **主创的话**：人走路停下的脚步有时候会卡住，有的人停下会维持住那个脚步，把这个做好。
+- **查法**：先怀疑弹窗时停止更新，查 `boot.js` 后排除（弹窗时照样更新）。再逐张看站姿图，找到原因；又用模拟找到同伴慢走的问题。在正式版 `bc02009` 的临时副本里复现，再确认修好。
+- **原因与改动**：① `pixel/tools/rig.py` 侧面站定漏了腿，五个人都停在迈步的一格。补上双脚平放的站姿，`pixel/tools/stand.py` 只重画图集里那五格，格子、锚点、其他帧一像素不动。② `royal/play/pixel-district.js` 同伴跟随走一帧停一帧，改成按距离平顺跟上，停步距离由 2 改成 0.5。
+- **没问题的**：艾琳新旧两版站姿本来就并脚；掌柜收脚的步态代码没有改。
+- **检查**：新增 `pixel/test-stop.mjs`，旧版 18 项不过，新版 23 项全过；A09 的 faces、walk、stage 测试重跑全过。
+- **给 Codex**：换两处即可，见 `docs/collab/claude/stop/README.md`。莱恩、艾拉以外的人以后重画侧面时，也要过这个检查。
+- **工具**：Shell、Python、Node、Playwright、Read。

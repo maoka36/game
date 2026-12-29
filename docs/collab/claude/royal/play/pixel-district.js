@@ -22,8 +22,8 @@ function createFollower(stride, gap) {
     start(px, py) { x = px; y = py; on = true; },
     step(dt, trail) {
       gait.tick(dt); let left = gap, i = trail.length - 1; while (i > 0 && left > 0) { left -= Math.hypot(trail[i][0] - trail[i - 1][0], trail[i][1] - trail[i - 1][1]); i--; }
-      const [tx, ty] = trail[i] || [x, y], dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy / 0.86), s = Math.min(d, (d > 60 ? 230 : 172) * dt);
-      if (d < 2 || left > 0) { gait.rest(dt); return; } x += dx / d * s; y += dy / d * s; gait.move(dx / d * s, dy / 0.86 / d * s);
+      const [tx, ty] = trail[i] || [x, y], dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy / 0.86), s = Math.min(d, Math.min(d > 60 ? 230 : 172, Math.max(16, d * 14)) * dt);   // 离得近就慢慢跟，不走一帧停一帧，脚才不会卡住
+      if (d < 0.5 || left > 0) { gait.rest(dt); return; } x += dx / d * s; y += dy / d * s; gait.move(dx / d * s, dy / 0.86 / d * s);
     }
   };
 }

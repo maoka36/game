@@ -61,6 +61,7 @@ def side(r, p, stride=64, still=False):
         p %= 1; ang = key(p, [(0, 24), (.09, 0), (.36, 0), (ST, -40), (.68, -52), (.86, 4), (1, 24)])
         if p < ST: x, lift = lerp(A, -A, p / ST), 0
         else: u = (p - ST) / (1 - ST); x = lerp(-A, A, .5 - .5 * cos(pi * u)); lift = 26 * sin(pi * u) ** 1.3 / 1
+        if still: ang, lift, x = 0, 0, (5 if off else -9) * r.get('reach', 1)   # 站定：两脚都平放，前后只错开一点
         X, Y = r['hip'][0] - x + off, hy - lift; pv = -r['ball'] if ang < 0 else r['heel']; a = rad(ang); c0, s0 = cos(a), sin(a)
         X, Y = X + pv + (-pv * c0 + r['ah'] * s0), Y + r['ah'] + (-pv * s0 - r['ah'] * c0)  # 跟触地绕脚跟、离地绕脚掌
         H = (r['hip'][0] + off * .4, r['hip'][1] + bob / t.k); K, F = ik(H, (X, Y), r['L'][0], r['L'][1], -1); sh = deg(atan2(K[0] - F[0], F[1] - K[1]))
