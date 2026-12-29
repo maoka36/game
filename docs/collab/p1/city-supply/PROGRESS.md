@@ -1,0 +1,59 @@
+# P1 城内巡防剑缺料救济 · 进度记录（`gemini/p1-city-supply`）
+
+## 基线核实
+- 分支：`gemini/p1-city-supply`
+- 共同代码起点：`fde67bc33ad215f4eb2ee3d029e78796e7668d90`
+- 任务简报提交：`fbbbf9a`（`Brief Gemini on a city-only fallback for the first patrol order`）
+- 原则：仅在本分支增量推进，不改其他订单基础售价/物价/长期补给/世界观，不推 `main`，不提交根 `index.html`、`dist/`、`node_modules/`、缓存和大日志。
+
+---
+
+## S01 · 复现与现状盘点（已完成）
+
+### 1. 已核对文档与源码
+- 剧情与规则：`docs/剧情档案.md`（序章《欠一块招牌》、第一章《没有人签字》）
+- 王都入口与引导：`capital/orders.js`、`capital/guide.js`、`capital/tests/journey.py`、`capital/tests/order-economy.mjs`
+- 核心世界与锻造：`docs/collab/gemini/world/src/{forge-data,forge-rules,forge-overlay,forge-tx,counter-overlay,inventory,state,city-life-facts,shop-notes,bran-commission,chapter1-overlays,recipe-book,craft-rules}.js`、`capital/forge/{index,bench}.js`
+
+### 2. 当前城内材料途径与边界盘点
+| 来源 | 所在区域 | 实际料量变化 | 触发条件 / 备注 |
+|---|---|---|---|
+| 开局初始库存（`state.js` / `inventory.js`） | 城内铺仓 + 行囊 | 轻铁 `18`（仓 `13` + 包 `5`）、精钢 `4`（仓 `2` + 包 `2`）；金币 `80` | `materials === warehouseMaterials + bag` 单一真源，不重复计数 |
+| 开局货架现货剑（`state.js`） | 铺内货架 | `sw-shelf-plain`（2钢8铁·木柄，重12）与 `sw-shelf-pref`（2钢8铁·皮柄，重12） | 均为 `owner: 'warehouse'`、`grip` 缺省按单手剑计；若未卖出/寄售/穿戴，可直接满足 `order-small-guild-01` |
+| 布兰序章首单（`bran-commission.js`） | 城内铺内 | 客供 `4铁6钢`（**0 入库**），净工钱 `+15 金` | 走 `commitForgedSword({ ..., commission: BRAN_FIRST_ORDER })`，成剑 `owner: 'reserved' -> 'sold:bran'` |
+| 铺内学徒代班（`apprentice-overlay.js`） | 城内铺内 | 净增量 `0` | 先扣自有 `2钢8铁`，取消仅原样退回自有扣料 |
+| 街坊来访事件（`shop-notes.js`） | 城内铺内 | 净增量 `0`（茶壶挂钩可选消耗 `-1 铁`） | 六个街坊事件均不产出铁或钢 |
+| 城内市集与公会 NPC（面包房/酒馆/诺拉/格雷文/梅芙/艾琳） | 城内 | 净增量 `0`（诺拉修护臂 `+25 金`，格雷文试刀会首胜 `+60 金`） | 城内无卖铁/卖钢商铺或补料入口 |
+| 城外采矿 / 风车米拉 / 河湾商驿买钢（`explore-overlays.js`、`world-engine.js`） | 城外（非第一章城内通路） | 矿洞/风车/商队可获铁、钢、铜、银、金、秘银 | 需出北门进入 `overworld` / `mine`，不属于第一章城内范围 |
+
+> **关键结论**：第一章纯城内游玩时，初始 `18铁4钢` 消耗完毕且货架无合格剑后，城内 **没有任何补充铁/钢的通道**。
+
+### 3. 七类场景复现与缺口清单
+| 场景 | 复现条件 | 当前基线表现（`fbbbf9a`） | 结论与后续处理 |
+|---|---|---|---|
+| **1. 用尽** | 梅芙已担保（`chapter1.maeveDecision === 'guided_small_guild'`），`iron=0, steel=0`，货架无合格剑 | `bookPlans` 无可做方案，`commitForgedSword` 拒出炉（`insufficient_materials`），柜台仅显示不可交付 | **可复现缺口 #1**：第一章城内死锁；S02 启用梅芙一把客供救济 |
+| **2. 只缺精钢** | 梅芙已担保，`iron=12, steel=0`，货架无合格剑 | 仍可打 `10铁` 基础铁剑，但 `evaluateCraftOrder(smallGuildBatch)` 以 `needSteel` 拒收；所有已知可交方案缺钢 | **可复现缺口 #2**：有铁无钢同样城内死锁；S02 须按“做不出已知可交方案”触发 |
+| **3. 包里有料** | 仓库 `0铁0钢`，行囊 `8铁2钢`，货架无合格剑，梅芙已担保 | `syncMaterialsView` 自动合并仓+包，`commitForgedSword` 经 `consumeMaterialUnifiedMut` 消耗行囊料，正常交单收 `98/108 金` | **已有正常通路**：S02 严格优先复用，**不触发**客供提示 |
+| **4. 已存合格剑** | `0铁0钢`，但 `warehouse` 中存在合格剑（现货 `sw-shelf-*` 或自打 `sw-forged-*`） | 柜台可直接选中并交付 `order-small-guild-01`，正式签收 `98/108 金` 并写入剑架与艾琳事实 | **已有正常通路**：S02 须检查全部 `owner==='warehouse'` 剑，存在合格剑时**不触发**客供提示 |
+| **5. 配料界面有草稿** | 已有自有 `forge.draftSlots` / `forge.draftState`（如自由试坯或白羽单草稿） | 现状 `forge-tx.js:145` 对所有 `commission` 硬编码改写 `st.bran.commission`，且柜台领票会清 `setup` 阶段草稿 | **架构风险 #3**：S02/S03 必须把梅芙客供独立放在 `social.smallGuild.patrolSupply`，严禁覆盖 `bran.commission` 与自有 `draftSlots`/`draftState` |
+| **6. 拒绝后屋** | 后屋点“今天只是路过”（`declined`）或“再看看轴销”（`deferred`）或未见梅芙（`null`），即使在柜台点过互助会领票（`smallOrderAccepted=true`） | `counter-overlay.js:285` 领票即置 `smallOrderAccepted=true`，与梅芙担保并非同一字段 | **触发边界 #4**：S02 必须校验 `chapter1.maeveDecision === 'guided_small_guild'`，拒绝/延后/未担保绝不触发借料 |
+| **7. 先交后访** | 未见梅芙前先在柜台交付 `order-small-guild-01`，随后再访后屋 | `verifyOrderDelivery` 与 `lamp-backroom/rack` 已进入 `delivered`，后屋直接显示街灯铁徽并隐藏接受按钮 | **已有正常通路**：订单已结且未由梅芙担保，绝不触发借料 |
+
+### 4. 拟试用客供料官方规则核实（`8 轻铁 + 2 精钢` 单手剑）
+- 经 `computeBilletMetrics` 核实：`weight = 12`（满足 `9–15`），`pureSteel = 2`（满足 `≥ 1`），`materialCost = 8×6 + 2×18 = 84 金`。
+- 经 `evaluateCraftOrder(ORDER_SLIPS.smallGuildBatch, ...)` 核实：
+  - 单手剑（`grip: 'one'`）皮柄：`base = 98, tip = 0, total = 98` → 扣客料估值 `84` 后净加工费 **`14 金`**。
+  - 单手剑（`grip: 'one'`）木柄：`base = 98, tip = 10, total = 108` → 扣客料估值 `84` 后净加工费 **`24 金`**（木柄小费只计一次）。
+  - 双手剑（`grip: 'two'`）：以 `needOneHand` 拒收（`total = 0`）。
+
+### 5. S01 验证命令与结果
+- 新增复现测试：`capital/city-supply.test.mjs`（9 项覆盖全部 7 类场景、官方规则 8铁2钢试算及 10 格样本筛选）
+- 命令：
+  - `npm test` → 退出码 `0`（15 个测试文件 / 113 项全部通过）
+  - `node capital/tests/order-economy.mjs` → 退出码 `0`（确认 `smallGuildBatch` 推荐配方 8铁2钢成本 `84`，常规皮柄 `98`/木柄 `108` 不变）
+- S01 代码提交：本提交（推后回填远端 SHA 于下一段）
+
+### 6. 当前未验证项
+- S02 客供触发/锻造/净加工费结算逻辑尚未实现。
+- S03 刷新/中断/连点/旧档/草稿隔离尚未实装验证。
+- S04 `dist` 本地服务与 `320×568` / `390×844` 真机尺寸模拟实测及截图尚未执行。
