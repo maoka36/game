@@ -1,0 +1,62 @@
+{
+  "group": "H",
+  "note": "Independent Group H sample set. Expected values are written from START.md and order slips, not from another group's pass claim.",
+  "independentSeeds": [0, 1, 2, 7919, 314159, 1000003, 2147483647, 4294967295],
+  "abnormalSeeds": [null, "NaN", -1, 1.9, 4294967296],
+  "materialUnits": { "iron": 1, "steel": 2, "copper": 1.5, "redCopperSteel": 1.875 },
+  "branFirst": {
+    "supplied": { "iron": 4, "steel": 6 },
+    "expectWeight": 16,
+    "minWeight": 14,
+    "maxWeight": 18,
+    "minPureSteel": 4,
+    "grip": "two",
+    "pay": 15,
+    "goldFrom": 80,
+    "goldTo": 95
+  },
+  "orderBoundaries": [
+    { "id": "bran-4-6-two", "order": "branFirst", "iron": 4, "steel": 6, "grip": "two", "expect": "ok" },
+    { "id": "bran-6-4-two", "order": "branFirst", "iron": 6, "steel": 4, "grip": "two", "expect": "ok" },
+    { "id": "bran-2-8-two", "order": "branFirst", "iron": 2, "steel": 8, "grip": "two", "expect": "ok" },
+    { "id": "bran-7-3-two", "order": "branFirst", "iron": 7, "steel": 3, "grip": "two", "expect": "tooLight" },
+    { "id": "bran-1-9-two", "order": "branFirst", "iron": 1, "steel": 9, "grip": "two", "expect": "tooHeavy" },
+    { "id": "bran-4-6-one", "order": "branFirst", "iron": 4, "steel": 6, "grip": "one", "expect": "needTwoHand" },
+    { "id": "bran-4-6-nogrip", "order": "branFirst", "iron": 4, "steel": 6, "grip": null, "expect": "needTwoHand" },
+    { "id": "heavy-w14", "order": "heavyBreaker", "weight": 14, "pureSteel": 4, "grip": "two", "expect": "ok" },
+    { "id": "heavy-w13.99", "order": "heavyBreaker", "weight": 13.99, "pureSteel": 4, "grip": "two", "expect": "tooLight" },
+    { "id": "heavy-w18", "order": "heavyBreaker", "weight": 18, "pureSteel": 4, "grip": "two", "expect": "ok" },
+    { "id": "heavy-w18.01", "order": "heavyBreaker", "weight": 18.01, "pureSteel": 4, "grip": "two", "expect": "tooHeavy" },
+    { "id": "heavy-steel-3.99", "order": "heavyBreaker", "weight": 16, "pureSteel": 3.99, "grip": "two", "expect": "needSteel" },
+    { "id": "lea-8-2-one", "order": "whiteFeather", "iron": 8, "steel": 2, "grip": "one", "expect": "ok" },
+    { "id": "lea-8-2-two", "order": "whiteFeather", "iron": 8, "steel": 2, "grip": "two", "expect": "needOneHand" },
+    { "id": "lea-8-2-nogrip", "order": "whiteFeather", "iron": 8, "steel": 2, "grip": null, "expect": "ok" },
+    { "id": "lea-7-3-one", "order": "whiteFeather", "iron": 7, "steel": 3, "grip": "one", "expect": "tooHeavy" },
+    { "id": "patrol-one-vs-two", "order": "smallGuildBatch", "iron": 8, "steel": 2, "grip": "two", "expect": "needOneHand" }
+  ],
+  "craftBoundaries": [
+    { "id": "boil-eq-0.86", "heat": 0.86, "expectBoil": false },
+    { "id": "boil-gt-0.86", "heat": 0.8600001, "expectBoil": true },
+    { "id": "drop-5", "x": 5, "expect": "true" },
+    { "id": "drop-5.0001", "x": 5.0001, "expect": "crooked" },
+    { "id": "drop-14", "x": 14, "expect": "crooked" },
+    { "id": "drop-14.0001", "x": 14.0001, "expect": "miss" },
+    { "id": "fold-0.29", "heat": 0.29, "expect": false },
+    { "id": "fold-0.30", "heat": 0.3, "expect": true },
+    { "id": "reheat-0.91", "heat": 0.91, "expect": false },
+    { "id": "reheat-0.90", "heat": 0.9, "expect": true },
+    { "id": "heavy-ms", "expect": 220 }
+  ],
+  "ledgerProbes": [
+    { "id": "fake-evalRes-heavy", "priority": "high" },
+    { "id": "unknown-order-fallback", "priority": "high" },
+    { "id": "committedOps-64-replay", "priority": "high" },
+    { "id": "unknown-material-commit", "priority": "high" },
+    { "id": "commission-light-profile", "priority": "medium" }
+  ],
+  "browser": {
+    "viewports": ["320x568", "390x844", "844x390"],
+    "holdsMs": [180, 219, 220, 260],
+    "url": "http://127.0.0.1:5180/capital/"
+  }
+}

@@ -1,0 +1,1287 @@
+{
+  "url": "http://127.0.0.1:5180/capital/",
+  "chrome": "/usr/local/bin/google-chrome",
+  "samples": [
+    {
+      "size": "320x568",
+      "gold": 80,
+      "storageHint": "forge_world_v01",
+      "licensed": false,
+      "errors": [],
+      "shot": "/agent/repos/game/docs/collab/p1/forge-audit/h/browser-out/boot-320x568.png",
+      "afterSkip": {
+        "mode": "smelt",
+        "k": 1,
+        "x": 70,
+        "y": 156,
+        "len": 93.53846153846153,
+        "form": "broad",
+        "w": [
+          23,
+          22,
+          20
+        ],
+        "heat": 1,
+        "light": 0,
+        "heavy": 0,
+        "fit": [
+          23,
+          22,
+          20
+        ],
+        "stage": "smelt",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "hammerEnter": {
+        "mode": "hammer",
+        "k": 1,
+        "x": 70,
+        "y": 156,
+        "len": 93.53846153846153,
+        "form": "broad",
+        "w": [
+          23,
+          22,
+          20
+        ],
+        "heat": 1,
+        "light": 0,
+        "heavy": 0,
+        "fit": [
+          23,
+          22,
+          20
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "mouseHolds": [
+        {
+          "holdMs": 180,
+          "before": {
+            "mode": "hammer",
+            "k": 1,
+            "x": 70,
+            "y": 156,
+            "len": 93.53846153846153,
+            "form": "broad",
+            "w": [
+              23,
+              22,
+              20
+            ],
+            "heat": 1,
+            "light": 0,
+            "heavy": 0,
+            "fit": [
+              23,
+              22,
+              20
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 1,
+            "x": 70,
+            "y": 156,
+            "len": 97.02330108544095,
+            "form": "broad",
+            "w": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "heat": 0.948,
+            "light": 1,
+            "heavy": 0,
+            "fit": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 1,
+          "dHeavy": 0
+        },
+        {
+          "holdMs": 219,
+          "before": {
+            "mode": "hammer",
+            "k": 1,
+            "x": 70,
+            "y": 156,
+            "len": 97.02330108544095,
+            "form": "broad",
+            "w": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "heat": 0.948,
+            "light": 1,
+            "heavy": 0,
+            "fit": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 1,
+            "x": 70,
+            "y": 156,
+            "len": 106.43348164358342,
+            "form": "broad",
+            "w": [
+              21.99,
+              16,
+              18.99
+            ],
+            "heat": 0.857,
+            "light": 1,
+            "heavy": 1,
+            "fit": [
+              21.99,
+              16,
+              18.99
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        },
+        {
+          "holdMs": 220,
+          "before": {
+            "mode": "hammer",
+            "k": 1,
+            "x": 70,
+            "y": 156,
+            "len": 106.43348164358342,
+            "form": "broad",
+            "w": [
+              21.99,
+              16,
+              18.99
+            ],
+            "heat": 0.857,
+            "light": 1,
+            "heavy": 1,
+            "fit": [
+              21.99,
+              16,
+              18.99
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 1,
+            "x": 70,
+            "y": 156,
+            "len": 116.94103707928706,
+            "form": "broad",
+            "w": [
+              21.27,
+              12.3,
+              18.29
+            ],
+            "heat": 0.766,
+            "light": 1,
+            "heavy": 2,
+            "fit": [
+              21.27,
+              12.3,
+              18.29
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        },
+        {
+          "holdMs": 260,
+          "before": {
+            "mode": "hammer",
+            "k": 1,
+            "x": 70,
+            "y": 156,
+            "len": 116.94103707928706,
+            "form": "broad",
+            "w": [
+              21.27,
+              12.3,
+              18.29
+            ],
+            "heat": 0.766,
+            "light": 1,
+            "heavy": 2,
+            "fit": [
+              21.27,
+              12.3,
+              18.29
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 1,
+            "x": 70,
+            "y": 156,
+            "len": 121.87241224404768,
+            "form": "broad",
+            "w": [
+              20.55,
+              11.71,
+              17.59
+            ],
+            "heat": 0.675,
+            "light": 1,
+            "heavy": 3,
+            "fit": [
+              20.55,
+              11.71,
+              17.59
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        }
+      ],
+      "touchHold220": {
+        "holdMs": 220,
+        "kind": "cdp-touch",
+        "before": {
+          "mode": "hammer",
+          "k": 1,
+          "x": 70,
+          "y": 156,
+          "len": 121.87241224404768,
+          "form": "broad",
+          "w": [
+            20.55,
+            11.71,
+            17.59
+          ],
+          "heat": 0.675,
+          "light": 1,
+          "heavy": 3,
+          "fit": [
+            20.55,
+            11.71,
+            17.59
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "after": {
+          "mode": "hammer",
+          "k": 1,
+          "x": 70,
+          "y": 156,
+          "len": 126.54785109794429,
+          "form": "broad",
+          "w": [
+            19.84,
+            11.29,
+            16.88
+          ],
+          "heat": 0.584,
+          "light": 1,
+          "heavy": 4,
+          "fit": [
+            19.84,
+            11.29,
+            16.88
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "dLight": 0,
+        "dHeavy": 1
+      },
+      "touchHold180": {
+        "holdMs": 180,
+        "kind": "cdp-touch",
+        "before": {
+          "mode": "hammer",
+          "k": 1,
+          "x": 70,
+          "y": 156,
+          "len": 126.57558075085636,
+          "form": "broad",
+          "w": [
+            19.84,
+            11.29,
+            16.88
+          ],
+          "heat": 0.584,
+          "light": 1,
+          "heavy": 4,
+          "fit": [
+            19.84,
+            11.29,
+            16.88
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "after": {
+          "mode": "hammer",
+          "k": 1,
+          "x": 70,
+          "y": 156,
+          "len": 128.71710038881238,
+          "form": "broad",
+          "w": [
+            19.53,
+            11.11,
+            16.58
+          ],
+          "heat": 0.531,
+          "light": 2,
+          "heavy": 4,
+          "fit": [
+            19.53,
+            11.11,
+            16.58
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "dLight": 1,
+        "dHeavy": 0
+      },
+      "afterRotate": {
+        "mode": "hammer",
+        "k": 1,
+        "x": 308,
+        "y": 28,
+        "len": 128.75899480446716,
+        "form": "broad",
+        "w": [
+          19.53,
+          11.11,
+          16.58
+        ],
+        "heat": 0.531,
+        "light": 2,
+        "heavy": 4,
+        "fit": [
+          19.53,
+          11.11,
+          16.58
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "afterReload": {
+        "mode": "hammer",
+        "k": 1,
+        "x": 308,
+        "y": 28,
+        "len": 128.75900042354934,
+        "form": "broad",
+        "w": [
+          19.53,
+          11.11,
+          16.58
+        ],
+        "heat": 0.531,
+        "light": 2,
+        "heavy": 4,
+        "fit": [
+          19.53,
+          11.11,
+          16.58
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "goldAfter": 80
+    },
+    {
+      "size": "390x844",
+      "gold": 80,
+      "storageHint": "forge_world_v01",
+      "licensed": false,
+      "errors": [],
+      "shot": "/agent/repos/game/docs/collab/p1/forge-audit/h/browser-out/boot-390x844.png",
+      "afterSkip": {
+        "mode": "smelt",
+        "k": 2,
+        "x": 8,
+        "y": 81,
+        "len": 93.53846153846153,
+        "form": "broad",
+        "w": [
+          23,
+          22,
+          20
+        ],
+        "heat": 1,
+        "light": 0,
+        "heavy": 0,
+        "fit": [
+          23,
+          22,
+          20
+        ],
+        "stage": "smelt",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "hammerEnter": {
+        "mode": "hammer",
+        "k": 2,
+        "x": 8,
+        "y": 81,
+        "len": 93.53846153846153,
+        "form": "broad",
+        "w": [
+          23,
+          22,
+          20
+        ],
+        "heat": 1,
+        "light": 0,
+        "heavy": 0,
+        "fit": [
+          23,
+          22,
+          20
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "mouseHolds": [
+        {
+          "holdMs": 180,
+          "before": {
+            "mode": "hammer",
+            "k": 2,
+            "x": 8,
+            "y": 81,
+            "len": 93.53846153846153,
+            "form": "broad",
+            "w": [
+              23,
+              22,
+              20
+            ],
+            "heat": 1,
+            "light": 0,
+            "heavy": 0,
+            "fit": [
+              23,
+              22,
+              20
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 2,
+            "x": 8,
+            "y": 81,
+            "len": 96.97988699106808,
+            "form": "broad",
+            "w": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "heat": 0.948,
+            "light": 1,
+            "heavy": 0,
+            "fit": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 1,
+          "dHeavy": 0
+        },
+        {
+          "holdMs": 219,
+          "before": {
+            "mode": "hammer",
+            "k": 2,
+            "x": 8,
+            "y": 81,
+            "len": 96.97988699106808,
+            "form": "broad",
+            "w": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "heat": 0.948,
+            "light": 1,
+            "heavy": 0,
+            "fit": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 2,
+            "x": 8,
+            "y": 81,
+            "len": 106.43342853879275,
+            "form": "broad",
+            "w": [
+              21.98,
+              16,
+              19
+            ],
+            "heat": 0.857,
+            "light": 1,
+            "heavy": 1,
+            "fit": [
+              21.98,
+              16,
+              19
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        },
+        {
+          "holdMs": 220,
+          "before": {
+            "mode": "hammer",
+            "k": 2,
+            "x": 8,
+            "y": 81,
+            "len": 106.43342853879275,
+            "form": "broad",
+            "w": [
+              21.98,
+              16,
+              19
+            ],
+            "heat": 0.857,
+            "light": 1,
+            "heavy": 1,
+            "fit": [
+              21.98,
+              16,
+              19
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 2,
+            "x": 8,
+            "y": 81,
+            "len": 117.03034182989857,
+            "form": "broad",
+            "w": [
+              21.26,
+              12.3,
+              18.3
+            ],
+            "heat": 0.766,
+            "light": 1,
+            "heavy": 2,
+            "fit": [
+              21.26,
+              12.3,
+              18.3
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        },
+        {
+          "holdMs": 260,
+          "before": {
+            "mode": "hammer",
+            "k": 2,
+            "x": 8,
+            "y": 81,
+            "len": 117.09285516986074,
+            "form": "broad",
+            "w": [
+              21.26,
+              12.3,
+              18.3
+            ],
+            "heat": 0.766,
+            "light": 1,
+            "heavy": 2,
+            "fit": [
+              21.26,
+              12.3,
+              18.3
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 2,
+            "x": 8,
+            "y": 81,
+            "len": 121.87241922747546,
+            "form": "broad",
+            "w": [
+              20.54,
+              11.71,
+              17.6
+            ],
+            "heat": 0.675,
+            "light": 1,
+            "heavy": 3,
+            "fit": [
+              20.54,
+              11.71,
+              17.6
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        }
+      ],
+      "touchHold220": {
+        "holdMs": 220,
+        "kind": "cdp-touch",
+        "before": {
+          "mode": "hammer",
+          "k": 2,
+          "x": 8,
+          "y": 81,
+          "len": 121.9004627671566,
+          "form": "broad",
+          "w": [
+            20.54,
+            11.71,
+            17.6
+          ],
+          "heat": 0.675,
+          "light": 1,
+          "heavy": 3,
+          "fit": [
+            20.54,
+            11.71,
+            17.6
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "after": {
+          "mode": "hammer",
+          "k": 2,
+          "x": 8,
+          "y": 81,
+          "len": 126.54785329120614,
+          "form": "broad",
+          "w": [
+            19.83,
+            11.29,
+            16.89
+          ],
+          "heat": 0.584,
+          "light": 1,
+          "heavy": 4,
+          "fit": [
+            19.83,
+            11.29,
+            16.89
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "dLight": 0,
+        "dHeavy": 1
+      },
+      "touchHold180": {
+        "holdMs": 180,
+        "kind": "cdp-touch",
+        "before": {
+          "mode": "hammer",
+          "k": 2,
+          "x": 8,
+          "y": 81,
+          "len": 126.57558228613965,
+          "form": "broad",
+          "w": [
+            19.83,
+            11.29,
+            16.89
+          ],
+          "heat": 0.584,
+          "light": 1,
+          "heavy": 4,
+          "fit": [
+            19.83,
+            11.29,
+            16.89
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "after": {
+          "mode": "hammer",
+          "k": 2,
+          "x": 8,
+          "y": 81,
+          "len": 128.71710038895654,
+          "form": "broad",
+          "w": [
+            19.52,
+            11.11,
+            16.59
+          ],
+          "heat": 0.531,
+          "light": 2,
+          "heavy": 4,
+          "fit": [
+            19.52,
+            11.11,
+            16.59
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "dLight": 1,
+        "dHeavy": 0
+      },
+      "afterRotate": {
+        "mode": "hammer",
+        "k": 1.5,
+        "x": 302,
+        "y": -2,
+        "len": 128.75899480446716,
+        "form": "broad",
+        "w": [
+          19.52,
+          11.11,
+          16.59
+        ],
+        "heat": 0.531,
+        "light": 2,
+        "heavy": 4,
+        "fit": [
+          19.52,
+          11.11,
+          16.59
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "afterReload": {
+        "mode": "hammer",
+        "k": 1.5,
+        "x": 302,
+        "y": -2,
+        "len": 128.75900042354934,
+        "form": "broad",
+        "w": [
+          19.52,
+          11.11,
+          16.59
+        ],
+        "heat": 0.531,
+        "light": 2,
+        "heavy": 4,
+        "fit": [
+          19.52,
+          11.11,
+          16.59
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "goldAfter": 80
+    },
+    {
+      "size": "844x390",
+      "gold": 80,
+      "storageHint": "forge_world_v01",
+      "licensed": false,
+      "errors": [],
+      "shot": "/agent/repos/game/docs/collab/p1/forge-audit/h/browser-out/boot-844x390.png",
+      "afterSkip": {
+        "mode": "smelt",
+        "k": 1.5,
+        "x": 302,
+        "y": -2,
+        "len": 93.53846153846153,
+        "form": "broad",
+        "w": [
+          23,
+          22,
+          20
+        ],
+        "heat": 1,
+        "light": 0,
+        "heavy": 0,
+        "fit": [
+          23,
+          22,
+          20
+        ],
+        "stage": "smelt",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "hammerEnter": {
+        "mode": "hammer",
+        "k": 1.5,
+        "x": 302,
+        "y": -2,
+        "len": 93.53846153846153,
+        "form": "broad",
+        "w": [
+          23,
+          22,
+          20
+        ],
+        "heat": 1,
+        "light": 0,
+        "heavy": 0,
+        "fit": [
+          23,
+          22,
+          20
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "mouseHolds": [
+        {
+          "holdMs": 180,
+          "before": {
+            "mode": "hammer",
+            "k": 1.5,
+            "x": 302,
+            "y": -2,
+            "len": 93.53846153846153,
+            "form": "broad",
+            "w": [
+              23,
+              22,
+              20
+            ],
+            "heat": 1,
+            "light": 0,
+            "heavy": 0,
+            "fit": [
+              23,
+              22,
+              20
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 1.5,
+            "x": 302,
+            "y": -2,
+            "len": 96.97988699106808,
+            "form": "broad",
+            "w": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "heat": 0.948,
+            "light": 1,
+            "heavy": 0,
+            "fit": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 1,
+          "dHeavy": 0
+        },
+        {
+          "holdMs": 219,
+          "before": {
+            "mode": "hammer",
+            "k": 1.5,
+            "x": 302,
+            "y": -2,
+            "len": 97.02330108544095,
+            "form": "broad",
+            "w": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "heat": 0.948,
+            "light": 1,
+            "heavy": 0,
+            "fit": [
+              22.7,
+              20.2,
+              19.7
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 1.5,
+            "x": 302,
+            "y": -2,
+            "len": 106.31742361080106,
+            "form": "broad",
+            "w": [
+              21.98,
+              16,
+              19
+            ],
+            "heat": 0.857,
+            "light": 1,
+            "heavy": 1,
+            "fit": [
+              21.98,
+              16,
+              19
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        },
+        {
+          "holdMs": 220,
+          "before": {
+            "mode": "hammer",
+            "k": 1.5,
+            "x": 302,
+            "y": -2,
+            "len": 106.31742361080106,
+            "form": "broad",
+            "w": [
+              21.98,
+              16,
+              19
+            ],
+            "heat": 0.857,
+            "light": 1,
+            "heavy": 1,
+            "fit": [
+              21.98,
+              16,
+              19
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 1.5,
+            "x": 302,
+            "y": -2,
+            "len": 116.81330145666948,
+            "form": "broad",
+            "w": [
+              21.26,
+              12.3,
+              18.3
+            ],
+            "heat": 0.766,
+            "light": 1,
+            "heavy": 2,
+            "fit": [
+              21.26,
+              12.3,
+              18.3
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        },
+        {
+          "holdMs": 260,
+          "before": {
+            "mode": "hammer",
+            "k": 1.5,
+            "x": 302,
+            "y": -2,
+            "len": 116.81330145666948,
+            "form": "broad",
+            "w": [
+              21.26,
+              12.3,
+              18.3
+            ],
+            "heat": 0.766,
+            "light": 1,
+            "heavy": 2,
+            "fit": [
+              21.26,
+              12.3,
+              18.3
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "after": {
+            "mode": "hammer",
+            "k": 1.5,
+            "x": 302,
+            "y": -2,
+            "len": 121.87230950541931,
+            "form": "broad",
+            "w": [
+              20.54,
+              11.71,
+              17.6
+            ],
+            "heat": 0.675,
+            "light": 1,
+            "heavy": 3,
+            "fit": [
+              20.54,
+              11.71,
+              17.6
+            ],
+            "stage": "hammer",
+            "profileId": "armorPiercer",
+            "easy": true
+          },
+          "dLight": 0,
+          "dHeavy": 1
+        }
+      ],
+      "touchHold220": {
+        "holdMs": 220,
+        "kind": "cdp-touch",
+        "before": {
+          "mode": "hammer",
+          "k": 1.5,
+          "x": 302,
+          "y": -2,
+          "len": 121.87230950541931,
+          "form": "broad",
+          "w": [
+            20.54,
+            11.71,
+            17.6
+          ],
+          "heat": 0.675,
+          "light": 1,
+          "heavy": 3,
+          "fit": [
+            20.54,
+            11.71,
+            17.6
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "after": {
+          "mode": "hammer",
+          "k": 1.5,
+          "x": 302,
+          "y": -2,
+          "len": 126.54784924824818,
+          "form": "broad",
+          "w": [
+            19.83,
+            11.29,
+            16.89
+          ],
+          "heat": 0.584,
+          "light": 1,
+          "heavy": 4,
+          "fit": [
+            19.83,
+            11.29,
+            16.89
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "dLight": 0,
+        "dHeavy": 1
+      },
+      "touchHold180": {
+        "holdMs": 180,
+        "kind": "cdp-touch",
+        "before": {
+          "mode": "hammer",
+          "k": 1.5,
+          "x": 302,
+          "y": -2,
+          "len": 126.57557945606908,
+          "form": "broad",
+          "w": [
+            19.83,
+            11.29,
+            16.89
+          ],
+          "heat": 0.584,
+          "light": 1,
+          "heavy": 4,
+          "fit": [
+            19.83,
+            11.29,
+            16.89
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "after": {
+          "mode": "hammer",
+          "k": 1.5,
+          "x": 302,
+          "y": -2,
+          "len": 128.71710038869085,
+          "form": "broad",
+          "w": [
+            19.52,
+            11.11,
+            16.59
+          ],
+          "heat": 0.531,
+          "light": 2,
+          "heavy": 4,
+          "fit": [
+            19.52,
+            11.11,
+            16.59
+          ],
+          "stage": "hammer",
+          "profileId": "armorPiercer",
+          "easy": true
+        },
+        "dLight": 1,
+        "dHeavy": 0
+      },
+      "afterRotate": {
+        "mode": "hammer",
+        "k": 2,
+        "x": 8,
+        "y": 81,
+        "len": 128.75899480446714,
+        "form": "broad",
+        "w": [
+          19.52,
+          11.11,
+          16.59
+        ],
+        "heat": 0.531,
+        "light": 2,
+        "heavy": 4,
+        "fit": [
+          19.52,
+          11.11,
+          16.59
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "afterReload": {
+        "mode": "hammer",
+        "k": 2,
+        "x": 8,
+        "y": 81,
+        "len": 128.75900042354934,
+        "form": "broad",
+        "w": [
+          19.52,
+          11.11,
+          16.59
+        ],
+        "heat": 0.531,
+        "light": 2,
+        "heavy": 4,
+        "fit": [
+          19.52,
+          11.11,
+          16.59
+        ],
+        "stage": "hammer",
+        "profileId": "armorPiercer",
+        "easy": true
+      },
+      "goldAfter": 80
+    }
+  ]
+}
