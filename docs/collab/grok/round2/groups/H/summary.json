@@ -1,0 +1,20 @@
+{
+  "group": "H",
+  "mode": "full",
+  "seed": 104729,
+  "n": 100000,
+  "valid": 100000,
+  "elapsedMs": 72335,
+  "cashFail": 0,
+  "dupOwner": 0,
+  "reloadMismatch": 0,
+  "targeted": {
+    "duplicateOpRejected": true,
+    "depositHeldAfterReload": true,
+    "goldHeld": 238,
+    "starterStillPresent": true,
+    "firstSwordOwner": "sold:hark"
+  },
+  "failures": [],
+  "passed": true
+}

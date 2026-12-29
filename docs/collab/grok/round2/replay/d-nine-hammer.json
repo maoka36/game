@@ -1,0 +1,87 @@
+{
+  "input": [
+    {
+      "op": "strike",
+      "seg": 0,
+      "power": "heavy"
+    },
+    {
+      "op": "strike",
+      "seg": 1,
+      "power": "heavy"
+    },
+    {
+      "op": "strike",
+      "seg": 2,
+      "power": "heavy"
+    },
+    {
+      "op": "strike",
+      "seg": 0,
+      "power": "light"
+    },
+    {
+      "op": "strike",
+      "seg": 1,
+      "power": "light"
+    },
+    {
+      "op": "strike",
+      "seg": 2,
+      "power": "light"
+    },
+    {
+      "op": "strike",
+      "seg": 2,
+      "power": "light"
+    },
+    {
+      "op": "correct"
+    },
+    {
+      "op": "quench"
+    }
+  ],
+  "sample": [
+    {
+      "billet": "iron",
+      "kind": "nine",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 87,
+      "crit": 0.03,
+      "strikes": 7
+    },
+    {
+      "billet": "patrol",
+      "kind": "nine",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 91,
+      "crit": 0.03,
+      "strikes": 7
+    },
+    {
+      "billet": "standard",
+      "kind": "nine",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 95,
+      "crit": 0.03,
+      "strikes": 7
+    },
+    {
+      "billet": "heavy",
+      "kind": "nine",
+      "fit": 91,
+      "formed": true,
+      "grade": 2,
+      "durability": 119,
+      "crit": 0.03,
+      "strikes": 7
+    }
+  ]
+}

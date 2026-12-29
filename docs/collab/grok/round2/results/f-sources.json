@@ -1,0 +1,82 @@
+{
+  "implemented": [
+    {
+      "id": "start",
+      "iron": 18,
+      "steel": 4,
+      "gold": 80,
+      "refresh": "none"
+    },
+    {
+      "id": "bran_repair",
+      "gold": 15,
+      "once": true
+    },
+    {
+      "id": "bracer",
+      "gold": 25,
+      "once": true
+    },
+    {
+      "id": "side_cache",
+      "iron": 2,
+      "once": true
+    },
+    {
+      "id": "mine_surface",
+      "iron": 3,
+      "steel": 3,
+      "once": true
+    },
+    {
+      "id": "mine_left",
+      "steel": 3,
+      "once": true
+    },
+    {
+      "id": "mine_risk",
+      "steel": 4,
+      "mithril": 4,
+      "once": true
+    },
+    {
+      "id": "village_windmill",
+      "gold": 65,
+      "steel": 6,
+      "copper": 4,
+      "once": true
+    },
+    {
+      "id": "ash_fort",
+      "iron": 3,
+      "once": true
+    },
+    {
+      "id": "west_cart",
+      "gold": 45,
+      "once": true
+    },
+    {
+      "id": "caravan_steel",
+      "steel": 4,
+      "cost": 42,
+      "requires": "westCart.cleared",
+      "repeatable": true
+    },
+    {
+      "id": "river_silver",
+      "silver": 2,
+      "cost": 26
+    },
+    {
+      "id": "river_gold",
+      "goldMat": 2,
+      "cost": 45
+    }
+  ],
+  "notImplemented": [
+    "订单完成后不会按营业日刷新",
+    "王都商店没有每日轻铁/精钢补货柜台",
+    "体力未作为店铺锻造硬约束写入当前铁砧"
+  ]
+}

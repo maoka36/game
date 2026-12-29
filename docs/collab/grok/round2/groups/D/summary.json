@@ -1,0 +1,307 @@
+{
+  "group": "D",
+  "mode": "full",
+  "seed": 104729,
+  "n": 100000,
+  "valid": 100000,
+  "elapsedMs": 2183,
+  "named": [
+    {
+      "billet": "iron",
+      "kind": "six_light",
+      "fit": 51,
+      "formed": false,
+      "grade": 0,
+      "durability": 79,
+      "crit": 0.03,
+      "strikes": 6
+    },
+    {
+      "billet": "iron",
+      "kind": "novice",
+      "fit": 51,
+      "formed": false,
+      "grade": 0,
+      "durability": 79,
+      "crit": 0.03,
+      "strikes": 6
+    },
+    {
+      "billet": "iron",
+      "kind": "stable",
+      "fit": 88,
+      "formed": true,
+      "grade": 1,
+      "durability": 70,
+      "crit": 0.03,
+      "strikes": 12
+    },
+    {
+      "billet": "iron",
+      "kind": "skilled",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 87,
+      "crit": 0.1634,
+      "strikes": 7
+    },
+    {
+      "billet": "iron",
+      "kind": "nine",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 87,
+      "crit": 0.03,
+      "strikes": 7
+    },
+    {
+      "billet": "patrol",
+      "kind": "six_light",
+      "fit": 51,
+      "formed": false,
+      "grade": 0,
+      "durability": 82,
+      "crit": 0.03,
+      "strikes": 6
+    },
+    {
+      "billet": "patrol",
+      "kind": "novice",
+      "fit": 51,
+      "formed": false,
+      "grade": 0,
+      "durability": 82,
+      "crit": 0.03,
+      "strikes": 6
+    },
+    {
+      "billet": "patrol",
+      "kind": "stable",
+      "fit": 88,
+      "formed": true,
+      "grade": 1,
+      "durability": 73,
+      "crit": 0.03,
+      "strikes": 12
+    },
+    {
+      "billet": "patrol",
+      "kind": "skilled",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 91,
+      "crit": 0.1634,
+      "strikes": 7
+    },
+    {
+      "billet": "patrol",
+      "kind": "nine",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 91,
+      "crit": 0.03,
+      "strikes": 7
+    },
+    {
+      "billet": "standard",
+      "kind": "six_light",
+      "fit": 51,
+      "formed": false,
+      "grade": 0,
+      "durability": 86,
+      "crit": 0.03,
+      "strikes": 6
+    },
+    {
+      "billet": "standard",
+      "kind": "novice",
+      "fit": 51,
+      "formed": false,
+      "grade": 0,
+      "durability": 86,
+      "crit": 0.03,
+      "strikes": 6
+    },
+    {
+      "billet": "standard",
+      "kind": "stable",
+      "fit": 88,
+      "formed": true,
+      "grade": 1,
+      "durability": 77,
+      "crit": 0.03,
+      "strikes": 12
+    },
+    {
+      "billet": "standard",
+      "kind": "skilled",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 95,
+      "crit": 0.1634,
+      "strikes": 7
+    },
+    {
+      "billet": "standard",
+      "kind": "nine",
+      "fit": 86,
+      "formed": true,
+      "grade": 1,
+      "durability": 95,
+      "crit": 0.03,
+      "strikes": 7
+    },
+    {
+      "billet": "heavy",
+      "kind": "six_light",
+      "fit": 55,
+      "formed": false,
+      "grade": 0,
+      "durability": 109,
+      "crit": 0.03,
+      "strikes": 6
+    },
+    {
+      "billet": "heavy",
+      "kind": "novice",
+      "fit": 55,
+      "formed": false,
+      "grade": 0,
+      "durability": 109,
+      "crit": 0.03,
+      "strikes": 6
+    },
+    {
+      "billet": "heavy",
+      "kind": "stable",
+      "fit": 91,
+      "formed": true,
+      "grade": 2,
+      "durability": 96,
+      "crit": 0.03,
+      "strikes": 12
+    },
+    {
+      "billet": "heavy",
+      "kind": "skilled",
+      "fit": 91,
+      "formed": true,
+      "grade": 2,
+      "durability": 119,
+      "crit": 0.1663,
+      "strikes": 7
+    },
+    {
+      "billet": "heavy",
+      "kind": "nine",
+      "fit": 91,
+      "formed": true,
+      "grade": 2,
+      "durability": 119,
+      "crit": 0.03,
+      "strikes": 7
+    }
+  ],
+  "effects": {
+    "reloadDoesNotChangeFormedItem": true,
+    "quenchDurability": {
+      "before": 77,
+      "after": 95
+    },
+    "honeCrit": {
+      "before": 0.03,
+      "after": 0.1648
+    },
+    "ridgeCrit": {
+      "before": 0.03,
+      "after": 0.07
+    },
+    "trimOverlay": "铁砧界面不传 trimmedScrap，默认 0"
+  },
+  "fit": {
+    "n": 100000,
+    "mean": 75.4569,
+    "sd": 17.257,
+    "min": 25,
+    "p10": 51,
+    "p25": 52,
+    "p50": 86,
+    "p75": 86,
+    "p90": 88,
+    "max": 100,
+    "ci95": [
+      75.3499,
+      75.5639
+    ]
+  },
+  "reasons": {
+    "unformed": 28708,
+    "formed": 71292,
+    "overthin": 2492,
+    "cold": 0,
+    "short": 24519
+  },
+  "noviceErrors": [
+    {
+      "id": "six_light_stop",
+      "detail": "只轻敲六锤就纠偏，贴合约 51%，未成形不能压印。公布路线写“六锤后纠偏”之后还要续打。"
+    },
+    {
+      "id": "cold_hammer",
+      "detail": "温度低于 35° 时 heatF=0.35，同样锤数更难拉长和收薄。"
+    },
+    {
+      "id": "tip_overthin",
+      "detail": "剑尖过薄会掉韧性；提示要求纠偏补厚，而不是继续重锤剑尖。"
+    }
+  ],
+  "nineHammer": [
+    {
+      "op": "strike",
+      "seg": 0,
+      "power": "heavy"
+    },
+    {
+      "op": "strike",
+      "seg": 1,
+      "power": "heavy"
+    },
+    {
+      "op": "strike",
+      "seg": 2,
+      "power": "heavy"
+    },
+    {
+      "op": "strike",
+      "seg": 0,
+      "power": "light"
+    },
+    {
+      "op": "strike",
+      "seg": 1,
+      "power": "light"
+    },
+    {
+      "op": "strike",
+      "seg": 2,
+      "power": "light"
+    },
+    {
+      "op": "strike",
+      "seg": 2,
+      "power": "light"
+    },
+    {
+      "op": "correct"
+    },
+    {
+      "op": "quench"
+    }
+  ],
+  "passed": true
+}

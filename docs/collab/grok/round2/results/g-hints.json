@@ -1,0 +1,15 @@
+{
+  "direct": {
+    "leaksHiddenName": true,
+    "usable": false,
+    "reason": "直接报燕返会泄露未发现剑型"
+  },
+  "material": {
+    "leaksHiddenName": false,
+    "text": "若要更轻且更锋利，可留意秘银与留脊，但不要在未发现前写出剑型名。"
+  },
+  "npc": {
+    "leaksHiddenName": false,
+    "text": "莉雅只提护手刮缰绳；矿营线索可提留脊。两者都不直接给出隐藏剑型配方。"
+  }
+}

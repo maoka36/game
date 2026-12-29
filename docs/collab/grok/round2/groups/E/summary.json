@@ -1,0 +1,767 @@
+{
+  "group": "E",
+  "mode": "full",
+  "seed": 104729,
+  "n": 100000,
+  "valid": 100000,
+  "elapsedMs": 3721,
+  "comfortRows": [
+    {
+      "id": "lea",
+      "name": "莉雅",
+      "weight": 7.5,
+      "status": "light",
+      "label": "莉雅极轻快（低于常用区间 8–12，冲量略轻）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "lea",
+      "name": "莉雅",
+      "weight": 8,
+      "status": "fit",
+      "label": "莉雅合手（舒适区间 8–12）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "lea",
+      "name": "莉雅",
+      "weight": 10,
+      "status": "fit",
+      "label": "莉雅合手（舒适区间 8–12）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "lea",
+      "name": "莉雅",
+      "weight": 12,
+      "status": "fit",
+      "label": "莉雅合手（舒适区间 8–12）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "lea",
+      "name": "莉雅",
+      "weight": 12.5,
+      "status": "heavy",
+      "label": "莉雅略沉（超舒适上限 12，多 0.5，攻速下降）",
+      "speedPenalty": 0.125
+    },
+    {
+      "id": "lea",
+      "name": "莉雅",
+      "weight": 15,
+      "status": "heavy",
+      "label": "莉雅略沉（超舒适上限 12，多 3，攻速下降）",
+      "speedPenalty": 0.25
+    },
+    {
+      "id": "bran",
+      "name": "布兰",
+      "weight": 13.5,
+      "status": "light",
+      "label": "布兰极轻快（低于常用区间 14–18，冲量略轻）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "bran",
+      "name": "布兰",
+      "weight": 14,
+      "status": "fit",
+      "label": "布兰合手（舒适区间 14–18）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "bran",
+      "name": "布兰",
+      "weight": 16,
+      "status": "fit",
+      "label": "布兰合手（舒适区间 14–18）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "bran",
+      "name": "布兰",
+      "weight": 18,
+      "status": "fit",
+      "label": "布兰合手（舒适区间 14–18）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "bran",
+      "name": "布兰",
+      "weight": 18.5,
+      "status": "heavy",
+      "label": "布兰略沉（超舒适上限 18，多 0.5，攻速下降）",
+      "speedPenalty": 0.125
+    },
+    {
+      "id": "bran",
+      "name": "布兰",
+      "weight": 21,
+      "status": "heavy",
+      "label": "布兰略沉（超舒适上限 18，多 3，攻速下降）",
+      "speedPenalty": 0.25
+    },
+    {
+      "id": "smith",
+      "name": "掌柜",
+      "weight": 9.5,
+      "status": "light",
+      "label": "掌柜极轻快（低于常用区间 10–16，冲量略轻）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "smith",
+      "name": "掌柜",
+      "weight": 10,
+      "status": "fit",
+      "label": "掌柜合手（舒适区间 10–16）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "smith",
+      "name": "掌柜",
+      "weight": 13,
+      "status": "fit",
+      "label": "掌柜合手（舒适区间 10–16）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "smith",
+      "name": "掌柜",
+      "weight": 16,
+      "status": "fit",
+      "label": "掌柜合手（舒适区间 10–16）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "smith",
+      "name": "掌柜",
+      "weight": 16.5,
+      "status": "heavy",
+      "label": "掌柜略沉（超舒适上限 16，多 0.5，攻速下降）",
+      "speedPenalty": 0.125
+    },
+    {
+      "id": "smith",
+      "name": "掌柜",
+      "weight": 19,
+      "status": "heavy",
+      "label": "掌柜略沉（超舒适上限 16，多 3，攻速下降）",
+      "speedPenalty": 0.25
+    },
+    {
+      "id": "lin",
+      "name": "琳",
+      "weight": 5.5,
+      "status": "light",
+      "label": "琳极轻快（低于常用区间 6–10，冲量略轻）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "lin",
+      "name": "琳",
+      "weight": 6,
+      "status": "fit",
+      "label": "琳合手（舒适区间 6–10）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "lin",
+      "name": "琳",
+      "weight": 8,
+      "status": "fit",
+      "label": "琳合手（舒适区间 6–10）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "lin",
+      "name": "琳",
+      "weight": 10,
+      "status": "fit",
+      "label": "琳合手（舒适区间 6–10）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "lin",
+      "name": "琳",
+      "weight": 10.5,
+      "status": "heavy",
+      "label": "琳略沉（超舒适上限 10，多 0.5，攻速下降）",
+      "speedPenalty": 0.125
+    },
+    {
+      "id": "lin",
+      "name": "琳",
+      "weight": 13,
+      "status": "heavy",
+      "label": "琳略沉（超舒适上限 10，多 3，攻速下降）",
+      "speedPenalty": 0.25
+    },
+    {
+      "id": "eileen",
+      "name": "艾琳",
+      "weight": 10.5,
+      "status": "light",
+      "label": "艾琳极轻快（低于常用区间 11–15，冲量略轻）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "eileen",
+      "name": "艾琳",
+      "weight": 11,
+      "status": "fit",
+      "label": "艾琳合手（舒适区间 11–15）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "eileen",
+      "name": "艾琳",
+      "weight": 13,
+      "status": "fit",
+      "label": "艾琳合手（舒适区间 11–15）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "eileen",
+      "name": "艾琳",
+      "weight": 15,
+      "status": "fit",
+      "label": "艾琳合手（舒适区间 11–15）",
+      "speedPenalty": 0
+    },
+    {
+      "id": "eileen",
+      "name": "艾琳",
+      "weight": 15.5,
+      "status": "heavy",
+      "label": "艾琳略沉（超舒适上限 15，多 0.5，攻速下降）",
+      "speedPenalty": 0.125
+    },
+    {
+      "id": "eileen",
+      "name": "艾琳",
+      "weight": 18,
+      "status": "heavy",
+      "label": "艾琳略沉（超舒适上限 15，多 3，攻速下降）",
+      "speedPenalty": 0.25
+    }
+  ],
+  "cross": [
+    {
+      "recipe": "light",
+      "skilled": false,
+      "wielder": "lea",
+      "dps": 77.84,
+      "sparDps": 67.8,
+      "speed": 1.313,
+      "repair": 10,
+      "durability": 73,
+      "crit": 0.03
+    },
+    {
+      "recipe": "light",
+      "skilled": false,
+      "wielder": "bran",
+      "dps": 68.81,
+      "sparDps": 57.3,
+      "speed": 1.069,
+      "repair": 10,
+      "durability": 73,
+      "crit": 0.03
+    },
+    {
+      "recipe": "light",
+      "skilled": false,
+      "wielder": "smith",
+      "dps": 72.35,
+      "sparDps": 66.1,
+      "speed": 1.176,
+      "repair": 10,
+      "durability": 73,
+      "crit": 0.03
+    },
+    {
+      "recipe": "light",
+      "skilled": false,
+      "wielder": "lin",
+      "dps": 72.11,
+      "sparDps": 62,
+      "speed": 1.242,
+      "repair": 10,
+      "durability": 73,
+      "crit": 0.03
+    },
+    {
+      "recipe": "light",
+      "skilled": false,
+      "wielder": "eileen",
+      "dps": 70.45,
+      "sparDps": 62.3,
+      "speed": 1.134,
+      "repair": 10,
+      "durability": 73,
+      "crit": 0.03
+    },
+    {
+      "recipe": "light",
+      "skilled": true,
+      "wielder": "lea",
+      "dps": 85.81,
+      "sparDps": 81.5,
+      "speed": 1.313,
+      "repair": 10,
+      "durability": 91,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "light",
+      "skilled": true,
+      "wielder": "bran",
+      "dps": 75.85,
+      "sparDps": 67.9,
+      "speed": 1.069,
+      "repair": 10,
+      "durability": 91,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "light",
+      "skilled": true,
+      "wielder": "smith",
+      "dps": 79.75,
+      "sparDps": 80.4,
+      "speed": 1.176,
+      "repair": 10,
+      "durability": 91,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "light",
+      "skilled": true,
+      "wielder": "lin",
+      "dps": 79.5,
+      "sparDps": 75.4,
+      "speed": 1.242,
+      "repair": 10,
+      "durability": 91,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "light",
+      "skilled": true,
+      "wielder": "eileen",
+      "dps": 77.67,
+      "sparDps": 73.3,
+      "speed": 1.134,
+      "repair": 10,
+      "durability": 91,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "standard",
+      "skilled": false,
+      "wielder": "lea",
+      "dps": 81.44,
+      "sparDps": 71.3,
+      "speed": 1.313,
+      "repair": 12,
+      "durability": 77,
+      "crit": 0.03
+    },
+    {
+      "recipe": "standard",
+      "skilled": false,
+      "wielder": "bran",
+      "dps": 70.13,
+      "sparDps": 60,
+      "speed": 1.045,
+      "repair": 12,
+      "durability": 77,
+      "crit": 0.03
+    },
+    {
+      "recipe": "standard",
+      "skilled": false,
+      "wielder": "smith",
+      "dps": 75.57,
+      "sparDps": 69.4,
+      "speed": 1.176,
+      "repair": 12,
+      "durability": 77,
+      "crit": 0.03
+    },
+    {
+      "recipe": "standard",
+      "skilled": false,
+      "wielder": "lin",
+      "dps": 71.44,
+      "sparDps": 65.4,
+      "speed": 1.173,
+      "repair": 12,
+      "durability": 77,
+      "crit": 0.03
+    },
+    {
+      "recipe": "standard",
+      "skilled": false,
+      "wielder": "eileen",
+      "dps": 73.57,
+      "sparDps": 65.3,
+      "speed": 1.134,
+      "repair": 12,
+      "durability": 77,
+      "crit": 0.03
+    },
+    {
+      "recipe": "standard",
+      "skilled": true,
+      "wielder": "lea",
+      "dps": 89.77,
+      "sparDps": 85.7,
+      "speed": 1.313,
+      "repair": 12,
+      "durability": 95,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "standard",
+      "skilled": true,
+      "wielder": "bran",
+      "dps": 77.31,
+      "sparDps": 71.1,
+      "speed": 1.045,
+      "repair": 12,
+      "durability": 95,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "standard",
+      "skilled": true,
+      "wielder": "smith",
+      "dps": 83.31,
+      "sparDps": 84.4,
+      "speed": 1.176,
+      "repair": 12,
+      "durability": 95,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "standard",
+      "skilled": true,
+      "wielder": "lin",
+      "dps": 78.76,
+      "sparDps": 79.5,
+      "speed": 1.173,
+      "repair": 12,
+      "durability": 95,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "standard",
+      "skilled": true,
+      "wielder": "eileen",
+      "dps": 81.1,
+      "sparDps": 76.9,
+      "speed": 1.134,
+      "repair": 12,
+      "durability": 95,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "mid",
+      "skilled": false,
+      "wielder": "lea",
+      "dps": 72.98,
+      "sparDps": 65.3,
+      "speed": 1.125,
+      "repair": 13,
+      "durability": 80,
+      "crit": 0.03
+    },
+    {
+      "recipe": "mid",
+      "skilled": false,
+      "wielder": "bran",
+      "dps": 71.42,
+      "sparDps": 62.8,
+      "speed": 1.021,
+      "repair": 13,
+      "durability": 80,
+      "crit": 0.03
+    },
+    {
+      "recipe": "mid",
+      "skilled": false,
+      "wielder": "smith",
+      "dps": 78.92,
+      "sparDps": 72.8,
+      "speed": 1.176,
+      "repair": 13,
+      "durability": 80,
+      "crit": 0.03
+    },
+    {
+      "recipe": "mid",
+      "skilled": false,
+      "wielder": "lin",
+      "dps": 70.27,
+      "sparDps": 64,
+      "speed": 1.104,
+      "repair": 13,
+      "durability": 80,
+      "crit": 0.03
+    },
+    {
+      "recipe": "mid",
+      "skilled": false,
+      "wielder": "eileen",
+      "dps": 76.68,
+      "sparDps": 68.4,
+      "speed": 1.134,
+      "repair": 13,
+      "durability": 80,
+      "crit": 0.03
+    },
+    {
+      "recipe": "mid",
+      "skilled": true,
+      "wielder": "lea",
+      "dps": 80.45,
+      "sparDps": 76.9,
+      "speed": 1.125,
+      "repair": 13,
+      "durability": 100,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "mid",
+      "skilled": true,
+      "wielder": "bran",
+      "dps": 78.73,
+      "sparDps": 74.4,
+      "speed": 1.021,
+      "repair": 13,
+      "durability": 100,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "mid",
+      "skilled": true,
+      "wielder": "smith",
+      "dps": 87.01,
+      "sparDps": 88.5,
+      "speed": 1.176,
+      "repair": 13,
+      "durability": 100,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "mid",
+      "skilled": true,
+      "wielder": "lin",
+      "dps": 77.47,
+      "sparDps": 75.3,
+      "speed": 1.104,
+      "repair": 13,
+      "durability": 100,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "mid",
+      "skilled": true,
+      "wielder": "eileen",
+      "dps": 84.53,
+      "sparDps": 80.5,
+      "speed": 1.134,
+      "repair": 13,
+      "durability": 100,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": false,
+      "wielder": "lea",
+      "dps": 71.88,
+      "sparDps": 62,
+      "speed": 1.063,
+      "repair": 14,
+      "durability": 84,
+      "crit": 0.03
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": false,
+      "wielder": "bran",
+      "dps": 72.49,
+      "sparDps": 61.4,
+      "speed": 0.997,
+      "repair": 14,
+      "durability": 84,
+      "crit": 0.03
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": false,
+      "wielder": "smith",
+      "dps": 82.15,
+      "sparDps": 77.9,
+      "speed": 1.176,
+      "repair": 14,
+      "durability": 84,
+      "crit": 0.03
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": false,
+      "wielder": "lin",
+      "dps": 68.83,
+      "sparDps": 60.9,
+      "speed": 1.035,
+      "repair": 14,
+      "durability": 84,
+      "crit": 0.03
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": false,
+      "wielder": "eileen",
+      "dps": 79.91,
+      "sparDps": 73.2,
+      "speed": 1.134,
+      "repair": 14,
+      "durability": 84,
+      "crit": 0.03
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": true,
+      "wielder": "lea",
+      "dps": 79.24,
+      "sparDps": 73.5,
+      "speed": 1.063,
+      "repair": 14,
+      "durability": 104,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": true,
+      "wielder": "bran",
+      "dps": 79.91,
+      "sparDps": 69.7,
+      "speed": 0.997,
+      "repair": 14,
+      "durability": 104,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": true,
+      "wielder": "smith",
+      "dps": 90.56,
+      "sparDps": 94.7,
+      "speed": 1.176,
+      "repair": 14,
+      "durability": 104,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": true,
+      "wielder": "lin",
+      "dps": 75.87,
+      "sparDps": 72.2,
+      "speed": 1.035,
+      "repair": 14,
+      "durability": 104,
+      "crit": 0.1634
+    },
+    {
+      "recipe": "heavyish",
+      "skilled": true,
+      "wielder": "eileen",
+      "dps": 88.09,
+      "sparDps": 86.2,
+      "speed": 1.134,
+      "repair": 14,
+      "durability": 104,
+      "crit": 0.1634
+    }
+  ],
+  "dps": {
+    "n": 100000,
+    "mean": 64.5421,
+    "sd": 7.7051,
+    "min": 49.9,
+    "p10": 55.3,
+    "p25": 58.8,
+    "p50": 63.5,
+    "p75": 69.2,
+    "p90": 74.9,
+    "max": 110.4,
+    "ci95": [
+      64.4943,
+      64.5898
+    ]
+  },
+  "routes": {
+    "lightFast": {
+      "id": "light",
+      "cost": 72,
+      "lea": 81.5,
+      "bran": 67.9,
+      "repair": 10
+    },
+    "heavyBreak": {
+      "id": "heavyish",
+      "cost": 108,
+      "lea": 73.5,
+      "bran": 69.7,
+      "repair": 14
+    },
+    "cheapDurable": {
+      "id": "light",
+      "cost": 72,
+      "lea": 81.5,
+      "bran": 67.9,
+      "repair": 10
+    },
+    "board": [
+      {
+        "id": "light",
+        "cost": 72,
+        "lea": 81.5,
+        "bran": 67.9,
+        "repair": 10
+      },
+      {
+        "id": "standard",
+        "cost": 84,
+        "lea": 85.7,
+        "bran": 71.1,
+        "repair": 12
+      },
+      {
+        "id": "mid",
+        "cost": 96,
+        "lea": 76.9,
+        "bran": 74.4,
+        "repair": 13
+      },
+      {
+        "id": "heavyish",
+        "cost": 108,
+        "lea": 73.5,
+        "bran": 69.7,
+        "repair": 14
+      }
+    ],
+    "oneRecipeDominates": false
+  },
+  "implementationDiff": {
+    "note": "战斗数字来自 forge-combat.js；旧 src/sim 大地图数值是另一套闯关原型，不能直接对比为同一实装。",
+    "capitalUsesForgeCombat": true
+  },
+  "passed": true
+}

@@ -1,0 +1,10 @@
+{
+  "none": true,
+  "targeted": {
+    "duplicateOpRejected": true,
+    "depositHeldAfterReload": true,
+    "goldHeld": 238,
+    "starterStillPresent": true,
+    "firstSwordOwner": "sold:hark"
+  }
+}

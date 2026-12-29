@@ -1,0 +1,175 @@
+{
+  "group": "G",
+  "mode": "full",
+  "seed": 104729,
+  "checked": 43758,
+  "elapsedMs": 1699,
+  "swallowCount": 370,
+  "swallowSample": [
+    {
+      "counts": {
+        "iron": 4,
+        "steel": 3,
+        "mithril": 3
+      },
+      "weight": 11.5,
+      "sharpness": 29,
+      "toughness": 20
+    },
+    {
+      "counts": {
+        "iron": 4,
+        "steel": 2,
+        "mithril": 4
+      },
+      "weight": 10,
+      "sharpness": 28,
+      "toughness": 18
+    },
+    {
+      "counts": {
+        "iron": 4,
+        "steel": 2,
+        "mithril": 3,
+        "redCopperSteel": 1
+      },
+      "weight": 11.38,
+      "sharpness": 28.25,
+      "toughness": 20
+    },
+    {
+      "counts": {
+        "iron": 4,
+        "steel": 2,
+        "mithril": 3,
+        "featherSteel": 1
+      },
+      "weight": 11,
+      "sharpness": 28.67,
+      "toughness": 19.33
+    },
+    {
+      "counts": {
+        "iron": 4,
+        "steel": 1,
+        "mithril": 3,
+        "featherSteel": 2
+      },
+      "weight": 10.5,
+      "sharpness": 28.33,
+      "toughness": 18.67
+    },
+    {
+      "counts": {
+        "iron": 4,
+        "steel": 1,
+        "mithril": 2,
+        "featherSteel": 3
+      },
+      "weight": 11.5,
+      "sharpness": 29,
+      "toughness": 20
+    },
+    {
+      "counts": {
+        "iron": 4,
+        "mithril": 3,
+        "featherSteel": 3
+      },
+      "weight": 10,
+      "sharpness": 28,
+      "toughness": 18
+    },
+    {
+      "counts": {
+        "iron": 4,
+        "mithril": 2,
+        "redCopperSteel": 1,
+        "featherSteel": 3
+      },
+      "weight": 11.38,
+      "sharpness": 28.25,
+      "toughness": 20
+    },
+    {
+      "counts": {
+        "iron": 4,
+        "mithril": 2,
+        "featherSteel": 4
+      },
+      "weight": 11,
+      "sharpness": 28.67,
+      "toughness": 19.33
+    },
+    {
+      "counts": {
+        "iron": 3,
+        "steel": 3,
+        "mithril": 4
+      },
+      "weight": 11,
+      "sharpness": 30,
+      "toughness": 19
+    },
+    {
+      "counts": {
+        "iron": 3,
+        "steel": 2,
+        "silver": 1,
+        "mithril": 4
+      },
+      "weight": 10.5,
+      "sharpness": 28,
+      "toughness": 17
+    },
+    {
+      "counts": {
+        "iron": 3,
+        "steel": 2,
+        "silver": 1,
+        "mithril": 3,
+        "featherSteel": 1
+      },
+      "weight": 11.5,
+      "sharpness": 28.67,
+      "toughness": 18.33
+    }
+  ],
+  "orderSensitive": 0,
+  "classic": {
+    "metrics": {
+      "weight": 11,
+      "sharpness": 30,
+      "toughness": 19
+    },
+    "skilled": {
+      "fit": 86,
+      "formed": true,
+      "weight": 11
+    },
+    "discovered": true,
+    "withoutRidge": false
+  },
+  "search": {
+    "tries": 20000,
+    "found": 7005,
+    "repeatRate": 0.35025
+  },
+  "hints": {
+    "direct": {
+      "leaksHiddenName": true,
+      "usable": false,
+      "reason": "直接报燕返会泄露未发现剑型"
+    },
+    "material": {
+      "leaksHiddenName": false,
+      "text": "若要更轻且更锋利，可留意秘银与留脊，但不要在未发现前写出剑型名。"
+    },
+    "npc": {
+      "leaksHiddenName": false,
+      "text": "莉雅只提护手刮缰绳；矿营线索可提留脊。两者都不直接给出隐藏剑型配方。"
+    }
+  },
+  "weightThreshold": 11.5,
+  "passed": true
+}
