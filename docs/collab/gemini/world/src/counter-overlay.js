@@ -364,7 +364,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
         ` : ''}
 
         <!-- Selectable inventory list -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:132px;overflow-y:auto;margin-bottom:8px">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:132px;overflow-y:auto;overflow-x:hidden;margin-bottom:8px">
           ${allItems.map((it) => {
             const ownerTag = it.owner === 'warehouse' ? '货架闲置'
               : (it.owner === 'reserved' && isMaevePatrolSword(it)) ? '梅芙客供·专交巡防'
@@ -377,9 +377,9 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
               : it.owner === 'sold:hark' ? '已交铁炉互助会'
               : it.owner.startsWith('sold:') ? '已售留档' : it.owner;
             return `
-              <button type="button" class="npill ${it.itemId === selectedId ? 'on' : ''}" data-pick-item="${it.itemId}" style="padding:5px;text-align:left;font-size:11px;line-height:1.25">
+              <button type="button" class="npill ${it.itemId === selectedId ? 'on' : ''}" data-pick-item="${it.itemId}" style="min-width:0;padding:5px;text-align:left;font-size:11px;line-height:1.25">
                 <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.customName || it.label}</div>
-                <small style="opacity:0.85">重${it.weight} 钢${it.steel} · ${ownerTag}</small>
+                <small style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0.85">重${it.weight} 钢${it.steel} · ${ownerTag}</small>
               </button>
             `;
           }).join('')}

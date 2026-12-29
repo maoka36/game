@@ -306,6 +306,8 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
               const isEq = it.owner === 'equipped:smith';
               const isBran = it.owner === 'equipped:bran';
               const isConsigned = it.owner === 'consigned:guild';
+              const isReserved = it.owner === 'reserved';
+              const isMaeveSupplied = isReserved && it.suppliedBy === 'maeve' && it.commissionOrderId === 'order-small-guild-01';
               const isFormed = it.formed !== false;
               const gm = GRADE_META[it.grade] || GRADE_META[0];
               const canSell = isFormed && it.owner === 'warehouse';
@@ -315,6 +317,7 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
               const curDur = prof
                 ? ((typeof it.currentDurability === 'number' && Number.isFinite(it.currentDurability)) ? it.currentDurability : maxDur)
                 : null;
+              const ownerLabel = isEq ? '掌柜穿戴' : isBran ? '布兰持有' : isConsigned ? '公会寄售' : isMaeveSupplied ? '梅芙客供·专交巡防' : isReserved ? '客供预留' : '货架闲置';
               return `
                 <div style="padding:7px 8px;border-radius:8px;background:#fff8e6;border:1.5px solid ${isEq ? '#166a62' : '#9c6e41'};font-size:11.5px" data-weapon-card="${it.itemId}">
                   <div style="display:flex;align-items:center;gap:8px">
@@ -326,7 +329,7 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
                     })}</div>
                     <div style="flex:1;min-width:0;line-height:1.35">
                       <strong>${it.customName ? `${it.customName} · ` : ''}${it.label}</strong> <small style="color:#6c4322">(${gm.tier}·${HANDLE_LABELS[it.handle] || it.handle})</small><br>
-                      <small>炉印：<b>${it.makerMark}</b> ｜ 归属：<b>${isEq ? '掌柜穿戴' : isBran ? '布兰持有' : isConsigned ? '公会寄售' : '货架闲置'}</b>${isFormed ? ` ｜ 耐久：<b data-weapon-dur="${it.itemId}" style="color:${curDur <= 0 ? '#a6281c' : '#145850'}">${curDur}/${maxDur}${curDur <= 0 ? ' 已钝' : ''}</b>` : ' · 未成形'}</small>
+                      <small>炉印：<b>${it.makerMark}</b> ｜ 归属：<b>${ownerLabel}</b>${isFormed ? ` ｜ 耐久：<b data-weapon-dur="${it.itemId}" style="color:${curDur <= 0 ? '#a6281c' : '#145850'}">${curDur}/${maxDur}${curDur <= 0 ? ' 已钝' : ''}</b>` : ' · 未成形'}</small>
                     </div>
                   </div>
                   <div class="row" style="margin-top:5px">
@@ -336,7 +339,7 @@ export function mountBagOverlay(layerEl, { onToast, onClose, onEquipChanged, onO
                         ? `<span style="font-size:11px;color:#145850;font-weight:700">✅ 当前手执出城用剑</span>`
                         : (canEquip
                           ? `<button type="button" class="btn btn-teal btn-sm grow" data-equip-id="${it.itemId}">穿戴此剑出城</button>`
-                          : `<span style="font-size:11px;color:#7d4d1b">${isBran ? '已交布兰护车使用' : '已锁定（公会寄售中）'}</span>`))}
+                          : `<span style="font-size:11px;color:#7d4d1b">${isBran ? '已交布兰护车使用' : isMaeveSupplied ? '已锁定（梅芙客供专交巡防单，不可穿戴或出售）' : isReserved ? '已锁定（客供委托成品）' : '已锁定（公会寄售中）'}</span>`))}
                     ${canSell ? `<button type="button" class="btn btn-gold btn-sm" data-sell-surplus="${it.itemId}">售予行商 +72 金</button>` : ''}
                   </div>
                 </div>
