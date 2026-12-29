@@ -25,7 +25,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   const { ps } = st, two = c.form === 'broad', wishes = C.wishesOf(metrics, order, c.profileId), seen = (c.seen ||= {});
   let fb, img, bg, fx = 0, fy = 0, ox = 0, oy = 0, W = 1, H = 1;
   let mode = c.stage, A = 0, blobs = [], hot = 0, wind = 0, blowing = false, disp, hit = null, note = null, voice = null, idle = 0, item = null;
-  let G = null, K = null, final = null, from = null;
+  let G = null, K = null, final = null, from = null, resultShown = false;
 
   /* ---------- pixels ---------- */
   const R = (x, y, w, h, col) => { x = Math.round(x + ox); y = Math.round(y + oy); const v = pack(col), x2 = Math.min(W, x + Math.round(w)), y2 = Math.min(H, y + Math.round(h)); for (let j = Math.max(0, y); j < y2; j++) for (let i = Math.max(0, x), o = j * W; i < x2; i++) fb[o + i] = v; };
@@ -282,10 +282,12 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
 
   /* ---------- the sword itself ---------- */
   function reveal() {
-    mode = 'done'; A = 0; st.stepTo(4); st.el.querySelector('.fb-exit')?.remove(); final = swordCells(item.look, item.handle, { mark: !first }); snd.ding(); ps.clear();
+    mode = 'done'; A = 0; resultShown = false; st.stepTo(4); st.el.querySelector('.fb-exit')?.remove(); final = swordCells(item.look, item.handle, { mark: !first }); snd.ding(); ps.clear();
     st.need(C.wishStatus({ ...c }, metrics, wishes)); st.acts([]); talk();
   }
   function showResult() {
+    if (resultShown) return;
+    resultShown = true;
     const box = document.createElement('div'), n = C.wishStatus(c, metrics, wishes).filter(w => w.ok).length; box.className = 'fb-done';
     box.innerHTML = `<h3 class="px-big">${item.customName || item.patternName}</h3>${item.history.slice(0, 4).map(l => `<p>${l}</p>`).join('')}`; st.panel(box);
     st.acts([{ id: 'fb-done', text: first ? '递给布兰试剑' : '收下这把剑', kind: 'btn-gold', run: () => { st.close(); done(item); } }]);
@@ -296,7 +298,6 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     R(-400, -fy, 1000, H, '#2a1620');
     for (let r = 0; r < 16; r++) { const a = r * 0.3927 + (st.calm ? 0 : st.tick * 0.0015); for (let l = 26; l < Math.min(170, A * 7); l += 2) if (r % 2 || l % 4) P(CX + Math.cos(a) * l, cy + Math.sin(a) * l, r % 2 ? '#5a383d' : '#4c2f37'); }
     for (let y = 0; y < SH; y++) { const Y = top + y - (GY - item.look.L) + fall; for (let x = 0; x < SW; x++) { let col = final[y * SW + x]; if (!col) continue; if (k > 0 && k < 44 && col !== INK && Math.abs((GY - y) + x * 0.5 - k * 5.4) < 7) col = '#ffffff'; P(CX - 40 + x, Y, col); } }
-    if (A === 60) showResult();
   }
 
   /* ---------- loop and hands ---------- */
@@ -304,7 +305,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   st.step = () => {
     if (paused) return;
     A += 1; idle = st.ptr ? 0 : idle + 1; if (hit && ++hit.a > 16) hit = null;
-    if (mode === 'smelt') stepSmelt(); else if (mode === 'pour' && A > 46) startHammer(); else if (mode === 'quench' && A > 50) startGrind(); else if (mode === 'grind') stepGrind(); else if (mode === 'fit') stepFit();
+    if (mode === 'smelt') stepSmelt(); else if (mode === 'pour' && A > 46) startHammer(); else if (mode === 'quench' && A > 50) startGrind(); else if (mode === 'grind') stepGrind(); else if (mode === 'fit') stepFit(); else if (mode === 'done' && A >= 60 && !resultShown) showResult();
     talk();
   };
   st.draw = g => {
