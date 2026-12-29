@@ -9,6 +9,7 @@ import {
   refresh,
   persistRaw,
   crafts,
+  setCraftSeed,
   giveStock,
   commitStock,
   takeSlip,
@@ -163,6 +164,7 @@ export function runSequence(seed, index) {
 }
 
 export function runRandom({ n, seed, chunk = 0, chunks = 1 }) {
+  setCraftSeed(seed);
   crafts();
   const traces = [];
   let worst = null;

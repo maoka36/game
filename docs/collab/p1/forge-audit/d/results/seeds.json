@@ -1,0 +1,32 @@
+{
+  "group": "D",
+  "kind": "seed-replay",
+  "seeds": [196613, 271828],
+  "tears": {
+    "196613": {
+      "consignReproduced": true,
+      "commissionReproduced": true,
+      "consignRetry": "duplicate_op",
+      "commissionRetryReceipts": 1
+    },
+    "271828": {
+      "consignReproduced": true,
+      "commissionReproduced": true,
+      "consignRetry": "duplicate_op",
+      "commissionRetryReceipts": 1
+    }
+  },
+  "targeted": {
+    "196613": { "passed": 14, "failed": 2 },
+    "271828": { "passed": 14, "failed": 2 }
+  },
+  "randomSample": {
+    "196613": { "n": 64, "failed": 0 },
+    "271828": { "n": 64, "failed": 0 }
+  },
+  "sharedQuick": {
+    "104729": { "passed": false, "error": "group_failed" },
+    "196613": { "passed": false, "error": "group_failed" },
+    "271828": { "passed": false, "error": "group_failed" }
+  }
+}

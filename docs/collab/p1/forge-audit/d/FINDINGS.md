@@ -24,4 +24,15 @@
 
 100000 条全部通过，无坏轨迹。每步后刷新并重复上一动作，再核归属、分仓、回执和流水。
 
-共享入口：`node docs/collab/p1/forge-audit/run.mjs --quick --group D --seed 104729`。上述两条半写入记在 `summary.knownFailures`，不把运行器判成缺组。
+共享入口：`node docs/collab/p1/forge-audit/run.mjs --quick --group D --seed 104729`。已知半写入仍在时，组摘要 `passed` 为 `false`，共享结果失败（`group_failed`）。不得再报 `passed: true`。
+
+## 换种子复跑
+
+```bash
+node docs/collab/p1/forge-audit/d/replay-tears.mjs --seed 196613
+node docs/collab/p1/forge-audit/d/targeted.mjs --seed 196613
+node docs/collab/p1/forge-audit/d/replay-tears.mjs --seed 271828
+node docs/collab/p1/forge-audit/d/targeted.mjs --seed 271828
+```
+
+两个种子都复现了寄售半写入和首单半写入。定向仍是 14 通过、2 失败。随机抽样各 64 条未另发现坏轨迹。

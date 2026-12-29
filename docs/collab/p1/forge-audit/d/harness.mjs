@@ -105,12 +105,17 @@ export function forgeCraft(counts, profileId, { handle = 'leather', easy = true,
 }
 
 let cached = null;
+let craftSeed = 11;
+export function setCraftSeed(seed) {
+  craftSeed = (Number(seed) >>> 0) || 11;
+  cached = null;
+}
 export function crafts() {
   if (!cached) {
     cached = {
-      bran: forgeCraft(BRAN_FIRST_ORDER.suppliedCounts, 'armorPiercer', { handle: 'leather', easy: true, seed: 11 }),
-      patrol: forgeCraft({ iron: 8, steel: 2 }, 'light', { handle: 'wood', easy: true, seed: 13 }),
-      stock: forgeCraft({ iron: 8, steel: 2 }, 'light', { handle: 'leather', easy: true, seed: 17 }),
+      bran: forgeCraft(BRAN_FIRST_ORDER.suppliedCounts, 'armorPiercer', { handle: 'leather', easy: true, seed: craftSeed }),
+      patrol: forgeCraft({ iron: 8, steel: 2 }, 'light', { handle: 'wood', easy: true, seed: craftSeed + 2 }),
+      stock: forgeCraft({ iron: 8, steel: 2 }, 'light', { handle: 'leather', easy: true, seed: craftSeed + 6 }),
     };
   }
   return cached;

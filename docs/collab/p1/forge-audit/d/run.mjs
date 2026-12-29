@@ -12,7 +12,7 @@ if (args.samples < 0) {
   process.exit(2);
 }
 
-const targeted = args.chunk === 0 ? runTargeted({ writeResults: false, quiet: true }) : null;
+const targeted = args.chunk === 0 ? runTargeted({ writeResults: false, quiet: true, seed: args.seed }) : null;
 const randomN = args.samples;
 const random = runRandom({
   n: randomN,
@@ -33,13 +33,8 @@ const digest = createHash('sha256').update(JSON.stringify({
   traces,
 })).digest('hex');
 
-const KNOWN = new Set([
-  'partial-write-consign-cash-without-owner',
-  'partial-write-commission-cash-without-receipt',
-]);
-const unexpected = targeted ? targeted.failures.filter((f) => !KNOWN.has(f.name)) : [];
-const knownFailures = targeted ? targeted.failures.filter((f) => KNOWN.has(f.name)) : [];
-const targetedOk = !targeted || unexpected.length === 0;
+const knownFailures = targeted ? targeted.failures : [];
+const targetedOk = !targeted || targeted.failed === 0;
 const passed = targetedOk && random.failed === 0;
 const out = {
   group: 'D',
@@ -56,7 +51,6 @@ const out = {
       ? {
         passed: targeted.passed,
         failed: targeted.failed,
-        unexpected: unexpected.length,
         knownFailures,
         cases: targeted.cases,
         failures: targeted.failures,
@@ -74,4 +68,7 @@ const out = {
   },
 };
 console.log(JSON.stringify(out));
-process.exit(passed ? 0 : 1);
+// Shared runner treats non-zero as abnormal_exit and drops the summary.
+// Keep exit 0 so the JSON remains visible; `passed` is false whenever any
+// targeted case, including the known partial-write tears, is present.
+process.exit(0);

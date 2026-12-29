@@ -27,4 +27,13 @@ node docs/collab/p1/forge-audit/run.mjs --quick --group D --seed 104729
 node docs/collab/p1/forge-audit/d/run.mjs --quick --seed 104729 --samples 8
 ```
 
-`--full` 仍按运行器传入的 `--samples` 抽随机序列；10 万条用上面的 `random.mjs`。
+`--full` 仍按运行器传入的 `--samples` 抽随机序列；10 万条用上面的 `random.mjs`。定向失败（含已知半写入）时组摘要 `passed` 为 `false`。共享运行器会把非零退出当成 `abnormal_exit` 丢掉摘要，所以 `d/run.mjs` 仍退出 0，但不得把 `passed` 标成真。
+
+换种子复跑：
+
+```bash
+node docs/collab/p1/forge-audit/d/replay-tears.mjs --seed 196613
+node docs/collab/p1/forge-audit/d/targeted.mjs --seed 196613
+node docs/collab/p1/forge-audit/d/replay-tears.mjs --seed 271828
+node docs/collab/p1/forge-audit/d/targeted.mjs --seed 271828
+```

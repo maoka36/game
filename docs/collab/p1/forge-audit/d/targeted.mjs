@@ -10,6 +10,7 @@ import {
   persistRaw,
   readRaw,
   crafts,
+  setCraftSeed,
   giveStock,
   commitStock,
   takeSlip,
@@ -466,8 +467,9 @@ function runWearerWarehouseBuyerCross() {
   });
 }
 
-export function runTargeted({ writeResults = false, quiet = false } = {}) {
+export function runTargeted({ writeResults = false, quiet = false, seed = 104729 } = {}) {
   quietLog = quiet;
+  setCraftSeed(seed);
   cases.length = 0;
   runCommissionPath();
   runCounterPath();
@@ -484,6 +486,7 @@ export function runTargeted({ writeResults = false, quiet = false } = {}) {
     group: 'D',
     kind: 'targeted',
     baseline: '1e7dce17cdefd44d386be7da1016b1768c396344',
+    seed,
     passed: cases.filter((c) => c.ok).length,
     failed: failed.length,
     cases: cases.map((c) => ({ name: c.name, ok: c.ok, reason: c.detail?.reason || null })),
@@ -504,6 +507,8 @@ export function runTargeted({ writeResults = false, quiet = false } = {}) {
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
-  const summary = runTargeted({ writeResults: true });
+  const seedArg = process.argv.indexOf('--seed');
+  const seed = seedArg >= 0 ? Number(process.argv[seedArg + 1]) >>> 0 : 104729;
+  const summary = runTargeted({ writeResults: true, seed });
   if (summary.failed) process.exitCode = 1;
 }
