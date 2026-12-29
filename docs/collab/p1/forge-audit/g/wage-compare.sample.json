@@ -1,0 +1,214 @@
+{
+  "group": "G",
+  "kind": "wage-hypothesis-compare",
+  "recipe": {
+    "iron": 8,
+    "steel": 2
+  },
+  "valuation84": {
+    "ironUnit": 6,
+    "steelUnit": 18,
+    "total": 84,
+    "formula": "8*6 + 2*18"
+  },
+  "quotes": {
+    "leather": {
+      "evaluation": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 0,
+        "total": 98
+      },
+      "quote": {
+        "total": 98,
+        "paid": 0,
+        "remaining": 98,
+        "gap": 14,
+        "comparison": "高出料值 14 金",
+        "depositText": ""
+      }
+    },
+    "wood": {
+      "evaluation": {
+        "eligible": true,
+        "reason": "ok",
+        "base": 98,
+        "tip": 10,
+        "total": 108
+      },
+      "quote": {
+        "total": 108,
+        "paid": 0,
+        "remaining": 108,
+        "gap": 24,
+        "comparison": "高出料值 24 金",
+        "depositText": ""
+      }
+    }
+  },
+  "shippedMaeve": {
+    "decision": "guided_small_guild",
+    "stock": {
+      "gold": 80,
+      "iron": 18,
+      "steel": 4
+    },
+    "suppliesMetal": false,
+    "note": "Maeve accept writes guided_small_guild and smallOrderAccepted only"
+  },
+  "compare": {
+    "noAid": {
+      "label": "shipped",
+      "name": "no-aid",
+      "playerPaysMaterials": true,
+      "quotes": {
+        "leather": 98,
+        "wood": 108
+      },
+      "valuationDeductedFromCash": false,
+      "displayedGapIfRestockAt84": {
+        "leather": 14,
+        "wood": 24
+      },
+      "cashIfForgeFromOwnStock": {
+        "leather": 98,
+        "wood": 108,
+        "ironSpent": 8,
+        "steelSpent": 2
+      },
+      "cashIfDeliverExistingShelf": {
+        "plainWood": 108,
+        "prefLeather": 98,
+        "ironSpent": 0,
+        "steelSpent": 0
+      },
+      "measuredShelfDelivery": {
+        "paid": 108,
+        "stockAfter": {
+          "gold": 188,
+          "iron": 18,
+          "steel": 4
+        }
+      }
+    },
+    "oneTimeCustomerSupply": {
+      "label": "hypothesis",
+      "name": "one-time-customer-supply",
+      "assumedSupply": {
+        "iron": 8,
+        "steel": 2,
+        "guarantor": "Maeve",
+        "times": 1
+      },
+      "assumedDeduction": 84,
+      "assumedNetWage": {
+        "from98": 14,
+        "from108": 24
+      },
+      "modeledLike": {
+        "branFirstOrder": {
+          "suppliedCounts": {
+            "iron": 4,
+            "steel": 6
+          },
+          "pay": 15,
+          "skipsPlayerStock": true
+        }
+      },
+      "cashIfImplementedLikeBran": {
+        "leather": 14,
+        "wood": 24,
+        "playerIronSpent": 0,
+        "playerSteelSpent": 0
+      },
+      "notShipped": true
+    },
+    "recoverableMaterials": {
+      "label": "hypothesis",
+      "name": "recoverable-materials",
+      "assumedSupply": {
+        "iron": 8,
+        "steel": 2
+      },
+      "assumedNetWage": {
+        "from98": 14,
+        "from108": 24
+      },
+      "variants": [
+        {
+          "id": "fail-returns-metal",
+          "rule": "unformed or abandoned billet returns 8 iron + 2 steel to the guarantor pool",
+          "wageOnFail": 0,
+          "risk": "lossless retry makes craft difficulty free; wage still paid only on accepted delivery"
+        },
+        {
+          "id": "delivery-returns-metal",
+          "rule": "after patrol payment the 8+2 come back to the player or the pool",
+          "wageOnSuccess": {
+            "leather": 14,
+            "wood": 24
+          },
+          "risk": "if metal returns to player inventory, one delivery mints 8+2 stock plus wage"
+        }
+      ],
+      "notShipped": true
+    }
+  },
+  "assumptions": [
+    "City quotes stay 98 without wood tip and 108 with wood tip; preferredHandle is wood.",
+    "Valuation 84 is MATERIALS_TABLE unitCost, the same figure orderQuote subtracts for display gap.",
+    "Hypothesis pay is 98-84=14 and 108-84=24; shipped delivery still pays the full quote.",
+    "One-time supply is modeled on Bran client metal: commission commit does not touch player inventory.",
+    "Recoverable variants are accounting trials only; no recycle path exists in inventory.js.",
+    "Shelf swords remain eligible for patrol and Liya under current evaluateCraftOrder."
+  ],
+  "arbitrage": [
+    {
+      "id": "shelf-instead-of-supply",
+      "path": "If supply enters any spendable pool, deliver sw-shelf-plain for shipped 108 and keep 8 iron + 2 steel",
+      "shippedAnchor": {
+        "shelfPays": 108,
+        "stockUnchanged": true
+      }
+    },
+    {
+      "id": "divert-to-lea",
+      "path": "Use guaranteed 8+2 on Liya instead of patrol",
+      "leaQuotes": {
+        "wood": 126,
+        "leather": 138
+      },
+      "vsHypothesisWage": {
+        "wood": 24,
+        "leather": 14
+      }
+    },
+    {
+      "id": "surplus-or-consign",
+      "path": "Turn supplied metal into a free sword, then surplus-sale 72 or consign",
+      "surplusSale": 72,
+      "consignGrade0": 97,
+      "consignGrade2": 125,
+      "vsHypothesisWageWood": 24
+    },
+    {
+      "id": "repeat-recoverable",
+      "path": "If recoverable metal returns to the player after pay, repeat patrol wage without new city ore",
+      "requiresUnshippedRepeatOrders": true
+    },
+    {
+      "id": "full-quote-plus-supply",
+      "path": "If the game still pays 98/108 while also granting 8+2, the smith keeps both cash and metal",
+      "shippedPatrolPay": {
+        "leather": 98,
+        "wood": 108
+      }
+    }
+  ],
+  "unverified": [
+    "No shipped Maeve supply transaction exists to execute.",
+    "Whether a future supply would bind delivery to the supplied billet.",
+    "Whether recoverable metal would return to player stock or a closed client pool."
+  ]
+}

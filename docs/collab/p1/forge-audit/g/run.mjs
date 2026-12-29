@@ -16,6 +16,8 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const JAM = join(HERE, 'jam-recovery.mjs');
 const SAMPLE = join(HERE, 'jam-recovery.sample.json');
+const WAGE = join(HERE, 'wage-compare.mjs');
+const WAGE_SAMPLE = join(HERE, 'wage-compare.sample.json');
 
 function parseArgs(argv) {
   const out = {
@@ -57,16 +59,15 @@ function mulberry32(a) {
   };
 }
 
-function runJamSample() {
-  const proc = spawnSync(process.execPath, [JAM], {
+function runScript(script, samplePath) {
+  const proc = spawnSync(process.execPath, [script], {
     cwd: join(HERE, '..', '..', '..', '..', '..'),
     encoding: 'utf8',
   });
   if (proc.status !== 0) {
     return { ok: false, status: proc.status, stderr: (proc.stderr || '').slice(0, 800) };
   }
-  const sample = JSON.parse(readFileSync(SAMPLE, 'utf8'));
-  return { ok: true, sample };
+  return { ok: true, sample: JSON.parse(readFileSync(samplePath, 'utf8')) };
 }
 
 function smokeFrom(sample) {
@@ -133,16 +134,40 @@ function traceOf(seed, i, smoke) {
   };
 }
 
+function wageOk(sample) {
+  return sample?.quotes?.leather?.evaluation?.total === 98
+    && sample?.quotes?.wood?.evaluation?.total === 108
+    && sample?.valuation84?.total === 84
+    && sample?.compare?.oneTimeCustomerSupply?.assumedNetWage?.from98 === 14
+    && sample?.compare?.oneTimeCustomerSupply?.assumedNetWage?.from108 === 24
+    && sample?.compare?.oneTimeCustomerSupply?.label === 'hypothesis'
+    && sample?.compare?.recoverableMaterials?.label === 'hypothesis'
+    && sample?.compare?.noAid?.label === 'shipped'
+    && sample?.compare?.noAid?.measuredShelfDelivery?.paid === 108;
+}
+
 const args = parseArgs(process.argv.slice(2));
-const jam = runJamSample();
+const jam = runScript(JAM, SAMPLE);
+const wage = runScript(WAGE, WAGE_SAMPLE);
 const smoke = jam.ok ? smokeFrom(jam.sample) : { error: jam.stderr || 'jam_sample_failed' };
+if (wage.ok) {
+  smoke.wage = {
+    shippedLeather: wage.sample.quotes.leather.evaluation.total,
+    shippedWood: wage.sample.quotes.wood.evaluation.total,
+    valuation: wage.sample.valuation84.total,
+    hypothesisNet: wage.sample.compare.oneTimeCustomerSupply.assumedNetWage,
+    noAid: wage.sample.compare.noAid.label,
+    oneTime: wage.sample.compare.oneTimeCustomerSupply.label,
+    recoverable: wage.sample.compare.recoverableMaterials.label,
+  };
+}
 const traces = [];
 for (let i = 0; i < args.samples; i++) {
   if (i % args.chunks !== args.chunk) continue;
   traces.push(traceOf(args.seed, i, jam.ok ? smoke : { jamIron: null, jamSteel: null }));
 }
 const digest = createHash('sha256').update(JSON.stringify(traces.map(({ i, check, passed }) => ({ i, check, passed })))).digest('hex');
-const passed = jam.ok && smokeOk(smoke) && traces.every((t) => t.passed === true);
+const passed = jam.ok && wage.ok && smokeOk(smoke) && wageOk(wage.sample) && traces.every((t) => t.passed === true);
 const out = {
   group: 'G',
   mode: args.mode,
@@ -158,10 +183,10 @@ const out = {
     traces,
     digest,
     n: traces.length,
-    command: 'node docs/collab/p1/forge-audit/g/jam-recovery.mjs',
+    command: 'node docs/collab/p1/forge-audit/g/jam-recovery.mjs && node docs/collab/p1/forge-audit/g/wage-compare.mjs',
     notes: [
       'Shipped Maeve aid is a guarantee, not 8 iron + 2 steel supply.',
-      'Wage 14/24 is a hypothesis and is not asserted as shipped in this jam sample.',
+      'Wage 14/24 is a hypothesis. Shipped patrol quotes remain 98/108.',
     ],
   },
 };
