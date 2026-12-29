@@ -1,6 +1,12 @@
 # 七号铺 · main 试玩版
 
-**[当前试玩 bc02009](seven-shop/README.md)** · [四组启动词和验收起点](P01_START.md) · [历史验收](P01.md)
+**[当前试玩 401cdfa · 复验和截图](p01-merge/README.md)**　游戏分支 main、codex/v01-integration 和 codex/p01-city-merge 一致。Gemini 到 a4ca403，Claude 表情到 1c2da44，锻造小样到 aa14518，已整合。后续只查这些提交之后的增量。
+
+先由主创选定是否将新工序加入首炉。艾拉三号还需补行走和手部动作，真机需覆盖切后台。Grok 与 DeepSeek 维持各自原验收状态。
+
+## 之前的记录
+
+**[历史试玩 bc02009](seven-shop/README.md)** · [四组启动词和验收起点](P01_START.md) · [历史验收](P01.md)
 
 ## 历史版 a427d52 · 镜头修复与清理
 

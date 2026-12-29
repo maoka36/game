@@ -1,0 +1,467 @@
+{
+  "source": "401cdfa95920fad27e4347796f73fd0e58c06048",
+  "base": "bc02009",
+  "files": {
+    "index.html": {
+      "bytes": 6950994,
+      "sha256": "38270bf89d6abbc1ecefbcdf48baaeaa591b0916f987b8ea958e9b814d74ef3d"
+    },
+    "dist/forge-v01.zip": {
+      "bytes": 4906430,
+      "sha256": "30c8d68877ab94300840cb21a4b85b9d45958b4b0be1e2d9ea17d7519dd9c4c2"
+    }
+  },
+  "checks": {
+    "test-final": [
+      "Test Files  12 passed (12)",
+      "Tests  76 passed (76)"
+    ],
+    "stop-final": [
+      "通过 ryan_side 站定脚宽 25，迈步时 24–51",
+      "通过 ella_side 站定脚宽 25，迈步时 24–51",
+      "通过 finn_side 站定脚宽 23，迈步时 21–43",
+      "通过 lea_side 站定脚宽 25，迈步时 22–46",
+      "通过 bran_side 站定脚宽 29，迈步时 27–50",
+      "通过 布兰 速度 168、30 帧：该走 13.8 步，走了 13.8 步，停下 0.27 秒收脚",
+      "通过 布兰 速度 168、60 帧：该走 13.8 步，走了 13.8 步，停下 0.30 秒收脚",
+      "通过 布兰 速度 168、120 帧：该走 13.8 步，走了 13.8 步，停下 0.31 秒收脚",
+      "通过 布兰 速度 90、30 帧：该走 7.2 步，走了 7.2 步，停下 0.17 秒收脚",
+      "通过 布兰 速度 90、60 帧：该走 7.2 步，走了 7.2 步，停下 0.18 秒收脚",
+      "通过 布兰 速度 90、120 帧：该走 7.2 步，走了 7.2 步，停下 0.21 秒收脚",
+      "通过 布兰 速度 40、30 帧：该走 3.3 步，走了 3.2 步，停下 0.20 秒收脚",
+      "通过 布兰 速度 40、60 帧：该走 3.2 步，走了 3.2 步，停下 0.13 秒收脚",
+      "通过 布兰 速度 40、120 帧：该走 3.2 步，走了 3.3 步，停下 0.13 秒收脚",
+      "通过 莉雅 速度 168、30 帧：该走 14.7 步，走了 14.7 步，停下 0.27 秒收脚",
+      "通过 莉雅 速度 168、60 帧：该走 14.8 步，走了 14.8 步，停下 0.30 秒收脚",
+      "通过 莉雅 速度 168、120 帧：该走 14.8 步，走了 14.8 步，停下 0.30 秒收脚",
+      "通过 莉雅 速度 90、30 帧：该走 7.7 步，走了 7.7 步，停下 0.20 秒收脚",
+      "通过 莉雅 速度 90、60 帧：该走 7.7 步，走了 7.7 步，停下 0.23 秒收脚",
+      "通过 莉雅 速度 90、120 帧：该走 7.7 步，走了 7.7 步，停下 0.25 秒收脚",
+      "通过 莉雅 速度 40、30 帧：该走 3.8 步，走了 4.3 步，停下 0.13 秒收脚",
+      "通过 莉雅 速度 40、60 帧：该走 3.7 步，走了 3.9 步，停下 0.15 秒收脚",
+      "通过 莉雅 速度 40、120 帧：该走 3.8 步，走了 4.0 步，停下 0.14 秒收脚",
+      "全部通过"
+    ],
+    "stage-final": [
+      "✓ 19 个人都有演法，事件表里点名的动作都在",
+      "✓ 每一段时间递增，最后都回到平常",
+      "✓ 平常没有人笑：连看 40 秒",
+      "    greven clerk trader carrier cat guard barkeep potter shopper patron",
+      "✓ 19 个人里至少 3 个招呼人时不靠嘴",
+      "    最多同时 3 个",
+      "✓ 打出好剑：不会所有人同时笑",
+      "✓ 没看见的人不反应；不在场的人不反应",
+      "✓ 心情低落的芬恩不跟着咧嘴",
+      "✓ 同一张收据只庆祝一次，离场、读档以后也不补演",
+      "✓ 优先级：自己的大事不被打招呼打断；说话能打断一切",
+      "✓ 关掉对话面板要能收尾",
+      "✓ 暂停不走时；坏的 dt 不会跳过一段",
+      "✓ 走路时只留给步态：没有手势、没有肩头位移",
+      "✓ 减少动态：只取定格，不做过渡和小动作",
+      "✓ 复位立刻回到平常；锻造结果只认成形和品级",
+      "✓ 接入层不读存档、不自己计时、不发请求",
+      "15 项通过"
+    ],
+    "g": [
+      "[Batch 1 Summary] 4/4 passed.",
+      "[Batch 2 Summary] 4/4 passed.",
+      "↳ 1000/1000 seeds passed (settlements=457, maxDay=10, maxLog=36/96, maxBytes=18545/49152)",
+      "[Batch 3 Summary] 7/7 passed.",
+      "✅ PASS  All 19 core deliverables present, zero real-save writes, 1000/1000 seeds clean."
+    ],
+    "camera": [
+      "start {'x': 236, 'y': 462, 'cx': 94, 'cy': 37, 'vw': 260, 'vh': 523, 'offsetX': 0, 'offsetY': 0}",
+      "desk {'x': 184.1, 'y': 462, 'cx': 94, 'cy': 37, 'vw': 260, 'vh': 523, 'offsetX': 0, 'offsetY': 0}",
+      "left {'x': 89.2, 'y': 465.9, 'cx': 37, 'cy': 37, 'vw': 260, 'vh': 523, 'offsetX': 0, 'offsetY': 0}",
+      "right {'x': 237.8, 'y': 464.5, 'cx': 94, 'cy': 37, 'vw': 260, 'vh': 523, 'offsetX': 0, 'offsetY': 0}",
+      "edge {'x': 389.5, 'y': 454.4, 'cx': 181, 'cy': 37, 'vw': 260, 'vh': 523, 'offsetX': 0, 'offsetY': 0}",
+      "frames 384 peak overlay xy 0 0",
+      "PASS stable center, bounded camera, no second shift"
+    ],
+    "upgrade-final": [
+      "PASS bc02009 -> current, free repair, reload, name, gold, receipts, materials, items, chapter, forge and ledger",
+      "PASS sketch offline interaction",
+      "PASS smelt-hammer offline interaction"
+    ],
+    "rebuild": [
+      "vite v8.4.6 building client environment for production...",
+      "transforming...",
+      "✓ 169 modules transformed.",
+      "rendering chunks...",
+      "✓ built in 580ms",
+      "Offline game /workspace/forge-v01/game/dist/capital/index.html 6950994 bytes",
+      "38270bf89d6abbc1ecefbcdf48baaeaa591b0916f987b8ea958e9b814d74ef3d index.html 6950994",
+      "30c8d68877ab94300840cb21a4b85b9d45958b4b0be1e2d9ea17d7519dd9c4c2 forge-v01.zip 4906430"
+    ],
+    "save-tabs": [
+      "PASS one active opening, stale tab paused and reloaded",
+      "PASS another key ignored, settings preserved, reset did not resurrect old save",
+      "PASS storage full, retry from settings and reopen with original balance"
+    ],
+    "story390x844final": {
+      "result": "PASS story 390x844",
+      "loads": "standalone document loads 7",
+      "checkpoints": [
+        [
+          "sign",
+          "shop",
+          80
+        ],
+        [
+          "shop",
+          "shop",
+          80
+        ],
+        [
+          "street",
+          "capital",
+          80
+        ],
+        [
+          "lion",
+          "capital",
+          80
+        ],
+        [
+          "greven",
+          "royal-hall",
+          80
+        ],
+        [
+          "choice",
+          "royal-hall",
+          80
+        ],
+        [
+          "register",
+          "royal-hall",
+          80
+        ],
+        [
+          "record",
+          "royal-hall",
+          80
+        ],
+        [
+          "plaza",
+          "capital",
+          80
+        ],
+        [
+          "nora",
+          "capital",
+          80
+        ],
+        [
+          "bakery",
+          "capital",
+          80
+        ],
+        [
+          "maeve",
+          "lamp-backroom",
+          80
+        ],
+        [
+          "trial",
+          "lamp-backroom",
+          80
+        ],
+        [
+          "rack",
+          "lamp-backroom",
+          80
+        ],
+        [
+          "empty",
+          "lamp-backroom",
+          80
+        ],
+        [
+          "canal",
+          "capital",
+          80
+        ],
+        [
+          "home",
+          "capital",
+          80
+        ],
+        [
+          "slip",
+          "shop",
+          80
+        ],
+        [
+          "materials",
+          "shop",
+          80
+        ],
+        [
+          "hammer",
+          "shop",
+          80
+        ],
+        [
+          "resumed",
+          "shop",
+          80
+        ],
+        [
+          "stamp",
+          "shop",
+          80
+        ],
+        [
+          "sword",
+          "shop",
+          80
+        ],
+        [
+          "confirm",
+          "shop",
+          80
+        ],
+        [
+          "receipt",
+          "shop",
+          178
+        ],
+        [
+          "paid",
+          "shop",
+          178
+        ],
+        [
+          "recipes",
+          "shop",
+          178
+        ],
+        [
+          "street",
+          "capital",
+          178
+        ],
+        [
+          "revisit",
+          "capital",
+          178
+        ],
+        [
+          "full",
+          "lamp-backroom",
+          178
+        ],
+        [
+          "delivered",
+          "lamp-backroom",
+          178
+        ],
+        [
+          "revisit-out",
+          "capital",
+          178
+        ],
+        [
+          "south",
+          "capital",
+          178
+        ],
+        [
+          "eileen",
+          "capital",
+          178
+        ],
+        [
+          "eileen-return",
+          "capital",
+          178
+        ],
+        [
+          "verified",
+          "capital",
+          178
+        ],
+        [
+          "return-with-receipt",
+          "capital",
+          178
+        ],
+        [
+          "patrol-note",
+          "shop",
+          178
+        ]
+      ]
+    },
+    "neighbors320x568release": {
+      "result": "PASS neighbors 320x568",
+      "loads": "standalone document loads 4",
+      "checkpoints": [
+        [
+          "sign",
+          "shop",
+          80
+        ],
+        [
+          "shop",
+          "shop",
+          80
+        ],
+        [
+          "today",
+          "shop",
+          80
+        ],
+        [
+          "choice",
+          "shop",
+          80
+        ],
+        [
+          "reply",
+          "shop",
+          80
+        ],
+        [
+          "closing",
+          "shop",
+          80
+        ],
+        [
+          "tomorrow",
+          "shop",
+          80
+        ],
+        [
+          "carried",
+          "shop",
+          80
+        ]
+      ]
+    },
+    "neighbors390x844release": {
+      "result": "PASS neighbors 390x844",
+      "loads": "standalone document loads 4",
+      "checkpoints": [
+        [
+          "sign",
+          "shop",
+          80
+        ],
+        [
+          "shop",
+          "shop",
+          80
+        ],
+        [
+          "today",
+          "shop",
+          80
+        ],
+        [
+          "choice",
+          "shop",
+          80
+        ],
+        [
+          "reply",
+          "shop",
+          80
+        ],
+        [
+          "closing",
+          "shop",
+          80
+        ],
+        [
+          "tomorrow",
+          "shop",
+          80
+        ],
+        [
+          "carried",
+          "shop",
+          80
+        ]
+      ]
+    },
+    "neighbors844x390release": {
+      "result": "PASS neighbors 844x390",
+      "loads": "standalone document loads 4",
+      "checkpoints": [
+        [
+          "sign",
+          "shop",
+          80
+        ],
+        [
+          "shop",
+          "shop",
+          80
+        ],
+        [
+          "today",
+          "shop",
+          80
+        ],
+        [
+          "choice",
+          "shop",
+          80
+        ],
+        [
+          "reply",
+          "shop",
+          80
+        ],
+        [
+          "closing",
+          "shop",
+          80
+        ],
+        [
+          "tomorrow",
+          "shop",
+          80
+        ],
+        [
+          "carried",
+          "shop",
+          80
+        ]
+      ]
+    },
+    "portrait320x568release": {
+      "result": "PASS portrait 320x568",
+      "loads": "standalone document loads 1",
+      "checkpoints": [
+        [
+          "sign",
+          "shop",
+          80
+        ],
+        [
+          "shop",
+          "shop",
+          80
+        ],
+        [
+          "street",
+          "capital",
+          80
+        ],
+        [
+          "south",
+          "capital",
+          80
+        ],
+        [
+          "ordinary",
+          "capital",
+          80
+        ]
+      ]
+    }
+  }
+}
