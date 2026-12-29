@@ -15,18 +15,21 @@ button[aria-pressed=true]{background:var(--teal);box-shadow:inset 0 2px #45b0a5,
 button.go{background:var(--gold);color:#3b2114;box-shadow:inset 0 2px #ffd98a,inset 0 -3px #b9771d}
 button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #play{display:grid;gap:20px}
-#phone{width:100%;max-width:min(380px,max(300px,43svh));margin:auto;background:#1c0e14;padding:6px}
-#npc{display:grid;grid-template-columns:60px 1fr;gap:10px;background:var(--paper);color:var(--ink);padding:8px;align-items:center;min-height:78px}
-#npc img{width:60px;height:60px;object-fit:cover;object-position:top;image-rendering:pixelated;background:#46333b}
-#npc b{font-size:14px}#say{font-size:15px;line-height:1.4;display:block}
-#need{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--paper);padding:0 8px 8px}
-#need div{background:#dcc08a;color:var(--ink);padding:4px 6px;font-size:13px;line-height:1.3}
-#need b{display:block;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
+#phone{--rest:346px;width:100%;max-width:420px;margin:auto;background:#1c0e14;padding:6px}
+#npc{display:grid;grid-template-columns:48px 1fr;gap:10px;background:var(--paper);color:var(--ink);padding:4px 8px;align-items:center;height:56px}
+#npc img{width:48px;height:48px;object-fit:cover;object-position:top;image-rendering:pixelated;background:#46333b}
+#npc div{font-size:14px;line-height:1.4}#who::after{content:'　'}
+#need{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--paper);padding:0 8px 6px}
+#need div{background:#dcc08a;color:var(--ink);padding:2px 6px;font-size:13px;line-height:1.25}
+#need b{display:block;font-size:17px;line-height:1.2;font-variant-numeric:tabular-nums}
 #need .ok{background:var(--teal);color:#fff}
-#hint{background:#4a2d24;color:#fbeccb;padding:7px 10px;min-height:58px;font-size:15px;line-height:1.45}
+#hint{background:#4a2d24;color:#fbeccb;padding:4px 10px;height:48px;font-size:14px;line-height:1.4}
 #hint i{font-style:normal;font-weight:700;color:#ffc95e}
-#cv{image-rendering:pixelated;display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#cv{image-rendering:pixelated;display:block;margin:auto;width:clamp(230px,calc((100svh - var(--rest))*.6818),100%);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 .row{display:flex;gap:6px;padding-top:6px}.row button{flex:1}
+.row#acts{min-height:50px}
+@media(max-width:350px){#need{padding:0 4px 6px}#need div{padding:2px 4px;font-size:12px}}
+@media(max-width:759px){main{padding:6px 10px 40px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#phone{--rest:276px}.row button{padding:6px 4px}}
 #side section{background:var(--paper);color:var(--ink);padding:16px;margin-bottom:20px}
 h2{font-size:22px;line-height:1.2;margin:0 0 8px}
 dl{margin:0;display:grid;grid-template-columns:5em 1fr;gap:6px 10px}dt{font-weight:900;color:var(--teal)}dd{margin:0}
@@ -121,11 +124,11 @@ const drawSmelt=()=>{wall();const p=pot,t=tick*.035;R(0,186,W,80,'#271820');for(
  /* 风箱 */
  const sq=p.blow?Math.abs(Math.sin(p.wind*.13))*10:0;R(50,214+sq,80,6,'#1c0e14');R(51,215+sq,78,4,'#b5784b');for(let i=0;i<5;i++){const h=(26-sq)/5;R(56-i%2*2,220+sq+i*h,68+i%2*4,Math.max(1,h),i%2?'#74452e':'#4c2a20')}R(48,246,84,7,'#1c0e14');R(49,247,82,5,'#9c6444');R(86,178,8,36+sq,'#5e5a68');if(!p.wind&&tick%50<30){R(88,232,4,8,'#ffd98a');R(85,238,10,2,'#ffd98a');R(87,240,6,2,'#ffd98a')}};
 /* 倒模 */
-const drawPour=()=>{wall();R(48,14,84,206,'#4b3f3c');R(48,14,84,2,'#77665f');R(52,18,76,198,'#6a5a52');for(let i=0;i<120;i++)P(52+hash(i,1)*76,18+hash(i,2)*198,'#594a44');const L=len({metal:ing.metal,w:BASE,form:who}),f=cl((A-14)/60,0,1);for(let y=0;y<L;y++){const w=23-y/L*3;R(CX-w-1,BY-y,w*2+2,1,'#2f2322');if(y<L*f)R(CX-w,BY-y,w*2,1,heat(.95-(hash(y,3)*.08)))}
- if(A<72)for(let y=0;y<BY-L*f;y++)R(CX-4+Math.sin(y*.1+A*.3)*1.5,y,8,1,heat(.93+Math.sin(y*.3-A)*.06));if(A%2)spark(CX,BY-L*f,2);if(A>86){forge()}};
+const drawPour=()=>{wall();R(48,14,84,206,'#4b3f3c');R(48,14,84,2,'#77665f');R(52,18,76,198,'#6a5a52');for(let i=0;i<120;i++)P(52+hash(i,1)*76,18+hash(i,2)*198,'#594a44');const L=len({metal:ing.metal,w:BASE,form:who}),f=cl((A-8)/32,0,1);for(let y=0;y<L;y++){const w=23-y/L*3;R(CX-w-1,BY-y,w*2+2,1,'#2f2322');if(y<L*f)R(CX-w,BY-y,w*2,1,heat(.95-(hash(y,3)*.08)))}
+ if(A<40)for(let y=0;y<BY-L*f;y++)R(CX-4+Math.sin(y*.1+A*.3)*1.5,y,8,1,heat(.93+Math.sin(y*.3-A)*.06));if(A%2)spark(CX,BY-L*f,2);if(A>46)forge()};
 /* 锻打 */
-const forge=()=>{bar=newBar(ing.metal,ing.dirty,ing.ore,who);disp={w:bar.w.slice(),len:len(bar)};ph='forge';note=`${NAME[who]}要一把<i>${FORM[who].n}</i>。`+(bar.spots.length?`没撇净的渣成了 <i>${bar.spots.length} 个黑点</i>。点是轻锤，按住是重锤，往上划是对折。`:'这块铁很干净。点是轻锤，按住是重锤，往白线里收。');if(bar.luck)note+=' 里头还有个<i>亮点</i>。';ui()};
-const ui=()=>{need(stats(bar));hint(note);acts([[`回炉（剩 ${2-bar.re} 次）`,()=>{reheat(bar);noise(.5,500,.25);spark(CX,120,30);note='烧亮了，少了 0.6 的料，铁也粗了一点。';ui()},0,bar.re>1||bar.heat>.9]])};
+const forge=()=>{bar=newBar(ing.metal,ing.dirty,ing.ore,who);disp={w:bar.w.slice(),len:len(bar)};ph='forge';note=`${NAME[who]}要<i>${FORM[who].n}</i>。${bar.spots.length?`有 <i>${bar.spots.length} 个黑点</i>`:'铁很干净'}${bar.luck?'，还有个<i>亮点</i>':''}。${rack.length?'':'点是轻锤，按住是重锤，上划对折。'}`;ui()};
+const ui=()=>{need(stats(bar));hint(note);acts([bar.re>1?['化掉重打（料少 1）',()=>{ing={...ing,metal:Math.max(10,Math.round((ing.metal-1)*10)/10)};ph='pour';A=0;ptr=null;acts([]);hint('化了重倒，从头再来。');noise(.7,420,.2)}]:[`回炉（剩 ${2-bar.re} 次）`,()=>{reheat(bar);noise(.5,500,.25);spark(CX,120,30);note='烧亮了，少了 0.6 的料，铁也粗了一点。';ui()},0,bar.heat>.9]])};
 const mix=(w,t)=>{const k=[.14,.5,.86],e=x=>(1-Math.cos(x*Math.PI))/2;return t<k[0]?w[0]:t>k[2]?w[2]:t<k[1]?w[0]+(w[1]-w[0])*e((t-k[0])/.36):w[1]+(w[2]-w[1])*e((t-k[1])/.36)};
 /* 两种剑的理想轮廓：阔刃剑直身圆锋，柳叶剑细腰鼓腹长尖 */
 const IDEAL={bran:t=>t<.76?15-2.6*Math.sin(t/.76*1.57):12.4*Math.pow(cl((1-t)/.24,0,1),.62),lea:t=>t<.56?9.6+2.9*(1-Math.cos(cl((t-.12)/.44,0,1)*Math.PI))/2:12.5*Math.pow(cl(1-((t-.56)/.44)**1.55,0,1),.92)};
@@ -146,7 +149,7 @@ const smash=(x,y,heavy)=>{const L=disp.len,t=cl((BY-y)/L,.02,.98),near=l=>{let b
  strike(bar,t,heavy);spark(x,y,Math.round((heavy?26:11)*(.4+q)));
  if(!note){const f=stats(bar);const d=bar.w.map((v,i)=>v-FORM[bar.form].T[i]),m=d.indexOf(Math.max(...d));note=f.fit>=88?(bar.heat>.86?'形够了，但太烫，现在入水会炸。':'形够了。<i>往下拖就能入水</i>。'):Math.min(...d)<-3?'有一段敲得太薄了，对折能补厚。':bar.heat<.25?'铁发暗，敲不太动了。回炉，或者就这样收工。':f.fit>=65?`能收工了，${['剑根','剑腹','剑尖'][m]}还能再收。再敲两锤，还是趁热入水？`:`${['剑根','剑腹','剑尖'][m]}还厚，往白线里收。`}ui()};
 const doFold=()=>{if(bar.heat<.3){note='太冷了，折不动。先回炉。';tone(120,.1,.2);return ui()}const n=bar.spots.length;hit={x:CX,y:BY-disp.len/2,heavy:1,a:0,fold:1};fold(bar);if(bar.luck&&!bar.luck.done)bar.luck.t=1-bar.luck.t*.8;clang(1,bar.heat);shake=6;spark(CX,BY-disp.len/2,46);disp.len*=.55;note=n?`对折砸合，黑点从 ${n} 个剩 <i>${bar.spots.length} 个</i>，铁也厚回来了。`:'对折砸合，更韧了，铁也厚回来了。';ui()};
-const dunk=()=>{const s=stats(bar);if(s.fit<65){note='还没有剑的样子，再往白线里收几锤。';tone(120,.1,.2);return ui()}end={...s,ok:meets(who,s)};ph='quench';A=0;need(s);hint(s.boil?'太烫了，水直接炸开。':'嗤——');acts([])};
+const dunk=()=>{const s=stats(bar);if(s.fit<65){const thin=sum(bar.w)<sum(FORM[bar.form].T)-2;note=thin?(bar.heat<.3?(bar.re>1?'敲得太薄，也折不动了。<i>化掉重打</i>吧。':'敲得太薄了。先回炉，再往上划，<i>对折补厚</i>。'):'敲得太薄了。往上划，<i>对折补厚</i>。'):'还没有剑的样子，再往白线里收几锤。';tone(120,.1,.2);return ui()}end={...s,ok:meets(who,s)};ph='quench';A=0;need(s);hint(s.boil?'太烫了，水直接炸开。':'嗤——');acts([])};
 /* 成品：先按像素算颜色，最后统一描边。高 250，护手在 190 行 */
 const SW=80,SH=250,GY=190,NC=32,WS=.74;
 const BLUE=['#ffffff','#dcebf4','#b4cadb','#89a4be','#627e9d','#445a78'],WARM=['#fffdf2','#e6e3d9','#c2c0bb','#999a9d','#737680','#535762'];
@@ -195,19 +198,19 @@ const drawGrind=()=>{wall();R(0,222,W,42,'#5b3524');R(0,222,W,2,'#8a5637');const
 /* 落柄：剑倒夹着，三件依次落下 */
 let K;
 const PART=['guard','grip','pommel'],PN=['护手','握柄','柄头'],FY=156;
-const startFit=()=>{const E=edge(G.th,G.lim,G.redo),n=meets(who,stats(bar,E)).filter(Boolean).length,o=look(bar,G.th.slice(),G.lim);o.tier=n>2?2:n>1?1:0;K={o,E,i:0,st:'swing',ph:-1.57,x:0,dy:0,vy:0,off:[0,0,0],good:0,clean:true,rot:0,spr:PART.map(p=>sprite(o,p)),blade:sprite(o,'blade'),mid:[GY+2,GY+7+GL[o.form]/2,GY+13+GL[o.form]]};K.dy=hang();ph='fit';ptr=null;fitHint();fitUi()};
+const startFit=()=>{const E=edge(G.th,G.lim,G.redo),n=meets(who,stats(bar,E)).filter(Boolean).length,o=look(bar,G.th.slice(),G.lim);o.tier=n>2?2:n>1?1:0;K={o,E,i:0,st:'swing',ph:-1.57,x:0,dy:0,vy:0,off:[0,0,0],good:0,age:0,h:[],rot:0,spr:PART.map(p=>sprite(o,p)),blade:sprite(o,'blade'),mid:[GY+2,GY+7+GL[o.form]/2,GY+13+GL[o.form]]};K.dy=hang();ph='fit';ptr=null;fitHint();fitUi()};
 const hang=()=>38-(FY-(K.mid[K.i]-GY));
 const fitE=()=>({...K.E,fit:(K.good===3?1:0)-K.off.filter(Boolean).length});
 const fitHint=()=>hint(K.st==='crook'?`${PN[K.i]}<i>歪了</i>。从凸出来的那边敲一下，把它扶正。`:K.st==='rivet'?(K.good===3?'三件都一次落正，<i>严丝合缝</i>。点一下，铆死它！':'最后一锤，点一下把柄头铆死。'):K.miss?'擦过去了。没事，捡起来再来。':['剑倒夹好了。<i>护手</i>晃到正中时点一下，让它落下去。','咔。轮到<i>握柄</i>，晃得快一点了。','最后是<i>柄头</i>，看准了。'][K.i]);
 const fitUi=()=>{need(stats(bar,fitE()));acts(K.st==='crook'?[['歪着就歪着',()=>nextPart()]]:[])};
-const nextPart=()=>{K.miss=0;if(K.i<2){K.i++;K.st='swing';K.ph=K.i%2?1.57:-1.57;K.dy=hang();K.vy=0}else K.st='rivet';fitHint();fitUi()};
-const fitTap=p=>{if(K.st==='swing'){K.st='fall';K.vy=1;tone(700,.05,.08,'square');return}
+const nextPart=()=>{K.miss=0;if(K.i<2){K.i++;K.st='swing';K.ph=K.i%2?1.57:-1.57;K.dy=hang();K.vy=0;K.age=0;K.h=[]}else K.st='rivet';fitHint();fitUi()};
+const fitTap=p=>{if(K.st==='swing'){if(K.age<12)return;K.x=K.h.reduce((a,b)=>Math.abs(b)<Math.abs(a)?b:a);K.st='fall';K.vy=1;tone(700,.05,.08,'square');return}
  if(K.st==='crook'){const s=Math.sign(K.off[K.i]),side=p.x>=CX?1:-1;K.off[K.i]=cl(K.off[K.i]-side*2,-6,6);if(Math.sign(K.off[K.i])===-s)K.off[K.i]=0;clang(0,.4);shake=2;const y=FY-(K.mid[K.i]-GY);hit={x:CX+side*(K.i?8:27),y,heavy:0,a:0};spark(CX+side*(K.i?6:25),y,8);if(!K.off[K.i]){tone(900,.1,.14,'square');nextPart()}else{hint(side===s?'挪过来一点了，再敲一下。':'敲反了，<i>更歪了</i>。换另一边。');need(stats(bar,fitE()))}return}
  if(K.st==='rivet'){K.st='end';K.rot=0;const y=FY-(K.mid[2]-GY)-8;hit={x:CX,y,heavy:1,a:0};clang(1,.2);shake=7;spark(CX,y,40);acts([])}};
-const stepFit=()=>{if(K.st==='swing'){K.ph+=[.028,.034,.04][K.i];K.x=Math.sin(K.ph)*34}
+const stepFit=()=>{if(K.st==='swing'){K.ph+=[.028,.034,.04][K.i];K.x=Math.sin(K.ph)*34;K.age++;K.h=[...K.h.slice(-3),K.x]}
  if(K.st==='fall'){K.vy+=.75;K.dy+=K.vy;const a=Math.abs(K.x);if(a<=14&&K.dy>=0){K.dy=0;const y=FY-(K.mid[K.i]-GY);if(a<=5){K.good++;ding();clang(0,.2);shake=3;spark(CX,y,18,['#ffffff','#fff0a8','#ffd56a']);nextPart()}else{K.off[K.i]=Math.sign(K.x)*(a<9?2:4);K.st='crook';tone(150,.18,.25,'square',80);shake=2;fitHint();fitUi()}}
-  else if(a>14&&K.dy>FY){K.dy=hang();K.vy=0;K.st='swing';K.miss=1;K.good=-9;tone(110,.15,.2,'square',60);noise(.1,600,.2);fitHint()}}
- if(K.st==='end'&&++K.rot>34)finish()};
+  else if(a>14&&K.dy>FY){K.dy=hang();K.vy=0;K.st='swing';K.age=0;K.h=[];K.miss=1;K.good=-9;tone(110,.15,.2,'square',60);noise(.1,600,.2);fitHint()}}
+ if(K.st==='end'&&++K.rot>20)finish()};
 const drawFit=()=>{wall();const part=(S,dx,dy)=>{for(let y=0;y<SH;y++){const Y=FY-(y-GY)+dy;if(Y<0||Y>=H)continue;for(let x=0;x<SW;x++){const c=S[y*SW+x];if(c)P(CX-40+x+dx,Y,c)}}};
  const gl=GL[K.o.form];part(K.blade,0,0);for(let y=0;y<gl+9;y++){const w=y>gl?1:3-Math.floor(y/gl*1.6);R(CX-w-1,FY-y,w*2+3,1,'#1c0e14');R(CX-w,FY-y,w*2+1,1,'#77808f');R(CX-w,FY-y,1,1,'#c3ccd6')}
  R(0,226,W,38,'#5b3524');R(0,226,W,2,'#8a5637');R(CX-34,210,69,26,'#1c0e14');R(CX-33,211,67,24,'#4c5468');R(CX-33,211,67,3,'#8e99ad');for(const s of[-1,1]){R(CX+s*27-5,215,10,12,'#1c0e14');R(CX+s*27-4,216,8,10,'#77808f')}
@@ -227,10 +230,10 @@ const finish=()=>{const E=fitE(),s=stats(bar,E);end={...s,ok:meets(who,s)};ph='d
  acts([['同一炉铁再打',()=>{ph='pour';A=0;$('res').hidden=true;ask();need(null);acts([]);hint('同一炉铁，再倒一块。')}],['新开一炉',()=>{ore=ORES[(ORES.indexOf(ore)+1)%3];smelt()},1]])};
 const thumb=(q,o)=>{for(let y=0;y<SH;y++)for(let x=9;x<71;x++){const c=o.spr[y*SW+x];if(c){q.fillStyle=c;q.fillRect(SH-1-y,x-9,1,1)}}};
 /* 输入 */
-const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}},HOLD=300;
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}},HOLD=220;
 cv.onpointerdown=e=>{if(ptr)return;au();const p=pt(e);cv.setPointerCapture(e.pointerId);ptr={id:e.pointerId,x0:p.x,y0:p.y,x:p.x,y:p.y,t:performance.now()};if(ph==='smelt'&&p.y>200)pot.blow=true;if(ph==='fit')fitTap(p)};
 cv.onpointermove=e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=pt(e),dx=p.x-ptr.x,dy=p.y-ptr.y;if(ph==='smelt'&&!pot.blow){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let k=1;k<=n;k++)for(const b of pot.bl){const X=ptr.x+dx*k/n,Y=ptr.y+dy*k/n;if(Math.hypot(b.x-X,b.y-Y)<b.r+7){b.vx+=(dx*.55-b.vx)*.5;b.vy+=(dy*.55-b.vy)*.5}}if(tick%7===0)noise(.06,700,.05)}ptr.x=p.x;ptr.y=p.y;if(Math.hypot(p.x-ptr.x0,p.y-ptr.y0)>9)ptr.mv=1};
-const drop=e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;if(pot)pot.blow=false;if(ph!=='forge'||e.type==='pointercancel')return;const dy=p.y-p.y0;if(p.mv){if(dy<-32)doFold();else if(dy>42)dunk();return}if(Math.abs(p.x0-CX)<36&&p.y0>BY-disp.len-10&&p.y0<BY+6)smash(p.x0,cl(p.y0,BY-disp.len,BY),performance.now()-p.t>=HOLD)};
+const drop=e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;if(pot)pot.blow=false;if(ph!=='forge'||e.type==='pointercancel')return;const dy=p.y-p.y0;if(p.mv){if(dy<-32)doFold();else if(dy>42)dunk();return}if(Math.abs(p.x0-CX)<54&&p.y0>BY-disp.len-22&&p.y0<BY+16)smash(p.x0,cl(p.y0,BY-disp.len,BY),performance.now()-p.t>=HOLD)};
 cv.onpointerup=drop;cv.onpointercancel=drop;cv.oncontextmenu=e=>e.preventDefault();
 /* 循环 */
 const hammer=()=>{if(hit){hit.a++;const k=hit.a,L=k<4?0:(k-3)*5,x=hit.x+8+L,y=hit.y-9-L,s=hit.heavy?1.3:1;if(k<14){R(x+4,y+4,46,6,'#1c0e14');R(x+4,y+5,46,4,'#9a6238');R(x-13*s,y-6*s,20*s,24*s,'#1c0e14');R(x-12*s,y-5*s,18*s,22*s,'#77808f');R(x-12*s,y-5*s,18*s,4,'#c3ccd6')}if(k<3)R(hit.x-14*s,hit.y-8,28*s,16,'#ffffff');if(k>16)hit=null}};
@@ -238,11 +241,13 @@ const drawForge=()=>{anvil();disp.w=disp.w.map((v,i)=>v+(bar.w[i]-v)*.35);disp.l
  if(pull>5)R(32,218,116,9,pull>42?'#8fc7d3':'#2e6c80');
  if(ptr&&!ptr.mv){const k=cl((performance.now()-ptr.t)/HOLD,0,1);for(let a=0;a<32*k;a++)P(ptr.x0+Math.cos(a/5.1-1.57)*15,ptr.y0+Math.sin(a/5.1-1.57)*15,k>=1?'#ffffff':'#ffd98a');if(k>=1&&!ptr.r){ptr.r=1;tone(500,.05,.1)}}
  hammer()};
-const drawQuench=()=>{anvil();A++;const lv=H-(H-10)*cl(A/26,0,1),q0=bar.heat;const k=cl((A-16)/46,0,1);bar.heat=q0*(1-k);if(A<92){tongs();drawBar();bar.heat=q0;const a=C('#2e6c80');for(let y=Math.round(lv);y<H;y++)for(let x=0;x<W;x++){if((x+y)%2)continue;fb[y*W+x]=a}R(0,lv,W,2,'#bfe6ea');if(A>10&&A<76){steam();steam();if(A%16===0)noise(.5,3800,.22)}if(end.boil&&A===30){shake=9;spark(CX,110,60,['#ffffff','#bfe6ea']);tone(110,.5,.3,'sawtooth',40)}}else{bar.heat=q0;startGrind()}};
+const drawQuench=()=>{anvil();A++;const lv=H-(H-10)*cl(A/14,0,1),q0=bar.heat;const k=cl((A-8)/30,0,1);bar.heat=q0*(1-k);if(A<50){tongs();drawBar();bar.heat=q0;const a=C('#2e6c80');for(let y=Math.round(lv);y<H;y++)for(let x=0;x<W;x++){if((x+y)%2)continue;fb[y*W+x]=a}R(0,lv,W,2,'#bfe6ea');if(A>6&&A<42){steam();steam();if(A%12===0)noise(.45,3800,.22)}if(end.boil&&A===16){shake=9;spark(CX,110,60,['#ffffff','#bfe6ea']);tone(110,.5,.3,'sawtooth',40)}}else{bar.heat=q0;startGrind()}};
 const drawDone=()=>{A++;wall();R(0,222,W,42,'#5b3524');R(0,222,W,2,'#8a5637');for(let r=0;r<16;r++){const a=r*.3927+tick*.0015;for(let l=26;l<150;l+=2)if(r%2||l%4)P(CX+Math.cos(a)*l,110+Math.sin(a)*l,r%2?'#5a383d':'#4c2f37')}drawEnd(end.look)};
-let prev=0;const loop=n=>{requestAnimationFrame(loop);if(n-prev<15)return;prev=n;tick++;shake=calm?0:shake>.3?shake*.78:0;ox=shake?(Math.random()-.5)*shake:0;oy=shake?(Math.random()-.5)*shake:0;
+/* 固定每秒 60 步，和屏幕刷新率无关 */
+const STEP=1000/60;let prev=0,acc=0;const loop=n=>{requestAnimationFrame(loop);let d=n-prev;prev=n;const q=Math.round(d/(STEP/2))*STEP/2;if(Math.abs(d-q)<1.2)d=q;acc=Math.min(acc+d,STEP*4);let k=0;while(acc>=STEP-.01){acc-=STEP;frame();k=1}if(k)g.putImageData(img,0,0)};
+const frame=()=>{tick++;shake=calm?0:shake>.3?shake*.78:0;ox=shake?(Math.random()-.5)*shake:0;oy=shake?(Math.random()-.5)*shake:0;
  if(ph==='smelt'){stepSmelt();drawSmelt()}else if(ph==='pour'){A++;drawPour()}else if(ph==='forge')drawForge();else if(ph==='quench')drawQuench();else if(ph==='grind'){stepGrind();drawGrind()}else if(ph==='fit'){stepFit();if(ph==='fit')drawFit()}else drawDone();
- ps=ps.filter(p=>p.l-->0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;R(p.x,p.y,p.s,p.s,p.c)}g.putImageData(img,0,0)};
+ ps=ps.filter(p=>p.l-->0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;R(p.x,p.y,p.s,p.s,p.c)}};
 const pick=w=>{if(ph==='quench')return;who=w;for(const k of['bran','lea'])$(k).setAttribute('aria-pressed',k===w);if(ph==='forge'){bar.form=w;note=`改打<i>${FORM[w].n}</i>，照新的白线来。`;ask();ui()}else if(ph==='grind'){ask();gui()}else if(ph==='fit'){ask();need(stats(bar,fitE()))}else if(ph==='done'){ph='pour';A=0;$('res').hidden=true;ask();need(null);acts([]);hint('同一炉铁，再倒一块。')}else{ask();need(ph==='smelt'&&pot?{wt:Math.round(pot.metal*10)/10}:null)}};
 $('bran').onclick=()=>pick('bran');$('lea').onclick=()=>pick('lea');$('snd').onclick=()=>{on=!on;$('snd').textContent=on?'声音开':'声音关'};
 smelt();pick('bran');requestAnimationFrame(loop);
