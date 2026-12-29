@@ -1,0 +1,324 @@
+{
+  "claude": "90b05bb3f46b8607a6ca1fd75600937810ff02f9",
+  "gemini": "d847ecd27333ab17ac589866b9854bea28e7eede",
+  "mixedTree": "909ea6c61a15fb3cb8cd7400bf6fa36d7ded2c7a",
+  "tests": {
+    "rv-claude": "Tests  105 passed (105)",
+    "rv-gemini": "Tests  123 passed (123)",
+    "mixed": "Tests  124 passed (124)"
+  },
+  "pilot": {
+    "390x844": {
+      "route": [
+        "cover",
+        "hook",
+        "card",
+        "walk",
+        "door",
+        "hall",
+        "counter",
+        "rejected",
+        "nora",
+        "lamp",
+        "offer",
+        "final"
+      ],
+      "phase": "done",
+      "stats": {
+        "min": {
+          "finn/hero": 157.5,
+          "bran/hero": 57.3,
+          "bran/finn": 267.1,
+          "greven/hero": 111.5,
+          "greven/old": 89.1,
+          "greven/trader": 109.8,
+          "hero/old": 73,
+          "old/trader": 96,
+          "hero/trader": 67.3,
+          "hero/nora": 59,
+          "hero/maeve": 96.4,
+          "maeve/nora": 111.6
+        },
+        "free": {
+          "greven/hero": 198,
+          "greven/old": 89.1,
+          "greven/trader": 109.8,
+          "hero/old": 139.6,
+          "old/trader": 96,
+          "hero/trader": 61.9,
+          "hero/nora": 27,
+          "hero/maeve": 108.2,
+          "maeve/nora": 115
+        },
+        "stuck": 0
+      },
+      "gold": 80,
+      "sameStorageSentinels": true
+    },
+    "320x568": {
+      "route": [
+        "cover",
+        "hook",
+        "card",
+        "walk",
+        "door",
+        "hall",
+        "counter",
+        "rejected",
+        "nora",
+        "lamp",
+        "offer",
+        "final"
+      ],
+      "phase": "done",
+      "stats": {
+        "min": {
+          "finn/hero": 157.5,
+          "bran/hero": 57.4,
+          "bran/finn": 267.1,
+          "greven/hero": 111.3,
+          "greven/old": 89.1,
+          "greven/trader": 109.8,
+          "hero/old": 73.1,
+          "old/trader": 96,
+          "hero/trader": 67.7,
+          "hero/nora": 59.7,
+          "hero/maeve": 95.8,
+          "maeve/nora": 112
+        },
+        "free": {
+          "greven/hero": 198,
+          "greven/old": 89.1,
+          "greven/trader": 109.8,
+          "hero/old": 137.8,
+          "old/trader": 96,
+          "hero/trader": 61.9,
+          "hero/nora": 27,
+          "hero/maeve": 108.2,
+          "maeve/nora": 115
+        },
+        "stuck": 0
+      },
+      "gold": 80,
+      "sameStorageSentinels": true
+    },
+    "844x390": {
+      "route": [
+        "cover",
+        "hook",
+        "card",
+        "walk",
+        "door",
+        "hall",
+        "counter",
+        "rejected",
+        "nora",
+        "lamp",
+        "offer",
+        "final"
+      ],
+      "phase": "done",
+      "stats": {
+        "min": {
+          "finn/hero": 157.5,
+          "bran/hero": 57.1,
+          "bran/finn": 267.1,
+          "greven/hero": 110.8,
+          "greven/old": 89.1,
+          "greven/trader": 109.8,
+          "hero/old": 73.1,
+          "old/trader": 96,
+          "hero/trader": 68.3,
+          "hero/nora": 59,
+          "hero/maeve": 96.4,
+          "maeve/nora": 112
+        },
+        "free": {
+          "greven/hero": 198,
+          "greven/old": 89.1,
+          "greven/trader": 109.8,
+          "hero/old": 139.6,
+          "old/trader": 96,
+          "hero/trader": 61.9,
+          "hero/nora": 27,
+          "hero/maeve": 108.2,
+          "maeve/nora": 115
+        },
+        "stuck": 0
+      },
+      "gold": 80,
+      "sameStorageSentinels": true
+    },
+    "A05": "PASS ['320x568', 'a05']",
+    "tagVisibility": [
+      "quiet with shortcut True",
+      "quiet via URL False"
+    ],
+    "arch": [
+      "walk __OUT__() 出去了",
+      "walk __GO__([1191,468]) 到",
+      "walk __GO__([1216,358]) 到",
+      "walk __GO__([1190,466]) 到",
+      "walk __GO__([1226,293]) 到"
+    ]
+  },
+  "game": {
+    "390x844": {
+      "test": "PASS supply-eileen-first 390x844",
+      "observedGoldenBalances": {
+        "bakery-outside": 305,
+        "maeve": 305,
+        "maeve-out": 305,
+        "back-home": 305,
+        "supply-terms": 305,
+        "supply-ready": 305,
+        "supply-delivered": 329,
+        "south-eileen": 329,
+        "eileen-verified": 329,
+        "revisit-rack": 329,
+        "rack-full": 329,
+        "rack-verified": 329,
+        "rack-out": 329
+      },
+      "receipt": {
+        "receiptNo": "OD-6111",
+        "orderId": "order-small-guild-01",
+        "itemId": "sw-forged-my923735-buh",
+        "itemLabel": "手打2钢8铁 · 精品木柄剑",
+        "creatorId": "smith-0-莱恩",
+        "creatorName": "莱恩",
+        "makerMark": "莱恩·燕羽炉印",
+        "grip": "one",
+        "buyerId": "hark",
+        "buyerName": "巡防队长·哈克",
+        "buyerOrg": "铁炉互助会",
+        "wielderId": "eileen",
+        "wielderName": "艾琳（城防巡防）",
+        "baseGold": 98,
+        "tipGold": 10,
+        "grossTotal": 108,
+        "depositDeducted": 0,
+        "depositLedgerId": null,
+        "suppliedBy": "maeve",
+        "suppliedCounts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "suppliedMaterialCost": 84,
+        "paidGold": 24,
+        "ledgerId": "led-4"
+      }
+    },
+    "320x568": {
+      "test": "PASS supply-rack-first 320x568",
+      "observedGoldenBalances": {
+        "supply-terms": 305,
+        "supply-ready": 305,
+        "supply-delivered": 319,
+        "revisit-rack": 319,
+        "rack-full": 319,
+        "rack-verified": 319,
+        "rack-out": 319,
+        "south-eileen": 319,
+        "eileen-verified": 319
+      },
+      "receipt": {
+        "receiptNo": "OD-1075",
+        "orderId": "order-small-guild-01",
+        "itemId": "sw-forged-my925vt1-5zr",
+        "itemLabel": "手打2钢8铁 · 精品皮缠柄剑",
+        "creatorId": "smith-0-莱恩",
+        "creatorName": "莱恩",
+        "makerMark": "莱恩·燕羽炉印",
+        "grip": "one",
+        "buyerId": "hark",
+        "buyerName": "巡防队长·哈克",
+        "buyerOrg": "铁炉互助会",
+        "wielderId": "eileen",
+        "wielderName": "艾琳（城防巡防）",
+        "baseGold": 98,
+        "tipGold": 0,
+        "grossTotal": 98,
+        "depositDeducted": 0,
+        "depositLedgerId": null,
+        "suppliedBy": "maeve",
+        "suppliedCounts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "suppliedMaterialCost": 84,
+        "paidGold": 14,
+        "ledgerId": "led-4"
+      }
+    },
+    "844x390": {
+      "test": "PASS regular 844x390",
+      "observedGoldenBalances": {
+        "bakery-outside": 95,
+        "maeve": 95,
+        "maeve-out": 95,
+        "back-home": 95
+      },
+      "regularPaid": 108
+    }
+  },
+  "eco": {
+    "checked": 43758,
+    "sha256": "7cebab3bfb444dd46941848b6cec8ba3e0c515a30a50ef248880b92929aff093"
+  },
+  "counterexamples": [
+    {
+      "first": true,
+      "paid": 108,
+      "stage": "delivered",
+      "owner": "reserved",
+      "retry": "already_settled"
+    },
+    {
+      "id": "sw-forged-my9280us-bah",
+      "a": [
+        80,
+        "reserved",
+        "ready",
+        0
+      ],
+      "first": true,
+      "writes": 2,
+      "b": [
+        104,
+        "sold:hark",
+        "delivered",
+        1
+      ],
+      "after": [
+        104,
+        "reserved",
+        "ready",
+        0
+      ],
+      "retry": "duplicate_op",
+      "end": [
+        104,
+        "reserved",
+        "ready",
+        0
+      ]
+    }
+  ],
+  "orphanViaUI": [
+    "tap #btn-dock-bag",
+    "tap #bag-tab-weapons",
+    "tap [data-equip-id=\"sw-forged-my91zi60-ix2\"]",
+    "tap #bag-done",
+    "tap #btn-ctx-primary",
+    "tap [data-pick-item=\"sw-starter-01\"]",
+    "tap #cnt-open-confirm",
+    "tap #cnt-do-deliver",
+    "tap #cnt-close",
+    "OWN 413 reserved none sw-starter-01",
+    "tap #btn-ctx-primary",
+    "tap [data-slip-tab=\"smallGuildBatch\"]",
+    "tap [data-pick-item=\"sw-forged-my923735-buh\"]"
+  ],
+  "missingButton": "  - waiting for locator(\"#fb-done\").first"
+}

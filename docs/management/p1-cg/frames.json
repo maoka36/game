@@ -1,0 +1,155 @@
+[
+  {
+    "viewport": [
+      320,
+      568
+    ],
+    "runs": [
+      {
+        "schedule": "regular",
+        "frames": [
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "buttons": 1,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      },
+      {
+        "schedule": "skip60",
+        "frames": [
+          58,
+          59,
+          61,
+          62,
+          63
+        ],
+        "buttons": 0,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      },
+      {
+        "schedule": "skip61",
+        "frames": [
+          58,
+          59,
+          60,
+          62,
+          63
+        ],
+        "buttons": 1,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      }
+    ]
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "runs": [
+      {
+        "schedule": "regular",
+        "frames": [
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "buttons": 1,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      },
+      {
+        "schedule": "skip60",
+        "frames": [
+          58,
+          59,
+          61,
+          62,
+          63
+        ],
+        "buttons": 0,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      },
+      {
+        "schedule": "skip61",
+        "frames": [
+          58,
+          59,
+          60,
+          62,
+          63
+        ],
+        "buttons": 1,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      }
+    ]
+  },
+  {
+    "viewport": [
+      844,
+      390
+    ],
+    "runs": [
+      {
+        "schedule": "regular",
+        "frames": [
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "buttons": 1,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      },
+      {
+        "schedule": "skip60",
+        "frames": [
+          58,
+          59,
+          61,
+          62,
+          63
+        ],
+        "buttons": 0,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      },
+      {
+        "schedule": "skip61",
+        "frames": [
+          58,
+          59,
+          60,
+          62,
+          63
+        ],
+        "buttons": 1,
+        "mode": "done",
+        "order": "ready",
+        "steps": 360
+      }
+    ]
+  }
+]

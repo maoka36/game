@@ -1,5 +1,7 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+**[P1 双分支验收](docs/management/p1-cg/README.md)**　Claude 90b05bb 可以看样，需修分段初看开关并复查拱门。Gemini d847ecd 正常结算通过，交旧剑后客料剑会锁死，原浏览器脚本过期。共同阻断为漏出炉按钮和交易半写入。临时合成 124 项原单测通过，新增两个故障测试失败。主线尚未接入，main 仍为 401cdfa。
+
 **[P1 四工序验收](docs/management/p1-grok/README.md)**　Grok 23a23d8 部分通过。首炉丢帧会错过交剑，寄售存档写到一半可能重复变现。临时帧时序试改只在浏览器响应里验证，无正式修复。Claude 试拍任务见 [adfe24e](https://github.com/maoka36/game/tree/adfe24e3d12d16ae4c8954d1bae4b1b947da2f19/docs/collab/claude/next-blade)，采用《下一把剑》，前版退单剧情已作废。
 
 **本轮优先**　[第一章退单与四工序试玩 fde67bc](docs/management/p1-slip/README.md) · [Gemini 和 Grok 新任务](docs/management/p1-slip/START.md)。让剧情带路，手记只显示亲历线索。仅在独立分支，main 仍为 401cdfa。实机体验、配音与缺料救济待验。下方为此前记录。
