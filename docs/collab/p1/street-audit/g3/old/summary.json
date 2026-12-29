@@ -1,0 +1,1784 @@
+{
+  "label": "old",
+  "root": "/tmp/g3-worktrees/old",
+  "seed": 20261230,
+  "elapsedMs": 94615,
+  "movement": "sidestep+slide",
+  "samples": {
+    "grid": 149156,
+    "walkFront": 41929,
+    "walkBack": 14551,
+    "walkBoth": 12229,
+    "floodReached": 44943,
+    "reverseHome": 44943,
+    "randomBare": 19200,
+    "randomFolk": 9600,
+    "tunnel8": 67,
+    "tunnel16": 154,
+    "interiors": {
+      "shop": 28050,
+      "royal-hall": 45796,
+      "lamp-backroom": 13924,
+      "bakery-front": 13924,
+      "kettle-tavern": 16402
+    }
+  },
+  "layers": {
+    "frontWalkCells": 41929,
+    "backWalkCells": 14551,
+    "bothWalkCells": 12229
+  },
+  "landmarks": [
+    {
+      "id": "shop-door",
+      "name": "七号铺门口",
+      "x": 160,
+      "y": 362,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 160,
+        "y": 362
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "guild-door",
+      "name": "金狮大厅门口",
+      "x": 948.8,
+      "y": 328.1,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 948.8,
+        "y": 328.1
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "arch",
+      "name": "拱门通道",
+      "x": 1217,
+      "y": 342,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 1217,
+        "y": 342
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "arch-back",
+      "name": "拱门后河岸",
+      "x": 1217,
+      "y": 300,
+      "side": "back",
+      "snapped": {
+        "side": "back",
+        "x": 1217,
+        "y": 300
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "river",
+      "name": "河岸步道",
+      "x": 1300,
+      "y": 250,
+      "side": "back",
+      "snapped": {
+        "side": "back",
+        "x": 1300,
+        "y": 250
+      },
+      "onFront": false,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "lamp-door",
+      "name": "绿灯后屋门口",
+      "x": 1833.4,
+      "y": 183.7,
+      "side": "back",
+      "snapped": {
+        "side": "back",
+        "x": 1833.4,
+        "y": 183.7
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "bakery",
+      "name": "市场面包房",
+      "x": 2257.3,
+      "y": 179,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 2257.3,
+        "y": 179
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "tavern",
+      "name": "市场酒馆",
+      "x": 2721.3,
+      "y": 106.7,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 2721.3,
+        "y": 106.7
+      },
+      "onFront": true,
+      "onBack": true,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "north-gate",
+      "name": "北门",
+      "x": 430,
+      "y": 302,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 430,
+        "y": 302
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "north-inside",
+      "name": "北门内侧回城点",
+      "x": 430,
+      "y": 329,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 430,
+        "y": 329
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    },
+    {
+      "id": "square",
+      "name": "金狮广场",
+      "x": 868,
+      "y": 540,
+      "side": "front",
+      "snapped": {
+        "side": "front",
+        "x": 868,
+        "y": 540
+      },
+      "onFront": true,
+      "onBack": false,
+      "reachable": true,
+      "canReturn": true
+    }
+  ],
+  "routes": [
+    {
+      "id": "guild-door",
+      "name": "金狮大厅门口",
+      "go": {
+        "ok": true,
+        "steps": 230,
+        "end": [
+          948.5,
+          334.4,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 227,
+        "end": [
+          167.6,
+          362.7,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "arch",
+      "name": "拱门通道",
+      "go": {
+        "ok": true,
+        "steps": 284,
+        "end": [
+          1217.7,
+          348.5,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 283,
+        "end": [
+          166.6,
+          362.7,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "arch-back",
+      "name": "拱门后河岸",
+      "go": {
+        "ok": true,
+        "steps": 294,
+        "end": [
+          1217.7,
+          306.9,
+          "back"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 293,
+        "end": [
+          166.2,
+          362.6,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "river",
+      "name": "河岸步道",
+      "go": {
+        "ok": true,
+        "steps": 310,
+        "end": [
+          1291.5,
+          251.2,
+          "back"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 308,
+        "end": [
+          166.2,
+          362.6,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "lamp-door",
+      "name": "绿灯后屋门口",
+      "go": {
+        "ok": true,
+        "steps": 414,
+        "end": [
+          1824.6,
+          183.6,
+          "back"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 411,
+        "end": [
+          168.4,
+          363,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "bakery",
+      "name": "市场面包房",
+      "go": {
+        "ok": true,
+        "steps": 518,
+        "end": [
+          2250.6,
+          180.4,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 517,
+        "end": [
+          168.1,
+          363,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "tavern",
+      "name": "市场酒馆",
+      "go": {
+        "ok": true,
+        "steps": 632,
+        "end": [
+          2714.3,
+          105.7,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 631,
+        "end": [
+          166.6,
+          362.7,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "north-gate",
+      "name": "北门",
+      "go": {
+        "ok": true,
+        "steps": 66,
+        "end": [
+          423.8,
+          302.9,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 63,
+        "end": [
+          169.6,
+          361.4,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "north-inside",
+      "name": "北门内侧回城点",
+      "go": {
+        "ok": true,
+        "steps": 66,
+        "end": [
+          423.9,
+          328,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 64,
+        "end": [
+          166.5,
+          361.6,
+          "front"
+        ]
+      }
+    },
+    {
+      "id": "square",
+      "name": "金狮广场",
+      "go": {
+        "ok": true,
+        "steps": 175,
+        "end": [
+          861.4,
+          539.5,
+          "front"
+        ],
+        "keys": [
+          "stick(0.99,-0.14)",
+          "stick(1.00,-0.09)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.06)",
+          "stick(1.00,-0.04)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.02)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.01)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)",
+          "stick(1.00,-0.00)"
+        ]
+      },
+      "back": {
+        "ok": true,
+        "steps": 173,
+        "end": [
+          167.2,
+          362.7,
+          "front"
+        ]
+      }
+    }
+  ],
+  "altRoutes": {
+    "archOut": true,
+    "eastOut": true,
+    "archBack": true,
+    "eastBack": true,
+    "detail": {
+      "viaArch": {
+        "ok": true,
+        "end": {
+          "side": "front",
+          "x": 1215.6043611599798,
+          "y": 327.00379893990123
+        }
+      },
+      "viaArch2": {
+        "ok": true,
+        "end": {
+          "side": "back",
+          "x": 1291.306235703407,
+          "y": 252.84670723236525
+        }
+      },
+      "viaEast": {
+        "ok": true,
+        "end": {
+          "side": "front",
+          "x": 1490.1652332910307,
+          "y": 361.42131545132213
+        }
+      },
+      "viaEast2": {
+        "ok": true,
+        "end": {
+          "side": "back",
+          "x": 1309.174914783364,
+          "y": 250.78717450572304
+        }
+      }
+    }
+  },
+  "pockets": {
+    "count": 0,
+    "sample": []
+  },
+  "random": {
+    "bare": {
+      "nWalk": 240,
+      "nStep": 80,
+      "samples": 19200,
+      "returned": 240,
+      "walkedBack": 24,
+      "walkBackTried": 24,
+      "fail": 0
+    },
+    "folk": {
+      "nWalk": 120,
+      "nStep": 80,
+      "samples": 9600,
+      "returned": 120,
+      "walkedBack": 24,
+      "walkBackTried": 24,
+      "fail": 0
+    }
+  },
+  "tunnels": {
+    "step8": 67,
+    "step16": 154,
+    "sample8": [
+      {
+        "side": "front",
+        "from": [
+          630,
+          580
+        ],
+        "to": [
+          622,
+          588
+        ],
+        "at": [
+          628,
+          582
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          710,
+          560
+        ],
+        "to": [
+          702,
+          568
+        ],
+        "at": [
+          708,
+          562
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          810,
+          580
+        ],
+        "to": [
+          810,
+          572
+        ],
+        "at": [
+          810,
+          579
+        ],
+        "step": 8,
+        "key": "ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          910,
+          360
+        ],
+        "to": [
+          910,
+          352
+        ],
+        "at": [
+          910,
+          358
+        ],
+        "step": 8,
+        "key": "ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1130,
+          470
+        ],
+        "to": [
+          1138,
+          478
+        ],
+        "at": [
+          1132.7,
+          472.7
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          1140,
+          480
+        ],
+        "to": [
+          1132,
+          472
+        ],
+        "at": [
+          1132.7,
+          472.7
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1200,
+          380
+        ],
+        "to": [
+          1200,
+          388
+        ],
+        "at": [
+          1200,
+          384
+        ],
+        "step": 8,
+        "key": "ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          1200,
+          390
+        ],
+        "to": [
+          1200,
+          382
+        ],
+        "at": [
+          1200,
+          387
+        ],
+        "step": 8,
+        "key": "ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1250,
+          360
+        ],
+        "to": [
+          1258,
+          352
+        ],
+        "at": [
+          1250.7,
+          359.3
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1260,
+          360
+        ],
+        "to": [
+          1260,
+          352
+        ],
+        "at": [
+          1260,
+          358
+        ],
+        "step": 8,
+        "key": "ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1260,
+          360
+        ],
+        "to": [
+          1252,
+          352
+        ],
+        "at": [
+          1258.7,
+          358.7
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1270,
+          360
+        ],
+        "to": [
+          1262,
+          352
+        ],
+        "at": [
+          1268,
+          358
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1470,
+          320
+        ],
+        "to": [
+          1470,
+          328
+        ],
+        "at": [
+          1470,
+          324
+        ],
+        "step": 8,
+        "key": "ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          1470,
+          330
+        ],
+        "to": [
+          1470,
+          322
+        ],
+        "at": [
+          1470,
+          327
+        ],
+        "step": 8,
+        "key": "ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1630,
+          170
+        ],
+        "to": [
+          1630,
+          178
+        ],
+        "at": [
+          1630,
+          171
+        ],
+        "step": 8,
+        "key": "ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          1630,
+          170
+        ],
+        "to": [
+          1622,
+          178
+        ],
+        "at": [
+          1629.3,
+          170.7
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          1630,
+          240
+        ],
+        "to": [
+          1638,
+          232
+        ],
+        "at": [
+          1632,
+          238
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1690,
+          400
+        ],
+        "to": [
+          1690,
+          392
+        ],
+        "at": [
+          1690,
+          399
+        ],
+        "step": 8,
+        "key": "ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1690,
+          400
+        ],
+        "to": [
+          1698,
+          392
+        ],
+        "at": [
+          1690.7,
+          399.3
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1940,
+          220
+        ],
+        "to": [
+          1948,
+          212
+        ],
+        "at": [
+          1944.7,
+          215.3
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          1950,
+          210
+        ],
+        "to": [
+          1942,
+          218
+        ],
+        "at": [
+          1946,
+          214
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2020,
+          220
+        ],
+        "to": [
+          2028,
+          212
+        ],
+        "at": [
+          2022,
+          218
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          2200,
+          280
+        ],
+        "to": [
+          2200,
+          288
+        ],
+        "at": [
+          2200,
+          282
+        ],
+        "step": 8,
+        "key": "ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2200,
+          280
+        ],
+        "to": [
+          2208,
+          288
+        ],
+        "at": [
+          2200.7,
+          280.7
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2320,
+          140
+        ],
+        "to": [
+          2328,
+          148
+        ],
+        "at": [
+          2322.7,
+          142.7
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2320,
+          160
+        ],
+        "to": [
+          2320,
+          168
+        ],
+        "at": [
+          2320,
+          162
+        ],
+        "step": 8,
+        "key": "ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2320,
+          160
+        ],
+        "to": [
+          2312,
+          168
+        ],
+        "at": [
+          2318.7,
+          161.3
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2330,
+          150
+        ],
+        "to": [
+          2322,
+          142
+        ],
+        "at": [
+          2325.3,
+          145.3
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          2350,
+          280
+        ],
+        "to": [
+          2358,
+          288
+        ],
+        "at": [
+          2353.3,
+          283.3
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2410,
+          270
+        ],
+        "to": [
+          2418,
+          262
+        ],
+        "at": [
+          2413.3,
+          266.7
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          2420,
+          260
+        ],
+        "to": [
+          2412,
+          268
+        ],
+        "at": [
+          2413.3,
+          266.7
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2510,
+          130
+        ],
+        "to": [
+          2510,
+          122
+        ],
+        "at": [
+          2510,
+          124
+        ],
+        "step": 8,
+        "key": "ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          2590,
+          140
+        ],
+        "to": [
+          2598,
+          132
+        ],
+        "at": [
+          2593.3,
+          136.7
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          2600,
+          130
+        ],
+        "to": [
+          2592,
+          138
+        ],
+        "at": [
+          2596.7,
+          133.3
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2720,
+          160
+        ],
+        "to": [
+          2728,
+          168
+        ],
+        "at": [
+          2720.7,
+          160.7
+        ],
+        "step": 8,
+        "key": "ArrowRight+ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2760,
+          100
+        ],
+        "to": [
+          2760,
+          108
+        ],
+        "at": [
+          2760,
+          102
+        ],
+        "step": 8,
+        "key": "ArrowDown"
+      },
+      {
+        "side": "front",
+        "from": [
+          2770,
+          180
+        ],
+        "to": [
+          2762,
+          172
+        ],
+        "at": [
+          2769.3,
+          179.3
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          2780,
+          220
+        ],
+        "to": [
+          2772,
+          212
+        ],
+        "at": [
+          2779.3,
+          219.3
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          2900,
+          160
+        ],
+        "to": [
+          2900,
+          152
+        ],
+        "at": [
+          2900,
+          158
+        ],
+        "step": 8,
+        "key": "ArrowUp"
+      },
+      {
+        "side": "front",
+        "from": [
+          2920,
+          190
+        ],
+        "to": [
+          2912,
+          198
+        ],
+        "at": [
+          2916.7,
+          193.3
+        ],
+        "step": 8,
+        "key": "ArrowLeft+ArrowDown"
+      }
+    ]
+  },
+  "interiors": {
+    "shop": {
+      "samples": 28050,
+      "walkable": 6619,
+      "reachable": 6619,
+      "entryOn": true,
+      "doorOn": true,
+      "toDoor": {
+        "ok": true,
+        "x": 212,
+        "y": 534,
+        "steps": 16
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 212,
+        "y": 492,
+        "steps": 16
+      },
+      "furniture": {
+        "anvil": false,
+        "bench": false,
+        "crates": false,
+        "buckets": false
+      }
+    },
+    "royal-hall": {
+      "id": "royal-hall",
+      "samples": 45796,
+      "walkable": 6378,
+      "reachable": 6377,
+      "entryOn": true,
+      "exitOn": true,
+      "toExit": {
+        "ok": true,
+        "x": 376.4174010248835,
+        "y": 557.6870353985342,
+        "steps": 6
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 370.38259897511654,
+        "y": 548.4129646014658,
+        "steps": 6
+      },
+      "people": [
+        {
+          "key": "greven",
+          "at": [
+            285.6,
+            418
+          ],
+          "onFloor": false
+        },
+        {
+          "key": "clerk",
+          "at": [
+            380,
+            369
+          ],
+          "onFloor": false
+        },
+        {
+          "key": "trader",
+          "at": [
+            423,
+            448.2
+          ],
+          "onFloor": true
+        },
+        {
+          "key": "carrier",
+          "at": [
+            456.6,
+            490.1
+          ],
+          "onFloor": true
+        }
+      ],
+      "points": {
+        "entry": {
+          "at": [
+            366.6,
+            542.6
+          ],
+          "on": true
+        },
+        "exit": {
+          "at": [
+            380.2,
+            563.5
+          ],
+          "on": true
+        },
+        "greven": {
+          "at": [
+            257.7,
+            465.6
+          ],
+          "on": true
+        },
+        "register": {
+          "at": [
+            356.6,
+            449.6
+          ],
+          "on": true
+        },
+        "blades": {
+          "at": [
+            211.7,
+            498.4
+          ],
+          "on": true
+        },
+        "crest": {
+          "at": [
+            201.4,
+            424.3
+          ],
+          "on": true
+        }
+      }
+    },
+    "lamp-backroom": {
+      "id": "lamp-backroom",
+      "samples": 13924,
+      "walkable": 1206,
+      "reachable": 1206,
+      "entryOn": true,
+      "exitOn": true,
+      "toExit": {
+        "ok": true,
+        "x": 187.6370195143123,
+        "y": 290.41399425412243,
+        "steps": 1
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 189.9629804856877,
+        "y": 293.98600574587755,
+        "steps": 1
+      },
+      "people": [
+        {
+          "key": "maeve",
+          "at": [
+            111,
+            227.6
+          ],
+          "onFloor": true
+        },
+        {
+          "key": "cat",
+          "at": [
+            113.7,
+            299.7
+          ],
+          "onFloor": false
+        }
+      ],
+      "points": {
+        "entry": {
+          "at": [
+            186,
+            287.9
+          ],
+          "on": true
+        },
+        "exit": {
+          "at": [
+            191.6,
+            296.5
+          ],
+          "on": true
+        },
+        "maeve": {
+          "at": [
+            163,
+            262.2
+          ],
+          "on": true
+        },
+        "rack": {
+          "at": [
+            199.3,
+            201.6
+          ],
+          "on": true
+        },
+        "window": {
+          "at": [
+            151.9,
+            203
+          ],
+          "on": true
+        },
+        "chair": {
+          "at": [
+            143.7,
+            284.3
+          ],
+          "on": true
+        }
+      }
+    },
+    "bakery-front": {
+      "id": "bakery-front",
+      "samples": 13924,
+      "walkable": 617,
+      "reachable": 617,
+      "entryOn": true,
+      "exitOn": true,
+      "toExit": {
+        "ok": true,
+        "x": 240.3370195143123,
+        "y": 272.91399425412243,
+        "steps": 1
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 242.6629804856877,
+        "y": 276.48600574587755,
+        "steps": 1
+      },
+      "people": [
+        {
+          "key": "baker",
+          "at": [
+            191,
+            209.9
+          ],
+          "onFloor": false
+        }
+      ],
+      "points": {
+        "entry": {
+          "at": [
+            238.7,
+            270.4
+          ],
+          "on": true
+        },
+        "exit": {
+          "at": [
+            244.3,
+            279
+          ],
+          "on": true
+        },
+        "counter": {
+          "at": [
+            196,
+            253.2
+          ],
+          "on": true
+        },
+        "oven": {
+          "at": [
+            156,
+            259.7
+          ],
+          "on": true
+        },
+        "inner": {
+          "at": [
+            139.3,
+            282.4
+          ],
+          "on": true
+        }
+      }
+    },
+    "kettle-tavern": {
+      "id": "kettle-tavern",
+      "samples": 16402,
+      "walkable": 839,
+      "reachable": 830,
+      "entryOn": true,
+      "exitOn": true,
+      "toExit": {
+        "ok": true,
+        "x": 231.555152588854,
+        "y": 251.04023626661262,
+        "steps": 2
+      },
+      "toEntry": {
+        "ok": true,
+        "x": 231.244847411146,
+        "y": 250.55976373338737,
+        "steps": 2
+      },
+      "people": [
+        {
+          "key": "barkeep",
+          "at": [
+            241.9,
+            186
+          ],
+          "onFloor": false
+        },
+        {
+          "key": "patron",
+          "at": [
+            99.7,
+            216.5
+          ],
+          "onFloor": true
+        }
+      ],
+      "points": {
+        "entry": {
+          "at": [
+            228.3,
+            246
+          ],
+          "on": true
+        },
+        "exit": {
+          "at": [
+            234.5,
+            255.6
+          ],
+          "on": true
+        },
+        "hearth": {
+          "at": [
+            159.3,
+            211
+          ],
+          "on": true
+        },
+        "shelf": {
+          "at": [
+            219.1,
+            228.6
+          ],
+          "on": true
+        }
+      }
+    }
+  },
+  "stuckCount": 0
+}
