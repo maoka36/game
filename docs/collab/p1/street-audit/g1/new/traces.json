@@ -1,0 +1,1666 @@
+[
+  {
+    "name": "block",
+    "phase": 0,
+    "dt": 0.016666666666666666,
+    "start": {
+      "x": 902,
+      "y": 572
+    },
+    "repro": [
+      "把巡逻相位设为 0s",
+      "玩家站到 (902, 572)",
+      "站在她前方不动 4 秒，再向外侧走开"
+    ],
+    "trace": [
+      {
+        "t": 0,
+        "phase": 0,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0,
+        "phase": 0,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.3,
+        "phase": 0.3,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.5,
+        "phase": 0.5,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      }
+    ]
+  },
+  {
+    "name": "block",
+    "phase": 0.5,
+    "dt": 0.016666666666666666,
+    "start": {
+      "x": 902,
+      "y": 572
+    },
+    "repro": [
+      "把巡逻相位设为 0.5s",
+      "玩家站到 (902, 572)",
+      "站在她前方不动 4 秒，再向外侧走开"
+    ],
+    "trace": [
+      {
+        "t": 0,
+        "phase": 0.5,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0,
+        "phase": 0.5,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.5,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 0.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.3,
+        "phase": 0.8,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.5,
+        "phase": 1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      }
+    ]
+  },
+  {
+    "name": "block",
+    "phase": 1,
+    "dt": 0.016666666666666666,
+    "start": {
+      "x": 902,
+      "y": 572
+    },
+    "repro": [
+      "把巡逻相位设为 1s",
+      "玩家站到 (902, 572)",
+      "站在她前方不动 4 秒，再向外侧走开"
+    ],
+    "trace": [
+      {
+        "t": 0,
+        "phase": 1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0,
+        "phase": 1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.1,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.3,
+        "phase": 1.3,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.5,
+        "phase": 1.5,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      }
+    ]
+  },
+  {
+    "name": "block",
+    "phase": 1.5,
+    "dt": 0.016666666666666666,
+    "start": {
+      "x": 902,
+      "y": 572
+    },
+    "repro": [
+      "把巡逻相位设为 1.5s",
+      "玩家站到 (902, 572)",
+      "站在她前方不动 4 秒，再向外侧走开"
+    ],
+    "trace": [
+      {
+        "t": 0,
+        "phase": 1.5,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0,
+        "phase": 1.5,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.5,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.1,
+        "phase": 1.6,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.3,
+        "phase": 1.8,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      },
+      {
+        "t": 0.5,
+        "phase": 2,
+        "player": {
+          "x": 902,
+          "y": 572
+        },
+        "worldFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "screenFoot": {
+          "x": 850,
+          "y": 572
+        },
+        "interact": {
+          "x": 850,
+          "y": 572
+        },
+        "drawOffset": 0,
+        "state": "dwelling",
+        "moving": false,
+        "paused": false,
+        "worldEllipse": 52,
+        "screenEllipse": 52,
+        "interactEllipse": 52,
+        "talk": true,
+        "playerOnFloor": true,
+        "guardOnFloor": true,
+        "playerStep": 0,
+        "guardStep": 0,
+        "input": {
+          "x": 0,
+          "y": 0
+        },
+        "holding": false,
+        "_dt": 0.016666666666666666,
+        "hold": "idle",
+        "escape": 99
+      }
+    ]
+  }
+]
