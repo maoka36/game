@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "p01-failures-report-v1",
+  "totalSeeds": 1000,
+  "seedRange": "1..1000",
+  "passedSeeds": 1000,
+  "failedSeeds": 0,
+  "invariantsChecked": [
+    "ledger_balance",
+    "world_immutability",
+    "unique_owner",
+    "unique_settlement",
+    "bounded_log_and_bytes",
+    "clock_tamper_immunity"
+  ],
+  "metrics": {
+    "totalUniqueSettlements": 457,
+    "maxDayReached": 10,
+    "maxLogEntriesObserved": 36,
+    "logEntriesLimit": 96,
+    "maxSerializedBytesObserved": 18545,
+    "serializedBytesLimit": 49152
+  },
+  "shrinkerSelfTest": {
+    "ok": true,
+    "originalSteps": 12,
+    "shrunkSteps": 2,
+    "minimalIndices": [
+      4,
+      9
+    ]
+  },
+  "failures": []
+}

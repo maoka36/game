@@ -373,6 +373,7 @@ export function accept(world, journal, eventId, opts = {}) {
     acceptedDay: j.dayNumber,
     deferredDay: prev?.deferredDay ?? null,
     settledDay: prev?.settledDay ?? null,
+    settlementKey: prev?.settlementKey ?? null,
     declinedDay: null,
     revisitCount: prev?.revisitCount || 0,
     metadata: {
@@ -444,6 +445,7 @@ export function defer(world, journal, eventId, opts = {}) {
     acceptedDay: prev?.acceptedDay ?? null,
     deferredDay: j.dayNumber,
     settledDay: prev?.settledDay ?? null,
+    settlementKey: prev?.settlementKey ?? null,
     declinedDay: null,
     revisitCount: prev?.revisitCount || 0,
     metadata: {
@@ -523,6 +525,7 @@ export function decline(world, journal, eventId, opts = {}) {
     acceptedDay: prev?.acceptedDay ?? null,
     deferredDay: prev?.deferredDay ?? null,
     settledDay: null,
+    settlementKey: null,
     declinedDay: j.dayNumber,
     revisitCount: prev?.revisitCount || 0,
     metadata: {
