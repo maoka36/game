@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>从矿石到剑试玩</title>
-<meta name="claude:search" content="像素风铁匠小游戏的试玩页。先拨走坩埚里的浮渣，再倒出铁坯，用轻锤、重锤、对折和入水把它打成剑，再贴着砂轮开刃。按两位客人的不同要求取舍重量、锋利和韧性，成品挂在架上比较。">
+<meta name="claude:search" content="像素风铁匠小游戏的试玩页。先拨走坩埚里的浮渣，再倒出铁坯，用轻锤、重锤、对折和入水把它打成剑，再贴着砂轮开刃，最后看准时机把护手、握柄和柄头落到剑上。按两位客人的不同要求取舍重量、锋利和韧性，成品挂在架上比较。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap">
 <style>
@@ -54,7 +54,8 @@ dl{margin:0;display:grid;grid-template-columns:5em 1fr;gap:6px 10px}dt{font-weig
 <dt>重锤</dt><dd>按住再松手。变形快，砸在黑点上会裂。</dd>
 <dt>对折</dt><dd>往上划。清掉大半黑点，也能焊合裂口、补厚，代价是费火又费料。</dd>
 <dt>入水</dt><dd>往下拖进水桶。铁越热越锋利，越冷越韧，白亮时入水会炸裂。</dd>
-<dt>开刃</dt><dd>按住砂轮沿剑刃推，推得慢就磨得深，一趟最多磨一层，想更薄就松手再推。越薄越锋利，也越不耐砍。火星发红还磨，就会卷刃。硬铁能磨得更薄。</dd></dl></section>
+<dt>开刃</dt><dd>按住砂轮沿剑刃推，推得慢就磨得深，一趟最多磨一层，想更薄就松手再推。越薄越锋利，也越不耐砍。火星发红还磨，就会卷刃。硬铁能磨得更薄。</dd>
+<dt>落柄</dt><dd>剑倒过来夹住，护手、握柄、柄头依次吊在上头晃。晃到正中点一下，让它落下去。落歪了，从凸出来的那边敲一下扶正。三件都一次落正，韧性多 1。</dd></dl></section>
 <div id="rack"><h2>成品架</h2><p id="empty">同一炉铁，先打一把给布兰，再打一把给莉雅，看看差在哪。</p><div id="items"></div></div>
 </div></div></main>
 <script>
@@ -72,7 +73,7 @@ const fold=b=>{b.w=b.w.map(v=>Math.min(24,v+4.5));const keep=Math.floor(b.spots.
 const reheat=b=>{b.heat=1;b.re++;b.metal-=.6};
 const EDGE={e:1,thin:0,burr:0,m:1,redo:0},limit=b=>2.05+.95*cl(b.heat*(.5+b.ore.h),0,1);
 const edge=(th,lim,redo=0)=>{const n=th.length;return{e:sum(th.map(v=>v>lim?.3:v<=1?v:1+(v-1)*.9))/n,thin:sum(th.map(v=>Math.max(0,Math.min(v,lim)-1)))/n,burr:th.filter(v=>v>lim).length/n,m:sum(th)/n,redo}};
-const stats=(b,E=EDGE)=>{const q=b.heat,h=b.ore.h,f=fit(b),boil=q>.86;return{sharp:Math.round(13+17*q*(.75+.5*h)+f*.05-b.re+(E.e-1)*6),tough:Math.max(3,Math.round(31-13*q*(.7+.6*h)-b.spots.length*1.4-b.cracks.length*4-b.re*2+b.folds*1.5-(boil?6:0)-(100-f)*.06-E.thin*4-E.burr*8-E.redo)),wt:Math.round((b.metal-E.redo*.2)*10)/10,fit:f,boil}};
+const stats=(b,E=EDGE)=>{const q=b.heat,h=b.ore.h,f=fit(b),boil=q>.86;return{sharp:Math.round(13+17*q*(.75+.5*h)+f*.05-b.re+(E.e-1)*6),tough:Math.max(3,Math.round(31-13*q*(.7+.6*h)-b.spots.length*1.4-b.cracks.length*4-b.re*2+b.folds*1.5-(boil?6:0)-(100-f)*.06-E.thin*4-E.burr*8-E.redo+(E.fit||0))),wt:Math.round((b.metal-E.redo*.2)*10)/10,fit:f,boil}};
 const meets=(who,s)=>NEED[who].map(([k,,v,d])=>d>0?s[k]>=v:s[k]<=v);
 /*END*/
 {
@@ -164,25 +165,25 @@ const steelAt=(o,t,d,h,y,raw)=>{const p=o.hot?BLUE:WARM,a=Math.abs(d),i=cl(Math.
  else c=a<1?0:d<0?(a<3?1:2):(a<3?4:3);
  if(o.folds&&Math.sin(y*.15*o.folds+Math.sin(d*.6)*1.7)>.84)c=Math.min(5,c+1);
  const gl=((y+d*2)%61+61)%61;if(gl<7&&a>2)c=Math.max(0,c-1);if(y<5)c=Math.min(5,c+1);return p[c]};
-const sprite=o=>{const M=Array(SW*SH).fill(null),cx=40,p=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(c&&x>=0&&x<SW&&y>=0&&y<SH)M[y*SW+x]=c},T=TRIM[o.tier],br=o.form==='bran';
- for(let y=0;y<o.L;y++){const t=y/(o.L-1),h=Math.max(0,Math.round(bw(o,t)));for(let d=-h;d<=h;d++)p(cx+d,GY-1-y,steelAt(o,t,d,h||1,y))}
+const GL={bran:38,lea:34},sprite=(o,only)=>{let dx=0;const off=only?[0,0,0]:o.off||[0,0,0],on=k=>!only||only===k;const M=Array(SW*SH).fill(null),cx=40,p=(x,y,c)=>{x=Math.round(x+dx);y=Math.round(y);if(c&&x>=0&&x<SW&&y>=0&&y<SH)M[y*SW+x]=c},T=TRIM[o.tier],br=o.form==='bran';
+ if(on('blade'))for(let y=0;y<o.L;y++){const t=y/(o.L-1),h=Math.max(0,Math.round(bw(o,t)));for(let d=-h;d<=h;d++)p(cx+d,GY-1-y,steelAt(o,t,d,h||1,y))}
  /* 柄：斜缠皮绳，中段略鼓 */
- const G=br?['#a8623c','#7d4329','#4e2819']:['#4fc0ae','#22877f','#15585a'],gl=br?38:34;for(let y=0;y<gl;y++){const h=3+Math.round(Math.sin(y/gl*3.14)*1.2);for(let d=-h;d<=h;d++){const k=((y+d)%5+5)%5;p(cx+d,GY+7+y,k===0?G[2]:d<-1?G[0]:d>1?G[2]:G[1])}}
- for(const y of[GY+7,GY+5+gl])for(let d=-4;d<=4;d++){p(cx+d,y,T[d<-1?0:d>2?2:1]);p(cx+d,y+1,T[2])}
+ const G=br?['#a8623c','#7d4329','#4e2819']:['#4fc0ae','#22877f','#15585a'],gl=GL[o.form];dx=off[1];if(on('grip')){for(let y=0;y<gl;y++){const h=3+Math.round(Math.sin(y/gl*3.14)*1.2);for(let d=-h;d<=h;d++){const k=((y+d)%5+5)%5;p(cx+d,GY+7+y,k===0?G[2]:d<-1?G[0]:d>1?G[2]:G[1])}}
+ for(const y of[GY+7,GY+5+gl])for(let d=-4;d<=4;d++){p(cx+d,y,T[d<-1?0:d>2?2:1]);p(cx+d,y+1,T[2])}}
  /* 柄头 */
- const py=GY+13+gl,r=br?6.6:5.2;for(let y=-8;y<=9;y++)for(let x=-8;x<=8;x++){const q=br?Math.hypot(x,y):Math.hypot(x*(y<0?1.25:1),y*.8);if(q<r)p(cx+x,py+y,q<r*.42?(o.tier>1?(x+y<-1?'#ffffff':br?'#d9443a':'#35c4c0'):T[x+y<0?2:1]):x+y<-3?T[0]:x+y>4?T[2]:T[1])}
+ dx=off[2];const py=GY+13+gl,r=br?6.6:5.2;if(on('pommel'))for(let y=-8;y<=9;y++)for(let x=-8;x<=8;x++){const q=br?Math.hypot(x,y):Math.hypot(x*(y<0?1.25:1),y*.8);if(q<r)p(cx+x,py+y,q<r*.42?(o.tier>1?(x+y<-1?'#ffffff':br?'#d9443a':'#35c4c0'):T[x+y<0?2:1]):x+y<-3?T[0]:x+y>4?T[2]:T[1])}
  /* 护手：阔刃剑是展开的方头横挡，柳叶剑是向剑身扬起的双翼 */
- if(br)for(let x=-27;x<=27;x++){const a=Math.abs(x),h=a>22?4.5:a<6?4:2.6+a*.03,b=a>22?0:Math.sin(a/22*3.14)*1.6;for(let y=-Math.round(h);y<=Math.round(h);y++)p(cx+x,GY+2+b+y,y<=-h+1.2?T[0]:y>=h-1.2?T[2]:a===22?T[2]:T[1])}
+ dx=off[0];if(on('guard')){if(br)for(let x=-27;x<=27;x++){const a=Math.abs(x),h=a>22?4.5:a<6?4:2.6+a*.03,b=a>22?0:Math.sin(a/22*3.14)*1.6;for(let y=-Math.round(h);y<=Math.round(h);y++)p(cx+x,GY+2+b+y,y<=-h+1.2?T[0]:y>=h-1.2?T[2]:a===22?T[2]:T[1])}
  else for(const s of[-1,1])for(let f=0;f<3;f++){const R=24-f*6;for(let k=0;k<=R;k+=.5){const u=k/R,x=3+k*(.98-f*.04),y=GY+4-f*.5-Math.pow(u,2)*(13-f*1)-f*2.2,w=(1-u)*2.4+.5;for(let j=-w;j<=w;j++)p(cx+s*x,y+j,j<-w*.35?T[0]:j>w*.4?T[2]:T[1])}}
  for(let y=-4;y<=5;y++)for(let x=-5;x<=5;x++)if(Math.abs(x)+Math.abs(y-.5)*(br?.6:1.05)<6)p(cx+x,GY+2+y,x+y<-3?T[0]:x+y>4?T[2]:T[1]);
- if(o.tier>1){const g=br?['#ffb0a0','#d9443a','#8a1f24']:['#d9fffa','#35c4c0','#15726f'];for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(Math.abs(x)+Math.abs(y)<3)p(cx+x,GY+2+y,g[x+y<-1?0:x+y>1?2:1])}
+ if(o.tier>1){const g=br?['#ffb0a0','#d9443a','#8a1f24']:['#d9fffa','#35c4c0','#15726f'];for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(Math.abs(x)+Math.abs(y)<3)p(cx+x,GY+2+y,g[x+y<-1?0:x+y>1?2:1])}}
  const out=[];for(let y=0;y<SH;y++)for(let x=0;x<SW;x++)if(!M[y*SW+x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>x+a>=0&&x+a<SW&&y+b>=0&&y+b<SH&&M[(y+b)*SW+x+a]))out.push(y*SW+x);for(const k of out)M[k]='#1c0e14';return M};
-const drawEnd=o=>{o.spr??=sprite(o);const fall=A<14?(14-A)**2*.9:0,k=A-26;for(let y=0;y<SH;y++){const oy2=y>=GY-14?0:0;for(let x=0;x<SW;x++){let c=o.spr[y*SW+x];if(!c)continue;if(k>0&&k<44&&c!=='#1c0e14'&&Math.abs((GY-y)+x*.5-k*5.4)<7)c='#ffffff';P(CX-40+x,y+7+(y>=GY-1?fall:0),c)}}if(A===14){clang(0,.3);shake=4;spark(CX,GY+8,16)}};
+const drawEnd=o=>{o.spr??=sprite(o);const fall=A<14?(14-A)**2*.4:0,k=A-18;for(let y=0;y<SH;y++){for(let x=0;x<SW;x++){let c=o.spr[y*SW+x];if(!c)continue;if(k>0&&k<44&&c!=='#1c0e14'&&Math.abs((GY-y)+x*.5-k*5.4)<7)c='#ffffff';P(CX-40+x,y+7+fall,c)}}};
 /* 开刃 */
 let G;
 const EB=197,startGrind=()=>{G={th:Array(NC).fill(0),lim:limit(bar),redo:0,side:1,rot:0,y:150,msg:0};G.o=look(bar,G.th,G.lim);ph='grind';ptr=null;gui();gmsg(0)};
 const gmsg=m=>{if(G.msg===m&&m)return;G.msg=m;hint(['剑身还裹着黑皮。按住砂轮，从剑根推到剑尖，<i>推得慢就磨得深</i>。','开出亮边了。没磨到的地方还是钝的。','整条刃都亮了，能用了。松手再推一遍会更利，也更不耐砍。','<i>火星发红</i>，这一段快到头了。','<i>卷刃了</i>。那一段砍不动东西。可以磨平重来，少 0.2 料。'][m])};
-const gui=()=>{need(stats(bar,edge(G.th,G.lim,G.redo)));acts([['磨平重来',()=>{G.th.fill(0);G.redo++;noise(.5,1500,.2);gui();gmsg(0)},0,edge(G.th,G.lim).m<.2],['收手，装柄',finish,1]])};
+const gui=()=>{need(stats(bar,edge(G.th,G.lim,G.redo)));acts([['磨平重来',()=>{G.th.fill(0);G.redo++;noise(.5,1500,.2);gui();gmsg(0)},0,edge(G.th,G.lim).m<.2],['收手，去装柄',startFit,1]])};
 const stepGrind=()=>{G.rot++;if(!ptr)return;const L=G.o.L,t=(EB-ptr.y)/L;G.side=ptr.x>=CX?1:-1;G.y=cl(ptr.y,EB-L,EB-2);if(t<-.06||t>1.08||Math.abs(ptr.x-CX)>70)return;const c=cl(t,0,1)*NC-.5;ptr.base??=G.th.slice();for(let i=0;i<NC;i++)G.th[i]=Math.min(ptr.base[i]+1,G.th[i]+.12*Math.exp(-((i-c)**2)/5.1));
  const v=G.th[cl(Math.round(c),0,NC-1)],red=v>G.lim-.45,x=CX+G.side*bw(G.o,cl(t,0,1));for(let i=0;i<(red?2:4);i++)ps.push({x,y:G.y,vx:-G.side*(.5+Math.random()*(red?1.6:3.6)),vy:.4+Math.random()*2.6,l:8+Math.random()*(red?8:18),c:red?['#ff6a3a','#c7361f'][i%2]:['#ffffff','#fff0a8','#ffbd48'][i%3],g:.12,s:1});
  if(G.rot%5===0){noise(.09,red?1500:3600,.13);if(!red)tone(1500+v*350,.06,.025,'sawtooth')}if(G.rot%6===0)gui2();const E=edge(G.th,G.lim);gmsg(E.burr>0?4:red?3:Math.min(...G.th)>.75?2:E.m>.12?1:0)};
@@ -191,35 +192,60 @@ const drawGrind=()=>{wall();R(0,222,W,42,'#5b3524');R(0,222,W,2,'#8a5637');const
  R(CX-4,EB,9,24,'#1c0e14');R(CX-3,EB,7,23,'#77808f');R(CX-3,EB,2,23,'#aab2be');R(CX-17,EB+14,35,14,'#1c0e14');R(CX-16,EB+15,33,12,'#74452e');R(CX-16,EB+15,33,2,'#a56d49');
  const t=cl((EB-G.y)/o.L,0,1),rr=17,x=CX+G.side*(bw(o,t)+rr+1),y=G.y;for(let j=-rr-1;j<=rr+1;j++)for(let i=-rr-1;i<=rr+1;i++){const d=Math.hypot(i,j);if(d>rr+1)continue;const a=Math.atan2(j,i)+G.rot*(ptr?.5:.12)*G.side;P(x+i,y+j,d>rr?'#1c0e14':d<2.5?'#1c0e14':d<5?'#9a6238':d>rr-2?(i+j<0?'#cbbfae':'#8a7d72'):Math.sin(a*3)>.93?'#8a7d72':i+j<-6?'#b9ac9b':'#a39686')}
  if(!ptr&&G.msg===0&&tick%60<40)for(let k=0;k<3;k++){const yy=y-26-k*7-(tick%60)*.2;R(x-3,yy+2,2,2,'#ffd98a');R(x-1,yy,3,2,'#ffd98a');R(x+2,yy+2,2,2,'#ffd98a')}};
+/* 落柄：剑倒夹着，三件依次落下 */
+let K;
+const PART=['guard','grip','pommel'],PN=['护手','握柄','柄头'],FY=156;
+const startFit=()=>{const E=edge(G.th,G.lim,G.redo),n=meets(who,stats(bar,E)).filter(Boolean).length,o=look(bar,G.th.slice(),G.lim);o.tier=n>2?2:n>1?1:0;K={o,E,i:0,st:'swing',ph:-1.57,x:0,dy:0,vy:0,off:[0,0,0],good:0,clean:true,rot:0,spr:PART.map(p=>sprite(o,p)),blade:sprite(o,'blade'),mid:[GY+2,GY+7+GL[o.form]/2,GY+13+GL[o.form]]};K.dy=hang();ph='fit';ptr=null;fitHint();fitUi()};
+const hang=()=>38-(FY-(K.mid[K.i]-GY));
+const fitE=()=>({...K.E,fit:(K.good===3?1:0)-K.off.filter(Boolean).length});
+const fitHint=()=>hint(K.st==='crook'?`${PN[K.i]}<i>歪了</i>。从凸出来的那边敲一下，把它扶正。`:K.st==='rivet'?(K.good===3?'三件都一次落正，<i>严丝合缝</i>。点一下，铆死它！':'最后一锤，点一下把柄头铆死。'):K.miss?'擦过去了。没事，捡起来再来。':['剑倒夹好了。<i>护手</i>晃到正中时点一下，让它落下去。','咔。轮到<i>握柄</i>，晃得快一点了。','最后是<i>柄头</i>，看准了。'][K.i]);
+const fitUi=()=>{need(stats(bar,fitE()));acts(K.st==='crook'?[['歪着就歪着',()=>nextPart()]]:[])};
+const nextPart=()=>{K.miss=0;if(K.i<2){K.i++;K.st='swing';K.ph=K.i%2?1.57:-1.57;K.dy=hang();K.vy=0}else K.st='rivet';fitHint();fitUi()};
+const fitTap=p=>{if(K.st==='swing'){K.st='fall';K.vy=1;tone(700,.05,.08,'square');return}
+ if(K.st==='crook'){const s=Math.sign(K.off[K.i]),side=p.x>=CX?1:-1;K.off[K.i]=cl(K.off[K.i]-side*2,-6,6);if(Math.sign(K.off[K.i])===-s)K.off[K.i]=0;clang(0,.4);shake=2;const y=FY-(K.mid[K.i]-GY);hit={x:CX+side*(K.i?8:27),y,heavy:0,a:0};spark(CX+side*(K.i?6:25),y,8);if(!K.off[K.i]){tone(900,.1,.14,'square');nextPart()}else{hint(side===s?'挪过来一点了，再敲一下。':'敲反了，<i>更歪了</i>。换另一边。');need(stats(bar,fitE()))}return}
+ if(K.st==='rivet'){K.st='end';K.rot=0;const y=FY-(K.mid[2]-GY)-8;hit={x:CX,y,heavy:1,a:0};clang(1,.2);shake=7;spark(CX,y,40);acts([])}};
+const stepFit=()=>{if(K.st==='swing'){K.ph+=[.028,.034,.04][K.i];K.x=Math.sin(K.ph)*34}
+ if(K.st==='fall'){K.vy+=.75;K.dy+=K.vy;const a=Math.abs(K.x);if(a<=14&&K.dy>=0){K.dy=0;const y=FY-(K.mid[K.i]-GY);if(a<=5){K.good++;ding();clang(0,.2);shake=3;spark(CX,y,18,['#ffffff','#fff0a8','#ffd56a']);nextPart()}else{K.off[K.i]=Math.sign(K.x)*(a<9?2:4);K.st='crook';tone(150,.18,.25,'square',80);shake=2;fitHint();fitUi()}}
+  else if(a>14&&K.dy>FY){K.dy=hang();K.vy=0;K.st='swing';K.miss=1;K.good=-9;tone(110,.15,.2,'square',60);noise(.1,600,.2);fitHint()}}
+ if(K.st==='end'&&++K.rot>34)finish()};
+const drawFit=()=>{wall();const part=(S,dx,dy)=>{for(let y=0;y<SH;y++){const Y=FY-(y-GY)+dy;if(Y<0||Y>=H)continue;for(let x=0;x<SW;x++){const c=S[y*SW+x];if(c)P(CX-40+x+dx,Y,c)}}};
+ const gl=GL[K.o.form];part(K.blade,0,0);for(let y=0;y<gl+9;y++){const w=y>gl?1:3-Math.floor(y/gl*1.6);R(CX-w-1,FY-y,w*2+3,1,'#1c0e14');R(CX-w,FY-y,w*2+1,1,'#77808f');R(CX-w,FY-y,1,1,'#c3ccd6')}
+ R(0,226,W,38,'#5b3524');R(0,226,W,2,'#8a5637');R(CX-34,210,69,26,'#1c0e14');R(CX-33,211,67,24,'#4c5468');R(CX-33,211,67,3,'#8e99ad');for(const s of[-1,1]){R(CX+s*27-5,215,10,12,'#1c0e14');R(CX+s*27-4,216,8,10,'#77808f')}
+ for(const i of[1,2,0]){const placed=i<K.i||K.st==='rivet'||K.st==='end'||(i===K.i&&K.st==='crook');if(placed)part(K.spr[i],K.off[i],0)}
+ if(K.st==='swing'||K.st==='fall'){const y=38,x=CX+K.x,near=Math.abs(K.x)<=5;if(K.st==='swing'){for(let k=0;k<y;k+=1)P(CX+K.x*(k/y),k,k%4<2?'#c9a26a':'#7d5a34');R(CX-7,0,15,4,'#5e5a68')}
+  for(let k=58;k<FY-(K.i?K.i*8:0)-4;k+=5)R(CX,k,1,2,near?'#ffe08a':'#7a5a60');part(K.spr[K.i],K.x,K.dy)}
+ if(K.st==='crook'&&tick%36<22){const s=Math.sign(K.off[K.i]),x=CX+s*(K.i?20:40),y=FY-(K.mid[K.i]-GY);R(x-(s>0?0:7),y-1,8,3,'#ffd98a');for(let k=0;k<4;k++)R(x-s*k-(s>0?1:0),y-k,1,k*2+1,'#ffd98a')}
+ hammer()};
 const HOT=q=>q>.86?'白亮':q>.62?'金黄':q>.42?'橙红':q>.22?'暗红':'发黑';
-const finish=()=>{const E=edge(G.th,G.lim,G.redo),s=stats(bar,E);end={...s,ok:meets(who,s)};ph='done';A=0;ding();const o=end.look=look(bar,G.th.slice(),G.lim);o.tier=end.ok.filter(Boolean).length>2?2:end.ok.filter(Boolean).length>1?1:0;const all=end.ok.every(Boolean),n=end.ok.filter(Boolean).length;
+const finish=()=>{const E=fitE(),s=stats(bar,E);end={...s,ok:meets(who,s)};ph='done';A=0;ding();const o=end.look=K.o;o.off=K.off;const all=end.ok.every(Boolean),n=end.ok.filter(Boolean).length;
  say(all?(who==='bran'?'敲在石头上都不带响的。这把我背着放心。':'一抬手就出来了，好轻。就是它。'):(()=>{const i=end.ok.indexOf(false),k=NEED[who][i][0];return who==='bran'?(k==='sharp'?'结实是结实，就是钝得像根棍子。':k==='tough'?'够利，可我怕它断在半道上。':'轻了点，压不住手。'):(k==='sharp'?'拿着顺手，就是割绳子得拉两下。':k==='tough'?'好快，可我不敢拿它硬挡。':'有点沉，拔剑会慢半拍。')})(),all);
- hint(all?'三样全中，配上金护手和宝石。装柄这版先自动。':`中了 ${n} 样，照样能卖。装柄这版先自动。`);need(end);
+ hint(all?`三样全中${o.tier>1?'，配得上这副金护手':''}。`:`中了 ${n} 样，照样能卖。`);need(end);
  const why=[`${ing.ore.n}，拨掉 ${ing.took} 块渣${ing.gray?`，其中 ${ing.gray} 块灰渣带走了 ${(ing.gray*.4).toFixed(1)} 的料`:''}。`,`敲了 ${bar.hits} 锤${bar.folds?`，对折 ${bar.folds} 次`:''}${bar.re?`，回炉 ${bar.re} 次，韧性少 ${bar.re*2}`:'，没有回炉'}。`,`${HOT(bar.heat)}时入水。${end.boil?'太烫，剑身炸出裂纹，韧性少 6。':bar.heat>.55?'偏锋利，牺牲了韧性。':'偏韧，牺牲了锋利。'}`];
- if(bar.spots.length)why.push(`还留着 ${bar.spots.length} 个黑点，韧性少 ${Math.round(bar.spots.length*1.4)}。`);if(bar.cracks.length)why.push(`有 ${bar.cracks.length} 道裂口，韧性少 ${bar.cracks.length*4}。`);why.push(E.m<.35?'几乎没开刃，锋利少了一截。':`${E.burr?'有一段磨卷了，':''}${E.thin>.7?'刃磨得很薄':E.thin>.2?'刃磨得偏薄':'刃留得厚'}，锋利${E.e>=1?'加':'减'} ${Math.abs(Math.round((E.e-1)*6))}，韧性减 ${Math.round(E.thin*4+E.burr*8+E.redo)}。`);if(o.luck)why.push('化开了一个亮点，剑上长出了独一份的花纹。');
+ if(bar.spots.length)why.push(`还留着 ${bar.spots.length} 个黑点，韧性少 ${Math.round(bar.spots.length*1.4)}。`);if(bar.cracks.length)why.push(`有 ${bar.cracks.length} 道裂口，韧性少 ${bar.cracks.length*4}。`);why.push(E.m<.35?'几乎没开刃，锋利少了一截。':`${E.burr?'有一段磨卷了，':''}${E.thin>.7?'刃磨得很薄':E.thin>.2?'刃磨得偏薄':'刃留得厚'}，锋利${E.e>=1?'加':'减'} ${Math.abs(Math.round((E.e-1)*6))}，韧性减 ${Math.round(E.thin*4+E.burr*8+E.redo)}。`);const cr=K.off.filter(Boolean).length;why.push(cr?`柄上有 ${cr} 件没扶正，韧性减 ${cr}。`:K.good===3?'三件柄都一次落正，严丝合缝，韧性加 1。':'柄装正了。');if(o.luck)why.push('化开了一个亮点，剑上长出了独一份的花纹。');
  $('why').innerHTML=why.map(x=>`<li>${x}</li>`).join('');$('res').hidden=false;
  o.spr=sprite(o);rack.unshift({o,t:`${NAME[who]}的${o.luck?'花纹':''}${FORM[who].n}`,i:`锋 ${end.sharp}　韧 ${end.tough}　重 ${end.wt}　${all?'合手':`中 ${n} 样`}`});rack=rack.slice(0,8);$('empty').hidden=true;$('items').innerHTML='';for(const r of rack){const d=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('b'),s=document.createElement('span');c.width=SH;c.height=62;thumb(c.getContext('2d'),r.o);b.textContent=r.t;s.textContent=r.i;s.style.display='block';d.append(c,b,s);$('items').append(d)}
  acts([['同一炉铁再打',()=>{ph='pour';A=0;$('res').hidden=true;ask();need(null);acts([]);hint('同一炉铁，再倒一块。')}],['新开一炉',()=>{ore=ORES[(ORES.indexOf(ore)+1)%3];smelt()},1]])};
 const thumb=(q,o)=>{for(let y=0;y<SH;y++)for(let x=9;x<71;x++){const c=o.spr[y*SW+x];if(c){q.fillStyle=c;q.fillRect(SH-1-y,x-9,1,1)}}};
 /* 输入 */
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}},HOLD=300;
-cv.onpointerdown=e=>{if(ptr)return;au();const p=pt(e);cv.setPointerCapture(e.pointerId);ptr={id:e.pointerId,x0:p.x,y0:p.y,x:p.x,y:p.y,t:performance.now()};if(ph==='smelt'&&p.y>200)pot.blow=true};
+cv.onpointerdown=e=>{if(ptr)return;au();const p=pt(e);cv.setPointerCapture(e.pointerId);ptr={id:e.pointerId,x0:p.x,y0:p.y,x:p.x,y:p.y,t:performance.now()};if(ph==='smelt'&&p.y>200)pot.blow=true;if(ph==='fit')fitTap(p)};
 cv.onpointermove=e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=pt(e),dx=p.x-ptr.x,dy=p.y-ptr.y;if(ph==='smelt'&&!pot.blow){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/4));for(let k=1;k<=n;k++)for(const b of pot.bl){const X=ptr.x+dx*k/n,Y=ptr.y+dy*k/n;if(Math.hypot(b.x-X,b.y-Y)<b.r+7){b.vx+=(dx*.55-b.vx)*.5;b.vy+=(dy*.55-b.vy)*.5}}if(tick%7===0)noise(.06,700,.05)}ptr.x=p.x;ptr.y=p.y;if(Math.hypot(p.x-ptr.x0,p.y-ptr.y0)>9)ptr.mv=1};
 const drop=e=>{if(!ptr||e.pointerId!==ptr.id)return;const p=ptr;ptr=null;if(pot)pot.blow=false;if(ph!=='forge'||e.type==='pointercancel')return;const dy=p.y-p.y0;if(p.mv){if(dy<-32)doFold();else if(dy>42)dunk();return}if(Math.abs(p.x0-CX)<36&&p.y0>BY-disp.len-10&&p.y0<BY+6)smash(p.x0,cl(p.y0,BY-disp.len,BY),performance.now()-p.t>=HOLD)};
 cv.onpointerup=drop;cv.onpointercancel=drop;cv.oncontextmenu=e=>e.preventDefault();
 /* 循环 */
+const hammer=()=>{if(hit){hit.a++;const k=hit.a,L=k<4?0:(k-3)*5,x=hit.x+8+L,y=hit.y-9-L,s=hit.heavy?1.3:1;if(k<14){R(x+4,y+4,46,6,'#1c0e14');R(x+4,y+5,46,4,'#9a6238');R(x-13*s,y-6*s,20*s,24*s,'#1c0e14');R(x-12*s,y-5*s,18*s,22*s,'#77808f');R(x-12*s,y-5*s,18*s,4,'#c3ccd6')}if(k<3)R(hit.x-14*s,hit.y-8,28*s,16,'#ffffff');if(k>16)hit=null}};
 const drawForge=()=>{anvil();disp.w=disp.w.map((v,i)=>v+(bar.w[i]-v)*.35);disp.len+=(len(bar)-disp.len)*.3;const pull=ptr&&ptr.mv?cl(ptr.y-ptr.y0,-14,60):0,sy=oy;oy+=pull*.8;tongs();drawBar();oy=sy;
  if(pull>5)R(32,218,116,9,pull>42?'#8fc7d3':'#2e6c80');
  if(ptr&&!ptr.mv){const k=cl((performance.now()-ptr.t)/HOLD,0,1);for(let a=0;a<32*k;a++)P(ptr.x0+Math.cos(a/5.1-1.57)*15,ptr.y0+Math.sin(a/5.1-1.57)*15,k>=1?'#ffffff':'#ffd98a');if(k>=1&&!ptr.r){ptr.r=1;tone(500,.05,.1)}}
- if(hit){hit.a++;const k=hit.a,L=k<4?0:(k-3)*5,x=hit.x+8+L,y=hit.y-9-L,s=hit.heavy?1.3:1;if(k<14){R(x+4,y+4,46,6,'#1c0e14');R(x+4,y+5,46,4,'#9a6238');R(x-13*s,y-6*s,20*s,24*s,'#1c0e14');R(x-12*s,y-5*s,18*s,22*s,'#77808f');R(x-12*s,y-5*s,18*s,4,'#c3ccd6')}if(k<3)R(hit.x-14*s,hit.y-8,28*s,16,'#ffffff');if(k>16)hit=null}};
+ hammer()};
 const drawQuench=()=>{anvil();A++;const lv=H-(H-10)*cl(A/26,0,1),q0=bar.heat;const k=cl((A-16)/46,0,1);bar.heat=q0*(1-k);if(A<92){tongs();drawBar();bar.heat=q0;const a=C('#2e6c80');for(let y=Math.round(lv);y<H;y++)for(let x=0;x<W;x++){if((x+y)%2)continue;fb[y*W+x]=a}R(0,lv,W,2,'#bfe6ea');if(A>10&&A<76){steam();steam();if(A%16===0)noise(.5,3800,.22)}if(end.boil&&A===30){shake=9;spark(CX,110,60,['#ffffff','#bfe6ea']);tone(110,.5,.3,'sawtooth',40)}}else{bar.heat=q0;startGrind()}};
 const drawDone=()=>{A++;wall();R(0,222,W,42,'#5b3524');R(0,222,W,2,'#8a5637');for(let r=0;r<16;r++){const a=r*.3927+tick*.0015;for(let l=26;l<150;l+=2)if(r%2||l%4)P(CX+Math.cos(a)*l,110+Math.sin(a)*l,r%2?'#5a383d':'#4c2f37')}drawEnd(end.look)};
 let prev=0;const loop=n=>{requestAnimationFrame(loop);if(n-prev<15)return;prev=n;tick++;shake=calm?0:shake>.3?shake*.78:0;ox=shake?(Math.random()-.5)*shake:0;oy=shake?(Math.random()-.5)*shake:0;
- if(ph==='smelt'){stepSmelt();drawSmelt()}else if(ph==='pour'){A++;drawPour()}else if(ph==='forge')drawForge();else if(ph==='quench')drawQuench();else if(ph==='grind'){stepGrind();drawGrind()}else drawDone();
+ if(ph==='smelt'){stepSmelt();drawSmelt()}else if(ph==='pour'){A++;drawPour()}else if(ph==='forge')drawForge();else if(ph==='quench')drawQuench();else if(ph==='grind'){stepGrind();drawGrind()}else if(ph==='fit'){stepFit();if(ph==='fit')drawFit()}else drawDone();
  ps=ps.filter(p=>p.l-->0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;R(p.x,p.y,p.s,p.s,p.c)}g.putImageData(img,0,0)};
-const pick=w=>{if(ph==='quench')return;who=w;for(const k of['bran','lea'])$(k).setAttribute('aria-pressed',k===w);if(ph==='forge'){bar.form=w;note=`改打<i>${FORM[w].n}</i>，照新的白线来。`;ask();ui()}else if(ph==='grind'){ask();gui()}else if(ph==='done'){ph='pour';A=0;$('res').hidden=true;ask();need(null);acts([]);hint('同一炉铁，再倒一块。')}else{ask();need(ph==='smelt'&&pot?{wt:Math.round(pot.metal*10)/10}:null)}};
+const pick=w=>{if(ph==='quench')return;who=w;for(const k of['bran','lea'])$(k).setAttribute('aria-pressed',k===w);if(ph==='forge'){bar.form=w;note=`改打<i>${FORM[w].n}</i>，照新的白线来。`;ask();ui()}else if(ph==='grind'){ask();gui()}else if(ph==='fit'){ask();need(stats(bar,fitE()))}else if(ph==='done'){ph='pour';A=0;$('res').hidden=true;ask();need(null);acts([]);hint('同一炉铁，再倒一块。')}else{ask();need(ph==='smelt'&&pot?{wt:Math.round(pot.metal*10)/10}:null)}};
 $('bran').onclick=()=>pick('bran');$('lea').onclick=()=>pick('lea');$('snd').onclick=()=>{on=!on;$('snd').textContent=on?'声音开':'声音关'};
 smelt();pick('bran');requestAnimationFrame(loop);
-if(location.protocol==='file:')window.__t={get ph(){return ph},get bar(){return bar},get pot(){return pot},get G(){return G},get disp(){return disp},at:s=>at(s,disp.w,disp.len),st:()=>stats(bar)};
+if(location.protocol==='file:')window.__t={get ph(){return ph},get bar(){return bar},get pot(){return pot},get G(){return G},get K(){return K},get disp(){return disp},at:s=>at(s,disp.w,disp.len),st:()=>stats(bar)};
 }
 </script></body></html>
