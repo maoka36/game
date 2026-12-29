@@ -18,12 +18,18 @@ const SIGN = [114, 196], NAIL = [170, 201], DOORWAY = [[113, 232], [179, 220], [
 // 门口几个人的位置：门洞正前方一直空着
 const POST = { sill: [147, 331], step: [150, 350], street: [152, 366], bran: [170, 349], finn: [208, 354], boss: [124, 414], aside: [280, 406] };
 
-export function createTale(show, { calm, query }) {
+export function createTale(show, { calm, query, checkpoint }) {
   const T = { phase: 'title', sign: 0.19, door: 0, card: 0, dim: 0, stay: false, goal: '' };
   let G, core, scenery, quiet = query.has('quiet'), tag = null;
   const A = {}, S = () => core.getWorldState(), wide = () => innerWidth > innerHeight * 1.1;
   const heroId = () => (S().smith.gender ? 'ella' : 'ryan'), HERO = face => ({ id: heroId(), name: S().smith.name, face });
-  const setGoal = g => { T.goal = g; tag?.set(g); };
+  const setGoal = g => {
+    T.goal = g;
+    tag?.set(g);
+    if (g === GOAL.guild) checkpoint?.('walk');
+    if (g === GOAL.out) checkpoint?.('d');
+    if (g === GOAL.nora) checkpoint?.('n');
+  };
 
   /* ---------- before and around the game ---------- */
   function seed() {
@@ -35,13 +41,14 @@ export function createTale(show, { calm, query }) {
   }
   function join(c, sc, more) {
     core = c; scenery = sc; A.finn = show.actor('finn', { who: 'finn', pack: 'people', r: 17, on: false, area: 'shop', stride: 50, label: '芬恩' }); A.bran = show.actor('bran', { who: 'bran', pack: 'people', r: 26, on: false, area: 'shop', stride: 62, label: '布兰' });
-    G = createGuild(show, T, { A, calm, setGoal, HERO, GOAL, quiet: () => quiet }); show.each = G.each; show.hide = where => G.hide(where) ||  (where === 'shop' ? ['莉雅', '布兰', ...(A.finn.on && A.finn.area === 'shop' ? ['芬恩'] : [])] : where === 'capital' ? ['诺拉', '布兰', '莉雅'] : []);
+    G = createGuild(show, T, { A, calm, setGoal, HERO, GOAL, checkpoint, quiet: () => quiet }); show.each = G.each; show.hide = where => G.hide(where) ||  (where === 'shop' ? ['莉雅', '布兰', ...(A.finn.on && A.finn.area === 'shop' ? ['芬恩'] : [])] : where === 'capital' ? ['诺拉', '布兰', '莉雅'] : []);
     show.offer = offer; show.ground = ground; show.air = air; show.entered = entered;
     return { ...sc, story: () => false, opening: () => {}, preferredOrder: () => undefined, hud: s => { sc.hud(s); return hint(s); }, interact, inspect: s => ({ ...sc.inspect(s), next: inspect() }) };
   }
   function inspect() { return { phase: T.phase, goal: T.goal, sign: T.sign, locked: show.locked, stats: show.stats, chat: show.chat?.text || null, cards: T.cards || 0, last: T.last || 0, actors: Object.fromEntries([...show.actors.values()].filter(a => a.on).map(a => [a.id, { area: a.area, x: Math.round(a.x), y: Math.round(a.y) }])) }; }
   function hint(s) {
     const a = s.location.area; if (T.phase === 'walk') return a === 'shop' ? '往下出门，沿街往右' : a === 'capital' ? '沿街往右，找蓝底金狮' : a === 'royal-hall' ? '柜台前排着队' : '';
+    if (T.phase === 'nora' && T.lamp === 1 && a === 'capital') return '门开了，走近绿灯跟进去';
     if (T.phase === 'rejected') return '走出大厅'; if (T.phase === 'steps') return a === 'capital' ? '喷泉边人少，去歇口气' : '走出大厅'; if (T.phase === 'nora') return a === 'capital' ? (s.location.x > 1640 ? '绿灯底下那扇门' : '跟着诺拉，过拱门沿河走') : '诺拉在外面等着';
     return `${s.smith.name} · 铁匠街七号`;
   }
@@ -209,11 +216,12 @@ export function createTale(show, { calm, query }) {
     }, () => { for (const a of all) { M.clear(a); if (a !== show.me) a.on = false; } show.shot(null, { cut: true }); show.put(204, 402); T.phase = 'walk'; });
   }
 
-  async function begin() {
+  async function begin(resumePart) {
     show.held = true; document.getElementById('btn-dock-notebook').addEventListener('click', e => { e.stopImmediatePropagation(); openNote(); }, true);
     tag = createTag({ onOpen: openNote }); await Promise.all([artReady(), peopleReady(), document.fonts.load('12px PX', '第一章下一把剑申请入会铺')]); T.ready = true;
     const parts = { list: [['walk', '直接出门'], ['c', '金狮大厅'], ['d', '台阶到喷泉'], ['e', '绿灯侧门'], ['a05', '布兰抱箱'], ['moves', '动作总览']] };
-    const start = k => { if (k === 'a05') { crateShow(); return; } show.held = false; T.hooks = true; if (k === 'b') { sceneB(); return; } if (k === 'moves') { movesShow(); return; } T.sign = 0; T.card = 1; T.phase = 'walk'; show.put(214, 494); show.face('down'); setGoal(GOAL.guild); G.jump(k); };
+    const start = k => { if (k === 'a05') { crateShow(); return; } show.held = false; T.hooks = true; if (k === 'b') { sceneB(); return; } if (k === 'moves') { movesShow(); return; } T.sign = 0; T.card = 1; T.phase = 'walk'; show.put(214, 494); show.face('down'); if (!resumePart || k === 'walk') setGoal(GOAL.guild); G.jump(k); };
+    if (resumePart) { start(resumePart); return; }
     if (query.get('part')) { setQuiet(quiet); start(query.get('part')); } else titlePage({ quiet, onStart: q => { setQuiet(q); start('b'); }, onPart: { ...parts, run: (k, q) => { setQuiet(q); start(k); } } });
   }
   return { seed, join, begin, T, A };

@@ -220,7 +220,7 @@ export function branVerdict(item, wishes) {
 }
 
 /* ---------- trial, mark, sign, slip ---------- */
-export async function playEnding({ item, wishes, smith, from = 'trial', onMark, onPay, onDone }) {
+export async function playEnding({ guildEnding = false, item, wishes, smith, from = 'trial', onMark, onPay, onDone }) {
   const art = await scene(); let over = false, D; const said = branVerdict(item, wishes);
   const finish = () => { if (over) return; over = true; D.close(); onDone(); };
   if (from === 'trial') await new Promise(next => {
@@ -244,6 +244,7 @@ export async function playEnding({ item, wishes, smith, from = 'trial', onMark, 
     })();
   });
   if (from !== 'epilogue') { await stampMark({ item, smith, onMark }); await onPay(); }
+  if (guildEnding) { onDone(); return; }
   D = director({ label: '招牌与退货单', skip: finish }); D.size = [704, 1152]; const { st } = D;
   // Dawn. The rain has gone, and so has one of the two things that were crooked.
   const bran = actor('bran', 178, 738, 'up', { r: 27 }); let tilt = 0.19, hammer = 0; D.cam = [160, 650]; D.wipe = 1; st.say('');

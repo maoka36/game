@@ -100,7 +100,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
     forgeContext,
     onUnformed: moods.miss,
     openBench,
-    story: createStory({ shop, street: [f0, f1] }),
+    story: createStory({ shop, street: [f0, f1] }, { guildEnding: sample?.guildEnding }),
     beforeRender(st, dt, paused) {
       const area = st.location.area;
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);

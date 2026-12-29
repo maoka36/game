@@ -18,7 +18,7 @@ function wishesFor(item) {
 
 // New saves walk straight in. A finished sword or a half-told ending always resumes.
 // An older save meets Bran only when the player talks to him.
-export function createStory(art) {
+export function createStory(art, { guildEnding = false } = {}) {
   let running = false;
   return function story(s, { onDone, asked = false }) {
     const stage = commissionStage(s), fresh = !s.smith.licensed;
@@ -35,7 +35,7 @@ export function createStory(art) {
       if (commissionStage(getWorldState()) === 'forging') { if (!await forgeForBran(fresh)) return leave(false); }
       const now = getWorldState(), item = now.items[now.bran.commission.itemId], at = commissionStage(now);
       await new Promise(done => playEnding({
-        item, wishes: wishesFor(item), from: at === 'epilogue' ? 'epilogue' : 'trial', smith: now.smith,
+        guildEnding, item, wishes: wishesFor(item), from: at === 'epilogue' ? 'epilogue' : 'trial', smith: now.smith,
         onMark: signCommission, onPay: async () => { deliverCommission(); }, onDone: done,
       }));
       closeEpilogue();

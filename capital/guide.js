@@ -76,7 +76,7 @@ export function direction(s, goal = workshopGoal(s)) {
     return x < 360 ? '往右，沿坡巷向北' : x > 505 ? '往左，去铁匠街北口' : '往上出北门';
   }
   if (streetSide === 'back' || x > 1510) return '往左下回到广场';
-  if (route === 'eileenPatrol') return x < 690 ? '往右去广场' : x > 915 ? '往左下去广场' : '艾琳在广场南侧巡逻';
+  if (route === 'eileenPatrol') return x < 690 ? '往右去广场' : x > 1020 ? '往左下去广场' : '艾琳在广场南侧巡逻';
   if (route === "capital" && target.x === 895 && guild.smallOrderDone) return x < 705 ? "去广场找巡哨艾琳" : "巡哨在广场南侧";
   if (route === "capital") return x < 730 ? '往右，去广场' : '广场南侧有驿站';
   if (c.slipDropped && !c.noraDrawnMap && !c.noraDeclined) return x < 1090 ? '诺拉在台阶右边' : '找沟边的诺拉';

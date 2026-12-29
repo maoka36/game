@@ -18,7 +18,7 @@ const along = (x, y) => { let best = 1e9, s = 0; for (let i = 0; i < WAY.length 
 const pt = s => { let i = 1; while (i < WAY.length - 1 && LEN[i] < s) i++; const u = clamp((s - LEN[i - 1]) / (LEN[i] - LEN[i - 1]), 0, 1), [a, b] = [WAY[i - 1], WAY[i]]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
 const rest = s => WAY.filter((p, i) => LEN[i] > s + 4).map(p => [...p]);
 
-export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL }) {
+export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL, checkpoint }) {
   const add = (id, o) => (A[id] = show.actor(id, { on: false, ...o })); let lead = null;
   add('greven', { who: 'greven', pack: 'crew', label: '格雷文', r: 20 }); add('old', { who: 'old', label: '老铁匠', r: 23, stride: 58 }); add('trader', { who: 'trader', label: '粮商', r: 21 }); add('nora', { who: 'nora', label: '诺拉', r: 19 }); add('maeve', { who: 'maeve', pack: 'crew', label: '梅芙', r: 19 });
   add('guestA', { who: 'patron', pack: 'town', r: 20 }); add('guestB', { who: 'shopper', pack: 'town', r: 20 });
@@ -228,7 +228,16 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL }) {
       show.shot(w => { const x = clamp((m.x + 1822) / 2 + 12, 1776, 1850); return w ? [x, 142] : [x, 136]; }, { rate: 2.8 }); const d = Math.sign(m.x - n.x) || 1; n.turn('side', d); show.face('side', -d); pose(n, 'nora_shy', d > 0);
       const line = s.say('别进正门，进去了咱俩都得买一袋。绿灯底下，这边。', NORA('shy'), 0.7);
       // 主角站到门边，把门口让出来
-      if (show.apart(m, { x: KNOCK[0], y: KNOCK[1] }) < 74 || Math.hypot(m.x - n.x, m.y - n.y) < 58 || Math.abs(m.x - KNOCK[0]) > 122) { const to = [...STAND].filter(p => show.apart({ x: p[0], y: p[1] }, n) > 54).sort((a, b) => Math.hypot(a[0] - m.x, a[1] - m.y) - Math.hypot(b[0] - m.x, b[1] - m.y))[0] || STAND[2]; await s.goto(...to, { speed: 0.5 }); } show.face('side', Math.sign(KNOCK[0] - m.x) || 1); await line; s.hush();
+      if (show.apart(m, { x: KNOCK[0], y: KNOCK[1] }) < 74 || Math.hypot(m.x - n.x, m.y - n.y) < 58 || Math.abs(m.x - KNOCK[0]) > 122) {
+        // If the player got here first, stepping straight down can cut across
+        // Nora's feet. Walk sideways on the same side of her as the player.
+        const ahead = m.x >= n.x && m.y <= STAND[2][1] - 12;
+        const to = ahead ? STAND[1] : [...STAND]
+          .filter(([x, y]) => show.apart({ x, y }, n) > 54)
+          .sort(([x, y], [u, v]) => Math.hypot(x - m.x, y - m.y) - Math.hypot(u - m.x, v - m.y))[0] || STAND[2];
+        await s.goto(...to, { speed: 0.5 });
+      }
+      show.face('side', Math.sign(KNOCK[0] - m.x) || 1); await line; s.hush();
       await n.go(show.way(n, ...KNOCK), { speed: 84, clock: s.until }); n.turn('up'); await s.wait(0.12); await M.act(n, 'knock', { to: [n.x + 15, n.y - 80], times: 3, on: { hit: () => snd.knock() } }); await M.rest(n); await s.wait(0.4); snd.scrape(); await s.run(0.5, k => { T.lamp = ease(k); }); await s.wait(0.2);
       const e = Math.sign(m.x - n.x) || -1; n.turn('side', e); pose(n, 'nora_wink', e > 0); await s.wait(0.55); for (let i = 0; i < 2; i++) { pose(n, 'nora_wave' + (i % 2), e > 0); await s.wait(0.16); } n.sprite = null;
       // 她先跨进去。街上看着她进门，屋里的她从同一处接着走
@@ -244,6 +253,7 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL }) {
     if (p.hand > 0) close(g, 'hero_rest', 152 - p.doubt * 10, lerp(350, 206, p.hand) + p.doubt * 26);
   }
   async function sceneE() {
+    checkpoint?.('e');
     T.phase = 'maeve'; if (lead) lead.at = 'in'; T.stay = false;
     await show.play('一把就够', async s => {
       const n = A.nora, m = A.maeve; n.solid = true; n.side = null; if (n.area !== LAMP) inside(true); n.path = null; n.turn('side', -1); let still = 0, y0 = 0; await s.until(dt => { still = Math.abs(show.me.y - y0) < 0.05 ? still + dt : 0; y0 = show.me.y; return still > 0.18 && show.me.y < 296; });
@@ -267,7 +277,17 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL }) {
     }, () => {
       const n = A.nora, m = A.maeve; T.table = 'done'; T.phase = 'done'; m.dy = 0; m.path = null; setLamp(); n.solid = true; n.at(LAMP, 232, 283).turn('side', -1); n.side = null; show.put(136, 273); show.face('up'); show.shot(null); setGoal('');
     });
-    T.last = (T.last || 0) + 1; show.held = true; lastPage({ title: '停在这张桌子', ticket: ['巡防剑一把', '街灯出料', '哈克验剑'], text: ['下一炉还没开。样片到这里结束，等审阅。'], onAgain: () => location.reload(), onStay: () => { show.held = false; } });
+    T.last = (T.last || 0) + 1; show.held = true;
+    if (checkpoint) {
+      lastPage({
+        title: '街灯的第一份委托', ticket: ['巡防剑一把', '街灯出料', '哈克验剑'],
+        text: ['本次试玩到这里结束。', '下一炉，要让他们记住七号铺的名字。'],
+        again: '重看第一章', onAgain: () => { checkpoint('b'); location.reload(); },
+        onStay: () => { show.held = false; },
+      });
+      return;
+    }
+    lastPage({ title: '停在这张桌子', ticket: ['巡防剑一把', '街灯出料', '哈克验剑'], text: ['下一炉还没开。样片到这里结束，等审阅。'], onAgain: () => location.reload(), onStay: () => { show.held = false; } });
   }
 
   /* ---------- jumps for looking at one part ---------- */

@@ -60,3 +60,15 @@ test('first walk, referral and patrol lead to different next steps without marki
   s.social.smallGuild.smallOrderDone=true;
   assert.match(direction(s),/广场/);
 });
+
+test('Eileen can still be east of the player along the southern patrol', () => {
+  const s = setup();
+  s.map.targetLandmark = { id: 'eileenPatrol' };
+  s.location = { area: 'capital', x: 915.632, y: 570, streetSide: 'front' };
+  for (const x of [915.632, 984, 1003.6]) {
+    s.location.x = x;
+    assert.equal(direction(s), '艾琳在广场南侧巡逻');
+  }
+  s.location.x = 1100;
+  assert.equal(direction(s), '往左下去广场');
+});
