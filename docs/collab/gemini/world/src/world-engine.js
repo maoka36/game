@@ -478,7 +478,7 @@ export class WorldEngine {
     this.stepLeaRoute(dt, s);
 
     // L05/L08: Advance Dawn Capital city patrol smoothly by simulation dt (mirror phase in memory ONLY — zero idle writes!)
-    this.cityPatrol.step(dt);
+    this.cityPatrol.step(dt, s.location.area === 'capital' ? this.canPatrolMove : undefined);
     if (s.cityLife) {
       s.cityLife.patrolPhaseSec = Number(this.cityPatrol.getPhase('eileen').toFixed(2));
     }

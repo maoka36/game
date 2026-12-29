@@ -16,11 +16,38 @@ export const FLOOR = {
     poly([-428, -266], [-340, -266], [-340, -40], [-318, -34], [-240, -34], [-150, -52], [-150, -226], [172, -226], [172, -44], [240, -34], [340, -54], [694, -54], [694, -560], [-250, -640], [-428, -640]), STAIRS, ARCH, EAST, LANE],
   back: [poly([128, 72], [256, 72], [320, 72], [334, 78], [694, 78], [694, 216], [128, 216]), ARCH, EAST, LANE]
 };
-export const BLOCK = {
-  front: [ring(112, -470, 86), poly([-258, -178], [-170, -178], [-170, -156], [-258, -156]), ring(-262, -318, 13), poly([166, -84], [238, -84], [238, -56], [166, -56])],
-  back: [ring(196, 212, 13), ring(340, 150, 13), ring(586, 212, 13)],
-  both: [ring(748, 62, 11), poly([1050, -16], [1130, -16], [1130, 16], [1050, 16]), ring(1088, -40, 16), poly([776, 150], [816, 150], [816, 196], [776, 196])]
+// Physical footprints in street pixels, never the whole roof or sprite.
+// FLOOR supplies the outer walls. These solids carve out the parts which
+// protrude into the road. Keep the centre of the stairs and arch open.
+export const STREET_SOLIDS = {
+  front: {
+    shopBarrelLeft: [[15, 348], [55, 348], [55, 362], [42, 369], [17, 364]],
+    shopBarrelRight: [[237, 311], [279, 311], [277, 337], [256, 343], [237, 338]],
+    shopCorner: [[278, 302], [301, 302], [301, 352], [277, 352]],
+    westHouse: [[565, 396], [694, 396], [697, 560], [614, 575], [571, 510]],
+    eastHouse: [[1250, 282], [1464, 245], [1464, 328], [1284, 357], [1250, 302]],
+    stairWest: [[819, 361], [850, 360], [906, 507], [876, 514], [835, 453]],
+    stairEast: [[1077, 300], [1106, 300], [1156, 465], [1130, 471], [1092, 362]],
+    fountain: ring(112, -470, 90),
+    noticeBoard: poly([-258, -178], [-170, -178], [-170, -156], [-258, -156]),
+    squareLamp: ring(-262, -318, 13),
+    bench: poly([166, -84], [238, -84], [238, -56], [166, -56])
+  },
+  back: {
+    quayWest: ring(196, 212, 13), archLamp: ring(340, 150, 13), quayEast: ring(586, 212, 13)
+  },
+  both: {
+    guidePost: ring(748, 62, 11),
+    yardTable: poly([1050, -16], [1130, -16], [1130, 16], [1050, 16]),
+    yardBucket: ring(1088, -40, 16),
+    yardCrate: poly([776, 150], [816, 150], [816, 196], [776, 196]),
+    lampHouse: [[1750, 128], [1907, 128], [1907, 165], [1776, 187], [1750, 170]],
+    yardStack: [[1899, 112], [1959, 111], [1959, 167], [1940, 174], [1899, 165]]
+  }
 };
+// Market props append their own solid polygons in extend(). Decorative
+// overhangs, shadows, water shimmer and the overhead arch have no extra hitbox.
+export const BLOCK = Object.fromEntries(Object.entries(STREET_SOLIDS).map(([side, parts]) => [side, Object.values(parts)]));
 const inside = (Q, x, y) => { let r = false; for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const [a, b] = Q[i], [c, d] = Q[j]; if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) r = !r; } return r; };
 export const onFloor = (side, x, y) => FLOOR[side].some((q) => inside(q, x, y)) && !BLOCK[side].some((q) => inside(q, x, y)) && !BLOCK.both.some((q) => inside(q, x, y));
 export const onStairs = (x, y) => inside(STAIRS, x, y);
@@ -29,12 +56,12 @@ export const sideOf = (side, x, y) => {   // 人过拱门中线才换面，来�
   const n = north(x, y); return side === 'front' ? (n > 27 ? 'back' : side) : n < 17 ? 'front' : side;
 };
 export function slide(side, x, y, dx, dy) {
-  if (!onFloor(side, x, y)) return nearest(side, x, y);
+  if (!onFloor(side, x, y)) return nearestStreet(side, x, y) ?? [DOOR[0], DOOR[1] + 6];
   if (onFloor(side, x + dx, y + dy)) return [x + dx, y + dy];
   for (const a of [0.45, -0.45, 0.9, -0.9, 1.3, -1.3]) { const c = Math.cos(a), s = Math.sin(a), nx = x + (dx * c - dy * s) * c, ny = y + (dx * s + dy * c) * c; if (onFloor(side, nx, ny)) return [nx, ny]; }
   return [x, y];
 }
-function nearest(side, x, y) { for (let r = 3; r < 90; r += 3) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, nx = x + Math.cos(a) * r, ny = y + Math.sin(a) * r; if (onFloor(side, nx, ny)) return [nx, ny]; } return [DOOR[0], DOOR[1] + 6]; }
+export function nearestStreet(side, x, y) { for (let r = 3; r < 90; r += 3) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, nx = x + Math.cos(a) * r, ny = y + Math.sin(a) * r; if (onFloor(side, nx, ny)) return [nx, ny]; } return null; }
 // 镜头：人落在画面多高的位置。广场上放低，好抬头看公会
 const mix = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
 export const lookAt = (side, x) => (side === 'back' || x > 1300 ? mix(0.84, 0.68, (x - 1450) / 200) : mix(0.62, 0.84, (x - 400) / 280));
@@ -56,7 +83,7 @@ export const EDGE = [
 export const FOLK = [
   { id: 'guard-l', key: 'guard', at: P(-84, -72, 54), face: -1, label: '公会卫兵', side: 'front', say: ['进门登记，出门左转。', '签字的事？今天没有会签的人。'] },
   { id: 'guard-r', key: 'guard', at: P(84, -72, 54), face: 1, label: '公会卫兵', side: 'front', say: ['台阶擦过了，慢点走。', '河边走右边的拱门。'] },
-  { id: 'nora', key: 'nora', at: P(170, -150), face: 1, label: '诺拉', side: 'front', action: 'talk-nora', text: '与诺拉交谈（登记、指引）' },
+  { id: 'nora', key: 'nora', at: P(195, -154), face: 1, label: '诺拉', side: 'front', action: 'talk-nora', text: '与诺拉交谈（登记、指引）' },
   { id: 'clerk', key: 'clerk', at: P(-292, -212), face: 1, label: '公会文书', side: 'front', say: ['委托单都在板上，自己看。', '少一个签名，这张就得退。'] }
 ];
 export const SPOTS = [

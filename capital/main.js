@@ -43,7 +43,7 @@ import { inspectPatrolRack } from '../docs/collab/gemini/world/src/chapter1-over
 import { bootWorld } from '../docs/collab/gemini/world/src/boot.js';
 import { configureWorldProfile, subscribeWorld } from '../docs/collab/gemini/world/src/state.js';
 import { queryGuildRoomDisplays } from '../docs/collab/gemini/world/src/city-life-facts.js';
-import { northGate, restoreScene, streetStops } from './space.js';
+import { northGate, restoreScene, streetStops, patrolLookX } from './space.js';
 
 // An isolated trial page may hand in its own staging. The game itself never sets this.
 const sample = globalThis.__CAPITAL_SAMPLE__;
@@ -107,7 +107,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
       moods.step(st, dt, paused);
     },
     dialoguePortrait,
-    patrolLook: (engine) => engine.area === "capital" ? 1065 + (engine.playerPos.x - 720) / 0.96 : engine.playerPos.x,
+    patrolLook: (engine) => engine.area === "capital" ? patrolLookX(engine.playerPos.x) : engine.playerPos.x,
     ...installInterface({ people, meta, hooks: window.__CLAUDE_ART_HOOKS__ }),
     tap(engine) {
       if (engine.area === 'capital') return district.tap();
