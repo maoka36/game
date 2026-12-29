@@ -1,0 +1,705 @@
+{
+  "schemaVersion": "p01-scenarios-3day-v1",
+  "note": "所有场景均为固定种子合成存档独立推演，未写入任何正式存档键。",
+  "scenarioCount": 4,
+  "scenarios": [
+    {
+      "scenarioId": "standard_first_work_and_trade",
+      "title": "场景 A：首作、交易与跨日留存（三日）",
+      "seed": 1001,
+      "sourceTag": "synthetic_fixture",
+      "daysCovered": [
+        1,
+        2,
+        3
+      ],
+      "trace": [
+        {
+          "step": "Day1 开铺",
+          "dayNumber": 1,
+          "phase": "open",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": true,
+          "gold": 80,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": false,
+            "firstPatrolVerified": false,
+            "patrolBeforeGreven": false,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "empty",
+            "rackItemId": null
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 0
+          },
+          "unverifiedFlags": []
+        },
+        {
+          "step": "Day1 完成首作与首把巡防剑",
+          "dayNumber": 1,
+          "phase": "open",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": true,
+          "gold": 203,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": [],
+          "offeredIds": [
+            "evt-shop-counter-check",
+            "evt-shop-evening-rest",
+            "evt-shop-morning-hearth"
+          ]
+        },
+        {
+          "step": "Day1 主动收铺",
+          "dayNumber": 2,
+          "phase": "closed",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 203,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": [],
+          "closedDay": 1,
+          "nextDay": 2
+        },
+        {
+          "step": "Day2 安静的早晨开铺",
+          "dayNumber": 2,
+          "phase": "open",
+          "isQuietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 203,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": [],
+          "offeredIds": [
+            "evt-shop-morning-hearth",
+            "evt-shop-counter-check",
+            "evt-shop-evening-rest"
+          ]
+        },
+        {
+          "step": "Day2 携带订金/半成品/暂存主动收铺",
+          "dayNumber": 3,
+          "phase": "closed",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 238,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": true,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": true,
+            "depositAmount": 35,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-shop-morning-hearth:accepted"
+            ],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": [],
+          "carriedOverKeys": [
+            "heldDeposit",
+            "unfinishedDraft",
+            "notebook",
+            "pendingCommitments",
+            "activeCustody",
+            "activeLoans",
+            "hasAnyCarryOver"
+          ]
+        },
+        {
+          "step": "Day3 开铺核验跨日留存",
+          "dayNumber": 3,
+          "phase": "open",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 238,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": true,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": true,
+            "depositAmount": 35,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-shop-morning-hearth:accepted"
+            ],
+            "activeCustody": [
+              "bakery_oven_peel"
+            ],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": []
+        },
+        {
+          "step": "Day3 结清续单与暂存并收铺",
+          "dayNumber": 4,
+          "phase": "closed",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 347,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": true,
+            "bigGuildDeclined": true,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 1,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": []
+        }
+      ]
+    },
+    {
+      "scenarioId": "patrol_before_greven",
+      "title": "场景 B：先完成巡防再见格雷文（非固定顺序三日）",
+      "seed": 2002,
+      "sourceTag": "synthetic_fixture",
+      "daysCovered": [
+        1,
+        2,
+        3
+      ],
+      "trace": [
+        {
+          "step": "Day1 未见格雷文先完成巡防剑",
+          "dayNumber": 1,
+          "phase": "open",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": true,
+          "gold": 188,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": []
+        },
+        {
+          "step": "Day2 先巡防后再见格雷文",
+          "dayNumber": 2,
+          "phase": "open",
+          "isQuietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 188,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": false,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "pencilled",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": [],
+          "offeredIds": [
+            "evt-shop-morning-hearth",
+            "evt-shop-evening-rest",
+            "evt-shop-counter-check"
+          ]
+        },
+        {
+          "step": "Day3 双端核验艾琳巡哨与后屋剑架",
+          "dayNumber": 3,
+          "phase": "open",
+          "isQuietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 188,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": false,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": true
+          },
+          "roomDisplays": {
+            "registerState": "pencilled",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": []
+        }
+      ]
+    },
+    {
+      "scenarioId": "quiet_shop_no_tasks",
+      "title": "场景 C：无任务也能营业与休息（三日）",
+      "seed": 3003,
+      "sourceTag": "synthetic_fixture",
+      "daysCovered": [
+        1,
+        2,
+        3
+      ],
+      "trace": [
+        {
+          "step": "Day1 无任务照常营业与休息",
+          "dayNumber": 1,
+          "phase": "open",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": true,
+          "gold": 80,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": false,
+            "firstPatrolVerified": false,
+            "patrolBeforeGreven": false,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "empty",
+            "rackItemId": null
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 0
+          },
+          "unverifiedFlags": [],
+          "offeredIds": [
+            "evt-shop-counter-check",
+            "evt-shop-morning-hearth",
+            "evt-shop-evening-rest"
+          ]
+        },
+        {
+          "step": "Day2 安静早晨仅暂缓不接急活",
+          "dayNumber": 2,
+          "phase": "open",
+          "isQuietMorning": true,
+          "operatingWithoutTasks": false,
+          "gold": 80,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": false,
+            "firstPatrolVerified": false,
+            "patrolBeforeGreven": false,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "empty",
+            "rackItemId": null
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [
+              "evt-shop-morning-hearth:deferred"
+            ],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 0
+          },
+          "unverifiedFlags": []
+        },
+        {
+          "step": "Day3 婉拒后仍无惩罚照常营业",
+          "dayNumber": 3,
+          "phase": "open",
+          "isQuietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 80,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": false,
+            "firstPatrolVerified": false,
+            "patrolBeforeGreven": false,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "empty",
+            "rackItemId": null
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": false,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 0
+          },
+          "unverifiedFlags": []
+        }
+      ]
+    },
+    {
+      "scenarioId": "carryover_and_clock_tamper",
+      "title": "场景 D：跨日保留、防篡改时钟与订金退款（三日）",
+      "seed": 4004,
+      "sourceTag": "synthetic_fixture",
+      "daysCovered": [
+        1,
+        2,
+        3
+      ],
+      "trace": [
+        {
+          "step": "Day1 刷新/切后台/改系统时间零获利核验",
+          "dayNumber": 1,
+          "phase": "open",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 223,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": true,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": true,
+            "depositAmount": 35,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-shop-evening-rest:accepted"
+            ],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": [],
+          "offersIdenticalAfterReload": true,
+          "autoCloseBlocked": true,
+          "profitGranted": 0
+        },
+        {
+          "step": "Day2 跨日保留订金与半成品",
+          "dayNumber": 2,
+          "phase": "open",
+          "isQuietMorning": false,
+          "operatingWithoutTasks": false,
+          "gold": 223,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": true,
+            "followupDepositRefunded": false,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": true,
+            "depositAmount": 35,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-shop-evening-rest:accepted"
+            ],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": []
+        },
+        {
+          "step": "Day2 订金退款对账无误",
+          "dayNumber": 2,
+          "phase": "open",
+          "isQuietMorning": true,
+          "operatingWithoutTasks": false,
+          "gold": 188,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": true,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": true,
+            "pendingCommitments": [
+              "evt-shop-evening-rest:accepted"
+            ],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 0,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": []
+        },
+        {
+          "step": "Day3 跨日承诺唯一结算与防重",
+          "dayNumber": 3,
+          "phase": "open",
+          "isQuietMorning": true,
+          "operatingWithoutTasks": true,
+          "gold": 188,
+          "cashConserved": true,
+          "milestones": {
+            "hasFirstWork": true,
+            "firstPatrolVerified": true,
+            "patrolBeforeGreven": true,
+            "followupDepositHeld": false,
+            "followupDepositRefunded": true,
+            "followupDepositSettled": false,
+            "bigGuildDeclined": false,
+            "crossVerifiedPatrol": false
+          },
+          "roomDisplays": {
+            "registerState": "plain",
+            "rackState": "delivered",
+            "rackItemId": "sw-forged-p01-patrol-01"
+          },
+          "carryOver": {
+            "depositHeld": false,
+            "depositAmount": 0,
+            "hasDraft": true,
+            "pendingCommitments": [],
+            "activeCustody": [],
+            "activeLoans": [],
+            "journalNotes": 1,
+            "worldMemories": 1
+          },
+          "unverifiedFlags": [],
+          "repeatSettleBlocked": true
+        }
+      ]
+    }
+  ]
+}
