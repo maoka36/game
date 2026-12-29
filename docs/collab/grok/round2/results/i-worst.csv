@@ -1,0 +1,11 @@
+order,handle,counts,cost,revenue,gap
+smallGuildBatch,leather,"{""steel"":1,""gold"":3,""mithril"":6}",381,98,-283
+smallGuildBatch,leather,"{""gold"":3,""mithril"":5,""featherSteel"":2}",374.33,98,-276.33
+smallGuildBatch,leather,"{""steel"":1,""gold"":2,""mithril"":7}",374,98,-276
+smallGuildBatch,wood,"{""steel"":1,""gold"":3,""mithril"":6}",381,108,-273
+smallGuildBatch,leather,"{""steel"":1,""silver"":1,""gold"":3,""mithril"":5}",369,98,-271
+smallGuildBatch,leather,"{""steel"":1,""gold"":3,""mithril"":5,""featherSteel"":1}",367.67,98,-269.67
+smallGuildBatch,leather,"{""gold"":2,""mithril"":6,""goldGleamSteel"":2}",367.5,98,-269.5
+smallGuildBatch,leather,"{""gold"":2,""mithril"":6,""featherSteel"":1,""goldGleamSteel"":1}",367.42,98,-269.42
+smallGuildBatch,leather,"{""gold"":2,""mithril"":6,""featherSteel"":2}",367.33,98,-269.33
+smallGuildBatch,leather,"{""steel"":1,""gold"":1,""mithril"":8}",367,98,-269

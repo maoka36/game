@@ -4,7 +4,7 @@
   "seed": 104729,
   "n": 100000,
   "valid": 100000,
-  "elapsedMs": 72335,
+  "elapsedMs": 71057,
   "cashFail": 0,
   "dupOwner": 0,
   "reloadMismatch": 0,

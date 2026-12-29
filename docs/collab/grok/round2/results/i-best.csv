@@ -1,0 +1,11 @@
+order,handle,counts,cost,revenue,gap
+goldCollector,leather,"{""gold"":10}",450,580,130
+bigGuildCoop,leather,"{""iron"":7,""steel"":3}",96,208,112
+bigGuildCoop,leather,"{""iron"":6,""steel"":3,""copper"":1}",100,208,108
+bigGuildCoop,leather,"{""iron"":6,""redCopperSteel"":4}",100,208,108
+bigGuildCoop,leather,"{""iron"":6,""steel"":1,""redCopperSteel"":3}",102,208,106
+bigGuildCoop,leather,"{""iron"":6,""steel"":2,""redCopperSteel"":2}",104,208,104
+bigGuildCoop,leather,"{""iron"":5,""steel"":3,""copper"":2}",104,208,104
+bigGuildCoop,leather,"{""iron"":5,""copper"":1,""redCopperSteel"":4}",104,208,104
+bigGuildCoop,leather,"{""iron"":6,""steel"":3,""redCopperSteel"":1}",106,208,102
+bigGuildCoop,leather,"{""iron"":5,""steel"":1,""copper"":1,""redCopperSteel"":3}",106,208,102

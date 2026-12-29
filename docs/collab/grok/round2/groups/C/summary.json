@@ -1,7 +1,7 @@
 {
   "group": "C",
-  "mode": "quick",
-  "elapsedMs": 339,
+  "mode": "full",
+  "elapsedMs": 326,
   "reachableGrades": {
     "formulaMax": 3,
     "gradeMetaHas4": true,
@@ -57,7 +57,7 @@
       "amount": 35,
       "ledgerId": "led-3",
       "status": "settled",
-      "settledReceiptNo": "OD-6693"
+      "settledReceiptNo": "OD-3324"
     },
     "delivery": {
       "ok": true,
@@ -65,15 +65,15 @@
       "paid": 109,
       "grossTotal": 144,
       "depositDeducted": 35,
-      "receiptNo": "OD-6693",
+      "receiptNo": "OD-3324",
       "ledgerId": "led-4"
     },
     "gold": 347,
     "expectedRemainder": 109,
     "receipt": {
-      "receiptNo": "OD-6693",
+      "receiptNo": "OD-3324",
       "orderId": "order-small-guild-deposit-01",
-      "itemId": "sw-forged-my7xzi8k-w9j",
+      "itemId": "sw-forged-my7y5v4c-lm9",
       "itemLabel": "手打2钢8铁 · 良品皮缠柄剑",
       "creatorId": "smith-0",
       "creatorName": "莱恩",

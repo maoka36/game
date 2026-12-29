@@ -1,0 +1,22 @@
+{
+  "round": 2,
+  "branch": "grok/p01-economy",
+  "baselineSha": "0fd0a2a",
+  "runtimeSha": "9ab0700",
+  "compareSha": "bc02009",
+  "node": "v22.24.0",
+  "defaultSeed": 104729,
+  "holdoutSeed": 196613,
+  "entry": {
+    "quick": "node docs/collab/grok/round2/run.mjs --quick",
+    "full": "node docs/collab/grok/round2/run.mjs --full",
+    "baseline": "node docs/collab/grok/round2/check-baseline.mjs"
+  },
+  "groups": ["A", "B", "C", "D", "E", "F", "G", "H", "I"],
+  "fullTargets": {
+    "D": 100000,
+    "E": 100000,
+    "H": 100000,
+    "FPerStrategyScenarioDay": 10000
+  }
+}

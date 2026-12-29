@@ -2,7 +2,7 @@ label,gold,iron,steel,cashOk
 start,80,18,4,true
 repairBran+15,95,18,4,true
 takePatrolSlip,95,18,4,true
-forge1:true:sw-forged-my7xzij5-zcr,95,9,3,true
+forge1:true:sw-forged-my7y5ua8-h8u,95,9,3,true
 deliverPatrol,203,9,3,true
 takeDeposit+35,238,9,3,true
 reloadHeld,238,9,3,true

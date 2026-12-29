@@ -1,8 +1,8 @@
 {
   "group": "B",
-  "mode": "quick",
+  "mode": "full",
   "checked": 43758,
-  "elapsedMs": 620,
+  "elapsedMs": 580,
   "matrix": {
     "whiteFeather": {
       "eligible": 936,

@@ -1,7 +1,7 @@
 {
   "group": "A",
-  "mode": "quick",
-  "elapsedMs": 260,
+  "mode": "full",
+  "elapsedMs": 347,
   "unlocks": {
     "startVisible": {
       "beginnerAnvilOnlyIron": true,
@@ -164,7 +164,7 @@
         ]
       },
       {
-        "label": "forge1:true:sw-forged-my7xzij5-zcr",
+        "label": "forge1:true:sw-forged-my7y5ua8-h8u",
         "gold": 95,
         "iron": 9,
         "steel": 3,
@@ -517,9 +517,9 @@
     ],
     "finalGold": 347,
     "receipt": {
-      "receiptNo": "OD-7078",
+      "receiptNo": "OD-2247",
       "orderId": "order-small-guild-deposit-01",
-      "itemId": "sw-forged-my7xzija-aph",
+      "itemId": "sw-forged-my7y5uaf-lxi",
       "itemLabel": "手打2钢8铁 · 良品皮缠柄剑",
       "creatorId": "smith-0",
       "creatorName": "莱恩",

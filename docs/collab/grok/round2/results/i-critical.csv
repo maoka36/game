@@ -1,0 +1,11 @@
+order,handle,counts,cost,revenue,gap
+smallGuildBatch,leather,"{""iron"":7,""steel"":3}",96,98,2
+smallGuildBatch,leather,"{""iron"":7,""steel"":1,""copper"":1,""silver"":1}",96,98,2
+smallGuildDeposit,wood,"{""iron"":6,""steel"":3,""mithril"":1}",128,130,2
+smallGuildBatch,wood,"{""iron"":6,""steel"":3,""redCopperSteel"":1}",106,108,2
+whiteFeather,leather,"{""iron"":6,""steel"":2,""silver"":1,""mithril"":1}",136,138,2
+smallGuildBatch,wood,"{""iron"":6,""steel"":1,""copper"":1,""silver"":1,""redCopperSteel"":1}",106,108,2
+smallGuildBatch,leather,"{""iron"":6,""steel"":1,""copper"":1,""redCopperSteel"":2}",96,98,2
+smallGuildDeposit,wood,"{""iron"":6,""steel"":1,""featherSteel"":3}",128,130,2
+whiteFeather,leather,"{""iron"":6,""silver"":1,""featherSteel"":3}",136,138,2
+smallGuildDeposit,wood,"{""iron"":5,""steel"":4,""silver"":1}",128,130,2

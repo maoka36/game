@@ -4,8 +4,8 @@
 
 - 日期：2026-12-28
 - Node：v22.24.0
-- 分支：`grok/p01-economy` @ `582805a`（工作起点）
-- `git fetch --all`：本分支远端无新提交；`origin/main` 已到 `bc02009`；DeepSeek 分支 `deepseek/p01-checks` 已出现任务单，尚无独立结果目录可对照。
+- 分支起点：`grok/p01-economy` @ `582805a`
+- `git fetch --all`：本分支远端无新提交；`origin/main` 到 `bc02009`；DeepSeek 仅有任务单，无计算结果目录
 
 ### 基线
 
@@ -14,15 +14,20 @@ node capital/tests/order-economy.mjs
 node docs/collab/grok/round2/check-baseline.mjs
 ```
 
-- 退出码：0
-- checked 43758
-- 与 reference/order-economy.json 一致
-- 巡防推荐 98/108，订金余款 109，四钢凡品寄售 124
+退出码 0。checked 43758。与 reference 一致。
 
-### A / B / C quick
+### 分批
 
-```
-node docs/collab/grok/round2/groups/A/run.mjs --quick   # 0，终金 347，前两炉配方对 12
-node docs/collab/grok/round2/groups/B/run.mjs --quick   # 0，43758
-node docs/collab/grok/round2/groups/C/run.mjs --quick   # 0，退款循环可重复，开局亏料 4 钢皮缠柄巡防
-```
+| 批次 | 命令 | 退出码 | SHA |
+|---|---|---|---|
+| A/B/C | `groups/{A,B,C}/run.mjs --quick` | 0 | `9710514` |
+| D–H full | `groups/{D,E,F,G,H}/run.mjs --full --seed 104729` | 0 | `75586dc` |
+| I | `groups/I/run.mjs --quick --seed 104729` | 0 | 本批 |
+| 统一 quick | `node docs/collab/grok/round2/run.mjs --quick --seed 104729` | 0 | 本批 |
+| 统一 full | `node docs/collab/grok/round2/run.mjs --full --seed 104729` | 0 | 本批 |
+
+full 规模：D 100000，E 100000，H 100000，F 每策略每情景每日程 10000。
+
+### 对照 bc02009
+
+另开工作树跑 `node capital/tests/order-economy.mjs`，与 reference 一致。详见 `BASELINE_DIFF.md`。
