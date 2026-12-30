@@ -1,0 +1,163 @@
+[
+  {
+    "route": "supply-eileen-first",
+    "viewport": "390x844",
+    "checkpoints": [
+      {
+        "step": "street",
+        "gold": 305,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "supply-terms",
+        "gold": 305,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "supply-ready",
+        "gold": 305,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "supply-bound-block",
+        "gold": 305,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "supply-delivered",
+        "gold": 329,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "street",
+        "gold": 329,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "eileen-verified",
+        "gold": 329,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "rack-verified",
+        "gold": 329,
+        "ledgerBalanced": true
+      }
+    ]
+  },
+  {
+    "route": "regular",
+    "viewport": "390x844",
+    "checkpoints": [
+      {
+        "step": "street",
+        "gold": 95,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "regular-delivered",
+        "gold": 203,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "street",
+        "gold": 203,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "eileen-verified",
+        "gold": 203,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "rack-verified",
+        "gold": 203,
+        "ledgerBalanced": true
+      }
+    ]
+  },
+  {
+    "route": "supply-rack-first",
+    "viewport": "320x568",
+    "checkpoints": [
+      {
+        "step": "street",
+        "gold": 305,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "supply-terms",
+        "gold": 305,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "supply-ready",
+        "gold": 305,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "supply-bound-block",
+        "gold": 305,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "supply-delivered",
+        "gold": 319,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "street",
+        "gold": 319,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "rack-verified",
+        "gold": 319,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "eileen-verified",
+        "gold": 319,
+        "ledgerBalanced": true
+      }
+    ]
+  },
+  {
+    "route": "regular",
+    "viewport": "320x568",
+    "checkpoints": [
+      {
+        "step": "street",
+        "gold": 95,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "regular-delivered",
+        "gold": 203,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "street",
+        "gold": 203,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "eileen-verified",
+        "gold": 203,
+        "ledgerBalanced": true
+      },
+      {
+        "step": "rack-verified",
+        "gold": 203,
+        "ledgerBalanced": true
+      }
+    ],
+    "verified": {
+      "itemId": "sw-shelf-plain",
+      "receiptNo": "OD-7232",
+      "paidGold": 108,
+      "first": "guard",
+      "goldAfterReload": 203
+    }
+  }
+]
