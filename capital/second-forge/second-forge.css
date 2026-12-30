@@ -469,3 +469,11 @@
   flex-direction: column;
   gap: 5px;
 }
+
+/* Keep the grip decision and forge action together on the player page. */
+.sf-play .sf-choice-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sf-play .sf-diag[hidden] { display: none; }
+.sf-play .sf-slip-bar .sf-btn { flex-shrink: 0; }
+.sf-play .sf-actions .grow { min-height: 42px; }
+.sf-play .sf-choice-btn { padding: 6px; }
+.sf-play .sf-metric small { font-size: 10.5px; }

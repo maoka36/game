@@ -45,7 +45,7 @@ export const MAEVE_TRIAL_GRANT_SOURCE = 'maeve_campaign_grant';
 
 /** Finn's concise one-line coaching cue for the second forge (one-handed grip + weight). */
 export const FINN_SECOND_FORGE_CUE =
-  '艾琳左手举盾，只能单手使剑——分量压在 9–15（她 11–15 最趁手），留足至少 1 份精钢，别再按布兰的双手重剑打。';
+  '艾琳左手得举盾。打把单手剑，重 9–15 能交，11–15 她用着最顺手。';
 
 /**
  * Creates a non-serializable Symbol-sealed grant object for Codex's Maeve cutscene caller.

@@ -13,8 +13,8 @@ const CARD = { smelt: ['熔炼', '把脏东西推出去'], hammer: ['锻打', '�
 const PART = ['护手', '握柄', '柄头'];
 const FINN = face => ({ id: 'finn', name: '芬恩', face });
 
-export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, save, commit, done, exit = null }) {
-  const st = createStage({ label: '锻造台', steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => leave()) });
+export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, save, commit, done, exit = null, parent }) {
+  const st = createStage({ parent, label: '锻造台', steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => leave()) });
   function leave() {
     if (item) return; // The sword exists. It leaves through its own button.
     if (!exit.drop) return exit.keep();

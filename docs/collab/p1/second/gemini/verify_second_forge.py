@@ -3,7 +3,9 @@ Covers:
   - 320x568 portrait (leather handle +14g, rack-first -> eileen, write-fail recovery, equip-swap block)
   - 390x844 portrait (wood handle +24g, eileen-first -> rack, simulator wrong-grip/zero-steel/overweight/unformed,
       mid-forge reload & abandon, equip-swap block, write-fail recovery, double-submit guard)
-  - 844x390 landscape (layout & occlusion check across prep, bench, ready, delivered)
+  - 844x390 landscape (full wood route)
+  - offline: use /second-play/index.html built with --play, without the test harness.
+    Checks first-screen targets, resumed hammering, grip change, single receipt, restart and save isolation.
 
 Usage (after `node capital/second-forge/build.mjs` and serving `dist/` over HTTP):
   python3 docs/collab/p1/second/gemini/verify_second_forge.py http://127.0.0.1:4173/second-forge/ --route wood-eileen-first --size 390x844
@@ -32,7 +34,7 @@ def default_chrome():
 args = argparse.ArgumentParser()
 args.add_argument("url")
 args.add_argument("--size", default="390x844")
-args.add_argument("--route", choices=["wood-eileen-first", "leather-rack-first", "landscape-check"], default="wood-eileen-first")
+args.add_argument("--route", choices=["wood-eileen-first", "leather-rack-first", "landscape-check", "offline"], default="wood-eileen-first")
 args.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "playwright-runs")
 args.add_argument("--chrome", default=default_chrome())
 opt = args.parse_args()
@@ -125,6 +127,7 @@ def run_flow(handle, order_first):
     assert base["gold"] == 95 and base["materials"]["iron"] == 18 and base["materials"]["steel"] == 4
     assert base["trial"]["active"] and base["trial"]["stage"] == "accepted"
     check_no_overflow("prep")
+    record("prep")
 
     # 1) Collapsible kraft slip + Finn cue check
     assert "单手" in page.locator("#sf-finn-cue").inner_text()
@@ -142,6 +145,10 @@ def run_flow(handle, order_first):
     record("wrong-grip")
 
     tap('[data-sf-sim-grip="one"]')
+    tap('[data-sf-sim-formed="false"]')
+    assert page.locator("#sf-diagnostics").get_attribute("data-sf-reason") == "unformed"
+    assert page.locator("#sf-start-forge").is_disabled()
+    tap('[data-sf-sim-formed="true"]')
     tap('[data-sf-sim-recipe="zeroSteel"]')
     assert page.locator("#sf-diagnostics").get_attribute("data-sf-reason") == "needSteel"
     assert page.locator("#sf-start-forge").is_disabled()
@@ -237,12 +244,83 @@ def run_flow(handle, order_first):
     assert final["gold"] == 95 + expected_net
     assert final["trial"]["crossCheck"]["crossVerified"]
     assert final["materials"]["iron"] == 18 and final["materials"]["steel"] == 4
+    assert final["warehouseMaterials"] == base["warehouseMaterials"] and final["bag"] == base["bag"]
+    trial = final["trial"]
+    order = trial["orderId"]
+    receipts = [r for r in final["receipts"] if r["orderId"] == order]
+    entries = [e for e in final["ledger"] if e["kind"] == "order_delivery" and e.get("refId") == order]
+    assert len(receipts) == len(entries) == 1
+    receipt, cash = receipts[0], entries[0]
+    assert trial["itemId"] == receipt["itemId"] == sid and final["items"][sid]["owner"] == "sold:hark"
+    assert receipt["buyerId"] == "hark" and receipt["wielderId"] == "eileen"
+    assert trial["receiptNo"] == receipt["receiptNo"] == paid["trial"]["receiptNo"]
+    assert trial["ledgerId"] == receipt["ledgerId"] == cash["id"]
+    assert receipt["paidGold"] == cash["delta"] == expected_net
+    assert receipt["grossTotal"] - receipt["suppliedMaterialCost"] == expected_net
+    print("Verified", json.dumps(trial["facts"]), flush=True)
     check_no_overflow("final")
+
+def run_offline():
+    # Open the actual file, without the demo harness or a server. Pick wood at
+    # the counter, change to leather during fitting, then verify the final fee.
+    def loaded():
+        page.wait_for_selector("#sf-stage-pill")
+        assert page.evaluate("() => !window.__SECOND_FORGE_TEST__")
+        assert page.locator("#sf-harness-details,#sf-presubmit-guard,#sf-submit-again-test,#sf-facts-json").count() == 0
+        check_no_overflow("player")
+
+    def shot(name):
+        page.screenshot(path=out / f"{name}.png", scale="css")
+
+    loaded()
+    assert page.locator("#sf-gold-pill").inner_text() == "95 金"
+    for selector in ("#sf-handle-wood", "#sf-handle-leather", "#sf-start-forge"):
+        assert page.locator(selector).evaluate("""el => {
+          const r = el.getBoundingClientRect();
+          return [r.top + 3, r.bottom - 3].every(y =>
+              el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+        }"""), selector
+    shot("order")
+    tap("#sf-handle-wood")
+    tap("#sf-start-forge")
+    bench.ready()
+    bench.smelt()
+    tap(".fb-exit")
+    tap("#fb-keep-hot")
+    page.reload()
+    loaded()
+    tap("#sf-resume-forge")
+    bench.ready()
+    assert bench.see()["mode"] == "hammer", bench.see()["mode"]
+    shot("hammer")
+    bench.hammer()
+    bench.grind()
+    play_hilt("leather")
+    assert page.locator("#sf-submit-verdict").get_attribute("data-sf-net") == "14"
+    assert "14 金" in page.locator("#sf-metrics").inner_text()
+    tap("#sf-submit-btn")
+    receipt = page.locator("#sf-settled-card").get_attribute("data-receipt")
+    assert receipt
+    page.reload()
+    loaded()
+    assert page.locator("#sf-settled-card").get_attribute("data-receipt") == receipt
+    assert page.locator("#sf-gold-pill").inner_text() == "109 金"
+    assert page.locator("#sf-submit-btn").count() == 0
+    shot("paid")
+    page.once("dialog", lambda dialog: dialog.accept())
+    tap("#play-again")
+    page.wait_for_selector("#sf-start-forge")
+    assert page.locator("#sf-gold-pill").inner_text() == "95 金"
+    assert page.evaluate("() => Object.keys(localStorage).filter(k=>k.startsWith('forge_'))") == ["forge_second_play_v1"]
+
 
 try:
     page.goto(opt.url)
-    ready()
-    if opt.route == "wood-eileen-first":
+    if opt.route != "offline":
+        ready()
+    if opt.route == "offline":
+        run_offline()
+    elif opt.route == "wood-eileen-first":
         run_flow("wood", "eileen")
     elif opt.route == "leather-rack-first":
         run_flow("leather", "rack")
