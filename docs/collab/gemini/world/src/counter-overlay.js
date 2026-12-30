@@ -298,7 +298,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
           <div id="cnt-maeve-supply-box" data-supply-state="hint" style="padding:7px 9px;border-radius:7px;background:#eef5f2;border:1.5px solid #166a62;font-size:11.5px;color:#114a44;margin-bottom:7px;line-height:1.45">
             🕯️ <b>问梅芙借一炉料</b>：铺里随身加仓库眼下凑不出巡防剑熟方，梅芙只担这一把，可借一炉客料救急。
             <div class="row" style="gap:5px;margin-top:5px">
-              <button type="button" class="btn btn-wood btn-sm" id="cnt-maeve-supply-own" style="min-height:30px;font-size:11px">照常用自己的料</button>
+              <button type="button" class="btn btn-wood btn-sm" id="cnt-maeve-supply-own" style="min-height:30px;font-size:11px">用自己的料</button>
               <button type="button" class="btn btn-teal btn-sm grow" id="cnt-maeve-supply-terms" style="min-height:30px;font-size:11px">看看来料条件</button>
             </div>
           </div>
@@ -312,8 +312,8 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
             装柄时可换柄。失败可重试，弃炉退料，不入库、不折现。<br>
             成剑只交哈克，给艾琳佩用，不能自用或转卖。
             <div class="row" style="gap:5px;margin-top:6px">
-              <button type="button" class="btn btn-gold btn-sm grow" id="cnt-maeve-supply-start" style="min-height:32px;font-size:11px">借这一炉料，上砧打巡防剑</button>
-              <button type="button" class="btn btn-wood btn-sm" id="cnt-maeve-supply-own" style="min-height:32px;font-size:11px">照常用自己的料</button>
+              <button type="button" class="btn btn-gold btn-sm grow" id="cnt-maeve-supply-start" style="min-height:32px;font-size:11px">借料开炉</button>
+              <button type="button" class="btn btn-wood btn-sm" id="cnt-maeve-supply-own" style="min-height:32px;font-size:11px">用自己的料</button>
             </div>
           </div>
         `)) : ''))}
@@ -434,7 +434,6 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
       sfx.tap();
       supplyTermsOpen = false;
       supplyDismissed = true;
-      onToast?.('好的，仍照常用自己的料；随时可再查看梅芙来料条件');
       render();
     });
     layerEl.querySelector('#cnt-maeve-supply-terms')?.addEventListener('click', () => {
@@ -442,6 +441,9 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
       supplyTermsOpen = true;
       supplyDismissed = false;
       render();
+      // Expanding the terms replaces the dialog. On short screens the actions
+      // would otherwise land just below the bottom of the scrollable panel.
+      layerEl.querySelector('#cnt-maeve-supply-box')?.scrollIntoView({ block: 'nearest' });
     });
     layerEl.querySelector('#cnt-maeve-supply-reopen')?.addEventListener('click', () => {
       sfx.select();

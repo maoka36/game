@@ -227,6 +227,15 @@ def meet_eileen(delivered):
     page.keyboard.press("e")
     page.wait_for_selector("#eileen-sword-name" if delivered else "#eileen-ordinary-speech")
 
+def check_action_visible(page, selector):
+    # Playwright tap auto-scrolls, so check the touch targets before tapping.
+    assert page.locator(selector).evaluate("""el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 &&
+        [r.top + 4, r.bottom - 4].every(y => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+    }"""), selector
+
+
 def check_settled_panel(page, net):
     panel = page.locator('[data-order-status="settled"]')
     assert panel.is_visible() and f"{net} 金" in panel.inner_text()
@@ -361,6 +370,8 @@ def run_supply(order_first, handle):
     tap("#cnt-maeve-supply-terms")
     terms = page.locator('#cnt-maeve-supply-box[data-supply-state="terms"]')
     assert terms.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    for button in ("#cnt-maeve-supply-start", "#cnt-maeve-supply-own"):
+        check_action_visible(page, button)
     conditions = terms.inner_text()
     assert all(t in conditions for t in ("坯重 12", "成品重量", "24 金", "14 金", "84 金"))
     record("supply-terms")
