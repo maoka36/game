@@ -367,7 +367,9 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
                   : `基 ${evalRes.base} + 费 ${evalRes.tip} ｜ 实物将在确认时转交`)
               : (evalRes.reason === 'maeve_supply_bound' && readySupplyItem
                 ? `本单已绑定梅芙客供剑「${readySupplyItem.customName || readySupplyItem.label}」，换装或旧剑均不可绕过`
-                : '取消或拒收均不扣料、不发钱、不锁货')}</small>
+                : evalRes.reason === 'trial_requires_hand_forged'
+                  ? '梅芙试单要求亲手用客料新造单手剑，货架现货与旧剑均不可替交'
+                  : '取消或拒收均不扣料、不发钱、不锁货')}</small>
           </div>
         ` : ''}
 
@@ -407,7 +409,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
         ` : `
           <div class="row">
             <button type="button" class="btn btn-gold grow" id="cnt-open-confirm" ${(!evalRes.eligible || alreadyDelivered || bgDeclinedNow) ? 'disabled' : ''}>
-              ${alreadyDelivered ? '本单已完成交付' : bgDeclinedNow ? '已推辞此合作单' : (evalRes.eligible ? (suppliedDeducted > 0 ? `交付客供剑（净加工费 +${netTotal} 金）` : depositDeducted > 0 ? `交剑结清余款（+${netTotal} 金）` : `交剑收款（${netTotal} 金）`) : (evalRes.reason === 'maeve_supply_bound' ? '仅可交付绑定客供剑' : '当前不可交付'))}
+              ${alreadyDelivered ? '本单已完成交付' : bgDeclinedNow ? '已推辞此合作单' : (evalRes.eligible ? (suppliedDeducted > 0 ? `交付客供剑（净加工费 +${netTotal} 金）` : depositDeducted > 0 ? `交剑结清余款（+${netTotal} 金）` : `交剑收款（${netTotal} 金）`) : (evalRes.reason === 'maeve_supply_bound' ? '仅可交付绑定客供剑' : evalRes.reason === 'trial_requires_hand_forged' ? '需亲手打制梅芙试单剑' : '当前不可交付'))}
             </button>
             <button type="button" class="btn btn-wood btn-sm" id="cnt-dismiss">离开柜台</button>
           </div>
@@ -578,7 +580,7 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
       const latestEval = evaluatePatrolOrderChoice(stCheck, slipMeta, latestItem);
       if (!latestEval.eligible) {
         sfx.warn();
-        onToast?.(latestEval.reason === 'maeve_supply_bound' ? WORLD_REASON_TEXT.maeve_supply_bound : '当前不可交付该剑，未变动钱货');
+        onToast?.(WORLD_REASON_TEXT[latestEval.reason] || '当前不可交付该剑，未变动钱货');
         confirmStep = false;
         render();
         return;
@@ -598,9 +600,9 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
         onToast?.(res.recoveredFromHalfWrite
           ? `已补全原交剑收据（${res.receiptNo}），货款先前已入账，未重复付款`
           : `交剑成功！实收 ${res.paid} 金（收据 ${res.receiptNo}），已完成纸票已从炉前撤下`);
-      } else if (res.reason === 'maeve_supply_bound') {
+      } else if (res.reason === 'maeve_supply_bound' || res.reason === 'trial_requires_hand_forged') {
         sfx.warn();
-        onToast?.(WORLD_REASON_TEXT.maeve_supply_bound);
+        onToast?.(WORLD_REASON_TEXT[res.reason]);
       } else if (res.reason === 'save_failed') {
         sfx.warn();
         onToast?.('存档写入失败，本次交剑已完整回滚（未扣货、未发钱），清理存储空间后可重试');

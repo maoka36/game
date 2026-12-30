@@ -111,20 +111,21 @@ export function commitForgedSword({
     forgeSeq: (s.forge.forgeCount || 0) + 1,
   };
 
-  let committed = false;
-  mutateWorld((st) => {
+  return commitAtomicWorldTx((st) => {
     // Re-verify inside atomic mutation callback (eliminates any concurrent/stale-stock race!)
-    if (opId && st.forge.committedOps.includes(opId)) return;
+    if (opId && st.forge.committedOps.includes(opId)) {
+      return { ok: false, reason: 'duplicate_op' };
+    }
     syncMaterialsView(st);
     if (!commission) {
       const recheck = checkForgeMaterialAvailability(st.materials, metrics.counts);
-      if (!recheck.ok) return;
+      if (!recheck.ok) return { ok: false, reason: 'insufficient_materials', missing: recheck.missing };
 
       // R05: Deduct from real disjoint physical containers (warehouse first, then carried bag slots!)
       // So ore mined into bag (e.g. 4 mithril for Swallow Return) is TRULY consumed from bag!
       for (const [matId, qty] of Object.entries(metrics.counts)) {
         const cRes = consumeMaterialUnifiedMut(st, matId, qty, { prefer: 'warehouse', reason: `forge:${itemId}` });
-        if (!cRes.ok) return;
+        if (!cRes.ok) return { ok: false, reason: 'insufficient_materials' };
       }
     }
 
@@ -186,23 +187,18 @@ export function commitForgedSword({
         craftRange: { weightMax: 11.5, sharpnessMin: 28, toughnessMin: 16, keepRidge: true, guardFold: 'inward' },
         firstWielder: null, // Populated when firstItemId is actually equipped/used/delivered (R15!)
         firstItemId: itemId,
-        discoveredBy: s.smith.name,
+        discoveredBy: st.smith.name,
       });
       if (!st.notebook.known.includes('swallow_return_blank')) st.notebook.known.push('swallow_return_blank');
     }
-    committed = true;
+
+    return {
+      ok: true,
+      itemId,
+      item: st.items[itemId],
+      discovered: isFirstDiscovery ? discovered : null,
+    };
   });
-
-  if (!committed) {
-    return { ok: false, reason: 'insufficient_materials' };
-  }
-
-  return {
-    ok: true,
-    itemId,
-    item: getWorldState().items[itemId],
-    discovered: isFirstDiscovery ? discovered : null,
-  };
 }
 
 // A finished sword may be named while it still lies in the shop. Ownership and numbers stay as they are.
@@ -404,6 +400,11 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         )) || null;
         if (boundMaeve && boundMaeve.itemId !== itemId) {
           return { ok: false, reason: 'maeve_supply_bound', boundItemId: boundMaeve.itemId };
+        }
+        const ps = st.social?.smallGuild?.patrolSupply;
+        const isCampaignTrial = ps?.mode === 'campaign_trial' && ps?.grantSource === 'maeve_campaign_grant';
+        if (isCampaignTrial && !isMaeve) {
+          return { ok: false, reason: 'trial_requires_hand_forged' };
         }
       }
 

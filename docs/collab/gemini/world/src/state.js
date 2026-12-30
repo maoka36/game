@@ -756,15 +756,24 @@ export function sanitizeWorldState(parsed) {
     const isMaeveDelivered = Boolean(
       verifiedPaid && (patrolReceipt.suppliedBy === 'maeve' || (maeveMadeItem && patrolReceipt.itemId === maeveMadeItem.itemId))
     );
+    const isCampaignTrial = ps.mode === 'campaign_trial' && ps.grantSource === 'maeve_campaign_grant';
     const isForging = !verifiedPaid && !readyItem && ps.state === 'forging';
-    merged.social.smallGuild.patrolSupply = {
-      state: isMaeveDelivered ? 'delivered' : readyItem ? 'ready' : isForging ? 'forging' : 'none',
+    const isAccepted = isCampaignTrial && !verifiedPaid && !readyItem && !isForging && ps.state === 'accepted';
+    const baseSupply = {
+      state: isMaeveDelivered ? 'delivered' : readyItem ? 'ready' : isForging ? 'forging' : isAccepted ? 'accepted' : 'none',
       craft: isForging && validCraftObj ? ps.craft : null,
       opId: (isForging || readyItem || isMaeveDelivered) && typeof ps.opId === 'string' ? ps.opId : null,
       itemId: isMaeveDelivered ? patrolReceipt.itemId : readyItem ? readyItem.itemId : null,
       ledgerId: isMaeveDelivered ? patrolReceipt.ledgerId : null,
       receiptNo: isMaeveDelivered ? (patrolReceipt.receiptNo || null) : null,
     };
+    if (isCampaignTrial && (isAccepted || isForging || readyItem || isMaeveDelivered)) {
+      baseSupply.mode = 'campaign_trial';
+      baseSupply.grantSource = 'maeve_campaign_grant';
+      baseSupply.handleChoice = ps.handleChoice === 'leather' ? 'leather' : 'wood';
+      baseSupply.attempts = Math.max(0, Math.floor(finiteOr(ps.attempts, 0)));
+    }
+    merged.social.smallGuild.patrolSupply = baseSupply;
   }
   if (!isPlainObj(merged.social.guardBracer)) { merged.social.guardBracer = { ...def.social.guardBracer }; repairedFields.push('social.guardBracer'); }
   if (!Array.isArray(merged.social.guildConsignments)) merged.social.guildConsignments = [];

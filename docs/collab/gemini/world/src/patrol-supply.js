@@ -87,6 +87,17 @@ export function evaluatePatrolOrderChoice(state, order, item) {
         total: 0,
       };
     }
+    const ps = state?.social?.smallGuild?.patrolSupply;
+    const isTrial = ps?.mode === 'campaign_trial' && ps?.grantSource === 'maeve_campaign_grant';
+    if (isTrial && !bound && !isMaevePatrolSword(item)) {
+      return {
+        eligible: false,
+        reason: 'trial_requires_hand_forged',
+        base: 0,
+        tip: 0,
+        total: 0,
+      };
+    }
   }
   return baseEval;
 }
@@ -95,7 +106,11 @@ export function patrolSupplyStage(state) {
   if (!state || typeof state !== 'object') return 'none';
   if (isPatrolOrderSettled(state)) return 'delivered';
   if (findReadyMaevePatrolSword(state)) return 'ready';
-  if (state.social?.smallGuild?.patrolSupply?.state === 'forging') return 'forging';
+  const ps = state.social?.smallGuild?.patrolSupply;
+  if (ps?.state === 'forging') return 'forging';
+  if (ps?.mode === 'campaign_trial' && ps?.grantSource === 'maeve_campaign_grant' && ps?.state === 'accepted') {
+    return 'accepted';
+  }
   return 'none';
 }
 

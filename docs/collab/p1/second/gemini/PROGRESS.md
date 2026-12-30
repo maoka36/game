@@ -28,4 +28,31 @@
 
 ### 3. 本段验证命令与结果
 - 新增复现测试：`capital/second-commission.test.mjs`
-- 执行 `npx vitest run capital/second-commission.test.mjs` 与 `npm test`：全部通过（详见下一段汇总）。
+- 执行 `npx vitest run capital/second-commission.test.mjs`：1/1 通过。
+- **Stage 1 远端提交 SHA**：`61ce17a292c1acaac7f5d6563022222a3f6730ae`
+
+---
+
+## Stage 2 · P0.2–P0.3 连玩试单接口（`second-commission.js`）与双层防替交/原子交易安全（已完成）
+
+### 1. 本段改动清单
+- **新增** `docs/collab/gemini/world/src/second-commission.js`：
+  - 导出连玩试单授权工厂与四大核心接口：`createMaeveTrialGrant`、`acceptTrial`、`getTrialStatus`、`previewTrial`、`submitTrial`。
+  - 导出锻造与双向核对生命周期辅助：`setTrialHandleChoice`、`startTrialForge`、`saveTrialCraft`、`abandonTrialForge`、`finishTrialForge`、`recordTrialRackCheck`、`recordTrialEileenCheck`、`isCampaignTrialActive`、`buildTrialFacts`、`FINN_SECOND_FORGE_CUE`。
+  - **授权防绕过**：`acceptTrial({ grant })` 要求模块内私有 `Symbol` 封印的 `createMaeveTrialGrant()` 对象，URL 参数、原始 JSON 或客户端布尔值（如 `{ force: true }`）均返回 `missing_campaign_grant`。
+  - **明确前置状态与幂等恢复**：未交布兰首单（`bran_not_delivered`）、已有其他未结活动订单（`other_active_order`）、已有自有草稿（默认 `has_own_draft`，传 `draftPolicy: 'preserve'` 时隔离保留草稿并接单）、已交货（`already_delivered`）均有明确返回；重复授权与重载恢复幂等不复制材料/剑/钱。
+  - **共享交接事实与入账时刻**：`buildTrialFacts` 仅输出真实已存在字段（`orderId` / `itemId` / `grip` / `weight` / `handle` / `paidGold` / `receiptNo`），绝不用假值补齐；`submitTrial({ onSettled })` 在单次原子写盘成功且 `verifyOrderDelivery === true` 后**唯一一次**触发 `onSettled(facts, payload)` 供 Claude 播放验收成功镜头。
+- **最小限度共用规则调整（仅限客供、交易与测试）**：
+  - `docs/collab/gemini/world/src/pricing.js`：补充 `WORLD_REASON_TEXT.trial_requires_hand_forged`。
+  - `docs/collab/gemini/world/src/state.js`：在不改 `SCHEMA_VERSION` 且保持普通/老档 `patrolSupply` 6 键结构完全不变的前提下，仅对 `mode === 'campaign_trial' && grantSource === 'maeve_campaign_grant'` 持久化 `accepted` 阶段与 `handleChoice`/`attempts`；未验证的伪造 `delivered` 仍被清洗回退。
+  - `docs/collab/gemini/world/src/patrol-supply.js`：`patrolSupplyStage` 支持 `accepted`，`evaluatePatrolOrderChoice` 在连玩试单接单起即拒绝货架剑/旧剑替交（`trial_requires_hand_forged`）；**普通模式 `evaluateMaevePatrolSupplyOffer` 未放松**。
+  - `docs/collab/gemini/world/src/forge-tx.js`：将 `commitForgedSword` 升级为 `commitAtomicWorldTx` 单次原子写盘（写失败回滚返回 `save_failed`，不留孤儿件）；`deliver:order` 事务回调在连玩试单接单起即拒绝非梅芙客料剑（`trial_requires_hand_forged` / `maeve_supply_bound`）。
+  - `docs/collab/gemini/world/src/counter-overlay.js`：对 `trial_requires_hand_forged` 补齐拒收文案与禁用交付按钮，防止通过旧柜台界面绕过。
+- **扩展测试**：`capital/second-commission.test.mjs` 扩至 7 项完整 P0 套件（冲突复现、假授权/布兰前置拦截、他单/草稿/已交货/普通模式保留、`previewTrial` 动态实算与提前拦失败配方、木柄 `+24金` 全流程+换装旧剑/跨单/连点拦截+先艾琳后剑架、皮柄 `+14金`+三阶段 `QuotaExceededError` 回滚重试+先剑架后艾琳、旧半写入档零重付恢复）。
+
+### 2. 本段验证命令与结果
+- `npm test`：19 个测试文件 / **163 项**全部通过（含 `capital/second-commission.test.mjs` 7 项、`capital/city-supply.test.mjs` 27 项、`capital/bench-done.test.mjs` 10 项、`capital/first-forge.test.mjs` 23 项、`capital/save.test.mjs` 5 项）。
+- `python3 docs/collab/p1/city-supply/fault.py`：**2/2 通过**（旧入口与新事务防孤儿/防双写均保持全绿）。
+- `node capital/tests/order-economy.mjs`：通过（43,758 种配比原价不变）。
+- `npm run build` & `node capital/next-blade/build.mjs --play`：两个入口构建均退出码 `0`。
+- Stage 2 提交：本提交（推后回填远端 SHA 于 Stage 3）。
