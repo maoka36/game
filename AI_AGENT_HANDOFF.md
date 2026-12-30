@@ -1,5 +1,9 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
+[当前状态](docs/management/PROJECT_STATUS.md) · [接续](docs/management/NEXT_SESSION.md) · [全部程序](docs/management/program/README.md)。当前源码 4c0a6f0，五个页面共享构建配置，三份玩家页面和两份审阅页面分开。第二炉仍是独立试玩。
+
+## 往期交接
+
 **第二炉独立模块已验**　[验收与复跑](docs/management/p1-second/review/README.md)。codex/p1-second-review 的 d0f0abf 包含 Gemini 136c635 与柜台修复，Grok 7e97524 的 37 个样本相符。Claude 分支仍只有任务书。试玩构建 node capital/second-forge/build.mjs --play。未合入主线。
 
 **城内巡防剑验收通过**　[四条路线和柜台修复](docs/management/p1-second/check/README.md)。codex/p1-next-play 已推至 8c854b3。原城内版通过，连玩版仍止于梅芙推料，第二炉三方分支尚无任务单之后的提交。

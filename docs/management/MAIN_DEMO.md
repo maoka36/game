@@ -1,5 +1,9 @@
 # 七号铺 · main 试玩版
 
+[当前状态](PROJECT_STATUS.md) · [接续步骤](NEXT_SESSION.md)。以下内容保留原版本语境，状态以对应验收提交为准。
+
+## 历史记录
+
 **[当前试玩 401cdfa · 复验和截图](p01-merge/README.md)**　游戏分支 main、codex/v01-integration 和 codex/p01-city-merge 一致。Gemini 到 a4ca403，Claude 表情到 1c2da44，锻造小样到 aa14518，已整合。后续只查这些提交之后的增量。
 
 先由主创选定是否将新工序加入首炉。艾拉三号还需补行走和手部动作，真机需覆盖切后台。Grok 与 DeepSeek 维持各自原验收状态。

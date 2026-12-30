@@ -1,5 +1,9 @@
 # 七号铺 · 任务与启动词
 
+[最新分工与启动词](p1-second/README.md) · [项目状态](PROJECT_STATUS.md)。Gemini 和 Grok 已验，Claude 待收。避免重复派发已验任务。
+
+## 过往任务单
+
 **[P1 四工序验收](p1-grok/README.md)**　分支 grok/p1-forge-audit 到 23a23d8。补证清单已记录，暂未派新一轮。游戏侧优先交剑、存档与报价预览。故事走《下一把剑》试拍，退单仅留作历史。下方是往轮任务。
 
 **[P1 城内试玩方案](p1-forge/P1.md)** · [Grok 验收及复验脚本](p1-forge/README.md) · [Claude 新工序启动词](https://github.com/maoka36/game/blob/c65ccf85d212914ce24707fc4aea9fb5560d03a1/docs/collab/p01/forge-lab/START.md)

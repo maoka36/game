@@ -1,5 +1,14 @@
 # 无名铁匠 · 七号铺接续
 
+[当前版本](PROJECT_STATUS.md) · [程序定位](program/README.md) · [第二炉任务](p1-second/README.md)
+
+1. 更新远端引用，核对 claude/p1-second-scenes 是否已超过 0a017bb。有提交就先核对 F、G、H 素材和接口。Gemini 和 Grok 成果见[本轮验收](p1-second/review/README.md)。
+2. 在游戏源码工作区从 codex/p1-program-guide 核对差异，它已包含 d0f0abf 和 8c854b3。保留五个入口与已有测试，避免重复合入 Gemini。
+3. 在剧情存档中由梅芙授权，玩家走回铺后才上砧。不要引入独立试玩的自动开局或验收工具。接好后复测刷新、跳过、重看、只结一次、实物与收据一致。
+4. 记录对应提交、实际跑过的路线、未通过项。章节联通与对外发布分开验收。
+
+## 历史接续记录
+
 **本轮优先**　[第一章退单与四工序试玩 fde67bc](p1-slip/README.md) · [Gemini 和 Grok 新任务](p1-slip/START.md)。让剧情带路，手记只显示亲历线索。仅在独立分支，main 仍为 401cdfa。实机体验、配音与缺料救济待验。下方为此前记录。
 
 **[当前试玩 401cdfa · 复验和截图](p01-merge/README.md)**　游戏分支 main、codex/v01-integration 和 codex/p01-city-merge 一致。Gemini 到 a4ca403，Claude 表情到 1c2da44，锻造小样到 aa14518，已整合。后续只查这些提交之后的增量。
