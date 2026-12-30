@@ -158,6 +158,7 @@ def run_flow(handle, order_first):
     tap("#sf-presubmit-guard summary")
     tap('[data-sf-pick-item="sw-shelf-plain"]')
     assert page.locator("#sf-presubmit-verdict").get_attribute("data-sf-item-reason") == "trial_requires_hand_forged"
+    assert page.locator("#sf-try-presubmit").is_visible()
     tap("#sf-try-presubmit")
     assert snap()["gold"] == 95 and snap()["trial"]["stage"] == "accepted"
 
@@ -249,6 +250,10 @@ try:
         run_flow("wood", "eileen")
     assert not errors, errors
     print("PASS", opt.route, opt.size, flush=True)
+except Exception:
+    page.screenshot(path=out / "failure.png", scale="css")
+    print(errors, flush=True)
+    raise
 finally:
     browser.close()
     pw.stop()

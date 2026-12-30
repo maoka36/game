@@ -568,12 +568,21 @@ export function mountSecondForge(container, {
 
     const rightHtml = `<section class="sf-card" aria-label="试单操作与验收">${bodyHtml}</section>`;
 
+    // The picker re-renders on selection. Keep its verdict and action reachable.
+    const guardOpen = root.querySelector('#sf-presubmit-guard')?.open;
+    const scroll = [...root.querySelectorAll('.sf-col')].map(col => col.scrollTop);
     root.innerHTML = `
       <div class="sf-shell">
         <div class="sf-col">${leftHtml}</div>
         <div class="sf-col">${rightHtml}</div>
       </div>
     `;
+
+    const guard = root.querySelector('#sf-presubmit-guard');
+    if (guard && guardOpen) guard.open = true;
+    root.querySelectorAll('.sf-col').forEach((col, index) => {
+      if (scroll[index]) col.scrollTop = scroll[index];
+    });
 
     // Wire events
     root.querySelector('#sf-close-btn')?.addEventListener('click', () => {
