@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>第二炉 · 梅芙巡防试单独立试玩</title>
+  <link rel="stylesheet" href="../../docs/collab/gemini/world/world.css">
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #1d1219; overflow: hidden; }
+    #world-app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+    #sf-mount { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }
+    #sf-harness-wrap { flex: none; padding: 4px 8px; background: #160d13; border-top: 1px solid #593320; z-index: 20; }
+    #load { position: fixed; inset: 0; z-index: 99999; background: #211721; display: grid; place-content: center; color: #ffdb92; font: 15px sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="load" role="status">正在载入第二炉试单教学台…</div>
+  <div id="world-app">
+    <main id="sf-mount"></main>
+    <div id="sf-harness-wrap">
+      <details class="sf-harness" id="sf-harness-details">
+        <summary><span>🔧 独立验收工具栏（换装释旧剑 / 注入写盘失败 / 只读状态 / 重开）</span><span>展开 ▾</span></summary>
+        <div class="sf-harness-body">
+          <div class="sf-actions">
+            <button type="button" class="sf-btn sm teal" id="h-equip-swap">换装释出旧剑 sw-starter-01</button>
+            <button type="button" class="sf-btn sm crimson" id="h-arm-fail">下一次写盘注入 QuotaExceededError</button>
+            <button type="button" class="sf-btn sm" id="h-reset">重开干净新档</button>
+          </div>
+          <pre class="sf-facts-pre" id="sf-harness-readout"></pre>
+        </div>
+      </details>
+    </div>
+  </div>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

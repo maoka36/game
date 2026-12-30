@@ -55,4 +55,82 @@
 - `python3 docs/collab/p1/city-supply/fault.py`：**2/2 通过**（旧入口与新事务防孤儿/防双写均保持全绿）。
 - `node capital/tests/order-economy.mjs`：通过（43,758 种配比原价不变）。
 - `npm run build` & `node capital/next-blade/build.mjs --play`：两个入口构建均退出码 `0`。
-- Stage 2 提交：本提交（推后回填远端 SHA 于 Stage 3）。
+- **Stage 2 远端提交 SHA**：`cde92a6c288cc4face698efa7cb4be01591acbe4`
+
+---
+
+## Stage 3 · P1 第二炉教学与独立交互模块（`capital/second-forge/`）及三视口实测（已完成）
+
+### 1. 本段改动清单
+- **新增 `capital/second-forge/` 独立可挂载模块与离线试玩包**：
+  - `capital/second-forge/index.js`：导出 `mountSecondForge(container, opts)`，返回 `{ refresh, getStatus, getSettledPayload, openBenchNow, close, unmount }`，供 Codex 直接在连玩流程挂载或通过独立测试页运行。
+    - 芬恩一句话点明单手剑与重量范围（`FINN_SECOND_FORGE_CUE`），无重心/暴击/盔甲教学。
+    - 可随时收起/展开的牛皮纸试单（回答「谁出料、为何单手、验收标准与艾琳趁手区区别、交给谁」四个问题）。
+    - 解释梅芙专料（`8铁2钢`，料值 `84金`）锁定原因，给出真实握柄决定（木柄 `24金` vs 皮柄 `14金`，全部通过 `previewTrial` 动态实算）与**明确标注仅预览的交互试算器**（错选双手、零钢、超重、未成形均在开炉前拦截，给出差距项与「回到哪一步能改」）。
+    - 直接复用正式四工序锻造台 `openBench`（`capital/forge/bench.js`），支持 `pagehide`/`blur`/`visibilitychange` 自动存坯、暂停重载续打、放弃重打不刷钱不增料、落柄实时切换 `#fb-wood`/`#fb-leather` 及 Fix 1 唯一 `#fb-done`。
+    - 验收区支持核验防替交（选中 `sw-shelf-plain` / 换装释出的 `sw-starter-01` 时以 `maeve_supply_bound` / `trial_requires_hand_forged` 拦截并显示 `0 金` 与一键切回绑定剑）、写盘失败（`QuotaExceededError`）完整回滚与一键重试、连点防重、以及先艾琳后剑架 / 先剑架后艾琳双向核对。
+  - `capital/second-forge/second-forge.css`：针对 `320×568`（单栏紧凑无溢出）、`390×844`（标准竖屏）、`844×390`（左右独立滚动双栏防遮挡）响应式适配。
+  - `capital/second-forge/demo.js`、`index.html`、`build.mjs`：独立离线构建脚本（`node capital/second-forge/build.mjs` → `dist/second-forge/index.html`，隔离存档键 `forge_second_demo_v1`，不碰 `forge_world_v01` / `forge_next_play_v1`），内置可折叠验收工具栏（换装释出 `sw-starter-01`、注入单次 `QuotaExceededError`、只读快照、重开新档）。
+- **新增自动化验收脚本**：`docs/collab/p1/second/gemini/verify_second_forge.py`（覆盖 `390×844`、`320×568`、`844×390` 三路完整交互、错握法/缺钢/超重/未成形、重载、放弃、换装替交、写盘失败回滚重试与双顺序核对）。
+
+### 2. 三视口真实按钮实测结果（新模块 `dist/second-forge/index.html`，独立三端口 `5195`/`5196`/`5197`，零控制台/HTTP 报错）
+
+| 视口与路线 | 金币变化与收据 | 绑定物品 ID / 握柄 / 重 | 库存守恒（仓+包） | 关键实测覆盖项 | 归档截图 |
+|---|---|---|---|---|---|
+| **`390×844`** 木柄 + **先艾琳后剑架** | `95 → 119 金`（`+24 金`）<br>收据 **`OD-4320`** · 流水 `led-2` | `sw-forged-my9kupqs-qxr`<br>木柄 · 重 `10` · 单手 | 全程 `18铁 4钢`（仓 `13铁2钢` + 包 `5铁2钢`）零变化 | 牛皮纸收起/展开；试算器提前拦截 `needOneHand`/`needSteel`/`tooHeavy`/`unformed`；未出炉拒交 `sw-shelf-plain`；暂停重载（`forging`）+放弃重打（`attempts=1`）；四工序 `#fb-done` 严格为 1；出炉重载+换装释出 `sw-starter-01` 拦截（`maeve_supply_bound`，`0金`）；注入 `QuotaExceededError` 回滚（`95金`、`settledCallbacks=0`）后点 `#sf-retry-submit` 成功（`settledCallbacks=1`）；重复提交拦截；先艾琳后剑架双向印证；`.sf-card` 宽 `359px <= 390px` | `screenshots/sf_390_01_wrong_grip.png`<br>`sf_390_02_bound_block.png`<br>`sf_390_03_write_fail.png`<br>`sf_390_04_delivered_cross.png` |
+| **`320×568`** 皮柄 + **先剑架后艾琳** | `95 → 109 金`（`+14 金`）<br>收据 **`OD-3460`** · 流水 `led-2` | `sw-forged-my9mii6w-ph0`<br>皮缠柄 · 重 `10.6` · 单手 | 全程 `18铁 4钢`（仓 `13铁2钢` + 包 `5铁2钢`）零变化 | 选皮柄 `#sf-handle-leather` + 落柄确认 `#fb-leather`；`#fb-done` 严格为 1；出炉重载+换装释出 `sw-starter-01` 拦截（`maeve_supply_bound`）；注入 `QuotaExceededError` 回滚后重试成功；重复提交拦截；先剑架后艾琳双向印证（艾琳实感准确反馈皮缠柄）；`.sf-card` 宽 `295px <= 320px` | `screenshots/sf_320_01_prep_leather.png`<br>`sf_320_02_bound_block.png`<br>`sf_320_03_delivered_rack_first.png` |
+| **`844×390`** 横屏防遮挡 + 完整交付 | `95 → 119 金`（`+24 金`）<br>收据 **`OD-8698`** · 流水 `led-2` | `sw-forged-my9ksvv8-liy`<br>木柄 · 重 `11` · 单手 | 全程 `18铁 4钢` 零变化 | 左右双栏 `x=8 w=400` 与 `x=416 w=420` 并排零溢出；`#sf-finn-cue`/`#sf-kraft-slip`/`#sf-handle-*`/`#sf-start-forge` 均无遮挡；锻造台自动进入 `.fb.wide` 横屏布局（`sideBox w=337.6`，`actsBox y=338 h=42`，`#fb-done` 为 1）；完整交付与双向印证重载通过 | `screenshots/sf_844_01_landscape_prep.png`<br>`sf_844_02_landscape_bench.png`<br>`sf_844_03_landscape_delivered.png` |
+
+> 截图目视复核后已顺手微调两处展示细节：① `.sf-btn` 改为允许窄屏折行并精简 `#sf-pick-bound` 按钮文案，消除 `320×568` 下长 ID 按钮右侧贴边；② 握柄选项卡片固定读取梅芙专料单手报价（`24金`/`14金`），避免在试算器选双手反例时握柄卡片跟着显示 `0金`。
+
+### 3. Codex / Claude 接入 API 示例
+
+```js
+import {
+  createMaeveTrialGrant,
+  acceptTrial,
+  getTrialStatus,
+  previewTrial,
+  submitTrial,
+  recordTrialEileenCheck,
+  recordTrialRackCheck,
+} from '../../docs/collab/gemini/world/src/second-commission.js';
+import { mountSecondForge } from '../second-forge/index.js';
+
+// 1) Codex 在梅芙推料演出结束时显式授权接下试单（不可靠 URL/布尔值绕过）
+const granted = acceptTrial({
+  grant: createMaeveTrialGrant({ grantedBy: 'maeve', scene: 'lamp-backroom' }),
+  draftPolicy: 'preserve', // 如已有自有草稿，可先向玩家确认，或传 'preserve' 隔离保留
+});
+
+// 2) 随时只读查询试单状态与共享交接事实（只含真实已存在字段）
+const st = getTrialStatus();
+// st.stage: 'none' | 'accepted' | 'forging' | 'ready' | 'delivered'
+// st.facts: 未锻造仅 { orderId }；出炉含 { orderId, itemId, grip, weight, handle }；入账后补齐 paidGold, receiptNo
+
+// 3) 挂载第二炉教学与锻造 UI，并在原子入账成功那一刻回调 Claude 播放验收成功镜头
+const ui = mountSecondForge(overlayEl, {
+  allowCrossCheckPanel: false, // 接入主城后由主线场景触发艾琳/剑架
+  onSettled(facts, payload) {
+    // 严格在单次 localStorage.setItem 成功且 verifyOrderDelivery === true 后唯一触发一次！
+    // facts = { orderId, itemId, grip, weight, handle, paidGold, receiptNo }
+    playHarkAcceptCutscene(facts);
+  },
+  onClose() { ui.unmount(); },
+});
+```
+
+### 4. 新旧入口分开验证记录与剩余风险 / 未验证项
+- **旧入口回归（`dist/capital` / `forge_world_v01`）**：
+  - `npm test`（19 文件 / **163 项**全绿，含 `city-supply.test.mjs` 27 项、`bench-done.test.mjs` 10 项、`first-forge.test.mjs` 23 项、`save.test.mjs` 5 项、`second-commission.test.mjs` 7 项）。
+  - `python3 docs/collab/p1/city-supply/fault.py`（**2/2 PASS**）、`node capital/tests/order-economy.mjs`（43,758 种配比原价不变）、`npm run build`（`dist/capital/index.html` 退出码 0）。
+- **连玩入口构建（`dist/next-play` / `forge_next_play_v1`）**：
+  - `node capital/next-blade/build.mjs --play` 退出码 0；未改动 `capital/next-blade/*`（留待 Codex 统一连线）。
+- **新模块实测（`dist/second-forge` / `forge_second_demo_v1`）**：
+  - `node capital/second-forge/build.mjs` 退出码 0；已在宿主机 Chromium 完成 `390×844`、`320×568`、`844×390` 三视口全流程真实按钮实测与 10 张截图核验。
+- **诚实未验证项与剩余风险**：
+  1. **本机沙盒缺少 Python `playwright` 包且禁止命令行回环连接**：未在本机直接跑 `python3 docs/collab/p1/second/gemini/verify_second_forge.py`（`py_compile` 仅语法检查，**不计为实跑**）；同路线全部交互已在宿主机内置 Chromium 实跑验证，验收机可直接执行上方脚本复验。
+  2. **连玩主线 `capital/next-blade/guild.js` 尚未接入 `acceptTrial` / `mountSecondForge`**：按分工 `capital/next-blade/*` 由 Codex 独占，因此本分支未改 `guild.js` 或 `campaign.js`；正式连玩需由 Codex 在梅芙推料结束调用 `acceptTrial({ grant: createMaeveTrialGrant() })` 并挂载 `mountSecondForge`。
+  3. **窄屏样式微调后未重拍旧图**：在目视审查 `320×568` 与 `390×844` 截图后补充了 `.sf-btn` 折行与握柄卡固定单手报价两处微调，已通过重构建与单测，但归档截图为微调前同一轮实测拍摄。
+  4. **无实体手机真机触摸屏实测**：三组移动端视口均在宿主机 Chromium 模拟完成。
+- Stage 3 提交：本提交。
