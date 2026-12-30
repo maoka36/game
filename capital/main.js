@@ -1,3 +1,4 @@
+import { movementAudio } from './forge/movement-audio.js';
 import { patrolReady } from './patrol/eileen.js';
 import { installOutdoorSmith } from './field.js';
 import { installInterface } from "./interface.js";
@@ -96,6 +97,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   registerPixelSwords(window.__CLAUDE_ART_HOOKS__);
   registerPixelCard(window.__CLAUDE_ART_HOOKS__, { bg, fg, order: ORDER_SLIPS.whiteFeather });
 
+  const steps = movementAudio(allRooms);
   const scenery = {
     forgeContext,
     onUnformed: moods.miss,
@@ -103,6 +105,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
     story: createStory({ shop, street: [f0, f1] }, { guildEnding: sample?.guildEnding }),
     beforeRender(st, dt, paused) {
       const area = st.location.area;
+      steps(st.location, paused || core.stage?.locked);
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
       moods.step(st, dt, paused);
     },

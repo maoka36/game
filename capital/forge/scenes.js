@@ -122,7 +122,7 @@ export async function playOpening({ gender = 0, short = false, onDone, crateOnly
     st.card('晨曦王都', '铁匠街七号 · 雨夜');
     await D.wait(16); await bran.to(D, 178, 742, 1.6); bran.dir = 'up'; await D.run(16, k => { down = Math.min(0.99, ease(k)); }); down = 1; snd.thud(); st.kick(2); await D.wait(10);
     for (let i = 0; i < 3; i++) { knock = 1; snd.knock(); st.kick(2); await D.wait(6); knock = 0; await D.wait(9); }
-    D.run(14, k => { light = k; }); snd.paper(); await D.wait(16); await D.cover(14); await D.wait(4);
+    D.run(14, k => { light = k; }); await D.wait(16); await D.cover(14); await D.wait(4);
   }
   // Inside. The fire is the only light. Rain stays outside.
   D.rain = 0; D.t = 0; D.each = null; D.size = [448, 560]; D.cam = [208, 402];
@@ -138,7 +138,7 @@ export async function playOpening({ gender = 0, short = false, onDone, crateOnly
     if (hop) { rect(g, finn.x - 1, finn.y - 112, 3, 9, '#ffe08a'); rect(g, finn.x - 1, finn.y - 101, 3, 3, '#ffe08a'); }
   };
   // The door opens and he looks in first. Only then does he turn for the crate and back in with it.
-  if (crateOnly) D.cam = [228, 470]; else if (st.wide) { D.size = [448, 640]; D.cam[1] = 550; D.each = () => { D.cam[1] += ((bran.dir === 'up' ? 550 : Math.max(402, bran.y - 62)) - D.cam[1]) * 0.08; }; } D.reveal(14); snd.paper(); await bran.to(D, 212, 544, 0.8); await D.wait(8); hop = 1; await D.say('还亮着灯！', BRAN({ brow: 'up', eyes: 'calm', mouth: 'open' }), 18); hop = 0; st.say('');
+  if (crateOnly) D.cam = [228, 470]; else if (st.wide) { D.size = [448, 640]; D.cam[1] = 550; D.each = () => { D.cam[1] += ((bran.dir === 'up' ? 550 : Math.max(402, bran.y - 62)) - D.cam[1]) * 0.08; }; } D.reveal(14); snd.door(); await bran.to(D, 212, 544, 0.8); await D.wait(8); hop = 1; await D.say('还亮着灯！', BRAN({ brow: 'up', eyes: 'calm', mouth: 'open' }), 18); hop = 0; st.say('');
   bran.dir = 'side'; bran.flip = false; await D.wait(6); bran.dir = 'down'; await D.wait(5);
   bran.face = { brow: 'grit', eyes: 'down', mouth: 'grit' }; hold = { bend: 0, grip: 0, box: step }; step = null; await D.run(16, k => { hold.bend = ease(k); hold.grip = ease(k); }); hold.box = null; snd.snug(); await D.wait(5);
   await D.run(24, k => { hold.bend = 1 - ease(k); }); bran.face = { brow: 'grit', eyes: 'calm', mouth: 'grit' }; await D.wait(4);
@@ -251,7 +251,7 @@ export async function playEnding({ guildEnding = false, item, wishes, smith, fro
   const sword = swordUp(item.look, item.handle, { half: true });
   D.paint = g => { g.drawImage(art.day, 0, 0); sign(g, tilt); if (bran.dir === 'up') { shadow(g, bran.x, bran.y, 27); } bran.draw(g, D.t, st.calm); if (bran.dir !== 'up' || !hammer) { g.save(); g.translate(Math.round(bran.x + (bran.dir === 'up' ? 6 : 2)), Math.round(bran.y - 62)); g.rotate(-0.62); g.drawImage(sword, -20, -86); g.restore(); if (bran.dir === 'side') bran.draw(g, D.t, st.calm); } if (hammer) { const k = hammer; rect(g, bran.x - 5 + 1, bran.y - 124 - k, 4, 22, INK); rect(g, bran.x - 3, bran.y - 124 - k, 2, 20, '#9a6238'); rect(g, bran.x - 10, bran.y - 132 - k, 15, 9, INK); rect(g, bran.x - 9, bran.y - 131 - k, 13, 7, '#77808f'); rect(g, bran.x - 9, bran.y - 131 - k, 13, 2, '#c3ccd6'); } st.ps.each(p => rect(g, p.x, p.y, p.s, p.s, p.c)); };
   st.card('天亮了', '雨停了'); await D.reveal(18); await D.wait(30); await D.say('你这招牌，跟我那柄一样，歪的。', BRAN({ brow: 'up', eyes: 'up', mouth: 'corner' }), 36);
-  await bran.to(D, 170, 716, 1.2); bran.dir = 'up'; for (let i = 0; i < 3; i++) { await D.run(12, k => { hammer = 1 + k * 12; }); await D.run(4, k => { hammer = 1 + (1 - k) * 12; }); const a = tilt, b = [0.1, 0.035, 0][i]; snd.clang(false, 0.6); st.kick(2); st.ps.burst(174, 556, 9); D.run(6, k => { tilt = lerp(a, b, k); }); await D.wait(9); } hammer = 0;
+  await bran.to(D, 170, 716, 1.2); bran.dir = 'up'; for (let i = 0; i < 3; i++) { await D.run(12, k => { hammer = 1 + k * 12; }); await D.run(4, k => { hammer = 1 + (1 - k) * 12; }); const a = tilt, b = [0.1, 0.035, 0][i]; snd.knock(); st.kick(2); st.ps.burst(174, 556, 9); D.run(6, k => { tilt = lerp(a, b, k); }); await D.wait(9); } hammer = 0;
   await D.say('正了。七号铺，我记住了。', BRAN('grin'), 40); st.say(''); bran.to(D, 420, 800, 1.7); await D.wait(70); await D.cover(16);
   // A slip of paper comes in under the door.
   const hero = actor(smith.gender ? 'ella' : 'ryan', 206, 430, 'down'), finn = actor('finn', 140, 344, 'down', { face: 'oh' }); let slip = 0; D.size = [448, 560]; D.cam = [212, 432]; D.t = 0; D.each = null;

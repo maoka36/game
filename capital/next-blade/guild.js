@@ -238,7 +238,7 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL, checkpoint 
         await s.goto(...to, { speed: 0.5 });
       }
       show.face('side', Math.sign(KNOCK[0] - m.x) || 1); await line; s.hush();
-      await n.go(show.way(n, ...KNOCK), { speed: 84, clock: s.until }); n.turn('up'); await s.wait(0.12); await M.act(n, 'knock', { to: [n.x + 15, n.y - 80], times: 3, on: { hit: () => snd.knock() } }); await M.rest(n); await s.wait(0.4); snd.scrape(); await s.run(0.5, k => { T.lamp = ease(k); }); await s.wait(0.2);
+      await n.go(show.way(n, ...KNOCK), { speed: 84, clock: s.until }); n.turn('up'); await s.wait(0.12); await M.act(n, 'knock', { to: [n.x + 15, n.y - 80], times: 3, on: { hit: () => snd.knock() } }); await M.rest(n); await s.wait(0.4); snd.door(); await s.run(0.5, k => { T.lamp = ease(k); }); await s.wait(0.2);
       const e = Math.sign(m.x - n.x) || -1; n.turn('side', e); pose(n, 'nora_wink', e > 0); await s.wait(0.55); for (let i = 0; i < 2; i++) { pose(n, 'nora_wave' + (i % 2), e > 0); await s.wait(0.16); } n.sprite = null;
       // 她先跨进去。街上看着她进门，屋里的她从同一处接着走
       await n.go([SILL], { speed: 78, clock: s.until }); n.clip = inDoor; n.turn('up'); snd.step(); await s.run(0.34, k => { n.gait.move(0, -0.7); n.dy = -Math.round(12 * k); }); inside(false); await s.until(() => !n.path);

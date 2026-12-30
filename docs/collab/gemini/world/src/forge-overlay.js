@@ -1000,7 +1000,7 @@ export function mountWorldForgeOverlay(layerEl, { onToast, onClose, onEquipChang
         closeAll({ skipPersist: true });
       });
       layerEl.querySelector('#wf-quench')?.addEventListener('click', () => {
-        sfx.hiss();
+        sfx.quench();
         const distFromIdeal = Math.abs(sim.temp - 78);
         sim.quenchScore = Math.max(55, Math.min(98, Math.round(98 - distFromIdeal * 0.85)));
         const wasHoneLocked = !getWorldState().forge.honeUnlocked;

@@ -6,6 +6,8 @@
 
 [程序目录与职责](docs/程序索引.md) · [剧情档案](docs/剧情档案.md) · [验收证据](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/p1-second/review/README.md) · [当前任务](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/PROJECT_STATUS.md)
 
+**听锻造音效**　直接进第二炉，轻点和长按落锤，再试回炉、淬火与开刃。共用的声音开关在锻造界面右上角。页面首次交互后启用浏览器音频，音效已包含在页面内。
+
 ## 启动
 
 使用 Node.js 24 和 npm。在源码根目录执行以下命令。已有匹配依赖时可跳过安装。

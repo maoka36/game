@@ -189,7 +189,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   const SAY = { crack: '重锤砸在黑点上，裂了！', 'spot-soft': '松动了，再轻点一下。', 'spot-out': '挤出来了！', 'luck-soft': '亮点软了，再轻点一下。', 'luck-out': '化开了！这把剑会长出自己的花纹。', 'luck-lost': '哎呀，重锤把亮点砸散了。' };
   function smash(p, heavy) {
     const y = clamp(p.y, BY - disp.len, BY), before = C.fitOf(c), r = C.strike(c, p.x - CX, BY - y, heavy);
-    hit = { x: p.x, y, heavy, a: 0 }; snd.clang(heavy, c.heat); st.kick(heavy ? 5 : 2); ps.burst(p.x, y, Math.round((heavy ? 26 : 11) * (0.4 + c.heat))); note = null; idle = 0;
+    hit = { x: p.x, y, heavy, a: 0 }; snd.clang(heavy, c.heat, (BY - y) / disp.len); st.kick(heavy ? 5 : 2); ps.burst(p.x, y, Math.round((heavy ? 26 : 11) * (0.4 + c.heat))); note = null; idle = 0;
     if (heavy) learned('heavy');
     if (r) { tell(SAY[r], r === 'crack' || r === 'luck-lost' ? 'oh' : 'grin'); if (r === 'crack') { snd.crack(); if (first) remark('哎，这一声听着不对。', 'wince'); } if (r === 'spot-out') { learned('spot'); ps.burst(p.x, y, 22, ['#170c10', '#4c2a30', '#f58a26']); } if (r === 'luck-out') { snd.ding(); ps.burst(p.x, y, 30, ['#d9fbff', '#ffffff', '#8fd8ea']); } }
     else if (before < 88 && C.fitOf(c) >= 88) { snd.ding(); if (first) remark('有样子了！', 'joy'); }
@@ -218,8 +218,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   function drawQuench() {
     drawAnvil(); const top = -fy + 8, lv = H - fy - (H - fy - top) * clamp(A / 14, 0, 1), k = clamp((A - 8) / 30, 0, 1); tongs(); drawBar(from * (1 - k), false);
     const water = pack('#2e6c80'); for (let y = Math.max(0, Math.round(lv + oy)); y < H; y++) for (let x = y & 1; x < W; x += 2) fb[y * W + x] = water; R(-400, lv, 1000, 2, '#bfe6ea');
-    if (A > 6 && A < 42) { for (let i = 0; i < 2; i++) ps.add({ x: 50 + Math.random() * 80, y: 60 + Math.random() * 150, vx: (Math.random() - 0.5) * 0.5, vy: -1.1, life: 36, s: 3 + Math.random() * 3 | 0 }); if (A % 12 === 0) snd.hiss(0.2); }
-    if (c.quench.boil && A === 16) { st.kick(9); ps.burst(CX, 110, 60, ['#ffffff', '#bfe6ea']); snd.crack(); }
+    if (A > 6 && A < 42) { for (let i = 0; i < 2; i++) ps.add({ x: 50 + Math.random() * 80, y: 60 + Math.random() * 150, vx: (Math.random() - 0.5) * 0.5, vy: -1.1, life: 36, s: 3 + Math.random() * 3 | 0 }); }
   }
 
   /* ---------- 开刃 ---------- */
@@ -305,6 +304,10 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   st.step = () => {
     if (paused) return;
     A += 1; idle = st.ptr ? 0 : idle + 1; if (hit && ++hit.a > 16) hit = null;
+    if (mode === 'quench') {
+      if (A === 7) snd.quench(from);
+      if (c.quench.boil && A === 16) { st.kick(9); ps.burst(CX, 110, 60, ['#ffffff', '#bfe6ea']); snd.crack(); }
+    }
     if (mode === 'smelt') stepSmelt(); else if (mode === 'pour' && A > 46) startHammer(); else if (mode === 'quench' && A > 50) startGrind(); else if (mode === 'grind') stepGrind(); else if (mode === 'fit') stepFit(); else if (mode === 'done' && A >= 60 && !resultShown) showResult();
     talk();
   };
@@ -321,10 +324,14 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     const k = ((idle - wait) % 84) / 60; if (k <= 1) { const [x, y, pressed] = now.hand(k); st.hand(x + fx, y + fy, pressed); }
   }
   st.down = p => { if (paused) return; const q = local(p); note = null; if (mode === 'smelt' && q.y > 200) blowing = true; if (mode === 'fit') tapFit(q); };
+  let nextSkim = 0;
   st.move = (p, px, py) => {
-    if (mode !== 'smelt' || blowing) return; const dx = p.x - px, dy = p.y - py, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
-    for (let k = 1; k <= n; k++) for (const b of blobs) if (Math.hypot(b.x + fx - px - dx * k / n, b.y + fy - py - dy * k / n) < b.r + 7) { b.vx += (dx * 0.55 - b.vx) * 0.5; b.vy += (dy * 0.55 - b.vy) * 0.5; }
-    if (st.tick % 7 === 0) snd.scrape();
+    if (paused || mode !== 'smelt' || blowing) return;
+    const dx = p.x - px, dy = p.y - py, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
+    for (let k = 1; k <= n; k++) for (const b of blobs) if (Math.hypot(b.x + fx - px - dx * k / n, b.y + fy - py - dy * k / n) < b.r + 7) {
+      b.vx += (dx * 0.55 - b.vx) * 0.5; b.vy += (dy * 0.55 - b.vy) * 0.5;
+      if (st.tick >= nextSkim && (dx || dy)) { snd.skim(); nextSkim = st.tick + 10; }
+    }
   };
   st.up = (p, cancelled) => {
     if (paused) return;

@@ -2,6 +2,8 @@
 
 **当前接续**　[程序索引](docs/程序索引.md) · [运行方式](README.md) · [本轮证据](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/p1-second/review/README.md)。以 d0f0abf 的游戏内容为基线。五个入口统一打包，旧命令仍可用。第二炉可独立试玩，连玩尚止于梅芙递料。下一步接入真实剧情授权、哈克验收和艾琳试用。Claude 的 F、G、H 演出待交。
 
+**拟真音效 · codex/p1-foley**　基于 4c0a6f0。13 份生成的拟音素材剪成 20 段，见[音频模块](docs/collab/gemini/audio/foley.js)。锻造和城内共用一份内嵌 MP3、解码缓冲与静音开关。没有改存档和订单判定。166 项测试、五页构建和启动通过。Chromium 在三个玩家页加载后断网仍能解码。320×568 第二炉熔炼、暂存刷新、锻打、淬火、开刃、装柄和结算重玩通过，实测三种砧声、单次淬火和一条持续磨刃声。本机策略限制 file 协议，使用本地 HTTP 验证。实体手机听感待回访。
+
 ## 较早交接记录
 
 **王都街道碰撞复验**　从 90b05bb 修复艾琳画面被平移与部分墙脚穿透，见 capital/street-collision.test.mjs。109 项单测及两个入口构建通过。Chromium 390×844 顶住、让行、可交谈，320×568 贴墙停住并绕行。未做实体手机验证。九项演出其余交 Claude，交易交 Gemini，路线测算交 Grok。

@@ -1,0 +1,23 @@
+// Original AI-generated foley, edited and packed as mono MP3. [start, length] in seconds.
+export const clips = {
+  iron0: [0.080, 0.990],
+  iron1: [1.150, 0.990],
+  iron2: [2.220, 0.990],
+  body0: [3.290, 0.414],
+  body1: [3.784, 0.414],
+  steam: [4.278, 1.670],
+  wheel: [6.028, 2.010],
+  air: [8.118, 0.530],
+  fire: [8.728, 1.570],
+  pour: [10.378, 1.010],
+  boot0: [11.468, 0.310],
+  boot1: [11.858, 0.310],
+  boot2: [12.248, 0.310],
+  paper: [12.638, 0.420],
+  wood0: [13.138, 0.290],
+  wood1: [13.508, 0.290],
+  coin: [13.878, 0.560],
+  door: [14.518, 0.540],
+  draw: [15.138, 0.690],
+  swing: [15.908, 0.410],
+};
