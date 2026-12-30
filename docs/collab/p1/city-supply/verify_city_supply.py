@@ -227,7 +227,45 @@ def meet_eileen(delivered):
     page.keyboard.press("e")
     page.wait_for_selector("#eileen-sword-name" if delivered else "#eileen-ordinary-speech")
 
-def visit_both(sid, gold, first):
+def check_action_visible(page, selector):
+    # Playwright tap auto-scrolls, so check the touch targets before tapping.
+    assert page.locator(selector).evaluate("""el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 &&
+        [r.top + 4, r.bottom - 4].every(y => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+    }"""), selector
+
+
+def check_settled_panel(page, net):
+    panel = page.locator('[data-order-status="settled"]')
+    assert panel.is_visible() and f"{net} 金" in panel.inner_text()
+    assert page.locator("#cnt-open-confirm").is_disabled()
+    assert not page.locator("[data-cnt-total]").count(), "Settled receipt still shows a second quote"
+
+
+def check_delivery(s, sid, net, supplied):
+    """One physical sword, one receipt, one payment, even after a reload."""
+    order = "order-small-guild-01"
+    receipts = [r for r in s["receipts"] if r["orderId"] == order]
+    entries = [e for e in s["ledger"] if e["kind"] == "order_delivery" and e.get("refId") == order]
+    assert len(receipts) == len(entries) == 1, (receipts, entries)
+    rc, cash = receipts[0], entries[0]
+    assert rc["itemId"] == sid and rc["buyerId"] == "hark" and rc["wielderId"] == "eileen", rc
+    assert rc["ledgerId"] == cash["id"] and rc["paidGold"] == cash["delta"] == net, (rc, cash)
+    assert s["items"][sid]["owner"] == "sold:hark" and s["cashCheck"]["ok"]
+    assert s["forge"]["orderStates"][order] == "settled"
+    if supplied:
+        status = s["social"]["smallGuild"]["patrolSupply"]
+        assert status["state"] == "delivered" and status["itemId"] == sid, status
+        assert status["receiptNo"] == rc["receiptNo"] and status["ledgerId"] == cash["id"]
+        assert rc["suppliedBy"] == "maeve" and rc["suppliedMaterialCost"] == 84
+        assert "梅芙借料8铁2钢" in cash["label"]
+        assert rc["grossTotal"] - rc["suppliedMaterialCost"] == net
+    else:
+        assert not rc.get("suppliedMaterialCost")
+    return rc["receiptNo"]
+
+def visit_both(sid, gold, first, net, supplied):
     def inspect_rack():
         walk([1838, 191], "revisit-rack")
         act("hall-enter")
@@ -256,8 +294,11 @@ def visit_both(sid, gold, first):
         inspect_rack()
     s = reload()
     assert s["cityLifeSummary"]["crossVerified"]
-    assert s["cityLife"]["rackCheckedReceiptNo"] == s["cityLife"]["eileenSwordSeenReceiptNo"]
+    receipt = check_delivery(s, sid, net, supplied)
+    assert s["cityLife"]["rackCheckedReceiptNo"] == s["cityLife"]["eileenSwordSeenReceiptNo"] == receipt
     assert s["gold"] == gold
+    print("Verified", json.dumps(dict(itemId=sid, receiptNo=receipt, paidGold=net,
+          first=first, goldAfterReload=gold)), flush=True)
 
 def run_regular():
     visit_maeve_accept()
@@ -272,14 +313,13 @@ def run_regular():
     tap("#cnt-do-deliver")
     wait(450)
     record("regular-delivered")
+    check_settled_panel(page, 108)
     tap("#cnt-close")
     after = reload()
     assert after["gold"] == gold_before + 108
-    rc = next(r for r in after["receipts"] if r["orderId"] == "order-small-guild-01")
-    assert rc["itemId"] == "sw-shelf-plain" and rc["paidGold"] == 108 and not rc.get("suppliedMaterialCost")
-    assert after["items"]["sw-shelf-plain"]["owner"] == "sold:hark"
+    check_delivery(after, "sw-shelf-plain", 108, False)
     exit_shop()
-    visit_both("sw-shelf-plain", after["gold"], first="guard")
+    visit_both("sw-shelf-plain", after["gold"], first="guard", net=108, supplied=False)
 
 def run_supply(order_first, handle):
     # 1) Organically exhaust warehouse swords & steel in-city using real UI buttons!
@@ -328,6 +368,12 @@ def run_supply(order_first, handle):
     assert page.locator("#cnt-maeve-supply-reopen").is_visible()
     tap("#cnt-maeve-supply-reopen")
     tap("#cnt-maeve-supply-terms")
+    terms = page.locator('#cnt-maeve-supply-box[data-supply-state="terms"]')
+    assert terms.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    for button in ("#cnt-maeve-supply-start", "#cnt-maeve-supply-own"):
+        check_action_visible(page, button)
+    conditions = terms.inner_text()
+    assert all(t in conditions for t in ("坯重 12", "成品重量", "24 金", "14 金", "84 金"))
     record("supply-terms")
     before_supply = snap()
     # Start bench -> pause -> reload -> abandon once (zero arbitrage!)
@@ -399,20 +445,19 @@ def run_supply(order_first, handle):
         except Exception: pass
     wait(450)
     paid = record("supply-delivered")
+    check_settled_panel(page, expected_net)
     assert paid["gold"] == before_supply["gold"] + expected_net
     assert paid["materials"] == before_supply["materials"]
     assert paid["warehouseMaterials"] == before_supply["warehouseMaterials"]
     assert paid["bag"] == before_supply["bag"]
-    rc = next(r for r in paid["receipts"] if r["orderId"] == "order-small-guild-01")
-    assert rc["itemId"] == sid and rc["paidGold"] == expected_net and rc["suppliedMaterialCost"] == 84
-    led = next(e for e in paid["ledger"] if e["id"] == rc["ledgerId"])
-    assert led["delta"] == expected_net and "梅芙借料8铁2钢" in led["label"]
+    receipt = check_delivery(paid, sid, expected_net, True)
     tap("#cnt-close")
-    reload()
+    reloaded = reload()
+    assert check_delivery(reloaded, sid, expected_net, True) == receipt
 
     # 5) Cross-verify Eileen & Maeve rack in chosen order!
     exit_shop()
-    visit_both(sid, paid["gold"], first=order_first)
+    visit_both(sid, paid["gold"], first=order_first, net=expected_net, supplied=True)
 
 try:
     page.goto(opt.url)
