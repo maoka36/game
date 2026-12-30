@@ -1,6 +1,8 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
-[当前状态](docs/management/PROJECT_STATUS.md) · [接续](docs/management/NEXT_SESSION.md) · [全部程序](docs/management/program/README.md)。当前源码 4c0a6f0，五个页面共享构建配置，三份玩家页面和两份审阅页面分开。第二炉仍是独立试玩。
+[当前状态](docs/management/PROJECT_STATUS.md) · [接续](docs/management/NEXT_SESSION.md) · [全部程序](docs/management/program/README.md)。当前源码 [7646134](https://github.com/maoka36/game/tree/7646134)，五个页面共享构建配置，三份玩家页面和两份审阅页面分开。第二炉仍是独立试玩。
+
+**音效实装**　codex/p1-foley 基于 4c0a6f0。13 份生成拟音剪成 20 段，锻造、剧情和街道共用同一静音开关与内嵌资源。166 项测试、五页构建与启动通过。三个玩家页面用本地 HTTP 加载后断网均能解码，第二炉 320×568 中途读档至收款重玩通过。未验证 file 协议和实体手机。main 未改。
 
 ## 往期交接
 
