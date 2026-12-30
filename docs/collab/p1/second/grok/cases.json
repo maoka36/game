@@ -1,0 +1,1447 @@
+{
+  "baseline": "1559239b12e9fd2192cb0fe2b238d2d81cb45ee8",
+  "node": "v22.24.0",
+  "elapsedMs": 102,
+  "sampleCount": 37,
+  "command": "node docs/collab/p1/second/grok/run.mjs",
+  "cases": [
+    {
+      "id": "S0",
+      "group": "supply",
+      "kind": "实算",
+      "input": "新档 forge_next_play_v1，未改库存",
+      "expected": "记录开局金币、材料、货架剑",
+      "actual": {
+        "label": "new_save",
+        "gold": 80,
+        "iron": 18,
+        "steel": 4,
+        "maeveDecision": null,
+        "branRepaired": false,
+        "branReceipt": null,
+        "warehouseSwords": [
+          {
+            "itemId": "sw-shelf-plain",
+            "handle": "wood",
+            "weight": 12,
+            "steel": 2,
+            "owner": "warehouse"
+          },
+          {
+            "itemId": "sw-shelf-pref",
+            "handle": "leather",
+            "weight": 12,
+            "steel": 2,
+            "owner": "warehouse"
+          }
+        ],
+        "knownPlans": [
+          {
+            "source": "sample",
+            "id": "standard_steel_sword",
+            "name": "标准钢剑",
+            "counts": {
+              "iron": 8,
+              "steel": 2
+            }
+          }
+        ],
+        "offer": {
+          "eligible": false,
+          "reason": "not_guaranteed_by_maeve",
+          "stage": "none",
+          "matchingItemIds": null,
+          "craftablePlans": null,
+          "quote": {
+            "suppliedCounts": {
+              "iron": 8,
+              "steel": 2
+            },
+            "suppliedMaterialCost": 84,
+            "weight": 12,
+            "pureSteel": 2,
+            "baseGross": 98,
+            "woodGross": 108,
+            "tipGold": 10,
+            "laborBaseGold": 14,
+            "laborWoodGold": 24
+          }
+        },
+        "cash": {
+          "ok": true,
+          "expected": 80,
+          "actual": 80
+        }
+      },
+      "source": "state.js createDefaultWorldState; patrol-supply.js evaluateMaevePatrolSupplyOffer"
+    },
+    {
+      "id": "S1",
+      "group": "supply",
+      "kind": "实算",
+      "input": "新档完成布兰新造并交付",
+      "expected": "首笔加工费 15，金币 95，玩家铁钢不被扣",
+      "actual": {
+        "branRun": {
+          "forged": {
+            "fit": 86,
+            "formed": true,
+            "weight": 16,
+            "grip": "two"
+          },
+          "paid": {
+            "ok": true,
+            "paid": 15,
+            "receiptNo": "BL-5729",
+            "ledgerId": "led-1"
+          }
+        },
+        "snap": {
+          "label": "after_bran_delivery",
+          "gold": 95,
+          "iron": 18,
+          "steel": 4,
+          "maeveDecision": null,
+          "branRepaired": true,
+          "branReceipt": {
+            "receiptNo": "BL-5729",
+            "orderId": "order-bran-first-01",
+            "itemId": "sw-forged-my9k7gqn-lqz",
+            "itemLabel": "手打6钢4铁 · 良品皮缠柄重剑",
+            "creatorId": "smith-0-莱恩",
+            "creatorName": "莱恩",
+            "makerMark": "莱恩·燕羽炉印",
+            "grip": "two",
+            "buyerId": "bran",
+            "buyerName": "布兰",
+            "buyerOrg": "晨曦驮队",
+            "wielderId": "bran",
+            "wielderName": "布兰",
+            "baseGold": 15,
+            "tipGold": 0,
+            "grossTotal": 15,
+            "depositDeducted": 0,
+            "depositLedgerId": null,
+            "paidGold": 15,
+            "suppliedByClient": {
+              "iron": 4,
+              "steel": 6
+            },
+            "ledgerId": "led-1"
+          },
+          "warehouseSwords": [
+            {
+              "itemId": "sw-shelf-plain",
+              "handle": "wood",
+              "weight": 12,
+              "steel": 2,
+              "owner": "warehouse"
+            },
+            {
+              "itemId": "sw-shelf-pref",
+              "handle": "leather",
+              "weight": 12,
+              "steel": 2,
+              "owner": "warehouse"
+            }
+          ],
+          "knownPlans": [
+            {
+              "source": "sample",
+              "id": "standard_steel_sword",
+              "name": "标准钢剑",
+              "counts": {
+                "iron": 8,
+                "steel": 2
+              }
+            }
+          ],
+          "offer": {
+            "eligible": false,
+            "reason": "not_guaranteed_by_maeve",
+            "stage": "none",
+            "matchingItemIds": null,
+            "craftablePlans": null,
+            "quote": {
+              "suppliedCounts": {
+                "iron": 8,
+                "steel": 2
+              },
+              "suppliedMaterialCost": 84,
+              "weight": 12,
+              "pureSteel": 2,
+              "baseGross": 98,
+              "woodGross": 108,
+              "tipGold": 10,
+              "laborBaseGold": 14,
+              "laborWoodGold": 24
+            }
+          },
+          "cash": {
+            "ok": true,
+            "expected": 95,
+            "actual": 95
+          }
+        }
+      },
+      "source": "bran-commission.js deliverCommission; forge-tx.js commitForgedSword commission 不扣自料"
+    },
+    {
+      "id": "S2",
+      "group": "supply",
+      "kind": "实算",
+      "input": "真实新档：布兰已交，梅芙 guided_small_guild，库存与货架保持默认",
+      "expected": "旧供料判断按代码顺序返回；本档不应靠改库存",
+      "actual": {
+        "label": "after_maeve_promise_real_new_save",
+        "gold": 95,
+        "iron": 18,
+        "steel": 4,
+        "maeveDecision": "guided_small_guild",
+        "branRepaired": true,
+        "branReceipt": {
+          "receiptNo": "BL-5729",
+          "orderId": "order-bran-first-01",
+          "itemId": "sw-forged-my9k7gqn-lqz",
+          "itemLabel": "手打6钢4铁 · 良品皮缠柄重剑",
+          "creatorId": "smith-0-莱恩",
+          "creatorName": "莱恩",
+          "makerMark": "莱恩·燕羽炉印",
+          "grip": "two",
+          "buyerId": "bran",
+          "buyerName": "布兰",
+          "buyerOrg": "晨曦驮队",
+          "wielderId": "bran",
+          "wielderName": "布兰",
+          "baseGold": 15,
+          "tipGold": 0,
+          "grossTotal": 15,
+          "depositDeducted": 0,
+          "depositLedgerId": null,
+          "paidGold": 15,
+          "suppliedByClient": {
+            "iron": 4,
+            "steel": 6
+          },
+          "ledgerId": "led-1"
+        },
+        "warehouseSwords": [
+          {
+            "itemId": "sw-shelf-plain",
+            "handle": "wood",
+            "weight": 12,
+            "steel": 2,
+            "owner": "warehouse"
+          },
+          {
+            "itemId": "sw-shelf-pref",
+            "handle": "leather",
+            "weight": 12,
+            "steel": 2,
+            "owner": "warehouse"
+          }
+        ],
+        "knownPlans": [
+          {
+            "source": "sample",
+            "id": "standard_steel_sword",
+            "name": "标准钢剑",
+            "counts": {
+              "iron": 8,
+              "steel": 2
+            }
+          }
+        ],
+        "offer": {
+          "eligible": false,
+          "reason": "has_warehouse_sword",
+          "stage": "none",
+          "matchingItemIds": [
+            "sw-shelf-plain",
+            "sw-shelf-pref"
+          ],
+          "craftablePlans": null,
+          "quote": {
+            "suppliedCounts": {
+              "iron": 8,
+              "steel": 2
+            },
+            "suppliedMaterialCost": 84,
+            "weight": 12,
+            "pureSteel": 2,
+            "baseGross": 98,
+            "woodGross": 108,
+            "tipGold": 10,
+            "laborBaseGold": 14,
+            "laborWoodGold": 24
+          }
+        },
+        "cash": {
+          "ok": true,
+          "expected": 95,
+          "actual": 95
+        }
+      },
+      "source": "patrol-supply.js evaluateMaevePatrolSupplyOffer 顺序：担保→已结→已出炉→货架合格剑→已知可做方案"
+    },
+    {
+      "id": "S3",
+      "group": "supply",
+      "kind": "实算",
+      "input": "真实新档在梅芙担保后调用 startMaevePatrolSupply",
+      "expected": "若货架仍有合格剑，不得开客料炉",
+      "actual": {
+        "startOffer": {
+          "ok": false,
+          "reason": "has_warehouse_sword"
+        },
+        "gold": 95,
+        "iron": 18,
+        "steel": 4
+      },
+      "source": "patrol-supply.js startMaevePatrolSupply"
+    },
+    {
+      "id": "S4",
+      "group": "supply",
+      "kind": "实算",
+      "input": "真实新档已交布兰，maeveDecision 仍为 null",
+      "expected": "not_guaranteed_by_maeve",
+      "actual": {
+        "eligible": false,
+        "reason": "not_guaranteed_by_maeve",
+        "stage": "none",
+        "matchingItemIds": null,
+        "craftablePlans": null,
+        "quote": {
+          "suppliedCounts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "suppliedMaterialCost": 84,
+          "weight": 12,
+          "pureSteel": 2,
+          "baseGross": 98,
+          "woodGross": 108,
+          "tipGold": 10,
+          "laborBaseGold": 14,
+          "laborWoodGold": 24
+        }
+      },
+      "source": "patrol-supply.js:260"
+    },
+    {
+      "id": "S5",
+      "group": "supply",
+      "kind": "实算",
+      "input": "担保后保留默认货架合格剑",
+      "expected": "has_warehouse_sword",
+      "actual": {
+        "eligible": false,
+        "reason": "has_warehouse_sword",
+        "stage": "none",
+        "matchingItemIds": [
+          "sw-shelf-plain",
+          "sw-shelf-pref"
+        ],
+        "craftablePlans": null,
+        "quote": {
+          "suppliedCounts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "suppliedMaterialCost": 84,
+          "weight": 12,
+          "pureSteel": 2,
+          "baseGross": 98,
+          "woodGross": 108,
+          "tipGold": 10,
+          "laborBaseGold": 14,
+          "laborWoodGold": 24
+        }
+      },
+      "source": "patrol-supply.js findEligibleWarehousePatrolSwords"
+    },
+    {
+      "id": "S6",
+      "group": "supply",
+      "kind": "规则对照",
+      "input": "夹具：清掉货架剑，仓内留 8 铁 2 钢，担保梅芙",
+      "expected": "has_craftable_known_plan（函数会把推荐方 standard_steel_sword 算进已知）",
+      "actual": {
+        "eligible": false,
+        "reason": "has_craftable_known_plan",
+        "stage": "none",
+        "matchingItemIds": null,
+        "craftablePlans": [
+          {
+            "source": "sample",
+            "id": "standard_steel_sword",
+            "name": "标准钢剑",
+            "counts": {
+              "iron": 8,
+              "steel": 2
+            }
+          }
+        ],
+        "quote": {
+          "suppliedCounts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "suppliedMaterialCost": 84,
+          "weight": 12,
+          "pureSteel": 2,
+          "baseGross": 98,
+          "woodGross": 108,
+          "tipGold": 10,
+          "laborBaseGold": 14,
+          "laborWoodGold": 24
+        }
+      },
+      "source": "patrol-supply.js:148-149"
+    },
+    {
+      "id": "S7",
+      "group": "supply",
+      "kind": "规则对照",
+      "input": "夹具：无合格货架剑，铁钢为 0，已担保",
+      "expected": "ok，可借一炉 8 铁 2 钢",
+      "actual": {
+        "eligible": true,
+        "reason": "ok",
+        "stage": "none",
+        "matchingItemIds": null,
+        "craftablePlans": null,
+        "quote": {
+          "suppliedCounts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "suppliedMaterialCost": 84,
+          "weight": 12,
+          "pureSteel": 2,
+          "baseGross": 98,
+          "woodGross": 108,
+          "tipGold": 10,
+          "laborBaseGold": 14,
+          "laborWoodGold": 24
+        }
+      },
+      "source": "patrol-supply.js evaluateMaevePatrolSupplyOffer"
+    },
+    {
+      "id": "S8",
+      "group": "supply",
+      "kind": "规则对照",
+      "input": "夹具缺料后开客料炉并出炉木柄",
+      "expected": "ready_awaiting_delivery；自料库存仍为 0",
+      "actual": {
+        "started": {
+          "ok": true,
+          "opId": "maeve-patrol-my9k7gr9-45rj"
+        },
+        "finish": {
+          "ok": true,
+          "itemId": "sw-forged-my9k7grd-ffn"
+        },
+        "snap": {
+          "label": "fixture_ready",
+          "gold": 95,
+          "iron": 0,
+          "steel": 0,
+          "maeveDecision": "guided_small_guild",
+          "branRepaired": true,
+          "branReceipt": {
+            "receiptNo": "BL-5748",
+            "orderId": "order-bran-first-01",
+            "itemId": "sw-forged-my9k7gr8-0rk",
+            "itemLabel": "手打6钢4铁 · 良品皮缠柄重剑",
+            "creatorId": "smith-0-莱恩",
+            "creatorName": "莱恩",
+            "makerMark": "莱恩·燕羽炉印",
+            "grip": "two",
+            "buyerId": "bran",
+            "buyerName": "布兰",
+            "buyerOrg": "晨曦驮队",
+            "wielderId": "bran",
+            "wielderName": "布兰",
+            "baseGold": 15,
+            "tipGold": 0,
+            "grossTotal": 15,
+            "depositDeducted": 0,
+            "depositLedgerId": null,
+            "paidGold": 15,
+            "suppliedByClient": {
+              "iron": 4,
+              "steel": 6
+            },
+            "ledgerId": "led-1"
+          },
+          "warehouseSwords": [],
+          "knownPlans": [],
+          "offer": {
+            "eligible": false,
+            "reason": "ready_awaiting_delivery",
+            "stage": "ready",
+            "matchingItemIds": null,
+            "craftablePlans": null,
+            "quote": {
+              "suppliedCounts": {
+                "iron": 8,
+                "steel": 2
+              },
+              "suppliedMaterialCost": 84,
+              "weight": 12,
+              "pureSteel": 2,
+              "baseGross": 98,
+              "woodGross": 108,
+              "tipGold": 10,
+              "laborBaseGold": 14,
+              "laborWoodGold": 24
+            }
+          },
+          "cash": {
+            "ok": true,
+            "expected": 95,
+            "actual": 95
+          }
+        }
+      },
+      "source": "patrol-supply.js finishMaevePatrolSword; forge-tx.js owner reserved"
+    },
+    {
+      "id": "S9",
+      "group": "supply",
+      "kind": "规则对照",
+      "input": "夹具客料木柄剑交给 order-small-guild-01，再交一次",
+      "expected": "首次净入账 24；重复交付 already_settled；供料判断 already_settled",
+      "actual": {
+        "before": 95,
+        "deliveredPay": {
+          "ok": true,
+          "owner": "sold:hark",
+          "paid": 24,
+          "grossTotal": 108,
+          "depositDeducted": 0,
+          "suppliedDeduction": 84,
+          "receiptNo": "OD-5756",
+          "ledgerId": "led-2"
+        },
+        "again": {
+          "ok": false,
+          "reason": "owner_locked",
+          "owner": "sold:hark"
+        },
+        "afterOffer": {
+          "eligible": false,
+          "reason": "already_settled",
+          "stage": "delivered",
+          "matchingItemIds": null,
+          "craftablePlans": null,
+          "quote": {
+            "suppliedCounts": {
+              "iron": 8,
+              "steel": 2
+            },
+            "suppliedMaterialCost": 84,
+            "weight": 12,
+            "pureSteel": 2,
+            "baseGross": 98,
+            "woodGross": 108,
+            "tipGold": 10,
+            "laborBaseGold": 14,
+            "laborWoodGold": 24
+          }
+        },
+        "gold": 119,
+        "iron": 0,
+        "steel": 0
+      },
+      "source": "forge-tx.js applyItemDestination deliver:order"
+    },
+    {
+      "id": "W-82-wood",
+      "group": "boundary",
+      "kind": "实算",
+      "input": {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "handle": "wood",
+        "grip": "one",
+        "formed": true,
+        "realRecipe": true
+      },
+      "expected": "订单可收；艾琳重量 12 合手；木柄小费 10",
+      "actual": {
+        "metrics": {
+          "weight": 12,
+          "cost": 84,
+          "steel": 2
+        },
+        "orderEligible": true,
+        "orderReason": "ok",
+        "gross": 108,
+        "tip": 10,
+        "eileen": "fit",
+        "eileenLabel": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      },
+      "source": "forge-data.js smallGuildBatch; forge-rules.js evaluateCraftOrder / evaluateCharacterComfort"
+    },
+    {
+      "id": "W-82-leather",
+      "group": "boundary",
+      "kind": "实算",
+      "input": {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "handle": "leather",
+        "grip": "one",
+        "formed": true,
+        "realRecipe": true
+      },
+      "expected": "订单可收；艾琳重量 12 合手；木柄小费 10",
+      "actual": {
+        "metrics": {
+          "weight": 12,
+          "cost": 84,
+          "steel": 2
+        },
+        "orderEligible": true,
+        "orderReason": "ok",
+        "gross": 98,
+        "tip": 0,
+        "eileen": "fit",
+        "eileenLabel": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      },
+      "source": "forge-data.js smallGuildBatch; forge-rules.js evaluateCraftOrder / evaluateCharacterComfort"
+    },
+    {
+      "id": "W-wt-8",
+      "group": "boundary",
+      "kind": "规则测试",
+      "input": {
+        "weight": 8,
+        "steel": 1,
+        "handle": "wood",
+        "grip": "one",
+        "formed": true,
+        "note": "铁钢十格最轻是 10 铁重 10，重量 8 不是真实铁钢配方"
+      },
+      "expected": "只变重量，其余保持单手、已成形、钢 1、木柄",
+      "actual": {
+        "orderEligible": false,
+        "orderReason": "tooLight",
+        "gross": 0,
+        "tip": 0,
+        "eileen": "light",
+        "eileenLabel": "艾琳极轻快（低于常用区间 11–15，冲量略轻）",
+        "speedPenalty": 0
+      },
+      "source": "ORDER_SLIPS.smallGuildBatch minWeight 9 maxWeight 15; CHARACTER_COMFORT.eileen 11-15"
+    },
+    {
+      "id": "W-wt-9",
+      "group": "boundary",
+      "kind": "规则测试",
+      "input": {
+        "weight": 9,
+        "steel": 1,
+        "handle": "wood",
+        "grip": "one",
+        "formed": true,
+        "note": "重量 9 不是当前铁钢十格实配方"
+      },
+      "expected": "只变重量，其余保持单手、已成形、钢 1、木柄",
+      "actual": {
+        "orderEligible": true,
+        "orderReason": "ok",
+        "gross": 108,
+        "tip": 10,
+        "eileen": "light",
+        "eileenLabel": "艾琳极轻快（低于常用区间 11–15，冲量略轻）",
+        "speedPenalty": 0
+      },
+      "source": "ORDER_SLIPS.smallGuildBatch minWeight 9 maxWeight 15; CHARACTER_COMFORT.eileen 11-15"
+    },
+    {
+      "id": "W-wt-10",
+      "group": "boundary",
+      "kind": "规则测试",
+      "input": {
+        "weight": 10,
+        "steel": 1,
+        "handle": "wood",
+        "grip": "one",
+        "formed": true,
+        "note": "真实 10 铁重量为 10 但钢为 0；此处只改重量、钢固定 1"
+      },
+      "expected": "只变重量，其余保持单手、已成形、钢 1、木柄",
+      "actual": {
+        "orderEligible": true,
+        "orderReason": "ok",
+        "gross": 108,
+        "tip": 10,
+        "eileen": "light",
+        "eileenLabel": "艾琳极轻快（低于常用区间 11–15，冲量略轻）",
+        "speedPenalty": 0
+      },
+      "source": "ORDER_SLIPS.smallGuildBatch minWeight 9 maxWeight 15; CHARACTER_COMFORT.eileen 11-15"
+    },
+    {
+      "id": "W-wt-11",
+      "group": "boundary",
+      "kind": "实算",
+      "input": {
+        "weight": 11,
+        "steel": 1,
+        "handle": "wood",
+        "grip": "one",
+        "formed": true,
+        "note": "对应 9 铁 1 钢"
+      },
+      "expected": "只变重量，其余保持单手、已成形、钢 1、木柄",
+      "actual": {
+        "orderEligible": true,
+        "orderReason": "ok",
+        "gross": 108,
+        "tip": 10,
+        "eileen": "fit",
+        "eileenLabel": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      },
+      "source": "ORDER_SLIPS.smallGuildBatch minWeight 9 maxWeight 15; CHARACTER_COMFORT.eileen 11-15"
+    },
+    {
+      "id": "W-wt-15",
+      "group": "boundary",
+      "kind": "实算",
+      "input": {
+        "weight": 15,
+        "steel": 1,
+        "handle": "wood",
+        "grip": "one",
+        "formed": true,
+        "note": "对应 5 铁 5 钢"
+      },
+      "expected": "只变重量，其余保持单手、已成形、钢 1、木柄",
+      "actual": {
+        "orderEligible": true,
+        "orderReason": "ok",
+        "gross": 108,
+        "tip": 10,
+        "eileen": "fit",
+        "eileenLabel": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      },
+      "source": "ORDER_SLIPS.smallGuildBatch minWeight 9 maxWeight 15; CHARACTER_COMFORT.eileen 11-15"
+    },
+    {
+      "id": "W-wt-16",
+      "group": "boundary",
+      "kind": "实算",
+      "input": {
+        "weight": 16,
+        "steel": 1,
+        "handle": "wood",
+        "grip": "one",
+        "formed": true,
+        "note": "对应 4 铁 6 钢"
+      },
+      "expected": "只变重量，其余保持单手、已成形、钢 1、木柄",
+      "actual": {
+        "orderEligible": false,
+        "orderReason": "tooHeavy",
+        "gross": 0,
+        "tip": 0,
+        "eileen": "heavy",
+        "eileenLabel": "艾琳略沉（超舒适上限 15，多 1，攻速下降）",
+        "speedPenalty": 0.15000000000000002
+      },
+      "source": "ORDER_SLIPS.smallGuildBatch minWeight 9 maxWeight 15; CHARACTER_COMFORT.eileen 11-15"
+    },
+    {
+      "id": "W-steel-0",
+      "group": "boundary",
+      "kind": "实算",
+      "input": {
+        "counts": {
+          "iron": 10
+        },
+        "weight": 10,
+        "steel": 0,
+        "handle": "wood",
+        "grip": "one",
+        "formed": true
+      },
+      "expected": "needSteel",
+      "actual": {
+        "metrics": {
+          "slotCount": 10,
+          "counts": {
+            "iron": 10
+          },
+          "weight": 10,
+          "sharpness": 20,
+          "toughness": 20,
+          "pureSteel": 0,
+          "steelTwelfths": 0,
+          "steelEquiv": 0,
+          "materialCost": 60,
+          "traits": [
+            "轻铁：好修便宜，可做缓冲剑芯与终局钟舌"
+          ],
+          "compositeBonus": null,
+          "isPureGold": false,
+          "isPureMithril": false,
+          "combatWeaknesses": [],
+          "distinctMaterials": 1
+        },
+        "orderEligible": false,
+        "orderReason": "needSteel",
+        "gross": 0,
+        "tip": 0,
+        "eileen": "light",
+        "eileenLabel": "艾琳极轻快（低于常用区间 11–15，冲量略轻）",
+        "speedPenalty": 0
+      },
+      "source": "evaluateCraftOrder minSteel 1"
+    },
+    {
+      "id": "W-steel-1",
+      "group": "boundary",
+      "kind": "实算",
+      "input": {
+        "counts": {
+          "iron": 9,
+          "steel": 1
+        },
+        "handle": "wood",
+        "grip": "one",
+        "formed": true
+      },
+      "expected": "订单可收；艾琳重量 11 合手",
+      "actual": {
+        "metrics": {
+          "slotCount": 10,
+          "counts": {
+            "iron": 9,
+            "steel": 1
+          },
+          "weight": 11,
+          "sharpness": 22,
+          "toughness": 21,
+          "pureSteel": 1,
+          "steelTwelfths": 12,
+          "steelEquiv": 1,
+          "materialCost": 72,
+          "traits": [
+            "轻铁：好修便宜，可做缓冲剑芯与终局钟舌",
+            "精钢：受力稳定，刃部与护卫单基准料"
+          ],
+          "compositeBonus": null,
+          "isPureGold": false,
+          "isPureMithril": false,
+          "combatWeaknesses": [],
+          "distinctMaterials": 2
+        },
+        "orderEligible": true,
+        "orderReason": "ok",
+        "gross": 108,
+        "tip": 10,
+        "eileen": "fit",
+        "eileenLabel": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      },
+      "source": "computeBilletMetrics + evaluateCraftOrder"
+    },
+    {
+      "id": "W-twohand",
+      "group": "boundary",
+      "kind": "实算",
+      "input": {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "grip": "two",
+        "handle": "wood",
+        "formed": true
+      },
+      "expected": "needOneHand",
+      "actual": {
+        "orderEligible": false,
+        "orderReason": "needOneHand",
+        "gross": 0,
+        "tip": 0,
+        "eileen": "fit",
+        "eileenLabel": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      },
+      "source": "forge-rules.js:221"
+    },
+    {
+      "id": "W-unformed",
+      "group": "boundary",
+      "kind": "规则测试",
+      "input": {
+        "counts": {
+          "iron": 8,
+          "steel": 2
+        },
+        "formed": false,
+        "grip": "one",
+        "handle": "wood"
+      },
+      "expected": "unformed",
+      "actual": {
+        "orderEligible": false,
+        "orderReason": "unformed",
+        "gross": 0,
+        "tip": 0,
+        "eileen": "fit",
+        "eileenLabel": "艾琳合手（舒适区间 11–15）",
+        "speedPenalty": 0
+      },
+      "source": "forge-rules.js:217"
+    },
+    {
+      "id": "W-lightest",
+      "group": "boundary",
+      "kind": "实算",
+      "input": "开局铁钢库存上的五种十格方",
+      "expected": "最轻合格自料是 9 铁 1 钢，重 11，不是客料 8 铁 2 钢",
+      "actual": [
+        {
+          "counts": {
+            "iron": 10,
+            "steel": 0
+          },
+          "weight": 10,
+          "cost": 60,
+          "eligible": false,
+          "reason": "needSteel",
+          "grossWood": 0,
+          "eileen": "light",
+          "stockFits": true
+        },
+        {
+          "counts": {
+            "iron": 9,
+            "steel": 1
+          },
+          "weight": 11,
+          "cost": 72,
+          "eligible": true,
+          "reason": "ok",
+          "grossWood": 108,
+          "eileen": "fit",
+          "stockFits": true
+        },
+        {
+          "counts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "weight": 12,
+          "cost": 84,
+          "eligible": true,
+          "reason": "ok",
+          "grossWood": 108,
+          "eileen": "fit",
+          "stockFits": true
+        },
+        {
+          "counts": {
+            "iron": 7,
+            "steel": 3
+          },
+          "weight": 13,
+          "cost": 96,
+          "eligible": true,
+          "reason": "ok",
+          "grossWood": 108,
+          "eileen": "fit",
+          "stockFits": true
+        },
+        {
+          "counts": {
+            "iron": 6,
+            "steel": 4
+          },
+          "weight": 14,
+          "cost": 108,
+          "eligible": true,
+          "reason": "ok",
+          "grossWood": 108,
+          "eileen": "fit",
+          "stockFits": true
+        }
+      ],
+      "source": "computeBilletMetrics; smallGuildBatch"
+    },
+    {
+      "id": "W-shelf",
+      "group": "boundary",
+      "kind": "实算",
+      "input": "新档货架 sw-shelf-plain / sw-shelf-pref",
+      "expected": "两把都是现货，能否交巡防单以 evaluateCraftOrder 为准",
+      "actual": {
+        "plain": {
+          "item": {
+            "handle": "wood",
+            "weight": 12,
+            "steel": 2,
+            "owner": "warehouse",
+            "grip": null
+          },
+          "orderEligible": true,
+          "orderReason": "ok",
+          "gross": 108,
+          "tip": 10,
+          "eileen": "fit",
+          "eileenLabel": "艾琳合手（舒适区间 11–15）",
+          "speedPenalty": 0
+        },
+        "pref": {
+          "item": {
+            "handle": "leather",
+            "weight": 12,
+            "steel": 2,
+            "owner": "warehouse",
+            "grip": null
+          },
+          "orderEligible": true,
+          "orderReason": "ok",
+          "gross": 98,
+          "tip": 0,
+          "eileen": "fit",
+          "eileenLabel": "艾琳合手（舒适区间 11–15）",
+          "speedPenalty": 0
+        }
+      },
+      "source": "state.js 开局 items; evaluateCraftOrder"
+    },
+    {
+      "id": "P-self-wood",
+      "group": "pay",
+      "kind": "实算",
+      "input": "真实新档，布兰已交到 95 金，把货架木柄现货交给巡防单",
+      "expected": "自料成交入账 108，不是 24；材料仍是开局库存；重复交付失败",
+      "actual": {
+        "gold95": 95,
+        "selfWood": {
+          "ok": true,
+          "owner": "sold:hark",
+          "paid": 108,
+          "grossTotal": 108,
+          "depositDeducted": 0,
+          "suppliedDeduction": 0,
+          "receiptNo": "OD-5761",
+          "ledgerId": "led-2"
+        },
+        "goldAfterSelfWood": 203,
+        "selfWoodAgain": {
+          "ok": false,
+          "reason": "owner_locked",
+          "owner": "sold:hark"
+        },
+        "iron": 18,
+        "steel": 4,
+        "receipt": {
+          "receiptNo": "OD-5761",
+          "orderId": "order-small-guild-01",
+          "itemId": "sw-shelf-plain",
+          "itemLabel": "两钢八铁 · 凡品木柄剑（现货）",
+          "creatorId": "smith-0",
+          "creatorName": "莱恩",
+          "makerMark": "莱恩·燕羽炉印",
+          "grip": null,
+          "buyerId": "hark",
+          "buyerName": "巡防队长·哈克",
+          "buyerOrg": "铁炉互助会",
+          "wielderId": "eileen",
+          "wielderName": "艾琳（城防巡防）",
+          "baseGold": 98,
+          "tipGold": 10,
+          "grossTotal": 108,
+          "depositDeducted": 0,
+          "depositLedgerId": null,
+          "paidGold": 108,
+          "ledgerId": "led-2"
+        },
+        "cash": {
+          "ok": true,
+          "expected": 203,
+          "actual": 203
+        }
+      },
+      "source": "forge-tx.js 自料 netPaid = freshEval.total"
+    },
+    {
+      "id": "P-self-leather",
+      "group": "pay",
+      "kind": "实算",
+      "input": "真实新档 95 金后交付货架皮柄现货",
+      "expected": "自料皮柄入账 98",
+      "actual": {
+        "selfLeather": {
+          "ok": true,
+          "owner": "sold:hark",
+          "paid": 98,
+          "grossTotal": 98,
+          "depositDeducted": 0,
+          "suppliedDeduction": 0,
+          "receiptNo": "OD-5765",
+          "ledgerId": "led-2"
+        },
+        "gold": 193,
+        "cash": {
+          "ok": true,
+          "expected": 193,
+          "actual": 193
+        }
+      },
+      "source": "smallGuildBatch base 98 tip 10 preferred wood"
+    },
+    {
+      "id": "P-maeve-leather",
+      "group": "pay",
+      "kind": "规则对照",
+      "input": "缺料夹具，客料皮柄交付",
+      "expected": "毛收入 98，扣客料 84，净入账 14",
+      "actual": {
+        "leatherFin": {
+          "ok": true,
+          "itemId": "sw-forged-my9k7grz-dlu"
+        },
+        "leatherPay": {
+          "ok": true,
+          "owner": "sold:hark",
+          "paid": 14,
+          "grossTotal": 98,
+          "depositDeducted": 0,
+          "suppliedDeduction": 84,
+          "receiptNo": "OD-5776",
+          "ledgerId": "led-2"
+        },
+        "gold": 109,
+        "quote": {
+          "isMaeveSupplied": true,
+          "grossTotal": 98,
+          "suppliedDeduction": 84,
+          "netPaid": 14
+        },
+        "cash": {
+          "ok": true,
+          "expected": 109,
+          "actual": 109
+        }
+      },
+      "source": "quotePatrolSupplyDelivery; forge-tx.js suppliedDeduction"
+    },
+    {
+      "id": "P-equip",
+      "group": "pay",
+      "kind": "实算",
+      "input": "把货架木柄剑换到掌柜手上",
+      "expected": "换装不改变金币",
+      "actual": {
+        "goldBeforeEquip": 95,
+        "eq": {
+          "ok": true,
+          "owner": "equipped:smith"
+        },
+        "goldAfterEquip": 95,
+        "secondEquip": {
+          "ok": false,
+          "reason": "owner_locked",
+          "owner": "equipped:smith"
+        },
+        "owner": "equipped:smith"
+      },
+      "source": "forge-tx.js equip:smith"
+    },
+    {
+      "id": "P-abandon",
+      "group": "pay",
+      "kind": "规则对照",
+      "input": "缺料夹具开客料炉后放弃，再重开",
+      "expected": "放弃与重开都不改变金币和自料",
+      "actual": {
+        "goldBeforeAbandon": 95,
+        "abandoned": {
+          "ok": true
+        },
+        "restart": {
+          "ok": true,
+          "opId": "maeve-patrol-my9k7gs7-3aru"
+        },
+        "gold": 95,
+        "iron": 0,
+        "steel": 0
+      },
+      "source": "patrol-supply.js abandonMaevePatrolSupply / startMaevePatrolSupply"
+    },
+    {
+      "id": "P-bran-retry",
+      "group": "pay",
+      "kind": "实算",
+      "input": "未出炉时交付布兰；交付后再交一次",
+      "expected": "未完成失败；完成后只付一次 15",
+      "actual": {
+        "beforeForge": {
+          "ok": false,
+          "reason": "already_settled"
+        },
+        "gold": 95,
+        "branDup": {
+          "ok": false,
+          "reason": "already_settled"
+        },
+        "cash": {
+          "ok": true,
+          "expected": 95,
+          "actual": 95
+        }
+      },
+      "source": "bran-commission.js deliverCommission"
+    },
+    {
+      "id": "P-self-forged",
+      "group": "pay",
+      "kind": "实算",
+      "input": "真实新档用自料锻 8 铁 2 钢木柄，先不交货",
+      "expected": "扣 8 铁 2 钢；金币仍 95；料值 84 不是现金支出",
+      "actual": {
+        "commit": {
+          "ok": true,
+          "itemId": "sw-forged-my9k7gse-akz"
+        },
+        "formed": true,
+        "fit": 87,
+        "weight": 11.4,
+        "gold": 95,
+        "iron": 10,
+        "steel": 2,
+        "materialCost": 84,
+        "order": {
+          "eligible": true,
+          "reason": "ok",
+          "base": 98,
+          "tip": 10,
+          "total": 108
+        }
+      },
+      "source": "commitForgedSword 自料扣仓+包；recordCash 不记料值"
+    },
+    {
+      "id": "N-unformed",
+      "group": "novice",
+      "kind": "实算",
+      "input": "8 铁 2 钢只轻敲一锤就尝试出炉",
+      "expected": "unformed，不扣料",
+      "actual": {
+        "fit": 0,
+        "formed": false,
+        "commit": {
+          "ok": false,
+          "reason": "unformed"
+        },
+        "iron": 18,
+        "steel": 4
+      },
+      "source": "commitForgedSword formed 检查"
+    },
+    {
+      "id": "N-wrong-grip",
+      "group": "novice",
+      "kind": "实算",
+      "input": "同样 8 铁 2 钢打成双手重剑再交巡防",
+      "expected": "出炉可以成功，交货 needOneHand，剑留在仓库",
+      "actual": {
+        "formed": true,
+        "grip": "two",
+        "twoEval": {
+          "eligible": false,
+          "reason": "needOneHand",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "twoDeliver": {
+          "ok": false,
+          "reason": "needOneHand"
+        },
+        "owner": "warehouse",
+        "gold": 95
+      },
+      "source": "evaluateCraftOrder grip; applyItemDestination"
+    },
+    {
+      "id": "N-too-light-steel",
+      "group": "novice",
+      "kind": "实算",
+      "input": "自料 10 轻铁单手剑交巡防",
+      "expected": "needSteel；重量 10 也低于艾琳舒适下限 11",
+      "actual": {
+        "weight": 9.4,
+        "eval": {
+          "eligible": false,
+          "reason": "needSteel",
+          "base": 0,
+          "tip": 0,
+          "total": 0
+        },
+        "comfort": {
+          "status": "light",
+          "label": "艾琳极轻快（低于常用区间 11–15，冲量略轻）",
+          "speedPenalty": 0
+        },
+        "deliver": {
+          "ok": false,
+          "reason": "needSteel"
+        },
+        "gold": 95
+      },
+      "source": "smallGuildBatch; eileen comfort"
+    },
+    {
+      "id": "N-four-steel",
+      "group": "novice",
+      "kind": "实算",
+      "input": "自料 6 铁 4 钢木柄，对照 4 铁 6 钢是否够料",
+      "expected": "6 铁 4 钢可交；4 铁 6 钢开局不够钢",
+      "actual": {
+        "sixFour": {
+          "formed": true,
+          "weight": 13.4,
+          "eval": {
+            "eligible": true,
+            "reason": "ok",
+            "base": 98,
+            "tip": 10,
+            "total": 108
+          },
+          "comfort": {
+            "status": "fit",
+            "label": "艾琳合手（舒适区间 11–15）",
+            "speedPenalty": 0
+          }
+        },
+        "stockBeforeHeavy": {
+          "iron": 18,
+          "steel": 4,
+          "fourSix": {
+            "ok": false,
+            "missing": [
+              {
+                "matId": "steel",
+                "name": "精钢",
+                "need": 6,
+                "have": 4,
+                "lack": 2,
+                "sourceHint": "风车溪村试料 / 东木桥矿营 / 河湾商驿商队"
+              }
+            ]
+          }
+        }
+      },
+      "source": "checkForgeMaterialAvailability; start steel 4"
+    },
+    {
+      "id": "N-maeve-twohand",
+      "group": "novice",
+      "kind": "规则对照",
+      "input": "客料炉用双手轮廓出炉",
+      "expected": "needOneHand，不能出炉",
+      "actual": {
+        "ok": false,
+        "reason": "needOneHand"
+      },
+      "source": "patrol-supply.js finishMaevePatrolSword profileId !== light"
+    },
+    {
+      "id": "W-crafted-weight",
+      "group": "boundary",
+      "kind": "实算",
+      "input": "同一套顺利手法锻 9铁1钢、8铁2钢、6铁4钢，读取成品重量",
+      "expected": "交货与手感按 technique.finalWeight，不按坯料整数重",
+      "actual": [
+        {
+          "counts": {
+            "iron": 9,
+            "steel": 1
+          },
+          "billetWeight": 11,
+          "finalWeight": 10.4,
+          "loss": 0.6,
+          "formed": true,
+          "order": {
+            "eligible": true,
+            "reason": "ok",
+            "base": 98,
+            "tip": 10,
+            "total": 108
+          },
+          "eileen": {
+            "status": "light",
+            "label": "艾琳极轻快（低于常用区间 11–15，冲量略轻）",
+            "speedPenalty": 0
+          }
+        },
+        {
+          "counts": {
+            "iron": 8,
+            "steel": 2
+          },
+          "billetWeight": 12,
+          "finalWeight": 11.4,
+          "loss": 0.6,
+          "formed": true,
+          "order": {
+            "eligible": true,
+            "reason": "ok",
+            "base": 98,
+            "tip": 10,
+            "total": 108
+          },
+          "eileen": {
+            "status": "fit",
+            "label": "艾琳合手（舒适区间 11–15）",
+            "speedPenalty": 0
+          }
+        },
+        {
+          "counts": {
+            "iron": 6,
+            "steel": 4
+          },
+          "billetWeight": 14,
+          "finalWeight": 13.4,
+          "loss": 0.6,
+          "formed": true,
+          "order": {
+            "eligible": true,
+            "reason": "ok",
+            "base": 98,
+            "tip": 10,
+            "total": 108
+          },
+          "eileen": {
+            "status": "fit",
+            "label": "艾琳合手（舒适区间 11–15）",
+            "speedPenalty": 0
+          }
+        }
+      ],
+      "source": "craft-rules.js weightOf / shapeOf trimmedScrap; evaluateCraftOrder 使用 item.weight"
+    }
+  ]
+}
