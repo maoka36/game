@@ -304,11 +304,13 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
           </div>
         ` : `
           <div id="cnt-maeve-supply-box" data-supply-state="terms" style="padding:8px 9px;border-radius:7px;background:#eef5f2;border:1.5px solid #166a62;font-size:11.5px;color:#114a44;margin-bottom:7px;line-height:1.5">
-            <b>🕯️ 问梅芙借一炉料 · 来料条件（仅限本把巡防剑）</b><br>
-            • <b>来料</b>：8 轻铁 + 2 精钢（单手剑，重 ${supplyOffer.quote.weight}，料值 <b>${supplyOffer.quote.suppliedMaterialCost} 金</b>；<b>不入库存</b>，弃炉原样退回、不折现金）<br>
-            • <b>实际工钱</b>：从应付总价扣掉 ${supplyOffer.quote.suppliedMaterialCost} 金客料估值，仅收净加工费 —— 皮柄 <b>${supplyOffer.quote.laborBaseGold} 金</b>（${supplyOffer.quote.baseGross} − ${supplyOffer.quote.suppliedMaterialCost}），木柄 <b>${supplyOffer.quote.laborWoodGold} 金</b>（${supplyOffer.quote.woodGross} − ${supplyOffer.quote.suppliedMaterialCost}，木柄小费 +${supplyOffer.quote.tipGold} 金只算一次）<br>
-            • <b>偏好与工艺</b>：哈克偏爱<b>木柄（+${supplyOffer.quote.tipGold} 金）</b>；沿用正式熔炼/锻打/开刃/落柄与你的炉印，落柄时可自由换柄，失败可重试<br>
-            • <b>去向</b>：成品锁定专交<b>哈克巡防首单（艾琳佩用）</b>，不可自用、送人、寄售或转卖他单
+            <b>梅芙出料 · 单手巡防剑一把</b><br>
+            轻铁 × ${supplyOffer.quote.suppliedCounts.iron}　精钢 × ${supplyOffer.quote.suppliedCounts.steel}　<b>坯重 ${supplyOffer.quote.weight}</b><br>
+            锻造会有损耗，验剑看成品重量。<br>
+            <b>扣除料值 ${supplyOffer.quote.suppliedMaterialCost} 金后实收</b><br>
+            木柄 <b>${supplyOffer.quote.laborWoodGold} 金</b>（含小费 ${supplyOffer.quote.tipGold} 金）　皮柄 <b>${supplyOffer.quote.laborBaseGold} 金</b><br>
+            装柄时可换柄。失败可重试，弃炉退料，不入库、不折现。<br>
+            成剑只交哈克，给艾琳佩用，不能自用或转卖。
             <div class="row" style="gap:5px;margin-top:6px">
               <button type="button" class="btn btn-gold btn-sm grow" id="cnt-maeve-supply-start" style="min-height:32px;font-size:11px">借这一炉料，上砧打巡防剑</button>
               <button type="button" class="btn btn-wood btn-sm" id="cnt-maeve-supply-own" style="min-height:32px;font-size:11px">照常用自己的料</button>
@@ -354,12 +356,14 @@ export function mountCounterOverlay(layerEl, { onToast, onClose, onEquipChanged,
             </div>
           </div>
 
-          <div style="padding:7px 9px;border-radius:7px;margin-bottom:8px;color:#fff;background:${evalRes.eligible && !alreadyDelivered && !bgDeclinedNow ? '#185445' : '#5b221c'}" data-cnt-reason="${evalRes.reason}" data-cnt-total="${netTotal}">
+        ` : ''}
+        ${cur && !alreadyDelivered ? `
+          <div style="padding:7px 9px;border-radius:7px;margin-bottom:8px;color:#fff;background:${evalRes.eligible && !bgDeclinedNow ? '#185445' : '#5b221c'}" data-cnt-reason="${evalRes.reason}" data-cnt-total="${netTotal}">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-              <strong style="font-size:12.5px">${alreadyDelivered ? '本单已交剑（不重复交货）' : bgDeclinedNow ? '已推辞此合作单' : (WORLD_REASON_TEXT[evalRes.reason] || evalRes.reason)}</strong>
-              <span style="font:800 16px var(--serif);color:#ffe48a">${alreadyDelivered || bgDeclinedNow ? '0' : netTotal} 金</span>
+              <strong style="font-size:12.5px">${bgDeclinedNow ? '已推辞此合作单' : (WORLD_REASON_TEXT[evalRes.reason] || evalRes.reason)}</strong>
+              <span style="font:800 16px var(--serif);color:#ffe48a">${bgDeclinedNow ? '0' : netTotal} 金</span>
             </div>
-            <small style="font-size:11px;opacity:0.9">${evalRes.eligible && !alreadyDelivered && !bgDeclinedNow
+            <small style="font-size:11px;opacity:0.9">${evalRes.eligible && !bgDeclinedNow
               ? (suppliedDeducted > 0
                 ? `总价 ${evalRes.total}（基 ${evalRes.base} + 费 ${evalRes.tip}） - 梅芙客料估值 ${suppliedDeducted} = 净加工费 ${netTotal} 金`
                 : depositDeducted > 0
