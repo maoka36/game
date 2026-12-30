@@ -1,5 +1,7 @@
 # 无名铁匠 · 像素王都
 
+[全部入口](../README.md) · [按模块定位程序](../docs/程序索引.md)。下方保留原城内版的技术细节和复验命令，连玩与第二炉有各自的启动脚本。
+
 - [街坊簿](../docs/collab/gemini/world/src/shop-notes.js) 使用 Gemini a4ca403 的六件委托，没接到第一单也能用。用 journal v2 子字段保存进度，只有点确认收铺才推进日数。旧档缺字段可以直接开铺，未知版本保留原样。
 - [Claude A09](https://github.com/maoka36/game/tree/1c2da440e8ed394bb04313ccaf2f2ab987900e58/docs/collab/claude/a09) 的表演层按人物拆分，渲染层不写档。[艾拉定稿](../docs/collab/claude/ella/艾拉定稿造型.png)和[表情表](../docs/collab/claude/ella/艾拉表情.png)用于下轮补动作。
 

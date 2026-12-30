@@ -1,4 +1,8 @@
-# 无名铁匠 · V0.1 接续
+# 七号铺 · 程序交接
+
+**当前接续**　[程序索引](docs/程序索引.md) · [运行方式](README.md) · [本轮证据](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/p1-second/review/README.md)。以 d0f0abf 的游戏内容为基线。五个入口统一打包，旧命令仍可用。第二炉可独立试玩，连玩尚止于梅芙递料。下一步接入真实剧情授权、哈克验收和艾琳试用。Claude 的 F、G、H 演出待交。
+
+## 较早交接记录
 
 **王都街道碰撞复验**　从 90b05bb 修复艾琳画面被平移与部分墙脚穿透，见 capital/street-collision.test.mjs。109 项单测及两个入口构建通过。Chromium 390×844 顶住、让行、可交谈，320×568 贴墙停住并绕行。未做实体手机验证。九项演出其余交 Claude，交易交 Gemini，路线测算交 Grok。
 
