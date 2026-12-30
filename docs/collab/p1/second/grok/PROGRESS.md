@@ -19,6 +19,7 @@ node docs/collab/p1/second/grok/run.mjs
 - 退出码：0
 - 样本：37
 - Node：v22.24.0
+- 计算提交：`439dada4dc33cc6abcc8c1ef1a62aa167c934562`
 
 ## 已确认
 

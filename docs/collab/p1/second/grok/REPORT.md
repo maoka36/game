@@ -7,7 +7,8 @@ Node v22.24.0。样本 37 条，本次运行约 0.1 秒。
 node docs/collab/p1/second/grok/run.mjs
 ```
 
-结果写入同目录 `cases.json`。未改游戏代码。夹具样本在表里标成「规则对照」，不冒充新档。
+结果写入同目录 `cases.json`。未改游戏代码。夹具样本在表里标成「规则对照」，不冒充新档。  
+计算提交：`439dada4dc33cc6abcc8c1ef1a62aa167c934562`。
 
 ## 结论表
 
