@@ -3,6 +3,7 @@
 // craft-rules.js decides what a gesture does. This file draws it, sounds it and coaches.
 import * as C from '../../docs/collab/gemini/world/src/craft-rules.js';
 import { checkHiddenPatternDiscovery } from '../../docs/collab/gemini/world/src/forge-rules.js';
+import { inkText } from '../pixel/pixel-text.js';
 import { createStage } from './stage.js';
 import { snd } from './sound.js';
 import { GL, GY, NC, SH, SW, halfWidth, partMiddle, steelAt, swordCells, swordLook } from './sword.js';
@@ -14,10 +15,10 @@ const CARD = { smelt: ['熔炼', '把脏东西推出去'], hammer: ['锻打', '�
 const PART = ['护手', '握柄', '柄头'];
 const FINN = face => ({ id: 'finn', name: '芬恩', face });
 
-export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, save, commit, done, exit = null, parent }) {
-  const st = createStage({ parent, label: '锻造台', steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => leave()) });
+export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, patternForFit = null, save, commit, done, exit = null, parent }) {
+  const st = createStage({ parent, label: '锻造台', room: [W0, H0], steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => leave()) });
   function leave() {
-    if (item) return; // The sword exists. It leaves through its own button.
+    if (item || paused) return; // The sword exists. It leaves through its own button.
     if (!exit.drop) return exit.keep();
     const box = document.createElement('div'); box.innerHTML = '<p>料还没扣。先放着，下次接着打。</p>'; box.style.textAlign = 'center'; st.panel(box); paused = true;
     st.acts([{ id: 'fb-keep-hot', text: '先放着', kind: 'btn-gold', run: () => exit.keep() }, { id: 'fb-drop', text: '不打了', run: () => exit.drop() }, { id: 'fb-back', text: '接着打', run: () => { paused = false; st.panel(null); ui(); } }]);
@@ -54,6 +55,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     if (mode === 'smelt') {
       const black = blobs.find(b => !b.gray), b = black || blobs[0];
       if (c.took < 2 && b) { const dx = b.x - CX, dy = b.y - PY, n = Math.hypot(dx, dy) || 1; return { text: first ? (c.took ? '就这样！再推一块。' : '铁化开了！黑的是渣，手指一推就出锅。') : '把浮渣推出锅沿。灰的裹着好铁，推一块少一点料。', key: 'skim', face: 'grin', spot: [CX, PY, PR + 16], hand: k => [b.x + dx / n * (-6 + k * (PR - n + 22)), b.y + dy / n * (-6 + k * (PR - n + 22)), true] }; }
+      if (c.took < 2 && !b && c.deep.includes(0)) return {text:'按住下面的风箱，把黑渣吹上来。',key:'blow',hand:()=>[90,228,true]};
       if (blowing && !c.deep.length) return { text: '没渣了，再吹就白烧铁了！', face: 'oh' };
       if (black) return { text: '接着推。剩在锅里的，待会儿会变成黑点。', key: 'skim2' };
       if (c.deep.includes(0)) return { text: '底下还沉着黑渣。按住风箱，吹上来！', key: 'blow', face: 'grin', spot: [90, 230, 46], hand: k => [90, 228 + (k > 0.3 ? 4 : 0), k > 0.3] };
@@ -62,10 +64,17 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     }
     if (mode === 'pour') return { text: '让一让，烫！', face: 'oh' };
     if (mode === 'hammer') {
+      if (soak != null) {
+        const stage = C.steamStage(soak);
+        if (stage === 'fine') return {text:'汽细了，松手提剑！',face:'grin'};
+        if (stage === 'late') return {text:'水声停了，松手吧。'};
+        return {text:'稳住，等白汽变细。'};
+      }
       const h = C.hammerHint(c), T = C.FORM[c.form].T, d = c.w.map((v, i) => v - T[i]), i = d.indexOf(Math.max(...d)), y = BY - C.SEG_AT[i] * disp.len, up = k => [CX + 4, BY - 30 - k * 74, true], down = k => [CX + 4, BY - 70 + k * 64, true];
       if (h.key === 'spot' || (c.spots.length && !seen.spot && first)) { const p = at(c.spots[0]); return { text: seen.spot ? h.text : '黑点就是没推净的渣。轻点两下，把它挤出来。', key: 'spot', spot: [p.x, p.y, 26], hand: k => [p.x, p.y, (k * 4 | 0) % 2 === 1] }; }
       if (h.key === 'shape' && !seen.heavy) return { text: '要快就用重锤。按住不放，圈转满了再松。', key: 'heavy', spot: [CX, y, 34], hand: k => [CX, y, k > 0.2 && k < 0.85] };
       if (h.key === 'fold') return { text: h.text, key: 'fold', face: 'oh', hand: up };
+      if (h.key === 'dunk' && canTime()) return {text:'往下拖住，白汽变细再松手。也能点入水。',key:'dunk',button:'#fb-dunk',face:'grin',hand:down};
       if (h.key === 'dunk' && C.fitOf(c) >= 88) return { text: h.text, key: 'dunk', face: 'grin', hand: down };
       return { text: h.text, key: h.key, face: h.key === 'dead' ? 'oh' : 'calm', button: h.key === 'reheat' || h.key === 'dead' ? '#fb-reheat' : null, hand: h.key === 'shape' ? k => [CX, y, k > 0.4] : null };
     }
@@ -92,7 +101,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   let now = {};
   function talk() {
     if (note && st.tick >= note.till) note = null; if (voice && st.tick >= voice.till) voice = null;
-    now = guide(); if (voice) return st.say(voice.text, voice.who); if (note) return st.say(note.text, FINN(note.face));
+    now = guide(); if (soak != null) { st.say(now.text, FINN(now.face)); st.finishLine(); return; } if (voice) return st.say(voice.text, voice.who); if (note) return st.say(note.text, FINN(note.face));
     st.say(now.text, now.who || FINN(now.face || 'calm'));
   }
   const learned = key => { seen[key] = 1; };
@@ -100,12 +109,12 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   /* ---------- buttons and numbers ---------- */
   function ui() {
     const acts = [];
-    if (mode === 'smelt') acts.push({ id: 'fb-pour', text: '倒出铁水', kind: now.button === '#fb-pour' ? 'btn-gold' : 'btn-wood', run: pour });
+    if (mode === 'smelt') acts.push({ id: 'fb-pour', text: c.up.includes(0) || c.deep.includes(0) ? '带渣浇铸' : '倒出铁水', kind: !c.up.includes(0) && !c.deep.includes(0) ? 'btn-gold' : 'btn-wood', run: pour });
     if (mode === 'hammer') {
       const out = c.reheats >= C.MAX_REHEATS, key = C.hammerHint(c).key;
       acts.push(out ? { id: 'fb-reheat', text: '化掉重打', kind: key === 'dead' ? 'btn-gold' : 'btn-wood', run: remelt } : { id: 'fb-reheat', text: `回炉 ×${C.MAX_REHEATS - c.reheats}`, off: c.heat > 0.9, kind: key === 'reheat' ? 'btn-gold' : 'btn-wood', run: reheat });
       if (c.cracks.length || c.folds) acts.push({ id: 'fb-fold', text: '对折', off: c.heat < 0.3, kind: key === 'fold' ? 'btn-gold' : 'btn-wood', run: fold });
-      acts.push({ id: 'fb-dunk', text: '入水', off: !C.formed(c), kind: key === 'dunk' ? 'btn-gold' : 'btn-wood', run: dunk });
+      acts.push({ id: 'fb-dunk', text: canTime() ? '入水 · 可下拉' : '入水', off: !C.formed(c), kind: key === 'dunk' ? 'btn-gold' : 'btn-wood', run: dunk });
     }
     if (mode === 'grind') { const E = C.edgeOf(c); acts.push({ id: 'fb-regrind', text: '磨平重来', off: E.mean < 0.2, kind: E.burr ? 'btn-gold' : 'btn-wood', run: () => { C.regrind(c); G.red = false; snd.hone(); keep(); ui(); } }, { id: 'fb-ground', text: '收手，去装柄', kind: E.low > 0.75 && !E.burr ? 'btn-gold' : 'btn-wood', off: E.mean < 0.08, run: startFit }); }
     if (mode === 'fit' && K.st === 'crook') acts.push({ id: 'fb-leave', text: '歪着就歪着', run: () => { C.leavePart(c); next(); } });
@@ -113,7 +122,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     st.acts(acts); st.stepTo(STEP[mode]);
     if (mode !== 'done') st.need(mode === 'smelt' || mode === 'pour' ? wishes.map(w => (w.key === 'weight' ? live()[2] : { ...w, now: null })) : live());
   }
-  const enter = to => { mode = to; A = 0; idle = 0; st.ptr = null; if (CARD[to]) st.card(...CARD[to]); ui(); };
+  const enter = to => { soak = null; blowing = false; mode = to; A = 0; idle = 0; st.ptr = null; if (CARD[to]) st.card(...CARD[to]); ui(); };
 
   /* ---------- 熔炼 ---------- */
   const blob = (gray, slot = Math.random()) => { const a = slot * 6.28, r = 14 + Math.random() * 32; return { x: CX + Math.cos(a) * r, y: PY + Math.sin(a) * r * 0.9, vx: 0, vy: 0, r: gray ? 5.5 + Math.random() * 2 : 7 + Math.random() * 4, gray, age: 0, id: Math.random() * 99, in: 0 }; };
@@ -218,18 +227,57 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   }
   function reheat() { if (!C.reheat(c)) return; snd.fire(); ps.burst(CX, 120, 40); tell('烧亮了！料少了一点，接着敲。', 'grin'); keep(); ui(); }
   function remelt() { C.remelt(c); keep(); tell('化了重倒，从头再来。'); snd.pour(); enter('pour'); }
-  function dunk() {
+  let soak = null;
+  const canTime = () => C.formed(c) && c.heat >= .25 && c.heat <= C.BOIL;
+  function dunk(ticks) {
     if (!C.formed(c)) { snd.no(); tell('还没有剑的样子，再敲几锤。', 'oh'); return ui(); }
     if (first && c.heat > C.BOIL && !seen.hot) { learned('hot'); snd.no(); return tell('等等！白亮着入水会炸。轻敲两下，等它暗到橙黄。', 'oh'); }
-    learned('dunk'); from = c.heat; C.quenchBlade(c); c.stage = 'grind'; keep(); enter('quench');
-    if (first) remark(c.quench.boil ? '这一声……不太对吧？' : c.quench.heat > 0.5 ? '好响！' : '声音闷，稳当。', c.quench.boil ? 'worry' : 'glad');
+    learned('dunk'); from = c.heat; C.quenchBlade(c, ticks); c.stage = 'grind'; keep(); enter('quench');
+    if (c.quench.steam === 'fine') { snd.snug(); tell('提得刚好！锋利和韧性各加一点。','grin'); }
+    else if (c.quench.steam) tell(c.quench.steam === 'early' ? '提早了点。下回等白汽变细。' : '慢了点，剑还是好剑。');
+    else if (first) remark(c.quench.boil ? '这一声……不太对吧？' : c.quench.heat > 0.5 ? '好响！' : '声音闷，稳当。', c.quench.boil ? 'worry' : 'glad');
   }
   function drawHammer() {
     drawAnvil(); disp.w = disp.w.map((v, i) => v + (c.w[i] - v) * 0.35); disp.len += (C.lengthOf(c) - disp.len) * 0.3; disp.heat += (c.heat - disp.heat) * 0.2;
     const p = st.ptr, pull = p && p.far > 9 ? clamp(p.y - p.y0, -14, 60) : 0, keepY = oy; oy += pull * 0.8; tongs(); drawBar(disp.heat); drawImprint(); oy = keepY;
     if (pull > 5) R(32, 218, 116, 9, pull > 42 ? '#8fc7d3' : '#2e6c80');
+    if (soak != null) drawSteam();
+    else if (!pull) {
+      const fit = C.fitOf(c), heat = c.heat;
+      // An inset brass dial. The marker in the centre shows the 65% threshold.
+      R(45,237,90,8,INK); R(46,238,88,6,'#533337');
+      R(47,239,86*fit/100,4,fit >= 65 ? '#76d7bd' : '#edaa55');
+      R(102,236,2,10,'#ffedb4');
+      R(136,26,8,169,INK);
+      for(let y=0;y<164;y++) R(138,192-y,4,1,heatColor(y/164));
+      for(const v of [.25, C.BOIL]) R(134,192-164*v,12,1,'#fff0bd');
+      const line=192-164*heat;
+      for(let i=0;i<5;i++) R(150-i,line-i,1,i*2+1,'#fff6df');
+      if (!p && !c.spots.length && fit < 88 && C.hammerHint(c).key==='shape') {
+        const d = c.w.map((w,i)=>w-C.FORM[c.form].T[i]);
+        const y = BY - C.SEG_AT[d.indexOf(Math.max(...d))]*disp.len;
+        const x=28 + (st.calm ? 0 : Math.round(Math.sin(st.tick/9)*2));
+        for(const side of [1,-1]) for(let j=0;j<6;j++) {
+          R(CX+side*(x+j),y-j,2,3,'#fff0a8'); R(CX+side*(x+j),y+j,2,3,'#fff0a8');
+        }
+      }
+    }
     if (p && p.far <= 9) { const k = clamp((performance.now() - p.at) / C.HEAVY_MS, 0, 1), q = local({ x: p.x0, y: p.y0 }); for (let a = 0; a < 32 * k; a++) R(q.x + Math.cos(a / 5.1 - 1.57) * 17, q.y + Math.sin(a / 5.1 - 1.57) * 17, 2, 2, k >= 1 ? '#ffffff' : '#ffd98a'); if (k >= 1 && !p.rang) { p.rang = true; snd.ready(); } }
     drawHammerHead();
+  }
+  function drawSteam() {
+    const fine = C.steamStage(soak)==='fine', late = soak>C.STEAM_END;
+    const level = 210-Math.round(134*Math.min(1,soak/20));
+    for(let y=level; y<218; y++) for(let x=34+(y&1);x<147;x+=2)P(x,y,'#32728b');
+    R(34,level,113,2,fine?'#caffec':'#97cdda');
+    for(let i=0;i<(late?2:fine?5:17);i++) {
+      const t=((st.calm?0:soak)+i*23)%27, w=fine?2:late?1:6;
+      const x=CX+Math.sin(i*51+t*.12)*(fine?13:44);
+      R(x,level-t-5,w,t<10?6:3,t>17?'#98a7be':'#e2f8ff');
+    }
+    R(44,234,92,10,INK); R(46,236,88,6,'#77443e');
+    R(46+C.STEAM_START,236,C.STEAM_END-C.STEAM_START+1,6,'#42ad91');
+    R(46+Math.min(86,soak),232,2,14,'#fff4be');
   }
   function drawQuench() {
     drawAnvil(); const top = -fy + 8, lv = H - fy - (H - fy - top) * clamp(A / 14, 0, 1), k = clamp((A - 8) / 30, 0, 1); tongs(); drawBar(from * (1 - k), false);
@@ -240,7 +288,10 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   /* ---------- 开刃 ---------- */
   function liveLook() {
     const technique = C.shapeOf(c, metrics);
-    const pattern = c.stage === 'fit' && checkHiddenPatternDiscovery({ metrics, technique, keepRidge: c.ridge, guardFold: c.guard });
+    const pattern = c.stage === 'fit' && (
+      checkHiddenPatternDiscovery({ metrics, technique, keepRidge: c.ridge, guardFold: c.guard }) ||
+      patternForFit?.(c, metrics, technique)
+    );
     return swordLook({ materialCounts: metrics.counts, technique, grade: technique.grade, patternId: pattern?.patternId }, C.lookOf(c));
   }
   function startGrind() { G = { o: liveLook(), side: 1, rot: 0, y: 150, red: false }; G.o.th = c.edge; ps.clear(); enter('grind'); }
@@ -256,6 +307,15 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     bench(); const o = G.o;
     for (let y = -1; y <= o.L; y++) { const t = clamp(y / (o.L - 1), 0, 1), h = y < 0 || y >= o.L ? -1 : Math.round(halfWidth(o, t)); for (let d = -h - 1; d <= h + 1; d++) { const col = Math.abs(d) > h ? INK : steelAt(o, t, d, h || 1, y, true); if (col) P(CX + d, EB - 1 - y, col); } }
     R(CX - 4, EB, 9, 24, INK); R(CX - 3, EB, 7, 23, '#77808f'); R(CX - 3, EB, 2, 23, '#aab2be'); R(CX - 17, EB + 14, 35, 14, INK); R(CX - 16, EB + 15, 33, 12, '#74452e'); R(CX - 16, EB + 15, 33, 2, '#a56d49');
+    // Every chip on the inlaid strip corresponds to one real edge sample.
+    const edgeX = G.side > 0 ? 31 : 143;
+    R(edgeX-2,EB-o.L-2,10,o.L+5,INK);
+    for(let i=0;i<c.edge.length;i++) {
+      const v=c.edge[i], step=o.L/c.edge.length;
+      R(edgeX, EB-step*(i+1),6,Math.max(1,Math.ceil(step)-1),
+        v>o.lim?'#f3533e':v>o.lim-.45?'#eea94b':v>.75?'#a5f4e9':v>.18?'#5d949c':'#554756');
+    }
+    R(edgeX-2,G.y,10,1,'#fff8d7');
     const rr = 17, x = CX + G.side * (halfWidth(o, clamp((EB - G.y) / o.L, 0, 1)) + rr + 1), y = G.y;
     for (let j = -rr - 1; j <= rr + 1; j++) for (let i = -rr - 1; i <= rr + 1; i++) { const d = Math.hypot(i, j); if (d > rr + 1) continue; const a = Math.atan2(j, i) + G.rot * (st.ptr ? 0.5 : 0.12) * G.side; P(x + i, y + j, d > rr || d < 2.5 ? INK : d < 5 ? '#9a6238' : d > rr - 2 ? (i + j < 0 ? '#cbbfae' : '#8a7d72') : Math.sin(a * 3) > 0.93 ? '#8a7d72' : i + j < -6 ? '#b9ac9b' : '#a39686'); }
   }
@@ -309,7 +369,9 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     if (resultShown) return;
     resultShown = true;
     const box = document.createElement('div'), n = C.wishStatus(c, metrics, wishes).filter(w => w.ok).length; box.className = 'fb-done';
-    box.innerHTML = `<h3 class="px-big">${item.customName || item.patternName}</h3>${item.history.slice(0, 4).map(l => `<p>${l}</p>`).join('')}`; st.panel(box);
+    const heading = document.createElement('h3');
+    heading.className='px-big'; heading.textContent = item.customName || item.patternName;
+    box.append(heading, ...item.history.slice(0,4).map(text=>Object.assign(document.createElement('p'),{textContent:text}))); st.panel(box);
     st.acts([{ id: 'fb-done', text: first ? '递给布兰试剑' : '收下这把剑', kind: 'btn-gold', run: () => { if (st.closed) return; st.close(); done(item); } }]);
     tell(n === 3 ? '三样全中！掌柜，这把真漂亮！' : n === 2 ? '三样中了两样，拿得出手！' : '能使。下一把会更好。', 'grin');
   }
@@ -325,6 +387,11 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   st.step = () => {
     if (paused) return;
     A += 1; idle = st.ptr ? 0 : idle + 1; if (hit && ++hit.a > 16) hit = null;
+    if (mode==='hammer' && soak != null) {
+      soak++;
+      if (soak===8) snd.hiss();
+      if (soak===C.STEAM_START) snd.ding();
+    }
     if (A % 9 === 1 && mode !== 'done') snd.hearth(mode === 'smelt' || mode === 'pour' ? 0.16 : 0.075);
     if (mode === 'quench') {
       if (A === 7) snd.quench(from);
@@ -336,7 +403,16 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   st.draw = g => {
     if (!fb) return; fb.set(bg); ox = fx + st.sx; oy = fy + st.sy;
     if (mode === 'smelt') drawSmelt(); else if (mode === 'pour') drawPour(); else if (mode === 'hammer') drawHammer(); else if (mode === 'quench') drawQuench(); else if (mode === 'grind') drawGrind(); else if (mode === 'fit') drawFit(); else drawDone();
-    ps.each(p => R(p.x, p.y, p.s, p.s, p.c)); g.putImageData(img, 0, 0); coach();
+    ps.each(p => R(p.x, p.y, p.s, p.s, p.c)); g.putImageData(img, 0, 0);
+    if (mode==='hammer' && document.fonts && !paused) {
+      if(soak!=null) inkText(g,C.steamStage(soak)==='fine'?'提剑':'稳住',fx+90,fy+260,'#defbec');
+      else {
+        const fit=C.fitOf(c);
+        inkText(g,fit<65?'成形 '+fit+' / 65':'成形 '+fit+'%',fx+90,fy+260,fit<65?'#ffda91':'#bcffdf');
+        inkText(g,C.heatWord(c.heat),fx+141,fy+22,'#fff2d8');
+      }
+    }
+    coach();
   };
   // First time: the rest of the stage goes dim and a finger shows the move. Later it only helps someone who is stuck.
   function coach() {
@@ -348,7 +424,13 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   st.down = p => { if (paused) return; const q = local(p); note = null; if (mode === 'smelt' && q.y > 200) blowing = true; if (mode === 'fit') tapFit(q); };
   let nextSkim = 0;
   st.move = (p, px, py) => {
-    if (paused || mode !== 'smelt' || blowing) return;
+    if (paused) return;
+    if (mode === 'hammer' && canTime()) {
+      if (p.y-p.y0>42) {
+        if (soak==null) { soak=0; note=voice=null; }
+      } else soak=null;
+    }
+    if (mode !== 'smelt' || blowing) return;
     const dx = p.x - px, dy = p.y - py, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
     for (let k = 1; k <= n; k++) for (const b of blobs) if (Math.hypot(b.x + fx - px - dx * k / n, b.y + fy - py - dy * k / n) < b.r + 7) {
       b.vx += (dx * 0.55 - b.vx) * 0.5; b.vy += (dy * 0.55 - b.vy) * 0.5;
@@ -356,10 +438,13 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     }
   };
   st.up = (p, cancelled) => {
+    const steam = soak;
+    soak = null;
+    blowing = false;
     if (paused) return;
-    blowing = false; if (mode === 'grind') { if (C.edgeOf(c).mean > 0.12) learned('grind'); keep(); ui(); }
+    if (mode === 'grind') { if (C.edgeOf(c).mean > 0.12) learned('grind'); keep(); ui(); }
     if (mode !== 'hammer' || cancelled) return; const dy = p.y - p.y0, q = local({ x: p.x0, y: p.y0 });
-    if (p.far > 9) { if (dy < -32) fold(); else if (dy > 42) dunk(); return; }
+    if (p.far > 9) { if (dy < -32) fold(); else if (dy > 42) dunk(steam); return; }
     if (Math.abs(q.x - CX) < 54 && q.y > BY - disp.len - 22 && q.y < BY + 16) smash(q, p.held >= C.HEAVY_MS);
   };
   blobs = c.up.map((g, i) => blob(g, (i + 0.35) / c.up.length));

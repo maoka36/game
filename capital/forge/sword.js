@@ -50,7 +50,7 @@ export function swordLook(item, base = item?.look) {
   const max = item.maxDurability || item.technique?.durability;
   const left = max && Number.isFinite(item.currentDurability) ? item.currentDurability / max : 1;
   return {
-    ...look, metal, grade:item.grade ?? [0,1,3][look.tier] ?? 0,
+    ...look, metal, family:item.patternId, inlay:item.inlay, grade:item.grade ?? [0,1,3][look.tier] ?? 0,
     ridge:metal === 'swallow' || !!item.technique?.keepRidge,
     inward:metal === 'swallow' || item.technique?.guardFold === 'inward',
     damaged:!!item.damagedGuard, wear:left <= 0 ? 3 : left < .25 ? 2 : left < .55 ? 1 : 0,
@@ -72,6 +72,7 @@ export function steelAt(o, t, d, h, y, raw = false) {
   for (const c of o.cracks) if (Math.abs(y - c.t * o.L - Math.sin(d * 1.3) * 2) < 1 && Math.abs(d - c.u * 5) < 5) return '#1a0f14';
   if (o.boil && Math.abs(y - o.L * 0.6 - Math.sin(d * 0.9) * 3) < 1 && d > 0) return '#1a0f14';
   if (th > o.lim && a >= h - 1) return y % 4 < 2 ? null : '#c98a5c';
+  if (o.inlay==='silver' && t>.08 && t<.87 && h>3 && a>=h-2) return a===h ? '#f9ffff' : a===h-1 ? '#c8dfff' : '#767eae';
   if (bevel && a > h - bevel) {
     if (a >= h-.5) return p[d < 0 ? 0 : 1];
     return p[d < 0 ? 1 : h-a > 1 ? 4 : 2];
@@ -89,6 +90,9 @@ export function steelAt(o, t, d, h, y, raw = false) {
   if (o.folds && Math.sin(y * .15 * o.folds + Math.sin(d * .6) * 1.7) > .84) c = Math.min(5,c + 1);
   // Narrow inlay in the ricasso, a line of cut lozenges or a flight of chevrons.
   if (y > 20 && t < stop && h > 4) {
+    if (o.family==='red_weir' && a<5 && (y+2*a)%19<4) return a<2 ? RUBY[3] : BRASS[1];
+    if (o.family==='reed_glow' && Math.abs(d-(y%32<16?1:-1))+Math.abs(y%16-8)<3) return a===1 ? '#ffffb3' : JADE[3];
+    if (o.family==='watch_light' && a<=3 && Math.abs(a+Math.abs(y%22-11)-3)<1) return RUBY[3];
     if (o.metal === 'swallow' && a < 5 && y < 70 && (y + a * 2) % 14 < 3) return a < 2 ? BRASS[1] : p[0];
     if (o.metal === 'gold' && a < 4 && a + Math.abs(y % 18 - 9) <= 3) return a + Math.abs(y % 18 - 9) === 3 ? BRASS[0] : RUBY[a ? 3 : 1];
     if (o.grade >= 3 && !o.ridge && a + Math.abs(y % 13 - 6) < 2) return o.grade > 3 ? BRASS[1] : p[0];
@@ -109,9 +113,10 @@ export function swordCells(o, handle = 'leather', { only = null, mark = false } 
   const M = Array(SW * SH).fill(null), cx = SW / 2, on = k => !only || only === k;
   const off = only ? [0,0,0] : o.off || [0,0,0], broad = o.form === 'broad', gl = GL[o.form];
   const grade = o.grade ?? [0,1,3][o.tier] ?? 0, sun = o.metal === 'gold', bird = o.metal === 'swallow';
-  const ornate = grade >= 3 || sun || bird;
-  const trim = ornate || o.metal === 'goldGleamSteel' ? BRASS : grade === 1 || o.metal === 'redCopperSteel' ? BRONZE : NICKEL;
-  const stone = sun || (!bird && broad) ? RUBY : JADE;
+  const bank=o.family==='red_weir', glow=o.family==='reed_glow', lamp=o.family==='watch_light';
+  const ornate = grade >= 3 || sun || bird || bank || glow || lamp;
+  const trim = bank ? BRONZE : glow ? NICKEL : ornate || o.metal === 'goldGleamSteel' ? BRASS : grade === 1 || o.metal === 'redCopperSteel' ? BRONZE : NICKEL;
+  const stone = lamp ? RUBY : glow ? BRASS : sun || (!bird && broad) ? RUBY : JADE;
   let dx = 0;
   function p(x,y,c) {
     x = Math.round(x + dx); y = Math.round(y);
@@ -156,6 +161,14 @@ export function swordCells(o, handle = 'leather', { only = null, mark = false } 
     }
     band(GY+8,6); band(GY+5+gl,6);
     if (broad) band(GY+7+gl/2,6);
+    // Two dark copper rings, patinated along the collar to stand out even on
+    // a bronze guard. Both sit outside the hand, so the player can read them.
+    if(o.inlay==='copper') for(const y of [GY+12,GY+gl+1]) {
+      for(let i=-7;i<=7;i++) for(let j=-2;j<=2;j++) {
+        const edge=Math.abs(j)===2;
+        p(cx+i,y+j,edge?BRONZE[j<0?0:4]:JADE[i<-3?0:i<1?1:i<5?2:3]);
+      }
+    }
   }
   function setting(y,r,rad,round) {
     for (let j=-r;j<=r;j++) for (let i=-r;i<=r;i++) {
@@ -179,6 +192,9 @@ export function swordCells(o, handle = 'leather', { only = null, mark = false } 
       }
     }
     setting(y,broad ? 7 : 6,ornate ? 3 : grade === 2 ? 2 : -2,broad || sun);
+    if(o.inlay==='silver') for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+      if(Math.abs(i)+Math.abs(j)<=4)p(cx+i,y+j,NICKEL[i+j<-1?0:i+j<1?1:3]);
+    }
   }
   if (on('guard')) {
     dx = off[0];
@@ -186,17 +202,17 @@ export function swordCells(o, handle = 'leather', { only = null, mark = false } 
       const broken = o.damaged && side > 0;
       // A straight, collared crossguard for plain blades. Individual vanes
       // sweep toward the grip for an inward fold, toward the tip otherwise.
-      const fins = bird ? 3 : sun || grade === 4 ? 4 : grade >= 2 ? 2 : 1;
-      const reach = Math.min(37 - Math.max(Math.abs(dx),Math.abs(dx-off[1])), bird || sun ? 35 : (broad ? 26 : 22) + grade*2);
+      const fins = bank ? 1 : glow ? 3 : lamp ? 2 : bird ? 3 : sun || grade === 4 ? 4 : grade >= 2 ? 2 : 1;
+      const reach = Math.min(37 - Math.max(Math.abs(dx),Math.abs(dx-off[1])), bird || sun || bank || lamp ? 35 : (broad ? 26 : 22) + grade*2);
       for (let f=0;f<fins;f++) {
         const len = reach - f*5, sign = o.inward ? 1 : -1;
-        const hue = bird && f !== 1 ? JADE : f === 1 && !sun ? NICKEL : trim;
+        const hue = glow && f===0 ? JADE : lamp && f===1 ? BRONZE : bird && f !== 1 ? JADE : f === 1 && !sun ? NICKEL : trim;
         for (let x=0;x<=len;x++) {
           const t = x/len, plain = fins === 1;
-          const rise = bird ? 20 : sun ? 14 : broad ? 5 : 10;
+          const rise = glow ? 16 : lamp ? 17 : bird ? 20 : sun ? 14 : broad ? 5 : 10;
           const b = Math.round(t*t*(plain && !o.inward ? (grade ? 4 : 0) : rise) - f*t*(bird ? 13 : 9));
           const y = GY+2+sign*b;
-          const w = plain ? (x >= len-5 ? 4 : 3) : Math.round((1 - t*t)*3.5);
+          const w = bank ? (x >= len-6 ? 7 : 4) : plain ? (x >= len-5 ? 4 : 3) : Math.round((1 - t*t)*3.5);
           for (let j=-w;j<=w;j++) {
             if (broken && x > 10+(j & 3)) continue;
             let k = j < -w+2 ? 0 : j >= w-1 ? 3 : j <= 0 ? 1 : 2;
@@ -207,6 +223,16 @@ export function swordCells(o, handle = 'leather', { only = null, mark = false } 
         }
       }
       if (!broken && ornate) settingStud(side,10);
+      if (!broken && bank) settingStud(side,reach-3);
+      if (!broken && lamp) {
+        for(let i=0;i<30;i++){
+          const a=2*Math.PI*i/30;
+          for(let j=4;j<=6;j++) p(cx+side*(23+Math.cos(a)*j),GY-5+Math.sin(a)*j,BRASS[j===4?3:a<3?2:0]);
+        }
+      }
+      if(o.inlay==='copper') {
+        for(let i=5;i<11;i++)for(let j=-5;j<=5;j++) p(cx+side*i,GY+2+j,BRONZE[i===5||i===10?4:j<-2?0:j>2?3:1]);
+      }
     }
     setting(GY+2,ornate ? 9 : 7,ornate ? 4 : grade === 2 ? 3 : -2,sun || (!grade && broad));
   }

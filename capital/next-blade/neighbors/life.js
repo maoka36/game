@@ -47,6 +47,7 @@ export function part(n) {
   delete n.partner;
   delete n.shared;
   delete n.engaged;
+  delete n.home;
 }
 
 export const eligible = i => i?.kind === 'sword' && i.formed && i.itemId?.startsWith('sw-forged-')
@@ -114,5 +115,9 @@ export function notes(n) {
   if (n.meet) entries.push('和' + partners[n.meet] + '约在铜壶酒馆左下方的河街栏杆边。');
   else if (n.partner) entries.push((n.engaged ? '与' : '在和') + partners[n.partner] + (n.engaged ? '订下了婚约。' : '交往。'));
   else if (n.lit) entries.push('井边的灯亮了。可以找诺拉或尤安一起去河街看灯。');
+  if(n.breadRun)entries.unshift(n.breadRun==='make'?'粮车换了新箍。下次车夫给我留座。':'旧钉敲直了，车夫把两截断头留给我。');
+  if(n.pitLamp)entries.unshift(n.pitLamp==='make'?'井边的灯罩有了第二盏，挂在矿井入口。':'蒂娅在蓝灯绳上打了一个结，换班也能挂准。');
+  if(n.court)entries.unshift((n.court.mode==='joint'?'金狮和街灯共同署名。':'街灯领办王室换防。')+(n.court.paid?'三路的回单齐了，铺里多了三枚签印。':'去七号铺柜台查三处签收。'));
+  if(n.home && n.engaged && n.partner===n.home.who)entries.unshift('和'+partners[n.partner]+'住在七号铺。'+(n.home.shift==='morning'?'开炉前':'收工后')+'去柜台吃饭。');
   return entries;
 }

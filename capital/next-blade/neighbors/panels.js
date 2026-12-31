@@ -198,7 +198,7 @@ const emblem = [
   '.#+++++++#.',
   '..#######..',
 ];
-function badge(g,member) {
+function badge(g,member,royal) {
   g.save();
   g.translate(338,330);
   const dark = '#331926', trim = member ? '#dfb863' : '#c2814e';
@@ -220,6 +220,11 @@ function badge(g,member) {
       if(row[i]!=='.') box(g,colors[row[i]],x,y+6+Math.round(x*.4),1,1);
     }
   });
+  if(royal)for(const x of [-8,0,8]){
+    const y=23+Math.round(x*.4);
+    box(g,dark,x-3,y,7,9);box(g,'#ab3a32',x-2,y+1,5,7);
+    box(g,'#fbbc61',x-2,y+2,5,4);box(g,'#ffefac',x-1,y+2,2,2);
+  }
   g.restore();
 }
 function wellLight(g, t, lit) {
@@ -254,7 +259,7 @@ function wellLight(g, t, lit) {
   g.restore();
 }
 export function paintStreet(where,g,t,n) {
-  if (where==='shop' && n.guild) badge(g,n.guild==='lamp');
+  if (where==='shop' && n.guild) badge(g,n.guild==='lamp',n.court?.paid);
   if (where==='capital' && n.potter) {
     const {e,f} = g.getTransform();
     if (2682+e>-54 && 2682+e<g.canvas.width+54 && 46+f<g.canvas.height) wellLight(g,t,n.lit);

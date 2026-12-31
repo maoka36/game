@@ -2,7 +2,9 @@
 
 玩家在铁匠街开铺，亲手锻剑，沿街找订单，再去看客人怎样使用自己打的剑。
 
-**听风试剑**　开场点「声音设置」，进城后点齿轮。出北门拔剑靠近敌人，修好风车后看「手记 → 沿路见闻」。在七号铺铁砧旁打开「剑架 → 试挥 · 木桩」，可以拿两把剑接连试。详见[音效、剑型、旅途事件与后续计划](docs/听风试剑.md)。
+**炉火归途**　[六段试玩、配方与剩余计划](docs/炉火归途.md)。第一炉可以下拉入水，白汽变细时松手。出城走西桥、矿井与四处营火。回铺研制新剑、制作防具，或去柜台看回访与供货榜。普通连玩版沿用原存档，请避免在同一来源同时运行两个正篇。
+
+**前版 · 听风试剑**　开场点「声音设置」，进城后点齿轮。出北门拔剑靠近敌人，修好风车后看「手记 → 沿路见闻」。在七号铺铁砧旁打开「剑架 → 试挥 · 木桩」，可以拿两把剑接连试。详见[音效、剑型、旅途事件与后续计划](docs/听风试剑.md)。
 
 **第一次试玩选「七号铺到北境」**。打开 `dist/next-play/index.html`。序章与第一章有两次完整新造和交付。看到请柬后点「继续开店」，能接散客单、逛街坊或出北门。第二至十章和尾声是可玩的短任务原型。
 
@@ -39,10 +41,13 @@ npm run preview -- --host 127.0.0.1 --port 5180 --strictPort
 安装 Python Playwright 和 Chromium，先按上面的方法构建并启动本地服务。测试只使用新建的浏览器上下文，截图写入 `dist/verification`。默认跳过可跳的演出，`--watch` 观看完整演出，`--fail` 模拟一次签收写入失败再重试。`--north` 继续走西桥、矿井和北境，检查铸钟收款和尾声读档。
 
 ```sh
+python capital/tests/first-heat.py http://127.0.0.1:5180/next-play/index.html /tmp/seven-heat
 python capital/tests/sound.py http://127.0.0.1:5180/next-play/index.html
 python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 320x568 --fail --north
 python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 390x844 --handle leather --watch
 ```
+
+**仅供分段测试**　构建正篇后，解压本轮验收包里的 `seeds` 目录，运行 `python capital/tests/review-scenes.py /path/to/seeds dist/chapters.html`。打开本地预览的 `/chapters.html`。测试进度含预备的材料、关系与试用库存，按场景使用 `forge_hearth_1_*` 存档。勿用个人存档制作对外样本。运行 `python capital/tests/review-touch.py http://127.0.0.1:5180/chapters.html /tmp/hearth-review` 检查入口、签收、喝汤与存档隔离。
 
 ## 修改和交付
 

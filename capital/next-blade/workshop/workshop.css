@@ -146,3 +146,24 @@
   #ws-shop .ws-desk[data-step=try] .ws-slip { display:none; }
   #ws-shop .ws-desk[data-step=try] .ws-trial { gap:0; }
 }
+#ws-shop .ws-study > div { flex-wrap:wrap; gap:2px; }
+#ws-shop .ws-study b { font-weight:normal; }
+#ws-shop .ws-desk[data-step=setting] .ws-fitted { background:#19383a; }
+#ws-shop .ws-desk[data-step=setting] .ws-body > div > button { width:100%; }
+#ws-shop .ws-desk[data-step=record] .ws-stats { display:none; }
+@media (max-height:670px) and (orientation:portrait), (max-height:360px) and (orientation:landscape) {
+  #ws-shop .ws-desk[data-step=record] .ws-display { display:none; }
+  #ws-shop .ws-desk[data-tab=rack] .ws-row button { padding-inline:2px; }
+  #ws-shop .ws-desk[data-step=personal] .ws-list button { gap:0; line-height:1.22; }
+  #ws-shop .ws-desk[data-step=personal] .ws-list span { font-size:11px; }
+}
+#ws-shop .ws-desk[data-step=study] [data-scrap] {
+  display:inline-block; image-rendering:pixelated; vertical-align:middle; margin-right:3px;
+}
+@media (max-height:660px) and (orientation:portrait), (max-height:351px) and (orientation:landscape) {
+  #ws-shop .ws-desk[data-step=study] .ws-display { display:none; }
+}
+@media (orientation:landscape) and (max-height:360px) {
+  #ws-shop .ws-desk[data-step=study] .ws-body { padding-block:4px; }
+  #ws-shop .ws-desk[data-tab=rack] .ws-body > div { gap:2px; }
+}

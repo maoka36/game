@@ -1,5 +1,7 @@
 import { snd } from '../../forge/sound.js';
 import { choose } from './card.js';
+import { arrangeHome } from './afterwork.js';
+import { atHome } from './home.js';
 import { sunset } from './panels.js';
 import { arrange, canPledge, finishVisit, part, partners, remember } from './life.js';
 
@@ -83,14 +85,17 @@ export async function date({get,tell,show,save}) {
   await tell(who,pick==='date'?'那说好了。明天我带早饭，你可别睡过头。':'行。叫上芬恩，一起吃顿热的。',pose);
 }
 
-async function together({get,tell,save},who) {
+async function together(ctx,who) {
+  const {get,tell,save}=ctx;
   const n=get(), name=partners[who], clerk=who==='nora';
   const rows=[['tea','陪'+name+'歇一会儿']];
+  if(n.engaged)rows.push(['home',atHome(n)?'商量作息和住处':'想和你一起住在七号铺',atHome(n)?'可以调整饭点，也可以分开住。':'听听对方的想法，双方保留工作。']);
   if (canPledge(n)) rows.push(['ask','问对方愿不愿意订婚','先听听对方怎么想。']);
   rows.push(['back','我们还是做朋友吧','再确认一次才会生效。']);
   const pick=await choose({title:name+(n.engaged?' · 已订婚':' · 交往中'),seal:'约',hue:'red',
     note:n.engaged?'两个名字挨在一起。今天，各人还是照常上工。':n.shared ? '上次的两只杯子，还并排放在窗台。':'桌上有两只冒着热气的杯子。',rows });
   if (!pick) return;
+  if(pick==='home')return arrangeHome(ctx,who,name);
   if (pick==='tea') {
     if (!n.shared && !save(d=>{ d.shared=true; remember(d,'tea'+who,who); })) return;
     if (clerk && n.bread==='nora' && !n.shared) {

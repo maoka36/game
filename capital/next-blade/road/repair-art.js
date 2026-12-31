@@ -1,3 +1,4 @@
+import { bridge, hoist, serial } from './rescue-art.js';
 import { pen } from '../bell/paint.js';
 import sheet from '../second-scenes/art/close.png?inline';
 import atlas from '../second-scenes/art/close.json';
@@ -153,7 +154,7 @@ function rubbing(p,s,t) {
   for(let j=0;j<8;j++){
     const a=j*Math.PI/4;bolt(120+60*Math.cos(a),79+60*Math.sin(a));
   }
-  mark(99,60,metal,6);
+  mark(99,52,metal,6);serial(p,'317',109,95,metal);
   r(28,42,20,29,ink);r(31,44,14,25,blue);r(33,46,10,21,'#2b88b1');r(35,49,6,14,mint);
   r(37,52,2,10,glint);line(26,39,47,39,ink,4);line(36,25,36,40,ink,3);
   for(let j=0;j<8;j++)r(23+checksum(j)*30,58-(t*11+checksum(j)*40)%40,1,1,mint);
@@ -165,14 +166,16 @@ function rubbing(p,s,t) {
     if(!s.marked.has(i))r(x+1,y+1,30,26,'#b3c5b9');
     else{
       for(let j=0;j<56;j++)r(x+checksum(j)*28,y+checksum(j+14)*27,3,1,j%3===0?steel:coal);
-      p.g.save();p.g.beginPath();p.g.rect(x,y,32,28);p.g.clip();mark(84,49,ink,10);p.g.restore();
+      p.g.save();p.g.beginPath();p.g.rect(x,y,32,28);p.g.clip();mark(92,44,ink,8);serial(p,'317',104,98,ink,3);p.g.restore();
     }
   }
-  if(s.won)mark(84,49,ink,10);
+  if(s.won){
+    mark(92,44,ink,8);r(100,95,40,21,'#f9e5b4');serial(p,'317',104,98,ink,3);
+  }
 }
 export function paintRepair(canvas,step){
   const g=canvas.getContext('2d'), p=pen(g);
   g.imageSmoothingEnabled=false;
-  const paint={mill,brace,repair:guard,rubbing}[step];
-  return (state,t,calm)=>paint(p,calm&&step==='repair'?{...state,hit:-2}:state,calm?0:t);
+  const paint={mill,brace,repair:guard,axle:bridge,rubbing:(p,s,t)=>s.cleared?rubbing(p,s,t):hoist(p,s,t)}[step];
+  return (state,t,calm)=>paint(p,calm&&step==='repair'?{...state,hit:-2}:state,calm?0:t,calm);
 }

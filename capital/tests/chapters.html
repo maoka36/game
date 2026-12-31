@@ -1,0 +1,49 @@
+<!-- Injected by the offline review packer in place of the opening module tag. -->
+<style>
+#hearth{position:fixed;z-index:2147483646;inset:0;overflow:auto;background:#141420;color:#ffeac8;display:flex;font:16px/1.4 PX,system-ui;touch-action:pan-y;overscroll-behavior:contain}
+#hearth *{box-sizing:border-box;touch-action:pan-y}
+#hearth article{max-width:438px;width:100%;padding:16px;margin:auto}
+#hearth header{display:flex;align-items:center;justify-content:space-between;color:#e8b66b;font-size:13px;letter-spacing:2px}
+#hearth canvas{width:100%;height:auto;display:block;image-rendering:pixelated;margin:10px 0 0;border:2px solid #64403d}
+#hearth h1{margin:14px 0;color:#ffda91;font:24px/1.2 PX,system-ui;letter-spacing:2px}
+#hearth button{display:grid;grid-template-columns:1fr auto;gap:4px;text-align:left;align-items:center;cursor:pointer;background:#342731;border:1px solid #735044;box-shadow:inset 3px 0 0 #bb8151;padding:12px 14px;width:100%;color:#fff1cc;font:18px/1.3 PX,system-ui;min-height:60px;border-radius:0;margin:0 0 9px}
+#hearth button:focus-visible,#hearth button:hover{background:#4a3534;border-color:#f0ae62}
+#hearth small{grid-column:1 / -1;color:#e3ccad;font:14px/1.4 PX,system-ui}
+#hearth b{color:#8cdacc;font:14px PX,system-ui}
+#hearth p{margin:12px 0 0;font:13px/1.6 PX,system-ui;color:#c2b5be}
+@media(max-height:765px){#hearth article{padding:10px 12px}#hearth canvas{max-height:88px;object-fit:cover;object-position:center 60%}#hearth button{padding:8px 10px;margin-bottom:6px;font-size:16px}#hearth h1{margin:9px 0;font-size:21px}}
+@media(max-height:610px) and (max-width:519px){#hearth canvas{max-height:62px}#hearth button{padding:5px 9px;gap:1px;min-height:52px}#hearth small{font-size:13px}#hearth p{font-size:12px;line-height:1.4}}
+@media(max-height:440px) and (min-width:520px){#hearth article{max-width:760px}#hearth canvas{max-height:45px}#hearth nav{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#hearth h1{font-size:18px;margin:5px 0}#hearth p{margin:3px 0;font-size:12px}#hearth button{min-height:52px;padding:5px 8px;gap:1px}#hearth small{font-size:12px}}
+</style>
+<section style="visibility:hidden" id="hearth" aria-label="分段试玩">
+<article><header>七号铺 <span>分段试玩</span></header>
+<canvas aria-hidden="true"></canvas>
+<h1>炉火归途</h1>
+<nav>
+<button data-scene="anvil">三把新剑<b>进入 ›</b><small>点铁砧，去剑架试挥，或翻开剑谱</small></button>
+<button data-scene="cart">西桥救车<b>进入 ›</b><small>稳住车轮，找出缠住车轴的绳子</small></button>
+<button data-scene="pit">蓝灯矿井<b>进入 ›</b><small>装好导轮，转动绞盘，提起救生篮</small></button>
+<button data-scene="camp">风车溪的火光<b>进入 ›</b><small>在火边装一壶汤，看看沿路的见闻</small></button>
+<button data-scene="kit">四件护具<b>进入 ›</b><small>点制甲，把火边学来的图样做出来</small></button>
+<button data-scene="desk">七号铺的晚饭<b>进入 ›</b><small>去柜台看铺里的人，或接王室委托</small></button>
+</nav>
+<p>六段各自存档，刷新可换一段。使用测试进度、备料和样剑，不影响正篇。</p>
+</article></section>
+<script type="module">
+globalThis.__hearthSlot=await new Promise(resolve=>{
+  /*FIRE*/
+  const seeds=/*SAVES*/;
+  const page=document.getElementById('hearth');
+  page.style.visibility="visible";
+  const stop=firelight('mill',matchMedia('(prefers-reduced-motion:reduce)').matches)(page.querySelector('canvas'));
+  document.querySelector('#world-app').inert=true;
+  for(const btn of page.querySelectorAll('[data-scene]')){
+    const id=btn.dataset.scene, key='forge_hearth_1_'+id;
+    try {if(localStorage.getItem(key))btn.querySelector('b').textContent='继续 ›';} catch{}
+    btn.onclick=()=>{
+      try {if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seeds[id]));}
+      catch{page.querySelector('p').textContent='浏览器禁止写入进度。请用允许本地存储的浏览器打开这份文件。';return;}
+      stop?.();page.remove();document.querySelector('#world-app').inert=false;resolve(key);
+    };
+  }
+});

@@ -2,6 +2,7 @@ import { getWorldState } from '../../../docs/collab/gemini/world/src/state.js';
 import { snd } from '../../forge/sound.js';
 import { face } from '../second-scenes/kit.js';
 import { choose } from './card.js';
+import { townVisit } from './afterwork.js';
 import { plaque, paintStreet } from './panels.js';
 import { SPOT } from '../../pixel/shop-scene.js';
 import rooms from '../../halls/rooms.json';
@@ -60,7 +61,12 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
   const ctx = { show, get, save, tell, learn };
   async function lea(n) {
     turnTo(show,{id:'lea'});
-    if (n.delivered) return tell('lea','缰绳还在手上，剑就出鞘了。走，去西桥。');
+    if (n.delivered) {
+      const cart=getWorldState().westCart;
+      if(!cart.cleared)return tell('lea','缰绳还在手上，剑就出鞘了。走，去西桥。');
+      if(cart.escortActual!=='lea')return tell('lea','头一车麦子过桥那天，我没赶上。下一趟我可要坐头车。');
+      return tell('lea',cart.guardRepaired?'上回你铆紧的护手，一路过了两座桥，连响都没响。':'过桥时剑磕了下车辕。柜台上那把，麻烦你看看护手。');
+    }
     await tell('lea',[
       '我是白羽的莉雅。艾琳说，你会先看客人的左手。',
       ['hero','你左手那截绳子……'],
@@ -80,6 +86,9 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
   }
 
   async function maeve(n) {
+    if(n.court && n.guild==='lamp')return tell('maeve',n.court.paid ?
+      '三张回单，我只想抄一份。剩下的地方留给下一家铺子。':
+      '我把三个收货人的名字写在柜台上了。交一把，就让芬恩画个圈。','soft');
     if (n.guild && n.lion && !n.chair) {
       if (!learn('chair','maeve',n.guild)) return;
       return tell('maeve', n.guild==='lamp'
@@ -100,6 +109,9 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
   }
 
   async function greven(n) {
+    if(n.court)return tell('greven',n.court.paid?
+      '上回我让你往旁边站。这回……麻烦往我这边坐坐。下一批的工期，我想听你说。':
+      n.court.mode==='joint'?'送到你铺里的两份精钢，先留给前哨。凯恩那把要四份纯钢。':'街灯领办，我就不催了。三处收齐，由我送进宫里。');
     if (n.lion) return tell('greven',n.chair ? '掌柜的，街灯那边还缺椅子吗？我这儿倒有几把闲的。' : '下回见到梅芙，替我问一声。她那张桌子还坐得下人吗？');
     if (!n.delivered) return tell('greven',['七号铺，哈克签收的那把剑我听说了。','做成一把，还得再做成一把。等你有第二位客人的收据再来。']);
     if (!recognized(n)) return tell('greven','两张收据，得有人认得这枚炉印。找巡街的艾琳，或去铜壶酒馆取白羽的回信。');
@@ -114,12 +126,15 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
     ]);
   }
   async function baker(n) {
+    if (getWorldState().westCart.cleared && !n.breadRun && n.bread) return townVisit('breadRun');
+    if (n.breadRun && n.bread && n.bread!=='wrapped')return tell('baker', n.breadRun==='make'?'车栏结实得很。今儿我在车上睡了一路，醒来还在车上。':'两颗旧钉子又走了一趟西桥。你说，这车还能跑多少年？');
     if (n.bread) return tell('baker',n.bread==='wrapped' ? '还热着呢。送给广场的诺拉，或留给学徒，都赶得上。' : '有人肯分着吃，这么大个儿的面包就不怕剩了。');
     await tell('baker',['昨早梅芙来买面包，说七号铺有人住了。','这包留给你。你吃一半，还有一半带给谁？']);
     if (await choose({ title:'最后一炉面包',seal:'麦',hue:'red', note:'油纸裹着半块面包，摸起来还烫手。',rows:[['carry','收好半块热面包','带到七号铺，或去广场找诺拉。']] }) && learn('bread','baker','wrapped')) snd.accept();
   }
   async function finn(n) {
     if (n.bread==='wrapped' && await share(ctx,'finn')) return;
+    if(n.court?.paid)return tell('finn','格雷文又来问下一批哪天交。我翻开本子，他居然也掏出一本，照我画的样子描。','smile');
     if (n.finn) return tell('finn',n.delivered ? '莉雅那行我画了根缰绳。这样下回就记得，她左手没空。' : '有客人我就问，左手得拿什么？盾、缰绳，还是也握着剑？','smile');
     const answer = await choose({ title:'芬恩的新本子', seal:'记', note:'你出门的时候，我能替你记点什么？',rows:[['trust','记熟客的习惯','我出去跑腿，你先替我看一会儿铺子。']],leave:'这回先歇歇' });
     if (answer && learn('finn','finn')) await tell('finn',[
@@ -137,7 +152,7 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
     clerk:n=>tell('hero', n.lion ? '文书正给合作簿换新纸。我在旧页上看见了七号铺。' : '文书指了指大厅。巡防队和白羽各一张收据，再找个人作证。'),
     nora:async n=> { if (n.bread==='wrapped' && await share(ctx,'nora')) return; await visit(ctx,'nora'); },
     'mk-potter':()=>visit(ctx,'potter'),
-    'mk-well':()=>well(ctx),
+    'mk-well':n=>n.lit && !n.pitLamp && getWorldState().road?.rubbing ? townVisit('pitLamp') : well(ctx),
     'mk-view':()=>date(ctx),
     barkeep:()=>tavern(ctx)
   };
@@ -153,6 +168,8 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
       'mk-potter':'问陶匠尤安', 'mk-well':n.lit?'看井灯':'看看井边的灯罩',
       'mk-view':n.meet?'赴约 · 河街看灯':'眺望河街', barkeep:'铜壶酒馆 · 试刀会',
     };
+    if(q.id==='baker'&&getWorldState().westCart.cleared&&!n.breadRun&&n.bread)labels.baker='回访 · 西桥的粮车';
+    if(q.id==='mk-well'&&getWorldState().road?.rubbing&&n.lit&&!n.pitLamp)labels['mk-well']='回访 · 蒂娅的蓝灯';
     return {...q, label:labels[q.id],action:'neighbors-talk'};
   }
   function interact(q) {
@@ -168,6 +185,16 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
     }).finally(()=>{ show.held=false; });
     return true;
   }
+  function streetGoal(){
+    const n=get(),s=getWorldState();
+    if(!n.meet && n.chair && n.finn && !n.courtSeen && (!n.partner||n.engaged) && s.road?.newcomer && !n.court && s.social.smallGuild.bigGuildCoopDone)
+      return ['shop','王室来信了，去柜台看长期供货榜'];
+    if(!n.meet && n.court && !n.court.paid){
+      const count=(s.road?.repeats||0)-n.court.base;
+      return ['shop',count>=3?'王室三路单送齐了，去柜台交回签收簿':'王室换防，去柜台看第 '+(count+1)+' 把剑的要求'];
+    }
+    return destination(n);
+  }
   return {
     offer, interact,
     paint(where,g,t) {
@@ -177,9 +204,9 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
     },
     // The counter owns its modal lock, and handles existing commissions.
     visitLea: () => { const n = get(); if (!n.lea && !n.delivered) return lea(n); },
-    hint:()=>destination(get())[1],
+    hint:()=>streetGoal()[1],
     notes:()=>notes(get()),
-    landmark:()=>destination(get())[0],
+    landmark:()=>streetGoal()[0],
   };
 }
 

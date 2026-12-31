@@ -155,9 +155,18 @@ export function reheat(c) {
   c.heat = 1; c.reheats += 1; lose(c, LOSS.reheat);
   return true;
 }
-export function quenchBlade(c) {
+// A tap uses the familiar water bath. A deliberate plunge can be timed by
+// watching the steam. Timing can improve the edge but never erase a hot crack.
+export const STEAM_START = 32, STEAM_END = 76;
+export function steamStage(ticks) {
+  if (ticks == null || ticks < 8) return 'auto';
+  return ticks < STEAM_START ? 'early' : ticks <= STEAM_END ? 'fine' : 'late';
+}
+export function quenchBlade(c, ticks) {
   if (!formed(c)) return false;
   c.quench = { heat: c.heat, boil: c.heat > BOIL };
+  const steam = steamStage(ticks);
+  if (steam !== 'auto') c.quench.steam = steam;
   c.edge = Array(EDGE_CELLS).fill(0); c.stage = 'grind';
   return true;
 }
@@ -203,8 +212,9 @@ export const fitBonus = c => (c.good === 3 && !c.slipped ? 1 : 0) - c.off.filter
 /* ---- what all of it did to the sword ---- */
 export function marksOf(c) {
   const q = c.quench?.heat ?? c.heat, boil = c.quench ? c.quench.boil : q > BOIL, E = edgeOf(c), fit = fitOf(c);
-  const sharp = 17 * (q - 0.5) * (0.75 + 0.5 * c.hard) + (fit - 90) * 0.05 - c.reheats + (E.keen - 1) * 6;
-  const tough = -13 * (q - 0.5) * (0.7 + 0.6 * c.hard) - c.spots.length * 1.4 - c.cracks.length * 4 - c.reheats * 2 + c.folds * 1.5
+  const timed = c.quench?.steam === 'fine' && q >= .25 && !boil ? 1 : 0;
+  const sharp = timed + 17 * (q - 0.5) * (0.75 + 0.5 * c.hard) + (fit - 90) * 0.05 - c.reheats + (E.keen - 1) * 6;
+  const tough = timed - 13 * (q - 0.5) * (0.7 + 0.6 * c.hard) - c.spots.length * 1.4 - c.cracks.length * 4 - c.reheats * 2 + c.folds * 1.5
     - (boil ? 6 : 0) - (100 - fit) * 0.06 - E.thin * 4 - E.burr * 8 - c.redo + fitBonus(c)
     + c.loss * 2.5; // lost metal is already charged by the shared weight rule
   const cap = c.cracks.length || boil ? 1 : c.spots.length > 2 || E.burr > 0.04 || c.off.some(Boolean) ? 2 : 3;
@@ -227,12 +237,13 @@ export function wishesOf(metrics, order, profileId) {
   return [
     { key: 'sharp', name: '锋利', goal: Math.round(metrics.sharpness + (two ? -2 : 3)), sign: 1 },
     { key: 'tough', name: '韧性', goal: Math.round(metrics.toughness - (two ? 1 : 5)), sign: 1 },
-    { key: 'weight', name: '重量', goal: two ? min ?? round(metrics.weight - 2) : max ?? metrics.weight, sign: two ? 1 : -1 },
+    { key: 'weight', name: '重量', goal: two ? min ?? round(metrics.weight - 2) : max ?? metrics.weight, sign: two ? 1 : -1,
+      ...(min > 0 && max > 0 ? { range: min+'–'+max, min, max } : {}) },
   ];
 }
 export function wishStatus(c, metrics, wishes) {
   const t = shapeOf(c, metrics), now = { sharp: Math.round(t.finalSharpness), tough: Math.round(t.finalToughness), weight: t.finalWeight };
-  return wishes.map(w => ({ ...w, now: now[w.key], ok: w.sign > 0 ? now[w.key] >= w.goal : now[w.key] <= w.goal }));
+  return wishes.map(w => ({ ...w, now: now[w.key], ok: w.range ? now[w.key] >= w.min && now[w.key] <= w.max : w.sign > 0 ? now[w.key] >= w.goal : now[w.key] <= w.goal }));
 }
 // Everything the painter needs to draw this exact blade again, on a shelf or in a hand.
 export function lookOf(c) {
@@ -249,7 +260,8 @@ export function heatWord(q) { return q > BOIL ? '白亮' : q > 0.62 ? '金黄' :
 // The short true history of this sword, shown once it is finished and kept with it.
 export function historyOf(c) {
   const E = edgeOf(c), lines = [`拨掉 ${c.took} 块渣，敲了 ${c.light + c.heavy} 锤${c.folds ? `，对折 ${c.folds} 次` : ''}${c.reheats ? `，回炉 ${c.reheats} 次` : ''}`];
-  if (c.quench) lines.push(`${heatWord(c.quench.heat)}时入水，${c.quench.boil ? '太烫，炸出了裂纹' : c.quench.heat > 0.55 ? '偏锋利' : c.quench.heat < 0.42 ? '偏韧' : '利韧各半'}`);
+  const fine = c.quench?.steam === 'fine' && c.quench.heat >= .25 && !c.quench.boil;
+  if (c.quench) lines.push(`${heatWord(c.quench.heat)}时入水，${fine ? '汽细提剑，利韧各增一点' : c.quench.boil ? '太烫，炸出了裂纹' : c.quench.heat > 0.55 ? '偏锋利' : c.quench.heat < 0.42 ? '偏韧' : '利韧各半'}`);
   lines.push(E.mean < 0.35 ? '几乎没开刃' : E.burr ? '刃有一段磨卷了' : E.thin > 0.7 ? '刃磨得很薄' : E.thin > 0.2 ? '刃磨得偏薄' : '刃留得厚');
   if (c.cracks.length) lines.push(`留着 ${c.cracks.length} 道裂口`); else if (c.spots.length) lines.push(`留着 ${c.spots.length} 个黑点`);
   const bent = c.off.filter(Boolean).length; lines.push(bent ? `柄上有 ${bent} 件没扶正` : c.good === 3 && !c.slipped ? '三件柄都一次落正' : '柄装正了');
@@ -260,6 +272,9 @@ const NAMES = ['剑根', '剑腹', '剑尖'];
 export function hammerHint(c) {
   const T = FORM[c.form].T, d = c.w.map((v, i) => v - T[i]), most = d.indexOf(Math.max(...d)), fit = fitOf(c), out = c.reheats >= MAX_REHEATS;
   if (fit < 65 && sum(c.w) < sum(T) - 2) return c.heat < 0.3 ? (out ? { key: 'dead', text: '太薄，也折不动了。化掉重打吧' } : { key: 'reheat', text: '敲得太薄。先回炉，再往上划，对折补厚' }) : { key: 'fold', text: '敲得太薄。往上划，对折补厚' };
+  if (c.cracks.length && c.heat < .3 && out) return formed(c)
+    ? {key:'dunk',text:'有裂纹。入水留着用，或化掉重打。'}
+    : {key:'dead',text:'铁冷了，没法焊裂口。化掉重打吧。'};
   if (c.cracks.length) return c.heat < 0.3 && !out ? { key: 'reheat', text: '铁凉了折不动。先回炉，再对折焊裂口' } : c.heat >= 0.3 ? { key: 'fold', text: '裂了。往上划，对折能焊回去' } : { key: 'dunk', text: '裂口焊不上了。能收工就收工' };
   if (fit >= 88) return c.heat > BOIL ? { key: 'hot', text: '形够了，但太烫。再轻敲两下让它暗一点' } : { key: 'dunk', text: '形够了。按住剑往下拖，入水' };
   if (c.spots.length && c.light + c.heavy > 0) return { key: 'spot', text: '黑点是没拨净的渣。轻点两下，挤出来' };

@@ -1,3 +1,4 @@
+import { drawWeather } from './next-blade/road/climate.js';
 import { WORLD } from "../src/sim/data.ts";
 import { installValley } from './next-blade/field-scenes.js';
 import { drawGate } from './gate.js';
@@ -47,6 +48,7 @@ export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, 
 
   // A field boot or return from a mine must not pan across the whole continent.
   // Keep the last frame during a short gate dissolve. Skip on reduced-motion saves.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const render = Renderer.prototype.render;
   let from, transition;
   Renderer.prototype.render = function (moving) {
@@ -77,6 +79,7 @@ export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, 
       from = to;
     }
     render.call(this,moving);
+    if (to === 'overworld') drawWeather(this, getWorldState(), t, reduceMotion.matches);
     if (transition) {
       const a = 1 - (t-transition.t)/0.28;
       if (a <= 0 || transition.frame.width !== this.cv.width || transition.frame.height !== this.cv.height) {

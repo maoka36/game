@@ -12,6 +12,9 @@ import {
   alloys, countsText, label, rack, research, plan, recommend, measure, diagram, pending, start, persist, finish,
   smelt, consign, quote, equip, name, emergency, ironScraps, salvage, shortage, useStock,
 } from './model.js';
+import { canRefit, fit, fittings, library, mend, recipeOf, sameRecipe, saveRecipe } from './library.js';
+import { matchPattern,patterns } from './research.js';
+import { workshopPages } from './pages.js';
 import { displayBlade, displayScrap } from './art.js';
 import css from './workshop.css?inline';
 
@@ -21,6 +24,7 @@ const chip = (action, title, state = '', attrs = '') =>
 const toggle = (action, title, active) => chip(action, title, active ? 'on' : '', 'aria-pressed="' + active + '"');
 const tray = body => `<div class="ws-row">${body}</div>`;
 const paper = body => `<div class="ws-slip">${body}</div>`;
+const {personal,sketch,setting}=workshopPages({chip,tray,paper,esc,toggle});
 const swatch = id => `<i aria-hidden="true" style="--ingot:${metals[id].color}"></i>`;
 const stats = pairs => `<div class="ws-stats">${pairs.map(([k,v]) => `<span>${k}<b>${v}</b></span>`).join('')}</div>`;
 const baseStats = m => stats([['重量',m.weight],['锋利度',m.sharpness],['韧性',m.toughness],['钢当量',m.steelEquiv]]);
@@ -45,7 +49,7 @@ const missingText = missing => '缺' + missing.map(m => m.name + '×' + m.lack).
 const scrapNames = {shoe:'马蹄铁',link:'断链',bolts:'旧螺栓',gear:'磨损齿轮',plank:'木板',oak:'断木柄',brick:'碎砖',rope:'麻绳'};
 const tabs = { mix:'配料', book:'剑谱', alloy:'合金', rack:'剑架' };
 const steps = { smelt:'熔炼', hammer:'锻打', grind:'开刃', fit:'落柄' };
-const errorText = r => r.reason === 'external_change' || getWorldPersistenceStatus().reason === 'external_change'
+const errorText = r => r.reason==='title_taken' ? '这个名字已给别的方子了。请换个名字。' : r.reason === 'external_change' || getWorldPersistenceStatus().reason === 'external_change'
   ? '另一页改过手记。请重新读档。' : r.reason === 'insufficient_materials'
     ? '料不够了，先补齐再开炉。' : '没能记下。检查存储空间，再试一次。';
 
@@ -65,6 +69,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
   const lastFocus = document.activeElement;
   let tab = 'mix', sub = '', notice = '', selected = '', focusMetal = '';
   let pile = [], picks = [], leaf=0;
+  let study=-1, hint=false, savedPage=0, settingId='';
   const pageSize=3;
   let bench = null, firstDiscovery = false, prefix = 0, suffix = 0;
   const current = () => { const list = rack(world()); return list.find(i => i.itemId === selected) || list[0]; };
@@ -123,9 +128,10 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     }
     bench = openBench({
       parent:host, craft:d.craft, metrics:computeBilletMetrics(d.mix.slots), order, save,
+      patternForFit:(craft,m,t)=>t.formed && matchPattern(craft,m,t.finalWeight),
       commit() {
         const result = finish(d);
-        if (result.ok) firstDiscovery = !!result.discovered;
+        if (result.ok) firstDiscovery = result.discovered?.name;
         return result;
       },
       done(item) {
@@ -134,7 +140,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
         tab = 'rack';
         selected = item.itemId;
         const stage = research(world()).stage;
-        notice = firstDiscovery ? '发现「燕返」！配料和做法已记入剑谱。' :
+        notice = firstDiscovery ? '发现「'+firstDiscovery+'」！配料和做法已记入剑谱。' :
           stage > beforeStage ? (stage===2?'剑谱添了新页。试试留脊和内折护手。':'轻剑篇已补齐，剑谱里藏着一张残图。') :
           order && evaluateCraftOrder(order,item).eligible ? '剑已上架。回柜台找客人交剑。' : '剑已上架。';
         back();
@@ -201,6 +207,9 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     const pattern = researchStage.pattern && full && checkHiddenPatternDiscovery({
       metrics:m, technique:{formed:true,finalWeight:m.weight}, keepRidge:mix.ridge, guardFold:mix.guard,
     });
+    const family=full && matchPattern(mix,m);
+    const known=family && researchStage && w.forge.discoveredPatterns.some(d=>d.patternId===family.patternId);
+    const track=study>=0 && feature;
     const toggleRows = '<div class="ws-fittings">' +
       tray(toggle('one','单手剑',isOne)+toggle('two','双手重剑',!isOne)) +
       tray(toggle('wood','木柄',mix.handle==='wood')+toggle('leather','皮缠柄',mix.handle==='leather')) + '</div>'
@@ -210,16 +219,18 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       right:`<div class="ws-line"><b>炉料 ${m.slotCount}/10</b><span>料值 ${m.materialCost} 金</span></div>
         <div class="ws-slots">${slots}</div>
         <div class="ws-stock">${stock}</div>
-        <p>${note}</p>`
+        <p>${known?family.name+' · '+family.effect:note}</p>`
         + tray(chip('recommend',order?'按单配料':'标准钢剑')+chip('fill','填轻铁')+chip('clear','清空')),
       foot:tray((help || (missing.length && !shortage(w) ? chip('stock','按现货配') :
-        feature ? chip('research',researchStage.pattern?'对照燕返':'对照残图') : chip('book','查剑谱'))) + chip('start',!ready?'配齐再开炉':verdict && !verdict.eligible?'照样开炉':'开炉新造','gold','id="ws-start"'+(ready?'':' disabled'))),
+        track ? chip('study:'+study,'对照研制图') : feature ? chip('research',researchStage.pattern?'对照燕返':'对照残图') : chip('book','查剑谱'))) + chip('start',!ready?'配齐再开炉':verdict && !verdict.eligible?'照样开炉':'开炉新造','gold','id="ws-start"'+(ready?'':' disabled'))),
       tip:shortageJob ? '钱不够补料，找老铁匠分拣旧料。' :
         missing.length && shortage(w) ? missingText(missing)+'。回柜台进货。' : txt,
-      sword:{profileId:mix.profileId,handle:mix.handle,patternId:pattern?.patternId,materialCounts:m.counts,technique:{guardFold:mix.guard,keepRidge:mix.ridge}},
+      sword:{profileId:mix.profileId,handle:mix.handle,patternId:known?family.patternId:pattern?.patternId,materialCounts:m.counts,technique:{guardFold:mix.guard,keepRidge:mix.ridge}},
     };
   }
   function bookView(w,r) {
+    if (sub==='study') return sketch(w,mix,draft,study,hint);
+    if (sub==='personal') return personal(w,mix,draft,savedPage);
     const all=plans(), pages=Math.ceil(all.length/pageSize);
     if (sub==='research') {
       const m=computeBilletMetrics(mix.slots);
@@ -236,7 +247,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
           '<p>先比对剑坯。只有重量要等出炉才算准。</p>',
         right:'<div class="ws-check">'+lines.map(([ok,label,v])=>
           `<div class="${ok?'met':''}"><span>${ok?'●':'○'}　${label}</span><b>${v}</b></div>`).join('')+'</div>',
-        foot:tray(chip('book','翻剑谱')+chip('mix','回到配料','gold')),tip,
+        foot:tray(chip('book','翻剑谱')+(r.pattern?chip('pattern','复原首件','',draft?'disabled':''):'')+chip('mix','回到配料','gold')),tip,
       };
     }
     if (leaf>=pages) leaf=0;
@@ -248,8 +259,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       return chip('plan:'+recipe.id,`<b>${recipe.name} · 重 ${m.weight}　${badge}</b><span>${countsText(recipe.counts)}　${stock}</span>`, focus ? 'on' : '', draft?'disabled':'');
     });
     const secondary = r.stage < 2 ? '<p>用自己的料打一把剑，芬恩会拿来半张旧图，教你改剑脊和护手。</p>' :
-      tray(chip('research',r.pattern?'对照燕返':'查看残图','on')+
-        (r.pattern?chip('pattern','复原首把燕返','',draft?'disabled':''):''));
+      tray(chip('research',r.pattern?'燕返':'残图')+chip('study:0','研制','on')+chip('personal','我的方子'));
     return {
       left:paper(`<b>铁匠手记 · 剑谱　${leaf+1}/${pages}</b>点一张方子配好十份，暂不扣料。`)+secondary,
       right:'<div class="ws-list">'+list.join('')+'</div>',
@@ -278,6 +288,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
   function rackView(w) {
     const list = rack(w), blade = current();
     if (!blade) return { left:paper('还没开过炉。'), right:'', tip:'先打把剑。',foot:chip('mix','回铁砧') };
+    if (sub==='setting' && canRefit(blade)) return setting(w,blade,settingId,draft);
     const t = blade.technique || {}, free = blade.owner==='warehouse', worn = blade.owner==='equipped:smith';
     const owner = free ? '在架' : worn ? '自用' : blade.owner==='consigned:guild' ? '已寄售' : '已交付';
     const verdict = order && free ? evaluateCraftOrder(order, blade) : null;
@@ -287,21 +298,26 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     const hasRecipe = blade.materialCounts && Object.values(blade.materialCounts).reduce((a,n)=>a+n,0)===10;
     const index = list.findIndex(x=>x.itemId===blade.itemId);
     const line = `<div class="ws-line">${chip('prev','上把','',list.length===1?'disabled':'')}<span>${index+1} / ${list.length} · ${owner}</span>${chip('next','下把','',list.length===1?'disabled':'')}</div>`;
+    const knownType=patterns.find(p=>p.patternId===blade.patternId);
+    const saved=sameRecipe(w,blade), mount=fittings.find(f=>f.id===blade.inlay);
     const look = line + `<div class="ws-display ${blade.patternId === 'swallow_return'?'ws-wing':''}"><canvas width="284" height="88" aria-label="成剑"></canvas></div>
       <h2>${esc(label(blade))} · ${GRADE_META[blade.grade]?.tier||''}</h2>
       <p>${GRIP_LABELS[blade.grip]} · ${HANDLE_LABELS[blade.handle]}　${countsText(blade.materialCounts)}</p>`+
       baseStats(blade);
     let right = `<p class="ws-warm">${desc}</p>` +
-      (free || worn ? tray(chip('equip',worn?'放回架上':'佩在腰间')+chip('name','刻名','',worn?'disabled':'')+chip('sale','寄售','',worn?'disabled':'')) : '') +
-      tray(chip('try','试挥 · 木桩')+chip('copy','照方再打','',draft || !hasRecipe?'disabled':'')) +
+      (free || worn ? tray(chip('equip',worn?'放回架上':'佩在腰间')+chip('name','刻名','',worn?'disabled':'')+chip('sale','寄售','',worn?'disabled':'')+(canRefit(blade)?chip('setting','装配') : '')) : '') +
+      tray(chip('try','试挥 · 木桩')+(recipeOf(blade)?chip('record',saved?'改方名':'记方子'):'')+chip('copy','照方再打','',draft || !hasRecipe?'disabled':'')) +
+      (knownType?'<p>'+knownType.name+' · '+knownType.effect+'</p>':'')+
+      (saved?'<p>方子 · '+esc(saved.title)+'</p>':'')+
       `<p>${esc(blade.makerMark)}　${blade.firstWielder ? '首用 · '+esc(blade.firstWielder) : '未用过'}</p>` +
       (blade.history?.length ? `<p>${blade.history.map(esc).join('。')}。</p>` : '');
     let foot = tray(chip('mix','再打一把')+chip('close', verdict?.eligible?'留作交单':'收好离开','gold'));
-    let tip = '剑型贴合 '+(blade.fit??'—')+'%，耐久 '+(t.durability??'—')+'。';
-    if (sub==='name' && free) {
-      right = paper('<b>给剑取个名字</b>选上、下各一词。')+
+    let tip = (mount?mount.name+' · ':'')+'剑型贴合 '+(blade.fit??'—')+'%，耐久 '+(blade.currentDurability??t.durability??'—')+'/'+(t.durability??'—')+'。';
+    if ((sub==='name' && free) || sub==='record') {
+      const record=sub==='record';
+      right = paper(record?'<b>给方子取个名字</b>记录十份配料、握柄、剑脊和护手。':'<b>给剑取个名字</b>选上、下各一词。')+
         [WEAPON_NAME_PREFIXES,WEAPON_NAME_SUFFIXES].map((set,j) => '<div class="ws-words">'+set.map((s,i)=>toggle((j?'suffix:':'prefix:')+i,s,i===(j?suffix:prefix))).join('')+'</div>').join('');
-      foot=tray(chip('back','取消')+chip('save-name','刻上去','gold'));
+      foot=tray(chip('back','取消')+chip(record?'save-recipe':'save-name',record?'记入剑谱':'刻上去','gold'));
       tip = '预览 · '+WEAPON_NAME_PREFIXES[prefix]+'·'+WEAPON_NAME_SUFFIXES[suffix];
     } else if (sub==='sale' && free) {
       right = paper(`<b>公会收剑 · ${quote(blade)} 金</b>料值 ${blade.materialCost} 金。公会现在付清，收走这把剑。`) +
@@ -339,9 +355,9 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       <nav>${Object.entries(tabs).map(([id,s])=>toggle(id,s,tab===id)).join('')}</nav>
       <div class="ws-body"><div>${page.left}</div><div>${page.right}</div></div>
       <footer><div role="status">${esc(notice || page.tip)}</div>${body}</footer></section>`;
-    if (sub==='sort') pane.querySelectorAll('[data-scrap]').forEach(displayScrap);
+    if (sub==='sort' || sub==='study') pane.querySelectorAll('[data-scrap]').forEach(displayScrap);
     if (page.demo) previewSwings(pane.querySelector('canvas'),page.demo,w,page.effectiveInterval);
-    if (page.sword) displayBlade(pane.querySelector('canvas'),page.sword);
+    if (page.sword) displayBlade(pane.querySelector('.ws-display canvas'),page.sword);
     if (tab==='mix' && !draft && !sub) pane.querySelector('.ws-body').scrollTop = previous;
     if (focused) [...pane.querySelectorAll('button')].find(b=>b.dataset.ws===focused)?.focus({preventScroll:true});
     notice = '';
@@ -365,7 +381,41 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     if (!key && Object.prototype.hasOwnProperty.call(tabs,action)) { snd.page(); change(action); }
     else switch (action) {
       case 'close': close(); return;
-      case 'research': change('book','research'); snd.journal(); break;
+      case 'personal': savedPage=0; change('book','personal'); snd.journal(); break;
+      case 'older': case 'newer': savedPage+=action==='older'?-1:1; snd.page(); break;
+      case 'study': study=Number(key); hint=false; change('book','study'); snd.page(); break;
+      case 'hint': hint=!hint; break;
+      case 'original': {
+        const found=w.forge.discoveredPatterns.find(d=>d.patternId===patterns[key]?.patternId);
+        const recipe=recipeOf(w.items[found?.firstItemId]);
+        if(!draft&&recipe){mix=recipe;change('mix');}
+        break;
+      }
+      case 'recall': {
+        const recipe=library(w)[key];
+        if(recipe&&!draft){mix=recipe.mix;change('mix');notice='已配好「'+recipe.title+'」，还没扣料。';}
+        break;
+      }
+      case 'record': {
+        const recipe=sameRecipe(w,blade);
+        prefix=recipe ? WEAPON_NAME_PREFIXES.indexOf(recipe.prefix):0;
+        suffix=recipe ? WEAPON_NAME_SUFFIXES.indexOf(recipe.suffix):0;
+        change('rack','record');break;
+      }
+      case 'save-recipe': {
+        const result=saveRecipe(blade.itemId,WEAPON_NAME_PREFIXES[prefix],WEAPON_NAME_SUFFIXES[suffix]);
+        if (accepted(result)){savedPage=0;change('book','personal');notice='「'+result.title+'」已记入剑谱。';snd.stamp();}
+        break;
+      }
+      case 'setting': settingId=''; change('rack','setting');break;
+      case 'fitting': settingId=key;break;
+      case 'inlay':
+        if (settingId===key && accepted(fit(blade.itemId,key))) { settingId=''; notice='镶好啦。去木桩上试一试。'; snd.fit(); }
+        break;
+      case 'mend':
+        if (accepted(mend(blade.itemId))) {settingId='';notice='耐久已补满。';snd.fit();}
+        break;
+      case 'research': study=-1; change('book','research'); snd.journal(); break;
       case 'earlier': case 'later': leaf+=action==='earlier'?-1:1; snd.page(); break;
       case 'salvage': {
         pile = Object.keys(scrapNames);

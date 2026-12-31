@@ -17,6 +17,8 @@ import { slipJournal } from './returned-slip.js';
 import { queryCityLifeSummary } from './city-life-facts.js';
 import { sfx } from '../../audio/sfx.js';
 
+const textInNote = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+
 function formatSwordOptionLabel(x) {
   const base = x.customName || x.label;
   const seq = x.forgeSeq ? `#${x.forgeSeq} ` : '';
@@ -99,8 +101,9 @@ export function mountNotebookOverlay(layerEl, { initialTab = 'recipes', onToast,
                   <div style="margin-top:4px">
                     <div style="height:56px;background:rgba(0,0,0,0.22);border-radius:5px;padding:2px">${renderWeaponUnifiedSVG(drawObj, { glow: !previewGlowOff && !s.settings.reduceFlash, makerMark: true })}</div>
                     <div style="margin-top:3px">
-                      <b>${p.name}</b> ｜ 发现者：<b>${p.discoveredBy || s.smith.name}</b> ｜ 首任使用者：<b>${firstUserText}</b><br>
-                      <small>工艺范围：重 ≤ ${p.craftRange.weightMax} · 锋 ≥ ${p.craftRange.sharpnessMin} · 韧 ≥ ${p.craftRange.toughnessMin} · 留脊 + 护手内折</small><br>
+                      <b>${textInNote(p.name)}</b> ｜ 发现者：<b>${textInNote(p.discoveredBy || s.smith.name)}</b> ｜ 首任使用者：<b>${textInNote(firstUserText)}</b><br>
+                      <small>工艺范围　${p.craftRange?.summary ? textInNote(p.craftRange.summary) :
+                        `重 ≤ ${p.craftRange?.weightMax} · 锋 ≥ ${p.craftRange?.sharpnessMin} · 韧 ≥ ${p.craftRange?.toughnessMin} · 留脊 + 护手内折`}</small><br>
                       <small>首次用料：${Object.entries(p.materials || {}).map(([k, v]) => `${MATERIALS_TABLE[k]?.name || k}×${v}`).join(' + ')}</small>
                     </div>
                   </div>

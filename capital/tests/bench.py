@@ -27,7 +27,7 @@ class Bench:
             x, y = s["blobs"][0]; a = math.atan2(y-102, x-90); c, n = math.cos(a), math.sin(a)
             self.drag((x-c*8, y-n*8), (90+c*84, 102+n*84))
         self.tap("#fb-pour"); self.p.wait_for_timeout(1300)
-    def hammer(self):
+    def hammer(self, plunge=True):
         for _ in range(46):
             s = self.see(); goal = (15, 14, 9) if s["form"] == "broad" else (10, 12.5, 6)
             d = [v-g for v, g in zip(s["w"], goal)]
@@ -40,6 +40,7 @@ class Bench:
             s = self.see()
             if s["heat"] <= .86: break
             self.press(90, 196-.86*s["len"])
+        if not plunge: return
         self.drag((90, 130), (90, 186)); self.p.wait_for_timeout(1700)
     def grind(self):
         s = self.see(); self.drag((108, 194), (108, 197-s["edge"]), steps=50); self.tap("#fb-ground"); self.p.wait_for_timeout(700)

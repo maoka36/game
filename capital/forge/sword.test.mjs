@@ -64,5 +64,5 @@ test('hand rigs cache by visual state, with separate palms and pattern-specific 
   expect(two).toMatchObject({main:{x:32,y:20},off:{x:16,y:20},tip:{x:140,y:20},two:true});
   const html=vi.fn(),canvas=vi.fn();
   registerPixelSwords({registerPatternRenderer:html,registerCanvasWeaponRenderer:canvas});
-  for(const register of [html,canvas]) expect(register.mock.calls.map(([pattern])=>pattern)).toEqual(['standard','swallow_return']);
+  for(const register of [html,canvas]) expect(register.mock.calls.map(([pattern])=>pattern)).toEqual(['standard','swallow_return','red_weir','reed_glow','watch_light']);
 });

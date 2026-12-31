@@ -314,18 +314,27 @@ function handleInteract(target) {
 let lastNearbyId = null;
 function syncProximityUI() {
   const nb = engine.nearby;
-  const nextId = nb ? `${nb.id}:${nb.label}` : null;
+  const extra = scenery.secondary?.(nb);
+  const nextId = nb || extra ? [nb?.id, nb?.label, nb?.action, extra?.id].join('|') : null;
   if (nextId === lastNearbyId) return;
   lastNearbyId = nextId;
-
-  if (!nb) {
-    ctxWrap.innerHTML = '';
-    return;
+  ctxWrap.replaceChildren();
+  function button(target,id,current) {
+    if (!target) return;
+    const el = document.createElement('button');
+    el.id = id;
+    el.type = 'button';
+    el.className = 'ctx-btn';
+    el.dataset.action = target.action;
+    el.textContent = target.label;
+    el.onclick = () => {
+      const now = current();
+      if (now && target.id === now.id && target.action === now.action) handleInteract(now);
+    };
+    ctxWrap.append(el);
   }
-  ctxWrap.innerHTML = `<button type="button" class="ctx-btn" id="btn-ctx-primary" data-action="${nb.action}">${nb.label}</button>`;
-  ctxWrap.querySelector('#btn-ctx-primary')?.addEventListener('click', () => {
-    handleInteract(engine.nearby);
-  });
+  button(nb, 'btn-ctx-primary', () => engine.nearby);
+  button(extra, 'btn-ctx-extra', () => scenery.secondary?.(engine.nearby));
 }
 
 function setText(el, text) {

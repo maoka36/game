@@ -54,7 +54,7 @@ export function createTale(show, { calm, query, checkpoint, second }) {
       return G.hide(where) || [];
     };
     show.offer = offer; show.ground = ground; show.air = air; show.entered = entered;
-    return { ...sc, story: () => false, opening: () => {}, preferredOrder: () => undefined, hud: s => { sc.hud(s); return hint(s); }, interact, inspect: s => ({ ...sc.inspect(s), next: inspect() }) };
+    return { ...sc, secondary: q => !show.paused && exploring() ? chapter.road.secondary(q) : null, story: () => false, opening: () => {}, preferredOrder: () => undefined, hud: s => { sc.hud(s); return hint(s); }, interact, inspect: s => ({ ...sc.inspect(s), next: inspect() }) };
   }
   const exploring = () => T.phase === 'done' && chapter?.road.active();
   function inspect() { return { phase: T.phase, goal: T.goal, sign: T.sign, locked: show.locked, stats: show.stats, chat: show.chat?.text || null, cards: T.cards || 0, last: T.last || 0, actors: Object.fromEntries([...show.actors.values()].filter(a => a.on).map(a => [a.id, { area: a.area, x: Math.round(a.x), y: Math.round(a.y) }])) }; }

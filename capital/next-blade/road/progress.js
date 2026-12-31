@@ -60,7 +60,8 @@ const spend = (s,id,n) => consumeMaterialUnifiedMut(s,id,n,{reason:'七号铺 ·
 const cash = (s,amount,label,ref) => appendCashMut(s,amount,'road_work',label,ref);
 export function refillCost(s,id) {
   const ore=metals[id];
-  return ore.unitCost + (!s.westCart.cleared && id==='iron' ? 1 : 0);
+  const wagon=id==='steel' && s.road?.rubbing ? 1 : 0;
+  return ore.unitCost + (!s.westCart.cleared && id==='iron' ? 1 : 0) - wagon;
 }
 export function buy(id,n) {
   return write(s=>{
@@ -106,7 +107,11 @@ export function finish(event, value) {
         promote(s,'C'); break;
       }
       case 'prop':
-        if(wc.cleared||wc.ropeCut||s.gold<18||!spend(s,'iron',2)||!cash(s,-18,'西桥 · 临时护卫','prop'))return false;
+        // Legacy saves have prop:true. Either receipt reserves this axle once.
+        if(wc.cleared||wc.ropeCut)return false;
+        if(value==='hand'){
+          if(!spend(s,'steel',1))return false;
+        }else if(value!==true || s.gold<18 || !spend(s,'iron',2) || !cash(s,-18,'西桥 · 临时护卫','prop'))return false;
         break;
       case 'waybill':
         if(!['lamp','stamp'].includes(value)||!wc.cleared||!v.windmillFixed) return false;

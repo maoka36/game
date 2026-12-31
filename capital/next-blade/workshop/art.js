@@ -26,6 +26,38 @@ export function displayScrap(canvas) {
     rect(x+4,y+4,w-8,h-8,'#3c2733');
   };
   switch (id) {
+    case 'red_weir': { // A riveted cart-wheel rim
+      const brass='#fdb461', copper='#af5037';
+      for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){
+        const r=Math.round(Math.hypot(x,y));
+        if(r<6||r>9) continue;
+        rect(13+x,10+y,1,1,r===6||r===9?out:y<0?brass:copper);
+      }
+      for(const [x,y] of [[8,5],[18,5],[8,15],[18,15]]){
+        rect(x-1,y-1,3,3,out);rect(x-1,y-1,2,2,brass);rect(x-1,y-1,1,1,glint);
+      }
+      rect(11,2,5,1,glint);
+      break;
+    }
+    case 'reed_glow': { // A silver buckle on the watch's dark belt
+      rect(1,6,26,10,out);rect(2,7,24,8,'#455779');
+      rect(2,7,22,1,'#95b7bd');
+      ring(6,3,16,16);
+      bar(7,10,8,2);
+      rect(12,11,2,2,shade);
+      rect(19,1,1,7,glint);rect(17,4,5,1,glint);
+      break;
+    }
+    case 'watch_light': { // An old brass lantern socket
+      rect(7,4,14,16,out);rect(8,5,12,14,'#b4502a');
+      rect(10,5,4,14,'#ffb947');rect(11,5,1,14,'#ffe992');
+      for(const y of [2,14]){
+        rect(5,y,18,6,out); rect(6,y+1,16,4,'#b04a34');
+        rect(6,y+1,16,2,'#ffae3e');rect(8,y+1,6,1,'#fff5b8');
+      }
+      rect(17,9,2,3,out);
+      break;
+    }
     case 'shoe':
       bar(6,5,5,11); bar(17,5,5,11); bar(8,13,12,5);
       bar(5,4,7,3); bar(16,4,7,3);

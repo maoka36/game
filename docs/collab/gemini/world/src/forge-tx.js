@@ -32,6 +32,7 @@ export function commitForgedSword({
   nameSuffix = '',
   look = null, // how this exact blade was hammered, for the painter
   history = null,
+  workshopPattern = null, // Optional post-chapter pattern, resolved from the final billet in workshop/
   commission = null, // an order spec whose client brought the metal: no stock is touched, the sword is theirs
 }) {
   const s = getWorldState();
@@ -52,7 +53,8 @@ export function commitForgedSword({
   }
 
   const prof = FORGE_PROFILES[profileId] || FORGE_PROFILES.light;
-  const discovered = checkHiddenPatternDiscovery({ metrics, technique, keepRidge, guardFold });
+  const discovered = checkHiddenPatternDiscovery({ metrics, technique, keepRidge, guardFold }) ||
+    (!commission && workshopPattern ? workshopPattern : null);
   const isFirstDiscovery = Boolean(
     discovered && !s.forge.discoveredPatterns.some((d) => d.patternId === discovered.patternId)
   );
@@ -63,12 +65,12 @@ export function commitForgedSword({
 
   const chosenCustomName = (namePrefix && nameSuffix)
     ? `${namePrefix}·${nameSuffix}`
-    : (discovered ? `燕返·${gm.name}` : null);
+    : (discovered ? `${discovered.name}·${gm.name}` : null);
 
   const primaryRecipeLabel = metrics.isPureGold
     ? '十格纯金仪剑'
     : discovered
-      ? `燕返（重${technique.finalWeight}）`
+      ? `${discovered.name}（重${technique.finalWeight}）`
       : metrics.counts.iron === 10
         ? '十份轻铁'
         : `手打${metrics.pureSteel}钢${metrics.counts.iron || 0}铁`;
@@ -184,12 +186,12 @@ export function commitForgedSword({
         patternId: discovered.patternId,
         name: discovered.name,
         materials: { ...metrics.counts },
-        craftRange: { weightMax: 11.5, sharpnessMin: 28, toughnessMin: 16, keepRidge: true, guardFold: 'inward' },
+        craftRange: discovered.craftRange || { weightMax: 11.5, sharpnessMin: 28, toughnessMin: 16, keepRidge: true, guardFold: 'inward' },
         firstWielder: null, // Populated when firstItemId is actually equipped/used/delivered (R15!)
         firstItemId: itemId,
         discoveredBy: st.smith.name,
       });
-      if (!st.notebook.known.includes('swallow_return_blank')) st.notebook.known.push('swallow_return_blank');
+      if (discovered.patternId === 'swallow_return' && !st.notebook.known.includes('swallow_return_blank')) st.notebook.known.push('swallow_return_blank');
     }
 
     return {

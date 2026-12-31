@@ -1,5 +1,6 @@
 // Small, reusable inserts for the hand ledger. No ticking while cards are closed.
 import { pen,makePainting } from '../bell/paint.js';
+import { rescueInsert,token } from './rescue-art.js';
 import { toolbox } from '../arrival.js';
 import { play } from '../../../docs/collab/gemini/audio/foley.js';
 
@@ -75,7 +76,9 @@ export function illustrate(key,canvas,calm){
   const g=canvas.getContext('2d'),p=pen(g);
   const clock=performance.now();
   let draw;
-  if(key==='bell'){
+  if(key==='token')draw=t=>token(p,t);
+  else if(key==='axle'||key==='cage')draw=t=>rescueInsert(g,key,t,calm);
+  else if(key==='bell'){
     const frame=document.createElement('canvas');frame.width=240;frame.height=156;
     const scene=makePainting(frame,'signal');
     draw=t=>{

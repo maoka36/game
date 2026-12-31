@@ -111,16 +111,78 @@ function cavern(room) {
   return tile;
 }
 
+// The mine keeps its original collision rectangles. The winch turns on
+// the solid pillar and a loaded tram shuttles behind the east trestle.
+function railService(g,t,restored,smith) {
+  const {r,line,bolt}=pen(g);
+  const a=restored?t*1.8:0;
+  r(253,159,53,5,dark);r(254,160,50,2,steel);
+  for(let i=0;i<12;i++){
+    const f=(3*i+a*5)%35;
+    r(262,164+f,3,2,copper);r(298,164+(34-f),3,2,amber);
+  }
+  for(let i=0;i<8;i++){
+    const angle=a+i*Math.PI/4;
+    line(279,174,279+Math.cos(angle)*16,174+Math.sin(angle)*16,dark,4);
+    line(280,175,280+Math.cos(angle)*16,175+Math.sin(angle)*16,steel,2);
+  }
+  bolt(280,175);
+  const y=164+Math.round(restored?36*Math.sin(t*.81):4);
+  const x=444;
+  // The tram travels on a lower level. Fade it behind a crossing player.
+  g.save();
+  if(Math.abs(x-smith.x)<48&&smith.y>y-40&&smith.y<y+62)g.globalAlpha=.36;
+  r(x-23,y,49,5,'#17162bb0');
+  for(const dir of [-1,1]){
+    const a=x+dir*12;
+    r(a-5,y-5,10,9,dark);r(a-4,y-4,8,5,steel);
+    bolt(a,y-3);
+    if(restored){
+      line(a-3,y-18,a+3,y-29,dark,10);
+      line(a-1,y-18,a+4,y-27,cold,6);
+      r(a+4,y-27,3,6,light);
+    }
+  }
+  r(x-22,y-22,45,18,dark);r(x-20,y-20,41,13,beam);
+  r(x-19,y-20,39,8,copper);r(x-19,y-20,39,2,amber);
+  r(x-22,y-23,45,4,steel);r(x-18,y-9,37,3,steel);
+  for(const offset of [-16,16])bolt(x+offset,y-15);
+  r(x-6,y-20,13,13,dark);r(x-5,y-19,11,10,restored?amber:steel);
+  if(restored)r(x-3,y-19,5,7,light);
+  // The crew is inside the service window, behind the y=54 walking limit.
+  g.restore();g.save();g.translate(-14,-50);
+  r(34,50,54,50,dark);r(37,52,48,41,beam);
+  for(const [u,v,cap,coat] of [[48,95,amber,'#925036'],[74,95,cold,'#475c7c']]){
+    r(u-10,v-20,22,22,dark);r(u-8,v-19,18,18,coat);
+    r(u-8,v-31,17,16,dark);r(u-6,v-29,13,12,'#d29162');
+    r(u-5,v-29,9,10,'#f9bd83');
+    r(u-6,v-24,3,3,dark);r(u+2,v-24,3,3,dark);
+    r(u-9,v-34,20,9,dark);r(u-7,v-33,16,8,cap);r(u-4,v-33,4,8,light);
+    r(u-12,v-28,26,4,dark);r(u-10,v-27,22,2,cap);
+    r(u-8,v-16,18,4,dark);r(u-6,v-15,14,2,cap);
+    r(u-7,v-11,15,11,beam);r(u-5,v-10,13,9,'#efc88b');
+    for(let j=0;j<3;j++)r(u-3,v-9+j*3,3+j*3,1,beam);
+    if(restored)line(u+6,v-9,u+11,v-16+Math.round(Math.sin(t*3)),amber,2);
+  }
+  r(32,94,58,9,dark);r(34,95,54,5,beam);r(34,95,54,2,copper);
+  bolt(38,98);bolt(84,98);
+  g.restore();
+}
 export function dressMine({WorldRenderer, INTERIORS}) {
   const base=WorldRenderer.prototype.renderInterior;
   let bg;
   WorldRenderer.prototype.renderInterior=function(g,s,id,moving){
     if(id!=='mine')return base.call(this,g,s,id,moving);
     const w=this.viewW,h=this.viewH,{x,y}=s.location;
-    const t=s.settings.reduceFlash?0:this.engine.time;
+    const t=s.settings.reduceFlash||s.settings.skipAnim?0:this.engine.time;
     const k=Math.min(1.7,Math.max(.82,w/470),Math.max(1,h/420));
     const shift=(span,full,focal)=>span>=full?(span-full)/2:Math.min(14,Math.max(span-full-14,span/2-focal));
-    const ox=Math.round(shift(w/k,560,x)*k),oy=Math.round(shift(h/k,400,y-56)*k);
+    // Keep the smith's hat inside the frame when approaching the service
+    // window. The physical limit is y=54 and the head rises above it.
+    const ox=Math.round(shift(w/k,560,x)*k);
+    const top=Math.min(48,h/k*.15);
+    const oy=Math.round((h/k>=400?Math.max(shift(h/k,400,y-56),top):
+      Math.min(top,Math.max(h/k-414,h/k/2-y+32)))*k);
     bg??=cavern(INTERIORS.mine);
     g.save();g.imageSmoothingEnabled=false;
     g.fillStyle='#101022';g.fillRect(0,0,w,h);
@@ -147,7 +209,12 @@ export function dressMine({WorldRenderer, INTERIORS}) {
       }
       inkText(g,empty?'已采':side==='left'?'蓝灯巷':'险巷',u+17,18,col);
     }
-    lamp(280,167,amber);lamp(224,346,cold);lamp(336,346,amber);
+    const restored=!!s.road?.rubbing;
+    if(s.road?.waybill){
+      railService(g,t,restored,s.location);
+      if(x>122 || y>148)inkText(g,restored?'救援队':'贝克与蒂娅',46,70,'#ffeba9');
+    }
+    lamp(280,142,restored?cold:amber);lamp(224,346,cold);lamp(336,346,amber);
     inkText(g,'回井口',280,393,'#ffe2a6');
     for(let j=0;j<21;j++){
       const u=(j*89+11)%500+24,v=(j*31+t*6)%338;

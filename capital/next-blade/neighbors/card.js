@@ -39,7 +39,7 @@ export function choose({ title, note, rows, illustration, leave = '先告辞', h
     function keydown(e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(null); }
       if (e.key === 'Tab') {
-        const items = [...paper.querySelectorAll('button')];
+        const items = [...paper.querySelectorAll('button:not(:disabled),input:not(:disabled)')];
         const idx = items.indexOf(document.activeElement);
         e.preventDefault();
         items[(idx + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();

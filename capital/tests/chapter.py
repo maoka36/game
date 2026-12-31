@@ -125,9 +125,11 @@ def play(page, options):
         phase("nora")
         wait(1900)
         walk("__GO__([1838,191])")
-        until("!s.next.locked")
-        if not snapshot()["nearby"]:
-            walk("__GO__([1838,191])")
+        # Arriving before Nora can leave the player at either side of the
+        # door. She must go in first, and the next step must work from there.
+        until("!s.next.locked && s.nearby?.id==='lamp-door' && s.nearby.label==='跟诺拉进去'")
+        assert snapshot()["nearby"]["label"]=="跟诺拉进去"
+        shot("lamp")
         act()
         if not options.watch:
             skip()

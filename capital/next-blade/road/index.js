@@ -1,3 +1,5 @@
+import { shelters, smithNotes } from './shelter.js';
+import { beside, canSew } from './camps.js';
 import { beginRound, needsRound } from './errands.js';
 import { meet, consult } from './wayside.js';
 import { MAP_LANDMARKS } from '../../../docs/collab/gemini/world/src/map-overlay.js';
@@ -27,6 +29,7 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
     onDelivery:()=>run(()=>ticket('whiteFeather')),
   });
   const route=createRoute(show,calm);
+  const fires=shelters(show,calm);
   const visit=()=>get().lea?ticket('whiteFeather'):neighbors.visitLea();
   const workshop=()=>new Promise(resolve=>openWorkshop({
     order:onBench(world()),onClose:()=>{show.engine.syncEquippedStats();resolve();}
@@ -43,14 +46,20 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
     let s=world(), [ch,title,,info]=nextStop(s);
     const line=heading(ch)+' · '+title;
     const answer=await choose({title:'铁匠手记 · '+s.guild.rank+' 级',seal:'记',note:line+'　'+info,rows:[
+      ...(s.road?.flask&&['overworld','mine'].includes(s.location.area)?[['soup','喝汤 · 体力 +360','现在 '+s.smith.hp+' / '+show.engine.sim.leader.maxHp+'，一壶够喝一次。']]:[]),
       [s.road?.city ? 'map' : 'track', s.road?.city ? '改跟主线走' : '改跟街坊走', s.road?.city ? info : neighbors.hint()],
       ...(s.road?.round ? [['wayside','沿路见闻','听听这趟的消息，在野外指路。']] : []),
+      ...(s.village.windmillFixed ? [['camp',canSew(s)?'火边的防具图样':'原野上的四堆火','看沿途的歇脚处和当地人的手艺。']] : []),
+      ...(s.forge.discoveredPatterns.length || s.workshop?.recipes?.length ? [['blades','我的剑谱','看初铸、用剑人和私方。']] : []),
       ['city', '城里的人', '查公会身份、来往和约定。'],
       ['pay','炉印与收据',s.receipts.length+' 笔交剑，手头 '+s.gold+' 金。'],
       ['past','做过的事','看留下的痕迹与通车记录。'],
       ...(ch===3 ? [['delay','先去西桥','不等白羽单，稍后还能再接。']]:[]),
     ],leave:'合上'});
     if(!answer)return;
+    if(answer==='soup')return fires.sip();
+    if(answer==='camp')return fires.book(false);
+    if(answer==='blades')return smithNotes(s);
     if(answer==='wayside')return consult(show.engine);
     if(answer==='pay'){
       const rows=s.receipts.slice().reverse().map((r,i)=>[String(i),r.buyerName+'　'+r.receiptNo,'实收 '+r.paidGold+' 金 · '+r.itemLabel]);
@@ -143,6 +152,9 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
   }
   function interact(q){
     if(!active())return false;
+    if(q.action==='road-soup'){run(fires.sip);return true;}
+    if(q.action==='road-camp'){run(()=>fires.settle(q.camp));return true;}
+    if(q.action==='road-outfit'){run(()=>fires.book(true));return true;}
     if(q.action==='road-errand'){run(()=>meet(q,show.engine));return true;}
     if(neighbors.interact(q))return true;
     if(!q.action?.startsWith('road-'))return false;
@@ -185,5 +197,5 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
       if(write((_,r)=>{r.seen||=[];r.seen.push(n);}).ok)run(()=>chapterTitle(n,title,calm));
     }
   }
-  return {active,offer,interact,update,goal,paint:neighbors.paint,journal:()=>run(journal)};
+  return {active,offer,interact,update,goal,secondary:q=>beside(q,world()),paint:neighbors.paint,journal:()=>run(journal)};
 }

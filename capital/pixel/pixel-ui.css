@@ -42,3 +42,12 @@
 /* A quick walk from the counter can beat the 3.4 s order toast. The anvil
    shows the same order, and its header must stay visible on short screens. */
 #world-app:has([data-forge-mode="composer"]) > .pc-note { display:none }
+/* A long safe-slot label must never displace the map off a narrow screen. */
+.bottom-dock .dock-btn { min-width:0; }
+#dock-safe-txt { overflow:hidden; text-overflow:ellipsis; }
+@media(max-width:420px){
+  .bottom-dock { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1.48fr) 1fr 1fr; gap:4px; padding-inline:5px; }
+  .bottom-dock .dock-btn { min-height:44px; padding:4px 2px; gap:2px; line-height:15px; }
+  .bottom-dock :is(#btn-dock-bag,#btn-dock-safe) { flex-direction:column; }
+  .bottom-dock :is(#dock-bag-txt,#dock-safe-txt) { max-width:100%; }
+}

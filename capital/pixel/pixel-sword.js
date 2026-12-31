@@ -37,7 +37,7 @@ export function swordURL(item = {}) {
 }
 
 export function registerPixelSwords(hooks) {
-  for (const patternId of ['standard','swallow_return']) {
+  for (const patternId of ['standard','swallow_return','red_weir','reed_glow','watch_light']) {
     const weapon = ({ item,grade,handle,damagedGuard,makerMark }) => ({
       ...item,patternId,grade,handle,damagedGuard:damagedGuard ?? item?.damagedGuard,mark:makerMark,
     });

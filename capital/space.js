@@ -56,7 +56,8 @@ export function restoreScene(s, rooms) {
 
 // South apron of the stairs, east of the clerk and lamp. Preserve the
 // world patrol phase and convert only at the street boundary.
-const patrolX = 850, patrolScale = 0.96;
+// Leave the diagonal from the west street to the guild steps (840,588 → 918,510) free.
+const patrolX = 922, patrolScale = 0.82;
 export const patrolLookX = x => 1060 + (x - patrolX) / patrolScale;
 export function streetGuard(guard) {
   return { ...guard, x: patrolX + (guard.x - 1060) * patrolScale, y: 572 + (guard.y - 3310) * 0.28 };

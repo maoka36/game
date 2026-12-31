@@ -1,3 +1,4 @@
+import { weatherAt } from './next-blade/road/climate.js';
 import { updateSoundscape } from './forge/valley/score.js';
 import { movementAudio } from './forge/movement-audio.js';
 import { patrolReady } from './patrol/eileen.js';
@@ -107,7 +108,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
     beforeRender(st, dt, paused) {
       const area = st.location.area;
       steps(st.location, paused || core.stage?.locked, dt);
-      updateSoundscape(st.location, dt, paused || core.stage?.locked);
+      updateSoundscape(st.location, dt, paused || core.stage?.locked, weatherAt(st));
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
       moods.step(st, dt, paused);
     },

@@ -51,3 +51,24 @@
   .ward-rows { grid-area:1 / 2 / 4 / 3; max-height:calc(100vh - 50px); max-height:calc(100dvh - 50px); }
   .ward-options .ward-cancel { grid-column:1; margin:0; }
 }
+
+.ward-paper.town-adjust input[type="range"] {
+  display:block; width:100%; height:42px; margin:0;
+  touch-action:none; accent-color:var(--ribbon); cursor:pointer;
+}
+.town-adjust strong {display:block; font:normal 15px/20px PX,sans-serif; color:var(--ribbon); margin:0 0 8px;}
+.town-adjust button:disabled {opacity:.56;cursor:default;}
+.town-adjust .ward-rows {min-height:45px}
+@media(max-height:470px) and (min-aspect-ratio:11/10) {
+  .ward-paper .ward-cut.town-cut { display:block; width:100%; height:auto; margin-top:0; }
+  .ward-paper.ward-options:has(.town-cut) {
+    grid-template-rows:repeat(4,auto); row-gap:5px;
+  }
+  .ward-paper.ward-options:has(.town-cut) .ward-rows {grid-area:1 / 2 / 5 / 3;}
+  .ward-paper.town-adjust.ward-options .ward-rows {grid-area:3 / 2 / 5 / 3; align-self:end;}
+  .ward-paper.town-adjust input {grid-area:1 / 2;}
+  .ward-paper.town-adjust strong {grid-area:2 / 2;}
+  .ward-paper.town-adjust p {grid-column:1;}
+  .ward-paper.town-adjust .ward-cancel {min-height:40px}
+  .ward-paper:not(.ward-options) .ward-cut.town-cut {height:74px;object-fit:contain}
+}

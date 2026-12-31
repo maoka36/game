@@ -23,7 +23,7 @@ test('two full patrol circuits avoid the clerk, street furniture and other stati
 
 test('head-on approach stops, waits, and turns without pushing either actor or skipping patrol time', () => {
   const engine = { cityPatrol: new CityPatrolManager({ eileen: 3.6 }) };
-  const player = { x: 960, y: 572 };
+  const player = { x: 1000, y: 572 };
   const canMove = (a, b) => canPassOnStreet(a, b, player, crowd);
   let prev = patrolPoint(engine), waited = false, turned = false;
   for (let i = 0; i < 150; i++) {
@@ -36,7 +36,7 @@ test('head-on approach stops, waits, and turns without pushing either actor or s
     prev = now;
   }
   assert.ok(waited && turned);
-  assert.deepEqual(player, { x: 960, y: 572 });
+  assert.deepEqual(player, { x: 1000, y: 572 });
   engine.cityPatrol.setPaused('eileen', true, patrolLookX(player.x));
   const paused = patrolPoint(engine);
   engine.cityPatrol.step(0.1, canMove);
@@ -104,5 +104,17 @@ test('old market saves recover within the market and can leave with normal playe
       });
       assert.ok(canLeave, 'trapped at ' + [a,b]);
     }
+  }
+});
+
+test('the turn under the guild stays open at every point in the patrol', () => {
+  const engine={cityPatrol:new CityPatrolManager()};
+  for(let i=0;i<1400;i++){
+    const guard=patrolPoint(engine);
+    for(let x=792;x<=918;x+=3){
+      const y=588-Math.max(0,x-840);
+      assert.ok(dist({x,y},guard)>guardSpace+8);
+    }
+    engine.cityPatrol.step(1/60);
   }
 });

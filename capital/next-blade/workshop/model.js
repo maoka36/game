@@ -1,5 +1,6 @@
 // Only the billet is local to this bench. Finished work, metal and receipts
 // belong to the same world as the two opening commissions.
+import { finishPattern } from './research.js';
 import { refillCost } from '../road/progress.js';
 import { commitAtomicWorldTx, getWorldState, hasExternalStorageMutation } from '../../../docs/collab/gemini/world/src/state.js';
 import { MATERIALS_TABLE, PLAYABLE_MATERIAL_IDS, TEN_SLOT_SAMPLES, expandRecipeToSlots, ALLOY_RESEARCH_TABLE, WEAPON_NAME_PREFIXES, WEAPON_NAME_SUFFIXES } from '../../../docs/collab/gemini/world/src/forge-data.js';
@@ -109,9 +110,10 @@ export function finish(draft) {
   if (!current || current.opId !== draft.opId) return fail('duplicate_op');
   if (c.stage !== 'fit' || c.part !== 3 || c.profileId !== current.mix.profileId || !validCraft(c)) return fail('unformed');
   const metrics = computeBilletMetrics(current.mix.slots);
+  const resolved = finishPattern({ ...current.mix, handle:c.handle, ridge:c.ridge, guard:c.guard }, metrics, shapeOf(c, metrics));
   return expired() || commitForgedSword({
     opId:current.opId, metrics, profileId:c.profileId, handleChoice:c.handle,
-    keepRidge:c.ridge, guardFold:c.guard, technique:shapeOf(c, metrics),
+    keepRidge:c.ridge, guardFold:c.guard, ...resolved,
     look:lookOf(c), history:historyOf(c),
   });
 }

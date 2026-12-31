@@ -1,3 +1,4 @@
+import { fires } from '../../next-blade/road/climate.js';
 import { currentAudio, mixLevels, onOutputChange, busNode, decodeSample } from '../../../docs/collab/gemini/audio/foley.js';
 import { beds } from './beds.js';
 
@@ -7,21 +8,21 @@ const tracks = {
   passage: new URL('./passage.mp3', import.meta.url),
   northscore: new URL('./northscore.mp3', import.meta.url),
 };
-const fires = [[1495,2685],[455,1995],[1660,1995],[1100,1165]];
 const falloff = (distance, radius) => Math.max(0, 1 - Math.abs(distance) / radius);
 
 // World coordinates. Crossing a bridge should make water audible before the
 // planks begin, and recede gradually on the far bank.
-export function routeFor({area, x, y}, rain = false) {
+export function routeFor({area, x, y}, rain = false, weather) {
   if (rain) return { layers: { rain: .27 }, track: null };
   if (area === 'mine') return { layers: { mine: .18 }, track: 'northscore' };
   if (area === 'overworld') {
     const snow = Math.min(1, Math.max(0, (1360 - y) / 280));
     const river = falloff(y - 2220, 370);
-    const camp = falloff(Math.min(...fires.map(([u,v]) => Math.hypot(x-u, y-v))), 135);
+    const camp = falloff(Math.min(...fires.map(p => Math.hypot(x-p.x, y-p.y))), 135);
     return { layers: {
       birds: .16 * (1 - snow) * (1 - .6 * river), gust: .04 + .14 * snow,
       stream: .29 * river, stove: .23 * camp,
+      ...(weather?.rain ? { rain: .145 * weather.rain } : {}),
     }, track: y < 1220 ? 'northscore' : 'passage' };
   }
   if (area === 'capital') {
@@ -114,13 +115,13 @@ function layer(c, key, volume) {
     entry.volume = volume;
   }
 }
-export function updateSoundscape(location, dt, paused) {
+export function updateSoundscape(location, dt, paused, weather) {
   remaining -= dt;
   if (remaining > 0) return;
   remaining = .16;
   const c = currentAudio();
   if (!c) return;
-  const { layers, track } = routeFor(location, !!document.querySelector('[data-rain="on"]'));
+  const { layers, track } = routeFor(location, !!document.querySelector('[data-rain="on"]'), weather);
   const levels = mixLevels();
   const wanted = levels.ambience ? layers : {};
   if (track && levels.music && !document.querySelector('.fb[aria-label="锻造台"], .nb-bell')) {

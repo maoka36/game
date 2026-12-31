@@ -11,7 +11,7 @@ const WAY = [[1122, 480], [1180, 475], [1194, 462], [1217, 356], [1213, 334], [1
 // 拱门这一段只容一个人过。YIELD 是诺拉退出来让路的地方
 const PASS = p => p.x > 1158 && p.x < 1264 && p.y > 290 && p.y < 476, YIELD = [1254, 462];
 // 绿灯侧门：KNOCK 敲门站的位置，SILL 门槛，IN 是进屋后她等人的地方（后屋坐标）。门板在街上的四个角
-const KNOCK = [1822, 190], SILL = [1828, 178], STAND = [[1718, 221], [1886, 211], [1826, 246]], IN = [226, 264], LEAF = [[1808, 76], [1846, 68], [1846, 165], [1808, 172]];
+const KNOCK = [1822, 190], SILL = [1828, 178], APPROACH = [1836, 193], STAND = [[1718, 221], [1886, 211], [1826, 246]], IN = [226, 264], LEAF = [[1808, 76], [1846, 68], [1846, 165], [1808, 172]];
 const FOUNTAIN = [1202, 590];
 const LEN = WAY.reduce((o, p, i) => [...o, i ? o[i - 1] + Math.hypot(p[0] - WAY[i - 1][0], p[1] - WAY[i - 1][1]) : 0], []);
 const along = (x, y) => { let best = 1e9, s = 0; for (let i = 0; i < WAY.length - 1; i++) { const [ax, ay] = WAY[i], [bx, by] = WAY[i + 1], n = (bx - ax) ** 2 + (by - ay) ** 2, u = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / n, 0, 1), d = Math.hypot(ax + u * (bx - ax) - x, ay + u * (by - ay) - y); if (d < best) { best = d; s = LEN[i] + u * Math.sqrt(n); } } return s; };
@@ -242,7 +242,15 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL, checkpoint,
       const e = Math.sign(m.x - n.x) || -1; n.turn('side', e); pose(n, 'nora_wink', e > 0); await s.wait(0.55); for (let i = 0; i < 2; i++) { pose(n, 'nora_wave' + (i % 2), e > 0); await s.wait(0.16); } n.sprite = null;
       // 她先跨进去。街上看着她进门，屋里的她从同一处接着走
       await n.go([SILL], { speed: 78, clock: s.until }); n.clip = inDoor; n.turn('up'); snd.step(); await s.run(0.34, k => { n.gait.move(0, -0.7); n.dy = -Math.round(12 * k); }); inside(false); await s.until(() => !n.path);
-    }, () => { M.clear(n); inside(true); T.lamp = 1; L.at = 'in'; L.call = 0; show.shot(null); });
+      // Wait until Nora has cleared the doorway before approaching it. The
+      // outside landing is within reach of the lamp, never inside the leaf.
+      await s.goto(...APPROACH, { speed: .55 });
+      show.face('up');
+    }, skipped => {
+      M.clear(n); inside(true);
+      if (skipped) { show.put(...APPROACH); show.face('up'); }
+      T.lamp = 1; L.at = 'in'; L.call = 0; show.shot(null);
+    });
   }
   function inside(done) { const n = A.nora; n.clip = null; n.dy = 0; n.side = null; n.solid = true; n.far = true; if (done) { n.at(LAMP, ...IN).turn('side', -1); return; } n.at(LAMP, SILL[0] - 1632, SILL[1] - 12 + 128); n.go([[200, 282], IN], { speed: 90, clock: show.until }); }
 
