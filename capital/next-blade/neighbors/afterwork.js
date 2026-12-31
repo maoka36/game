@@ -3,7 +3,7 @@ import { regularOrder, supplyLeader } from '../../../docs/collab/gemini/world/sr
 import { snd } from '../../forge/sound.js';
 import { write } from '../road/progress.js';
 import { choose } from './card.js';
-import { atHome, household, table, shareTable } from './home.js';
+import { atHome, household, table, shareTable, mealReply } from './home.js';
 import { missingForCourt, signCourt, settleCourt, courtProgress, royalTerms, bridgeStory, mineStory, helpTown } from './charter.js';
 import { townInsert } from './table-art.js';
 import { hangLamp } from './lamps.js';
@@ -23,9 +23,9 @@ export async function townVisit(scene) {
     bridge?'车夫自己修。两颗断钉送你回炉，收轻铁 2。':'不用料，收精钢 1。']];
   if(canMake)rows.unshift(['make',bridge?'给粮车打道新箍':'照着井边的灯罩做铜架',
     (bridge?'用轻铁 1，收 22 金。':'用铜 1，收精钢 2。')+'手头 '+stock+' 份。']);
-  const choice=await choose({title:bridge?'面包师 · 颠掉的铆钉':'蒂娅 · 蓝灯挂多高',seal:bridge?'麦':'井',
+  const choice=await choose({title:bridge?'面包师 · 旧铆钉':'蒂娅 · 蓝灯挂多高',seal:bridge?'麦':'井',
     note:(bridge?bridgeStory(s):mineStory(s))+(canMake?'':'城里的井灯调好后，也能照样打个灯架。'),
-    rows,leave:'下次再帮忙'});
+    illustration:bridge?art('bread',{}):null,rows,leave:'下次再帮忙'});
   if(!choice)return;
   if(choice==='make'&&!stock)return paper('还差一份'+(bridge?'轻铁':'铜'),'柜台可以进货。也能回来选不用料的做法。');
   if(!bridge && !await hangLamp(choice==='make'))return;
@@ -36,7 +36,7 @@ export async function townVisit(scene) {
     (made?'车夫用力扳了两下，车栏纹丝不动。面包师数出 22 金。':'车夫把长钉打回车栏，剩下两截断头，回炉得轻铁 2。')+
       '“下回坐前头。后头坐不得，都是刚出炉的面包。”':
     (made?'灯架锁好了，蓝光刚好落在绳结上。精钢 2 份入库。':'蒂娅记下绳结的位置。精钢 1 份入库。')+
-      '“到了这个结就停。换谁值夜都能挂准。”',bridge?'麦':'井');
+      '“到了这个结就停。换谁值夜都能挂准。”',bridge?'麦':'井','收好',bridge?art('bread',{choice}):null);
 }
 export function rankLabel(s) {
   const c=courtProgress(s);
@@ -109,9 +109,6 @@ export async function supper(){
     ['talk','聊聊今天的事'],['quiet','坐近些，安静吃完']],leave:'等会儿再来'});
   if(!choice)return;
   if(!write(s=>shareTable(s,m.who,m.today,choice)).ok)return fail();
-  const s=world();
-  const latest=s.receipts.at(-1);
-  const story=latest?.buyerName&&latest.itemLabel?'你说起交给'+latest.buyerName+'的那把「'+latest.itemLabel+'」。':'你说起七号铺刚开张那天。';
-  return paper('饭后',choice==='quiet'?'你们一起把碗洗了。'+m.name+'哼了一句不成调的小曲，下一句，你也会。':
-    story+(m.who==='nora'?'诺拉掏出小本子，又合上了。“嗐，回到家还想着给人登记。”':'尤安捏了根筷子，学着你落锤的样子比画了两下。'),'家','收拾碗筷');
+  return paper(choice==='quiet'?'面包还热着':'聊到汤凉了',mealReply(m,world(),choice),
+    '家','收拾碗筷',art('home',{...m,choice}));
 }

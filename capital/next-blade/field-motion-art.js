@@ -1,3 +1,4 @@
+import { hasShoulders, armorFrame, dressWalk, paintLegs, paintHelm, paintPauldrons, paintChest } from '../pixel/armor.js';
 import { figure, P } from '../forge/people.js';
 import { drawArm, cutter } from '../a09/kit/arm.js';
 import { walkTracks } from '../pixel/motion.js';
@@ -86,10 +87,18 @@ function blade(g,r,p) {
   }
   g.drawImage(r.canvas,-r.main.x,-r.main.y);
 }
-function arm(g,who,dir,x,y,hand,hold) {
+function arm(g,who,dir,x,y,hand,hold,shoulder) {
   const flip=dir==='side';
-  return drawArm(g,who,dir,0,0,{side:hand,flip,hand:[flip?-x:x,y],
-    hold:hold?ctx=>{if(flip)ctx.scale(-1,1);hold(ctx);}:null});
+  // The pauldron sits on top of the sleeve but under anything held. The
+  // hand rig restores the knuckles after the hilt, including during recoil.
+  const anchor=shoulder&&g.getTransform();
+  const grip=(hold||shoulder)?ctx=>{
+    if(shoulder){
+      ctx.save();ctx.setTransform(anchor);shoulder();ctx.restore();
+    }
+    if(hold){if(flip)ctx.scale(-1,1);hold(ctx);}
+  }:null;
+  return drawArm(g,who,dir,0,0,{side:hand,flip,hand:[flip?-x:x,y],hold:grip});
 }
 function sparks(g,x,y,k,ore,hurt=false) {
   if(k<=0) return;
@@ -108,7 +117,7 @@ function sparks(g,x,y,k,ore,hurt=false) {
   }
   g.restore();
 }
-export function paintSmith(g,who,m,rig,scale) {
+export function paintSmith(g,who,m,rig,scale,armor=0) {
   const {action:a,dir,side,t,walking,phase,calm}=m;
   const held=a?.pick?pick():rig;
   const p=samplePose(m,held);
@@ -136,6 +145,7 @@ export function paintSmith(g,who,m,rig,scale) {
   if(!up) back();
   if(!draw) {
     figure.draw(g,stride||base,0,0,{flip:profile,calm,t,walking,face:p.face,head:[p.lean,p.bend]});
+    if(armor)dressWalk(g,armor,who,dir,armorFrame(stride||base),profile,{t,calm,head:[p.lean,p.bend],mine:m.mine,rain:m.rain});
     if(up)back();
   } else {
     const body=figure.cell(base,blink?{...p.face,eyes:'shut'}:p.face,!profile&&!up?'rl':null,profile?sideCut:up?backCut:null);
@@ -147,8 +157,10 @@ export function paintSmith(g,who,m,rig,scale) {
     const gap=second ? (held.main.x-held.off.x)*p.length : 0;
     const h2=second ? [x-gap*Math.cos(p.angle),y-gap*Math.sin(p.angle)]
       : profile?[a?-17:-6,-34]:[-20,-32];
-    const left=()=>arm(g,who,dir,h2[0],h2[1],'L');
-    const right=()=>arm(g,who,dir,x,y,'R',held?ctx=>blade(ctx,held,p):null);
+    const scales=hasShoulders(armor)?[x,y,h2[1]]:null;
+    const cap=sign=>()=>paintPauldrons(g,armor,dir,12,scales,sign);
+    const left=()=>arm(g,who,dir,h2[0],h2[1],'L',null,!profile&&!up&&scales?cap(-1):null);
+    const right=()=>arm(g,who,dir,x,y,'R',held?ctx=>blade(ctx,held,p):null,!up&&scales?cap(1):null);
     g.save();
     if(profile)g.scale(-1,1);
     // The edge of a lowered glove on walking frames may overlap the
@@ -159,13 +171,20 @@ export function paintSmith(g,who,m,rig,scale) {
     g.clip();
     slice(g,legs,cut+Math.min(p.bend,0)-2,12);
     g.restore();
+    if(armor){
+      g.save();if(profile)g.scale(-1,1);
+      paintLegs(g,armor,dir,armorFrame(grounded));g.restore();
+    }
     g.save();g.translate(p.lean,p.bend);
     if(profile||up)left();
     if(up)right();
     g.save();
     if(profile)g.scale(-1,1);
     slice(g,body,-150,cut+1);
+    paintChest(g,armor,dir,true);
+    paintHelm(g,armor,dir,who,m);
     g.restore();
+    if(up&&scales)paintPauldrons(g,armor,dir,12,scales);
     if(!up)right();
     if(!profile&&!up)left();
     if(profile && second) {

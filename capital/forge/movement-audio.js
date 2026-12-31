@@ -1,6 +1,6 @@
 import { snd } from './sound.js';
 import { trails } from '../next-blade/field-ground.js';
-import { STRIDE } from '../pixel/motion.js';
+import { createGait } from '../pixel/motion.js';
 
 // Read the same world-space paths as the terrain painter. This is called
 // at footfall only. The bridges take priority over the road below them.
@@ -36,34 +36,40 @@ export function surfaceAt(area, x, y) {
 // Cutscene actors already drive their steps, so an active scene is silent here.
 export function movementAudio(rooms, sound = snd) {
   const indoor = area => area === 'shop' || !!rooms[area];
-  let last, px, py, distance = 0, silence = 1, speed = 0;
-  return ({ area, x, y }, paused, dt) => {
+  // Isolated previews may not supply a stage. Use the same gait rules there,
+  // including the quarter-stride start and gathering the feet on release.
+  let fallback, last, px, py, beat, silence = 1, speed = 0;
+  return ({ area, x, y }, paused, dt, pose) => {
     if (!paused && area === 'shop') {
       const near = Math.max(0, 1 - Math.hypot(x - 128, y - 326) / 260);
       sound.hearth?.(0.023 + 0.044 * near);
     }
     const town = area === 'capital' || indoor(area);
-    const travel = Math.hypot(x - px, (y - py) / (town ? .86 : 1));
+    const dx = x - px, dy = (y - py) / (town ? .86 : 1);
+    const travel = Math.hypot(dx, dy);
     const timed = Number.isFinite(dt) && dt > 0;
-    if (paused || travel > 24 || area !== last) {
-      distance = speed = 0; silence = 1;
+    const reset = paused || travel > 24 || area !== last;
+    if (!pose) {
+      if (reset || !fallback) fallback = createGait();
+      const scale = area === 'mine' ? .82 : town ? 1 : .75;
+      if (!reset && travel > .01) fallback.move(dx / scale, dy / scale);
+      else fallback.rest(timed ? dt : .04);
+      pose = fallback.pose;
+    }
+    const foot = Math.floor(pose.phase * 2);
+    if (reset) {
+      speed = 0; silence = 1;
       if (!paused && ((last === 'capital' && indoor(area)) || (area === 'capital' && indoor(last)))) sound.door();
     } else if (town || area === 'overworld' || area === 'mine') {
-      const half = STRIDE * .5 * (area === 'mine' ? .82 : town ? 1 : .75);
       silence += timed ? dt : .04;
       speed = timed ? speed + (travel / dt - speed) * Math.min(1, dt * 22) : 150;
-      if (travel < .001 && silence > .28) distance = 0;
-      distance += travel;
-      if (distance >= half) {
-        distance %= half;
-        // At full sprint both contacts occur inside one recording. Accent
-        // the next planted foot rather than doubling a still-playing boot.
-        if (silence >= .14) {
-          sound.step(town ? .153 : .166, indoor(area), surfaceAt(area, x, y), speed);
-          silence = 0;
-        }
+      // Frames 0 and 6 plant a boot. At full sprint accent alternate contacts
+      // instead of stacking a second recording over a still-playing foot.
+      if (pose.walking && travel > .01 && foot !== beat && silence >= .14) {
+        sound.step(town ? .153 : .166, indoor(area), surfaceAt(area, x, y), speed);
+        silence = 0;
       }
     }
-    last = area; px = x; py = y;
+    last = area; px = x; py = y; beat = foot;
   };
 }

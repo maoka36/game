@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17141e">
+<title>七号铺 · 第三声 · 演出试映</title>
+<!-- CSS -->
+</head>
+<body>
+<div id="world-app">
+<main>
+ <section class="picture">
+  <header><div class="stamp">七号铺</div><h1>第三声</h1><span>演出试映</span><button id="sound" aria-pressed="true">音效 开</button></header>
+  <button id="trailer" disabled aria-label="播放预览片段"><canvas width="240" height="146" aria-hidden="true"></canvas>
+    <span id="cover">点灯中…</span><i></i></button>
+ </section>
+ <section class="program">
+  <div class="options">
+   <div role="group" aria-label="主角"><span>主角</span><button data-hero="0" aria-pressed="true">莱恩</button><button data-hero="1" aria-pressed="false">艾拉</button></div>
+   <div role="group" aria-label="西桥护送"><span>护送</span><button data-role="smith" aria-pressed="true">亲自</button><button data-role="lea" aria-pressed="false">莉雅</button><button data-role="bran" aria-pressed="false">布兰</button></div>
+  </div>
+  <button id="all" disabled><b>连放</b><span></span></button>
+  <nav id="scenes" aria-label="单幕播放"></nav>
+ </section>
+</main>
+</div>
+<!-- JS -->
+<!-- LICENSE -->
+</body>
+</html>

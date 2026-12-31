@@ -1,3 +1,6 @@
+import { keepsakePage } from '../neighbors/swallow.js';
+import { playScene } from './echo/play.js';
+import { fragments } from './echo/script.js';
 import { shelters, smithNotes } from './shelter.js';
 import { beside, canSew } from './camps.js';
 import { beginRound, needsRound } from './errands.js';
@@ -53,8 +56,8 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
       ...(s.forge.discoveredPatterns.length || s.workshop?.recipes?.length ? [['blades','我的剑谱','看初铸、用剑人和私方。']] : []),
       ['city', '城里的人', '查公会身份、来往和约定。'],
       ['pay','炉印与收据',s.receipts.length+' 笔交剑，手头 '+s.gold+' 金。'],
-      ['past','做过的事','看留下的痕迹与通车记录。'],
-      ...(ch===3 ? [['delay','先去西桥','不等白羽单，稍后还能再接。']]:[]),
+      ['past','做过的事',s.westCart.cleared?'重看沿途的故事，查通车和签约记录。':'看留下的痕迹与通车记录。'],
+      ...(ch===3 ? [['delay','先去西桥','白羽单稍后还能接。想让莉雅用新剑护车，先交剑再过桥。']]:[]),
     ],leave:'合上'});
     if(!answer)return;
     if(answer==='soup')return fires.sip();
@@ -81,9 +84,11 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
         const pick=await choose({title:'走过的路',note:info,seal:'录',leave:'合上',
           rows:memories.map(({seal,title,place})=>[seal,title,place])});
         if(!pick)break;
-        const {seal,title,place,text,art}=memories.find(entry=>entry.seal===pick);
-        await choose({title,seal,note:place+'\n'+text,rows:[],leave:'回到手记',
-          illustration:art?route.insert(art):null});
+        const {seal,title,place,text,art,gift}=memories.find(entry=>entry.seal===pick);
+        const action=await choose({title,seal,note:place+'\n'+text,
+          rows:fragments[art]?[['watch','重看 · '+fragments[art].title,'只看这一段，不重新交货或结账。']]:[],
+          leave:'回到手记',illustration:gift?keepsakePage(gift):art?route.insert(art):null});
+        if(action==='watch')await playScene(art,s,calm,true);
       }
     }
     if(answer==='delay')write((_,r)=>{r.delay=true;r.city=false;});
@@ -172,11 +177,20 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
     if(!place)return {tag:'七号铺 · 日常',hint:neighbors.hint(),landmark:neighbors.landmark()};
     return {tag:heading(n)+' · '+title,hint:info,landmark:['windmill','westBridge','riverInn','mineCamp','ashFort'].includes(place)?'north':place};
   };
-  let last=0,lastPoint=null, retryAfter=0;
+  // Battle and wedge repair are two ways to free the same cart. The latter
+  // owns its own close-up, while combat completes in the live map update.
+  let last=0,lastPoint=null,retryAfter=0,combatCutShown=false;
   function update(){
     if(!active()||show.locked||show.held)return;
     const s=world(),[n,title,place]=nextStop(s);
     if(s.location.area==='overworld'){
+      if(!combatCutShown && !s.road?.combatCutSeen && !s.road?.prop && s.westCart.ropeCut && !s.westCart.cleared) {
+        combatCutShown=true;
+        return run(async()=>{
+          await playScene('axle',s,calm);
+          write((_,r)=>{r.combatCutSeen=true;});
+        });
+      }
       if(needsRound(s) && performance.now()>=retryAfter){
         if(!beginRound().ok)retryAfter=performance.now()+5000;
         else if(!s.road?.round?.previous?.length)show.engine.onToast?.('路上有新消息，翻开手记看「沿路见闻」。',2600);

@@ -1,8 +1,10 @@
 # 炉印与远征 · 七号铺
 
+**第三声 · 当前版本**　[试玩路线与验收记录](docs/第三声.md)。先看侧脸和动作，进七号铺试剑。通车后可以重看沿途六幕，尾声再交一张长期单，新人会带铁燕回来。想只看演出，运行 `node capital/tests/matinee/build.mjs`，打开 `dist/matinee/index.html`。[试映复测](capital/tests/matinee/README.md)
+
 玩家在铁匠街开铺，亲手锻剑，沿街找订单，再去看客人怎样使用自己打的剑。
 
-**炉火归途**　[六段试玩、配方与剩余计划](docs/炉火归途.md)。第一炉可以下拉入水，白汽变细时松手。出城走西桥、矿井与四处营火。回铺研制新剑、制作防具，或去柜台看回访与供货榜。普通连玩版沿用原存档，请避免在同一来源同时运行两个正篇。
+**上一版 · 炉火归途**　[六段试玩、配方与剩余计划](docs/炉火归途.md)。第一炉可以下拉入水，白汽变细时松手。出城走西桥、矿井与四处营火。回铺研制新剑、制作防具，或去柜台看回访与供货榜。普通连玩版沿用原存档，请避免在同一来源同时运行两个正篇。
 
 **前版 · 听风试剑**　开场点「声音设置」，进城后点齿轮。出北门拔剑靠近敌人，修好风车后看「手记 → 沿路见闻」。在七号铺铁砧旁打开「剑架 → 试挥 · 木桩」，可以拿两把剑接连试。详见[音效、剑型、旅途事件与后续计划](docs/听风试剑.md)。
 
@@ -47,7 +49,15 @@ python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --siz
 python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 390x844 --handle leather --watch
 ```
 
-**仅供分段测试**　构建正篇后，解压本轮验收包里的 `seeds` 目录，运行 `python capital/tests/review-scenes.py /path/to/seeds dist/chapters.html`。打开本地预览的 `/chapters.html`。测试进度含预备的材料、关系与试用库存，按场景使用 `forge_hearth_1_*` 存档。勿用个人存档制作对外样本。运行 `python capital/tests/review-touch.py http://127.0.0.1:5180/chapters.html /tmp/hearth-review` 检查入口、签收、喝汤与存档隔离。
+**仅供分段测试**　构建正篇后，解压本轮验收包里的 `seeds` 目录，运行 `python capital/tests/review-scenes.py /path/to/seeds dist/chapters.html`。打开本地预览的 `/chapters.html`。测试进度含预备的材料、关系与试用库存，按场景使用 `forge_echo_1_*` 存档。勿用个人存档制作对外样本。运行 `python capital/tests/review-touch.py http://127.0.0.1:5180/chapters.html /tmp/hearth-review` 检查入口、签收、喝汤与存档隔离。
+
+分段页还支持三组专项复测。以下各次运行都新建空白浏览器上下文。
+
+```sh
+python capital/tests/diary.py http://127.0.0.1:5180/chapters.html /tmp/seven-diary
+python capital/tests/cart-escort.py http://127.0.0.1:5180/chapters.html /tmp/seven-cart
+python capital/tests/cart-escort.py http://127.0.0.1:5180/chapters.html /tmp/seven-resume --early-reload
+```
 
 ## 修改和交付
 

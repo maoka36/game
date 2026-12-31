@@ -25,6 +25,10 @@ export const COMBAT_COEFFS = {
   bridgeDmgScale: 0.42,
 };
 
+// The bridge has distinct armor and hit timing. Ordinary roaming enemies still
+// use WorldSim's own damage units, variable shell and terrain wear.
+export const BRIDGE = { armor: 4, smithWindup: 0.12, escortWindup: 0.25 };
+
 /** Deterministic Mulberry32 PRNG for reproducible same-billet sparring comparisons (F12, F24). */
 export function createSeededRng(seed = 104729) {
   let a = seed >>> 0;
@@ -77,6 +81,8 @@ export function computeWielderCombatProfile(wielderId, weapon, { armorDef = 0 } 
 
   // Durability & maintenance
   const maxDurability = tech.durability ?? Math.max(15, Math.round(toughness * 3.4));
+  const currentDurability = Number.isFinite(weapon?.currentDurability)
+    ? Math.max(0, Math.min(maxDurability, weapon.currentDurability)) : maxDurability;
   const repairCost = tech.repairCost ?? Math.max(4, Math.round(4 + (weapon?.materialCost || 90) * 0.09));
   const drainPerHit = Number((
     COMBAT_COEFFS.baseDurabilityDrainPerHit *
@@ -93,6 +99,7 @@ export function computeWielderCombatProfile(wielderId, weapon, { armorDef = 0 } 
     wielderName: ch.name,
     weaponId: weapon?.itemId || null,
     weaponLabel: weapon?.customName || weapon?.label || '无剑',
+    sharpness,
     comfort,
     effectiveAtkSpeed,
     effectiveInterval,
@@ -106,6 +113,7 @@ export function computeWielderCombatProfile(wielderId, weapon, { armorDef = 0 } 
     sustainedBaseDps,
     expectedDpsWithCrit,
     maxDurability,
+    currentDurability,
     drainPerHit,
     repairCost,
     isPureGold,
@@ -122,13 +130,17 @@ export function computeWielderCombatProfile(wielderId, weapon, { armorDef = 0 } 
 }
 
 /** R13: Single shared live strike resolver used by West Bridge wolves & live combat probes! */
-export function computeLiveStrikeDamage(profile, targetArmor = 4, rngFn = Math.random, scale = COMBAT_COEFFS.bridgeDmgScale) {
+export function computeLiveStrikeDamage(profile, targetArmor = BRIDGE.armor, rngFn = Math.random, scale = COMBAT_COEFFS.bridgeDmgScale) {
   const isCrit = rngFn() < profile.totalCritRate;
   const effArmor = Math.max(0, targetArmor * (1 - profile.armorPen));
-  const raw = Math.max(1, (profile.baseHitDamage - effArmor) * (isCrit ? profile.totalCritMult : 1));
+  const remaining = profile.currentDurability ?? profile.maxDurability;
+  const dull = remaining <= 0;
+  const raw = Math.max(1, (profile.baseHitDamage - effArmor) * (isCrit ? profile.totalCritMult : 1) * (dull ? .5 : 1));
   return {
     damage: Math.max(1, Math.round(raw * scale)),
     isCrit,
+    dull,
+    durabilityAfter: Math.max(0, +(remaining - profile.drainPerHit).toFixed(2)),
     effectiveArmor: Number(effArmor.toFixed(2)),
   };
 }
@@ -138,34 +150,32 @@ export function computeLiveStrikeDamage(profile, targetArmor = 4, rngFn = Math.r
  * Same material + same grade + different techniques yield measurable, reproducible differences in
  * hits, total damage, crits, remaining durability, and estimated repair fee!
  */
-export function simulateSparringTrial(wielderId, weapon, { durationSec = 12, seed = 104729, targetArmor = 6 } = {}) {
+export function simulateSparringTrial(wielderId, weapon, { durationSec = 12, seed = 104729, targetArmor = BRIDGE.armor } = {}) {
   const prof = computeWielderCombatProfile(wielderId, weapon);
   const rng = createSeededRng(seed);
-  const attackInterval = 1 / Math.max(0.2, prof.effectiveAtkSpeed);
-  let t = 0;
-  let hits = 0;
-  let crits = 0;
-  let totalDamage = 0;
-  let dur = prof.maxDurability;
-  let dullHits = 0;
-
-  while (t + attackInterval <= durationSec + 0.0001) {
-    t += attackInterval;
-    hits += 1;
-    const isCrit = rng() < prof.totalCritRate;
-    if (isCrit) crits += 1;
-    const effectiveArmor = Math.max(0, targetArmor * (1 - prof.armorPen));
-    const dullMult = dur <= 0 ? 0.55 : 1.0;
-    if (dur <= 0) dullHits += 1;
-    const hitDmg = Math.max(1, (prof.baseHitDamage - effectiveArmor) * (isCrit ? prof.totalCritMult : 1) * dullMult);
-    totalDamage += hitDmg;
-    dur = Math.max(0, Number((dur - prof.drainPerHit).toFixed(2)));
+  // A stationary, always-in-reach target with unlimited HP at 60 Hz. Use
+  // the live cooldown, individual hit rounding and per-hit wear. Only this
+  // local profile changes, so trying a blade never writes to the inventory.
+  const dt = 1 / 60;
+  let cooldown = wielderId === 'smith' ? BRIDGE.smithWindup : BRIDGE.escortWindup;
+  const initialDurability = prof.currentDurability;
+  let hits = 0, crits = 0, totalDamage = 0, dullHits = 0;
+  const frames = Number.isFinite(durationSec) ? Math.floor(durationSec * 60) : 0;
+  for (let i = 0; i < frames; i++) {
+    cooldown -= dt;
+    if (cooldown > 0) continue;
+    cooldown = prof.effectiveInterval;
+    const strike = computeLiveStrikeDamage(prof, targetArmor, rng);
+    hits++;
+    if (strike.isCrit) crits++;
+    if (strike.dull) dullHits++;
+    totalDamage += strike.damage;
+    prof.currentDurability = strike.durabilityAfter;
   }
 
-  const durabilityUsed = Number((prof.maxDurability - dur).toFixed(1));
-  const usedRatio = durabilityUsed / Math.max(1, prof.maxDurability);
-  const edgeMaintMult = (weapon?.technique?.edgeAngleDeg ?? 22) <= 18 ? 1.45 : 1.0;
-  const estimatedRepairGold = Math.max(1, Math.round(prof.repairCost * Math.max(0.25, usedRatio * 1.8) * edgeMaintMult));
+  const durabilityUsed = +(initialDurability - prof.currentDurability).toFixed(2);
+  // The shop bills one full-service fee, not a surcharge per point of wear.
+  const estimatedRepairGold = prof.currentDurability < prof.maxDurability ? prof.repairCost : 0;
 
   return {
     wielderId: prof.wielderId,
@@ -184,7 +194,12 @@ export function simulateSparringTrial(wielderId, weapon, { durationSec = 12, see
     totalCritMult: prof.totalCritMult,
     avgCritGainPct: prof.avgCritGainPct,
     maxDurability: prof.maxDurability,
-    remainingDurability: Number(dur.toFixed(1)),
+    sharpness: prof.sharpness,
+    drainPerHit: prof.drainPerHit,
+    initialDurability,
+    remainingDurability: prof.currentDurability,
+    repairCost: prof.repairCost,
+    effectiveInterval: prof.effectiveInterval,
     durabilityUsed,
     dullHits,
     estimatedRepairGold,

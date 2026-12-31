@@ -1,3 +1,4 @@
+import { playScene } from './echo/play.js';
 import { getWorldState as world } from '../../../docs/collab/gemini/world/src/state.js';
 import { illustrate } from './illustrations.js';
 import { choose } from '../neighbors/card.js';
@@ -29,6 +30,7 @@ export function chapterTitle(n,title,calm) {
   });
 }
 export function createRoute(show, calm) {
+  const watch=key=>playScene(key,world(),quiet());
   const insert=key=>canvas=>illustrate(key,canvas,calm||world().settings.reduceFlash||world().settings.skipAnim);
   const quiet=()=>calm||world().settings.reduceFlash||world().settings.skipAnim;
   async function repair(step, material) {
@@ -54,7 +56,7 @@ export function createRoute(show, calm) {
     if(!method || !await repair('mill',method))return;
     await notice('面粉落了米拉一脸','“你笑什么？你眉毛也是白的。”她把头一张饼掰成两半，递来稍大的一块。“这枚铜扣是爹从井下带回来的。背面这只燕子，跟你炉印上那只真像。”','翻到背面','麦');
     await choose({title:'风车溪 · 米拉签收',seal:'印',rows:[],leave:'收好',illustration:insert('token'),note:'你抄下燕羽底下的号码，24·317。'+(world().village.copperButtonPending?'行囊已满，腾出空位再找米拉取铜扣。':'铜扣已经收好。')+
-      '精钢 6 份、铜 4 份入库，实收 '+(method==='loan'?48:65)+' 金。'+(world().lea.deliveredItemId?'莉雅说她会在西桥等你。':'白羽的莉雅在七号铺等一把单手剑。')});
+      '精钢 6 份、铜 4 份入库，实收 '+(method==='loan'?48:65)+' 金。'+(world().westCart.cleared?'粮车已过西桥，带蓝线去河湾商驿找罗兰。':world().lea.deliveredItemId?'莉雅说她会在西桥等你。':'白羽的莉雅在七号铺等一把单手剑。')});
   }
   async function cart() {
     const c=world().westCart;
@@ -70,11 +72,11 @@ export function createRoute(show, calm) {
     const team=axleCrew(world(),{leaPresent,branPresent});
     const choice=await choose({title:'西桥 · 先看后轮',seal:'车',hue:'red',
       note:ready?'轮楔还在原处。乔里举起马灯。“人齐了。割开那段湿绳，咱们就走。”':
-        '乔里死死拽着马。“后轮缠住了！再退两尺就下河了。”后车有人敲起铜盆，河滩上，两头狼循着麦袋的气味靠近。',
+        '乔里死死拽着马。“后轮缠住了！再退两尺就下河了。”后车有人敲起铜盆，河滩上，两头狼循着麦袋的气味靠近。'+(!world().lea.deliveredItemId?'\n这趟只发一车。想让莉雅用上你的剑，先回铺交白羽单。':team.role!=='lea'?'\n想请莉雅割绳，等她赶到车轴旁。':''),
       rows:ready?[['resume','回到车轴旁割绳','已经备好，不再收料。']]:[
         ['hand','亲手稳轮、辨绳','精钢 1 份做薄楔。'+(team.role==='smith'?'趁后队敲盆赶狼，稳住车轮。':'替'+team.name+'腾出手来割绳。')],
         ['escort','去后车拦狼，不耗料',escort],
-        ['prop','请护卫拦狼，合力垫轮','轻铁 2 份做轮楔，护卫收 18 金。']],
+        ['prop','请护卫拦狼，合力垫轮','轻铁 2 份做轮楔，护卫收 18 金。你来割绳。']],
       leave:'先撤到路边'});
     if(choice==='escort')return 'native';
     if(!choice)return;
@@ -95,13 +97,14 @@ export function createRoute(show, calm) {
     const hand=world().road.prop==='hand';
     const role=hand&&!ready?team.role:'smith';
     if(!engine.cutCartRope(role,{requireProximity:true}))return notice('车轮还没松开','轮楔留在原处。走到左轮旁，回来继续，不会再收费。');
+    await watch('axle');
     return choose({title:'乔里 · 粮袋上的蓝线',seal:'车',rows:[],leave:'放行',illustration:insert('axle'),
-      note:(role==='lea'?'莉雅左手还攥着缰绳，右手敲敲护手。“听见没？嗒、嗒。回铺子帮我紧一紧。”':role==='bran'?'布兰把重剑搁回肩上。“回头得请你喝一杯。”':hand?'铜盆声停了，马蹄声接了上来。':'护卫回身一挥手，后车跟上了。')+
-        '乔里从空粮袋上扯下一根蓝线。“割口在里面，狼可不会给人拆线。过桥去河湾商驿问罗兰，这只袋子是他发出去的。”'});
+      note:(role==='lea'?'莉雅的护手磕松了。回铺后记得替她修。\n':'')+
+        '蓝线是从里面挑开的。带着线头过西桥，去河湾商驿找给粮袋缝边的罗兰。'});
   }
   async function waybill(){
     const how=await choose({title:'罗兰 · 长桌多了一把椅子',seal:'驿',illustration:insert('waybill'),
-      note:'“街灯的长桌添了块板，还是少张椅子。听说格雷文跟布兰分坐一袋面粉。”罗兰挑起空粮袋上的蓝线，翻出一摞货单。“先看哪一面？”',
+      note:'你把乔里从空粮袋上解下的蓝线放到长桌上。罗兰凑近看了一眼。“这线是我缝的。你看，这头特意留了活结……等会儿，北边又要空车？”他翻出昨夜的货单。',
       rows:[['stamp','看回程戳','车辙这么浅，装了多少麦？'],['lamp','把单子对着灯','纸背透出几笔铅字。'],['trade','先看看商驿的货物']]});
     if(!how)return;
     if(how==='trade')return 'native';
@@ -114,28 +117,33 @@ export function createRoute(show, calm) {
     if(mode==='ore')return 'native';
     if(mode==='mithril'&&!world().materials.mithril)return notice('秘银不够','可以借样件，主轴不用拆。');
     if(!mode||!await repair('rubbing',mode))return;
+    await watch('cage');
     await choose({title:'第三声从井口传来',seal:'印',rows:[],leave:'带拓印回金狮',illustration:insert('cage'),hue:'blue',
-      note:'车夫用手里的碗敲了最后一下。他背着担架，车辕做杆，粮袋做布，边上还挂着蓝线。\n蒂娅指着拓纸。“317 是井号。旧名册第 24 行，正是米拉她爹。格雷文管着钟楼的旧图，带去给他比一比。”\n矿运恢复。精钢 '+(mode==='borrow'?3:6)+' 份入库，往后进货每份少 1 金。'});
+      note:'车夫敲了第三声。蓝线还缝在粮袋做的担架上。\n蒂娅指着拓纸。“317 是井号。旧名册第 24 行，正是米拉她爹。格雷文管着钟楼的旧图，带去给他比一比。”\n矿运恢复。精钢 '+(mode==='borrow'?3:6)+' 份入库，往后进货每份少 1 金。'});
   }
   async function contract(){
     const s=world();
     const opts=Object.entries(terms).filter(([k])=>k!=='lamp'||s.neighbors?.guild).map(([key,[name,desc]])=>[key,name,desc]);
+    await watch('contract');
     const ask=await choose({title:'四十七个名字',seal:'钟',illustration:insert('contract'),hue:'blue',
-      note:'格雷文把拓印叠上钟楼旧图。“317 号井。三年前塌了。七号铺的老掌柜把警钟的钟舌锻成了这根救生轴。我数着绞盘上来的人，四十七个。他去北境找新料，再没回来。你能让钟再响一次，把这根轴留给他们吗？”',
+      note:'三年前，老掌柜用钟舌做救生轴，救出四十七个人。后来他去北境找新料，再没回来。\n警钟停了，一直靠北境火灯报险。可这三夜一声回铃都没有。轴得留在井里，得另铸钟舌。谁来出料？',
       rows:opts,leave:'先去和街灯谈谈'});
     if(!ask)return;
     if(ask==='lamp'&&s.gold<30)return notice('还差 '+(30-s.gold)+' 金','街灯领单要垫付 30 金。你可以回铺交单，也能改请金狮或商驿帮忙。');
     if(!finish('contract',ask).ok)return failed();
-    await notice('三年和三夜','“钟停了三年，北边的火灯却是三夜前才断的。”格雷文在你选的合约上签了名。“老掌柜最后一封信是凯恩捎来的。走东木桥，沿山脊往北，去前哨找他。”','收好合约','契');
+    await notice('三年和三夜','格雷文签下合约。“三年前钟就停了。这三夜，我连北边有没有人值守都不敢肯定。老掌柜捎信回来时，跑腿的是凯恩。走东木桥，沿山脊往北，去前哨找他。”','收好合约','契');
   }
   async function fort(){
     const r=world().road;
     if(!r?.contract||r.pump)return 'native';
-    const what=await choose({title:'凯恩 · 灰烬前哨',seal:'灯',note:r.signal?'索道对岸的泵房里传来三声敲击。':'值夜簿空了三格。送饭的桶却天天空着回来。',rows:[[r.signal?'pump':'signal',r.signal?'接回索道，给水泵降温':'挑两份补给，接回应答铃'],['rest','先在篝火边休息']]});
+    const what=await choose({title:'凯恩 · 灰烬前哨',seal:'灯',note:r.signal?'索道对岸的泵房里传来三声敲击。':'凯恩递来值夜簿。“我每晚都点灯，等了三夜，没一声回铃。”簿上空了三格，往泵房送饭的桶却天天空着回来。',rows:[[r.signal?'pump':'signal',r.signal?'接回索道，给水泵降温':'挑两份补给，接回应答铃'],['rest','先在篝火边休息']]});
     if(what==='rest')return 'native';
     if(!what)return;
     if(what==='signal')return act(what,()=>notice('失踪的那一页','回敲的节奏和旧手记上的锤点一模一样。信筒滚到脚边，里面包着三块试样，陨铁、星银和赤晶。有人还守在泵房里。','再去火灯旁','灯'));
-    return act(what,()=>notice('索道那头的回信','吊篮里的人右手缠着布，左手还攥着扳手。他认出了你的燕羽印。“七号铺……还开着？”凯恩一把扶住他。“老掌柜，你让我们好找！”\n“索道断了，泵房离不开人。”他摊开手，掌心是裂开的试样。“接缝太硬。试试把便宜料放回去。”','带样件回七号铺','信'));
+    return act(what,async()=>{
+      await watch('pump');
+      await notice('索道那头的回信','吊篮里的人右手缠着布，左手还攥着扳手。他认出了你的燕羽印。“七号铺……还开着？”凯恩一把扶住他。“老掌柜，你让我们好找！”\n“索道断了，泵房离不开人。”他摊开手，掌心是裂开的试样。“接缝太硬。试试把便宜料放回去。”','带样件回七号铺','信');
+    });
   }
   async function cast(){
     const what=await choose({title:'最后一炉',seal:'炉',hue:'red',note:'井下的绞盘不能停。米拉、贝克和凯恩都到了听声的位置。先试小样，再敲下自己的名字。',rows:[['bell','为王都铸新钟舌','王室供试料，失败可重熔。'],['blade','先打自己的剑']]});
@@ -143,6 +151,7 @@ export function createRoute(show, calm) {
     if(!what)return;
     return act('cast',async result=>{
       const s=world();
+      await watch('bell');
       await choose({title:'第四格有人签字了',seal:'钟',illustration:insert('bell'),rows:[],leave:'看记名碑',
         note:'钟声越过山口。米拉放下锅盖，西桥的车夫抬了抬帽檐。井下传来三声回敲，绞盘还在转。凯恩在第四格写上了名字。'});
       const escort={lea:'莉雅',smith:s.smith.name,bran:'布兰'}[s.westCart.escortActual] || '护车人';
@@ -152,7 +161,8 @@ export function createRoute(show, calm) {
   async function recruit(){
     const s=world(), n=s.neighbors||{};
     const first = s.westCart.escortActual==='lea'&&s.lea.deliveredItemId===s.westCart.escortWeaponId?'莉雅把西桥用过的那把剑搁到柜台。“老样子，帮我磨一下。”':s.westCart.escortActual==='bran'?'布兰把跑车时用过的重剑放下。“帮我换个柄。这回，皮子我自己带了。”':'米拉拿来一只磨薄的轴套。“照这个，再做两只？”';
-    const choice=await choose({title:'今天也照常营业',seal:'七',illustration:insert('box'),note:first+'门外有个新人，箱里只有一把试样。你问谁替他作保，他低下了头。',
+    await watch('box');
+    const choice=await choose({title:'今天也照常营业',seal:'七',illustration:insert('box'),note:first+'一个新人站在门口。跟你刚来时一样，他只有一把试样，没有交过货。',
       rows:[['teach','拉开凳子，先试一柄','七号铺出两份轻铁，'+(n.finn?'芬恩陪他试刀。':'你亲自带他试刀。')],['introduce','陪他去街灯','带着自己的签名，让他有个说话的机会。']],leave:'改天再谈'});
     if(!choice)return;
     if(choice==='teach'&&s.materials.iron<2)return notice('先给他备好料','炉边进两份轻铁，再让新人试刀。');

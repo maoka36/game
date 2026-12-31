@@ -32,7 +32,7 @@ def exercise(page, url, out):
         tap(f'[data-scene="{key}"]')
         page.wait_for_function("()=>window.__WORLD_TEST__ && !document.getElementById('load')")
         wait(670)
-        assert page.evaluate("()=>__WORLD_TEST__.getStorageKey()") == "forge_hearth_1_" + key
+        assert page.evaluate("()=>__WORLD_TEST__.getStorageKey()") == "forge_echo_1_" + key
         assert not errors, errors
 
     def primary():
@@ -84,11 +84,42 @@ def exercise(page, url, out):
                 pick("sign")
                 shot(dest + "-signed")
                 pick("close")
+                if dest == "patrol":
+                    primary()
+                    pick("guests")
+                    pick("returning")
+                    shot("return-visit")
+                    pick("close")
+                    assert "keepsake" not in read()["neighbors"]
+                    primary()
+                    pick("guests")
+                    pick("returning")
+                    before = read()
+                    pick("hook")
+                    wait(1080)
+                    shot("swallow-hook")
+                    pick("close")
+                    after = read()
+                    assert after["neighbors"]["keepsake"]["kind"] == "hook"
+                    for field in ("ledger", "receipts", "items", "gold", "warehouseMaterials"):
+                        assert before[field] == after[field]
+                    page.reload(wait_until="commit")
+                    enter("desk")
+                    assert read()["neighbors"]["keepsake"]["first"] == "order-route-1"
+                    shot("swallow-shop")
             primary()
             pick("rank")
             gold = read()["gold"]
             pick("pay")
             assert read()["gold"] == gold + 36 and read()["neighbors"]["court"]["paid"]
+            pick("close")
+            tap("#btn-dock-notebook")
+            pick("past")
+            pick("燕")
+            assert "罗兰" in page.locator(".ward-paper").inner_text()
+            shot("swallow-latest")
+            pick("close")
+            pick("close")
         else:
             pick({"camp": "soup", "cart": "hand", "pit": "mithril"}[key])
             if key != "camp":

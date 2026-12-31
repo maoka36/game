@@ -14,7 +14,7 @@ function oval({r},x,y,rx,ry,c){
   }
 }
 function disk(p,x,y,n,c){oval(p,x,y,n,n,c);}
-function timber({r,line},x,y,w,h){
+export function timber({r,line},x,y,w,h){
   r(x,y,w,h,ink);r(x+1,y+1,w-2,h-3,beam);
   r(x+2,y+1,w-4,h-5,oak);
   if(w>h){
@@ -31,7 +31,7 @@ function cable({line,r},x,y,u,v,c,lit){
   const n=round(Math.hypot(u-x,v-y)/5);
   for(let j=0;j<n;j++)r(x+(u-x)*j/n,y+(v-y)*j/n,3,2,lit);
 }
-function wheel(p,x,y,n,a,metal){
+export function wheel(p,x,y,n,a,metal){
   const {line,bolt,r}=p;
   disk(p,x,y,n,ink);disk(p,x,y,n-2,metal?steel:light);
   disk(p,x,y,n-5,metal?iron:oak);disk(p,x,y,n-8,ink);disk(p,x,y,n-10,coal);
@@ -48,7 +48,7 @@ function wheel(p,x,y,n,a,metal){
   disk(p,x,y,7,ink);disk(p,x,y-1,5,silver);
   bolt(x,y);
 }
-function sack(p,x,y) {
+export function sack(p,x,y) {
   oval(p,x,y,21,18,ink);oval(p,x,y,19,16,'#ba7341');
   oval(p,x-3,y-3,16,13,'#e0a760');oval(p,x-5,y-6,12,9,'#f8d98e');
   const {r,line}=p;
@@ -57,7 +57,7 @@ function sack(p,x,y) {
   for(let j=-1;j<2;j++)line(x+j*3,y-12,x+j*7,y-7,cedar);
   for(let j=0;j<4;j++)r(x+12,y-5+j*4,3,1,beam);
 }
-function river(p){
+export function river(p){
   const {r,line,bolt}=p;
   r(0,0,240,45,'#dbbc89');
   for(let k=0;k<3;k++)for(let i=0;i<240;i++) {
@@ -158,7 +158,7 @@ export function bridge(p,s,t,calm){
   }
 }
 
-function lamp(p,x,y,c) {
+export function lamp(p,x,y,c) {
   const {r}=p;
   r(x-6,y-10,13,20,ink);
   r(x-4,y-7,9,12,c);
@@ -166,7 +166,7 @@ function lamp(p,x,y,c) {
   r(x-8,y-11,17,4,ink);r(x-6,y-11,13,2,cedar);
   r(x-3,y-16,7,5,ink);r(x-1,y-15,3,4,light);
 }
-function mine(p){
+export function mine(p){
   const {r,line,bolt}=p;
   r(0,0,240,156,'#141127');
   for(let i=0;i<120;i++){

@@ -86,7 +86,9 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   const district = installPixelDistrict(core, streetArt, { onEdge: showToast, cityOnly: sample?.cityOnly });
   const doors = installDoors(core);
   const rooms = installPixelRooms(core, roomArt, { district, pop: showToast });
-  installOutdoorSmith(core, { people, meta });
+  const steps = movementAudio(allRooms);
+  let quietSteps = true;
+  installOutdoorSmith(core, { people, meta }, (location, dt, pose) => steps(location, quietSteps, dt, pose));
   rooms.sync(queryGuildRoomDisplays(s));
   moods.observe(s);
   subscribeWorld(st => {
@@ -99,7 +101,6 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   registerPixelSwords(window.__CLAUDE_ART_HOOKS__);
   registerPixelCard(window.__CLAUDE_ART_HOOKS__, { bg, fg, order: ORDER_SLIPS.whiteFeather });
 
-  const steps = movementAudio(allRooms);
   const scenery = {
     forgeContext,
     onUnformed: moods.miss,
@@ -107,7 +108,10 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
     story: createStory({ shop, street: [f0, f1] }, { guildEnding: sample?.guildEnding }),
     beforeRender(st, dt, paused) {
       const area = st.location.area;
-      steps(st.location, paused || core.stage?.locked, dt);
+      quietSteps = paused || core.stage?.locked;
+      // Outside, the renderer advances the gait from the precise world
+      // position. The rounded save coordinates can drift on a diagonal.
+      if (area !== 'overworld' && area !== 'mine') steps(st.location, quietSteps, dt, core.stage?.heroPose);
       updateSoundscape(st.location, dt, paused || core.stage?.locked, weatherAt(st));
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
       moods.step(st, dt, paused);

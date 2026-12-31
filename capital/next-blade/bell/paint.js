@@ -17,7 +17,7 @@ export function pen(g) {
   return { g,r,line,bolt,mark };
 }
 
-function mountains({r,line}, camp) {
+export function mountains({r,line}, camp) {
   const sky = camp ? ['#282139','#49344f','#75465e','#bc5a51','#ea8457','#ffd27e'] : ['#121733','#202752','#313d6b','#43547d','#537595','#749aad'];
   for(let i=0;i<6;i++) r(0,16*i,240,18,sky[i]);
   for(let i=0;i<86;i++) {

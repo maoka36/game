@@ -67,7 +67,7 @@ const shadow = (g, x, y, r) => { g.fillStyle = 'rgba(16,6,16,.5)'; for (let i = 
 
 // One walking or standing person. Feet move with the ground actually covered.
 function actor(who, x, y, dir = 'down', { flip = false, face = null, r = 22 } = {}) {
-  const a = { who, x, y, dir, flip, face, r, phase: 0.25, walking: false, on: true, dy: 0,
+  const a = { who, x, y, dir, flip, face, r, phase: 0.25, beat: 0, walking: false, on: true, dy: 0,
     draw(g, t, calm) {
       if (!a.on) return; shadow(g, a.x, a.y, a.r); const base = who + '_' + a.dir, n = Math.floor(a.phase * 12) % 12, name = a.walking && P[base + n] ? base + n : P[base] ? base : who;
       figure.draw(g, name, a.x, a.y + a.dy, { flip: a.flip, face: a.face, t: t / 60, seed: who.length, walking: a.walking, calm });

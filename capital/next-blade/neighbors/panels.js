@@ -1,6 +1,7 @@
 // These are close-ups inside the existing stage. No second map, hero or inventory.
 import { close, ease, img } from '../show.js';
-import { people, P } from '../../forge/people.js';
+import { figure as smithFigure } from '../../forge/people.js';
+import { shopBird } from './swallow.js';
 import { snd } from '../../forge/sound.js';
 import { displayBlade } from '../workshop/art.js';
 import casts from '../art/cast.json';
@@ -169,7 +170,7 @@ function dusk(g,p) {
 export async function sunset(s, hero, guest) {
   await s.insert((g,p) => {
     dusk(g,p);
-    figure(g, people, P[hero+'_side'], 135, true);
+    smithFigure.draw(g,hero+'_side',135,208,{flip:true,face:'calm',calm:true});
     if (guest==='nora') figure(g,img.cast,casts.nora_side,205);
     else figure(g,img.town,town.potter,205,true);
   },async p => {
@@ -259,6 +260,7 @@ function wellLight(g, t, lit) {
   g.restore();
 }
 export function paintStreet(where,g,t,n) {
+  if (where==='shop' && n.keepsake)shopBird(g,n.keepsake.kind);
   if (where==='shop' && n.guild) badge(g,n.guild==='lamp',n.court?.paid);
   if (where==='capital' && n.potter) {
     const {e,f} = g.getTransform();

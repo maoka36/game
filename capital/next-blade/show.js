@@ -92,8 +92,9 @@ export function createShow({ calm }) {
       if (a.wait > 0.5) for (const turn of [0.9, -0.9, 1.5, -1.5]) { const c = Math.cos(turn), n = Math.sin(turn), u = mx * c - my * n, v = mx * n + my * c; if (floor(a.area, a.x + u, a.y + v) && !blockedBy(a, a.x + u, a.y + v)) { [mx, my] = [u, v]; free = true; break; } }
       if (!free) { a.gait.rest(dt); if (a.wait > 6) { stats.stuck += 1; a.wait = 0; } return; }
     } else a.wait = Math.max(0, a.wait - dt * 0.5);
-    a.x += mx; a.y += my; a.gait.move(mx, my / 0.86); const beat = Math.floor(a.gait.pose.phase * 2); if (beat !== a.beat) {
-      a.beat = beat;
+    const beat = Math.floor(a.gait.pose.phase * 2);
+    a.x += mx; a.y += my; a.gait.move(mx, my / 0.86);
+    if (beat !== Math.floor(a.gait.pose.phase * 2)) {
       const distance = Math.hypot(a.x - me.x, (a.y - me.y) / 0.86);
       if (a.on && a.area === me.area && distance < 206) {
         snd.step((a.run ? 0.21 : 0.16) * (1 - distance / 220), a.area !== 'capital');
@@ -208,6 +209,7 @@ export function createShow({ calm }) {
     get paused() { return api.held || locked; },
     hidePatrol: () => api.hide?.('capital')?.includes('艾琳'),
     get locked() { return locked; },
+    get heroPose() { return currentHero()?.gait.pose; },
     adopt(kind, h) { heroes[kind] = h; },
     view(where, cx, cy, vw, vh, dt, origin) {
       view = { vw, vh }; const [ox, oy] = origin || [0, 0];

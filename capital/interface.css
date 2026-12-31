@@ -188,3 +188,18 @@
   #world-app .ch1-talk .spoken { font-size:12px!important; }
   #world-app .ch1-talk .slip-map svg { max-height:46px; }
 }
+/* Short field viewports put the smith's face exactly at the normal toast
+   position. The chapter tab sits on the left outdoors, lower right in the
+   mine. Use the opposite edge and keep the middle free for movement. */
+@media (orientation:landscape) and (max-height:500px) {
+  #world-app:is([data-area="overworld"],[data-area="mine"]) #toast.toast {
+    margin-top:0;
+    transform:none;
+    max-width:min(320px,calc(50% - 76px));
+    line-height:1.45;
+    overflow-wrap:anywhere;
+    text-align:left;
+  }
+  #world-app[data-area="overworld"] #toast { left:auto; right:8px; top:54px; }
+  #world-app[data-area="mine"] #toast.toast { left:8px; top:auto; bottom:8px; max-width:min(290px,calc(50% - 110px)); }
+}

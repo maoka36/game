@@ -35,6 +35,13 @@ def play_north(page, out):
     def phase(key):
         page.wait_for_selector(f"[data-phase={key}]")
 
+    def scene(name):
+        panel = page.locator('.echo-panel[data-echo="' + name + '"]')
+        panel.wait_for()
+        wait(425)
+        shot("scene-" + name)
+        tap(".echo-panel button[data-echo=skip]")
+
     def help_repair():
         tap("[data-rp=assist]")
         tap("[data-rp=finish]")
@@ -92,6 +99,7 @@ def play_north(page, out):
     context()
     title()
     pick("prop")
+    scene("axle")
     close()
     wait(3600)
     title()
@@ -116,6 +124,7 @@ def play_north(page, out):
     context()
     pick("borrow")
     help_repair()
+    scene("cage")
     close()
     assert read()["road"]["rubbing"]
     walk("Down", "y>323")
@@ -129,6 +138,7 @@ def play_north(page, out):
     title()
     page.evaluate("()=>__IN__('greven')")
     context()
+    scene("contract")
     shot("contract")
     pick("trade")
     close()
@@ -168,6 +178,7 @@ def play_north(page, out):
     hit("latch")
     phase("win")
     hit("finish")
+    scene("pump")
     close()
     title()
     assert read()["road"]["pump"]
@@ -193,6 +204,7 @@ def play_north(page, out):
     hold(800)
     phase("win")
     hit("finish")
+    scene("bell")
     shot("bell")
     close()
     close()
@@ -203,6 +215,7 @@ def play_north(page, out):
     walk("Right", "x>248")
     context()
     pick("new")
+    scene("box")
     shot("epilogue")
     pick("teach")
     close()

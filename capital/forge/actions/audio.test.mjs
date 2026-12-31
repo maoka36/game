@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { movementAudio, surfaceAt } from '../movement-audio.js';
+import { createGait } from '../../pixel/motion.js';
 import { actionAudio } from './audio.js';
 import { clips } from './clips.js';
 
@@ -69,6 +70,32 @@ test('walking, sprinting, pausing and changing area never produce catch-up burst
     return steps;
   };
   expect(Math.abs(walk(1/30) - walk(1/90))).toBeLessThanOrEqual(1);
+});
+
+test('the first step, a reversal and a restart sound on planted frames only', () => {
+  for (const [area, speed, scale] of [['capital',168,1], ['overworld',215,.75], ['mine',175,.82]]) {
+    let x=0, y=0;
+    const gait=createGait(), dt=1/60, hits=[];
+    const move=movementAudio({}, {step:()=>hits.push(Math.floor(gait.pose.phase*12))});
+    const frame=()=>move({area,x,y},false,dt,gait.pose);
+    frame();
+    for (const direction of [1,-1,1]) {
+      const before=hits.length;
+      for (let i=0;i<36;i++) {
+        const d=direction*speed*dt;
+        x+=d*.8; y+=d*.6;
+        gait.tick(dt); gait.move(d*.8/scale,d*.6/scale);
+        frame();
+        if (direction===1 && before===0 && i+1===Math.ceil(16*scale/(speed*dt))) expect(hits.length).toBe(1);
+      }
+      expect(hits.length).toBeGreaterThan(before);
+      if (direction===1 && before===0) continue;
+      const after=hits.length;
+      for (let i=0;i<28;i++) { gait.rest(dt); frame(); }
+      expect(hits.length).toBe(after);
+    }
+    expect(hits.every(i=>i===0 || i===6)).toBe(true);
+  }
 });
 
 test('surface layers share the steps bus. Footfall variants shuffle without an immediate repeat', () => {

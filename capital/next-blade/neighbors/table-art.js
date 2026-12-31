@@ -1,4 +1,5 @@
 // 240 × 90 paper inserts. Draw only while the dialog is present.
+import { mealView,breadView } from './meal.js';
 import { pen } from '../bell/paint.js';
 const ink='#27172a', honey='#edac54', light='#fff1b7', red='#ad4935';
 function desk({r,line},dawn) {
@@ -47,65 +48,26 @@ function charter(p,count,t){
     }
   }
 }
-function bowl(p,x,y,t,blue) {
-  const {line,r}=p;
-  oval(p,x+5,y+14,25,7,'#40212b');
-  oval(p,x,y+16,12,4,ink);
-  for(let z=0;z<16;z++){
-    const d=25-Math.round(z*z/19);
-    r(x-d,y+z,d*2,2,ink);
-    r(x-d+2,y+z,d*2-4,1,blue?'#41727a':'#b65c35');
-    r(x-d+7,y+z,6,1,blue?'#6cc2ac':'#ef9c51');
-    r(x+d-7,y+z,5,1,blue?'#294558':'#894337');
-  }
-  oval(p,x,y,25,10,ink);oval(p,x,y-1,23,9,light);
-  oval(p,x,y-1,20,7,'#915038');oval(p,x,y+1,19,5,honey);
-  for(let j=0;j<4;j++)r(x-13+7*j,y+j%3-1,5,2,j%2?'#4c8050':light);
-  for(const d of [0,4]){
-    line(x+16+d,y,x+23+d,y-25,ink,3);
-    line(x+17+d,y,x+24+d,y-24,'#db8950');
-  }
-  for(let j=0;j<2;j++)for(let i=0;i<19;i++){
-    const y0=(t*8+i+12*j)%23;
-    p.g.globalAlpha=.68-y0*.027;
-    r(x-6+11*j+Math.sin(y0*.4+t*2+j)*2,y-5-y0,2,1,'#fff2da');
-  }
-  p.g.globalAlpha=1;
-}
-function home(p,m,t){
-  const {r,line}=p;
-  desk(p,m.dawn);
-  const sky=m.dawn?['#efaa68','#ffc677','#ffe9a7']:['#1f2145','#353461','#6e4567'];
-  sky.forEach((c,i)=>r(0,i*11,240,11,c));
-  for(let i=0;i<15;i++){
-    const h=4+Math.floor(10*Math.abs(Math.sin(i*17)));
-    r(16*i,34-h,15,h,m.dawn?'#c36b4c':'#302644');
-    r(2+16*i,35-h,4,3,honey);
-  }
-  for(const x of [15,110,120,216]){
-    r(x,0,10,35,ink);r(x+1,0,7,33,'#6c3834');r(x+2,0,2,33,honey);
-  }
-  r(0,33,240,7,ink);r(0,34,240,3,'#934732');r(0,35,240,1,honey);
-  r(25,48,189,37,ink);r(27,49,185,34,'#42615b');
-  for(let k=0;k<10;k++)line(31+k*18,80,40+k*18,80,honey,1);
-  oval(p,121,68,23,7,'#2f3742');oval(p,121,66,22,6,'#f6d290');
-  for(const x of [111,126]){
-    oval(p,x,61,10,5,'#9b4831');oval(p,x,59,10,5,'#f9a54b');
-    for(let i=0;i<3;i++)line(x-6+i*5,58,x-3+i*5,60,light,2);
-  }
-  bowl(p,64,54,t,true);bowl(p,174,57,t+1,false);
-}
 export function townInsert(scene,detail,settings){
   const still=settings?.reduceFlash||settings?.skipAnim||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   return canvas=>{
-    canvas.width=240;canvas.height=90;
+    const meal=scene==='home'||scene==='bread';
+    canvas.width=meal?216:240;canvas.height=meal?102:90;
+    if(meal){
+      canvas.style.imageRendering='pixelated';
+      canvas.style.objectFit='contain';
+      canvas.style.height='auto';
+      canvas.style.maxHeight='min(30dvh, 158px)';
+      canvas.style.background='#27172a';
+    }
     canvas.classList.add('town-cut');
     const p=pen(canvas.getContext('2d'));
-    const draw=scene==='home'?home:charter;
+    const draw=scene==='bread'?breadView:meal?mealView:charter;
+    const start=performance.now();
     let timer,last=-200;
     function tick(now){
       if(!canvas.isConnected)return;
-      if(now-last>=90){draw(p,detail,still?1:now/1000);last=now;}
+      if(now-last>=65){draw(p,detail,(now-start)/1000,still);last=now;}
       if(!still)timer=requestAnimationFrame(tick);
     }
     tick(performance.now());

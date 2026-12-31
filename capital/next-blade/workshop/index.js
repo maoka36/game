@@ -12,8 +12,9 @@ import {
   alloys, countsText, label, rack, research, plan, recommend, measure, diagram, pending, start, persist, finish,
   smelt, consign, quote, equip, name, emergency, ironScraps, salvage, shortage, useStock,
 } from './model.js';
-import { canRefit, fit, fittings, library, mend, recipeOf, sameRecipe, saveRecipe } from './library.js';
+import { canRefit, canService, fit, fittings, library, mend, recipeOf, sameRecipe, saveRecipe } from './library.js';
 import { matchPattern,patterns } from './research.js';
+import { alternatives, comparisonPage, feel, trialTarget } from './compare.js';
 import { workshopPages } from './pages.js';
 import { displayBlade, displayScrap } from './art.js';
 import css from './workshop.css?inline';
@@ -69,7 +70,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
   const lastFocus = document.activeElement;
   let tab = 'mix', sub = '', notice = '', selected = '', focusMetal = '';
   let pile = [], picks = [], leaf=0;
-  let study=-1, hint=false, savedPage=0, settingId='';
+  let study=-1, hint=false, savedPage=0, settingId='', reference=0, duration=12;
   const pageSize=3;
   let bench = null, firstDiscovery = false, prefix = 0, suffix = 0;
   const current = () => { const list = rack(world()); return list.find(i => i.itemId === selected) || list[0]; };
@@ -288,6 +289,9 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
   function rackView(w) {
     const list = rack(w), blade = current();
     if (!blade) return { left:paper('还没开过炉。'), right:'', tip:'先打把剑。',foot:chip('mix','回铁砧') };
+    const others=alternatives(w,blade);
+    const compareButton=others.length ? chip('compare',others[0].owner==='equipped:smith'?'比佩剑':'比一比') : '';
+    if (sub==='compare' && others.length) return comparisonPage(blade,others,reference,duration,{chip,tray,esc});
     if (sub==='setting' && canRefit(blade)) return setting(w,blade,settingId,draft);
     const t = blade.technique || {}, free = blade.owner==='warehouse', worn = blade.owner==='equipped:smith';
     const owner = free ? '在架' : worn ? '自用' : blade.owner==='consigned:guild' ? '已寄售' : '已交付';
@@ -306,7 +310,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       baseStats(blade);
     let right = `<p class="ws-warm">${desc}</p>` +
       (free || worn ? tray(chip('equip',worn?'放回架上':'佩在腰间')+chip('name','刻名','',worn?'disabled':'')+chip('sale','寄售','',worn?'disabled':'')+(canRefit(blade)?chip('setting','装配') : '')) : '') +
-      tray(chip('try','试挥 · 木桩')+(recipeOf(blade)?chip('record',saved?'改方名':'记方子'):'')+chip('copy','照方再打','',draft || !hasRecipe?'disabled':'')) +
+      tray(chip('try','试挥')+compareButton+(recipeOf(blade)?chip('record',saved?'改方名':'记方子'):'')+chip('copy','照方再打','',draft || !hasRecipe?'disabled':'')) +
       (knownType?'<p>'+knownType.name+' · '+knownType.effect+'</p>':'')+
       (saved?'<p>方子 · '+esc(saved.title)+'</p>':'')+
       `<p>${esc(blade.makerMark)}　${blade.firstWielder ? '首用 · '+esc(blade.firstWielder) : '未用过'}</p>` +
@@ -327,17 +331,17 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     } else if (sub==='try') {
       const compare = ['smith','lea','bran','eileen'].map(id => {
         const a = simulateSparringTrial(id, blade), c = CHARACTER_COMFORT[id];
-        const feels = blade.weight < c.comfortMin ? '偏轻' : blade.weight>c.comfortMax?'偏重':'趁手';
-        return `<p class="ws-trial"><b>${c.name}　${c.comfortMin}–${c.comfortMax} · ${feels}</b><span>挥 ${a.hits} 次　总伤 ${a.totalDamage}　耗耐久 ${a.durabilityUsed}</span></p>`;
+        const feels=feel(id,blade);
+        return `<p class="ws-trial"><b>${c.name}　${c.comfortMin}–${c.comfortMax} · ${feels}</b><span>挥 ${a.hits} 次　总伤 ${a.totalDamage}　耗耐久 ${a.durabilityUsed}${a.dullHits?' · 卷刃 '+a.dullHits+' 击':''}</span></p>`;
       });
-      right = paper('<b>试算十二秒 · 同一木桩</b>按各人臂力和挥速估算，不磨损实剑。')+
-        `<p>工艺暴击率 ${Math.round((t.craftCritRate||0)*1000)/10}%　暴伤 ×${t.craftCritMult||1}　修理 ${t.repairCost??'—'} 金</p>` + compare.join('');
+      right = paper('<b>'+trialTarget(12)+'</b>同一组暴击判定，按现有耐久出手。野外另算。')+
+        `<p>工艺暴击率 ${Math.round((t.craftCritRate||0)*1000)/10}%　暴伤 ×${t.craftCritMult||1}　修理 ${canService(blade)?t.repairCost+' 金':'—'}</p>` + compare.join('');
       const {effectiveInterval} = computeWielderCombatProfile('smith',blade);
       const left = line + `<div class="ws-yard"><canvas width="284" height="184" aria-label="掌柜用${esc(label(blade))}试挥"></canvas></div>
         <p>${esc(label(blade))} · 重 ${blade.weight} · ${HANDLE_LABELS[blade.handle]}</p>`;
       const quiet = quietTrial(w);
-      foot = tray(chip('back','回剑架') + (quiet ? '' : chip('try','再挥三剑','gold')));
-      tip = '掌柜 '+effectiveInterval.toFixed(2)+' 秒一剑 · 试算 12 秒，不扣耐久';
+      foot = tray(chip('back','回剑架') + compareButton + (quiet ? '' : chip('try','再挥三剑','gold')));
+      tip = '掌柜 '+effectiveInterval.toFixed(2)+' 秒一剑 · 西桥狼 12 秒 · 不扣耐久';
       return { left, right, foot, tip, demo:blade, effectiveInterval };
     }
     return { left:look, right, foot, tip, sword:blade };
@@ -357,6 +361,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       <footer><div role="status">${esc(notice || page.tip)}</div>${body}</footer></section>`;
     if (sub==='sort' || sub==='study') pane.querySelectorAll('[data-scrap]').forEach(displayScrap);
     if (page.demo) previewSwings(pane.querySelector('canvas'),page.demo,w,page.effectiveInterval);
+    if (page.pair) pane.querySelectorAll('.ws-display canvas').forEach((canvas,i)=>displayBlade(canvas,page.pair[i]));
     if (page.sword) displayBlade(pane.querySelector('.ws-display canvas'),page.sword);
     if (tab==='mix' && !draft && !sub) pane.querySelector('.ws-body').scrollTop = previous;
     if (focused) [...pane.querySelectorAll('button')].find(b=>b.dataset.ws===focused)?.focus({preventScroll:true});
@@ -407,6 +412,9 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
         if (accepted(result)){savedPage=0;change('book','personal');notice='「'+result.title+'」已记入剑谱。';snd.stamp();}
         break;
       }
+      case 'compare': reference=0; duration=12; change('rack','compare'); snd.page(); break;
+      case 'duration': duration=duration===12?90:12; snd.page(); break;
+      case 'cycle': reference=(reference+1)%Math.max(1,alternatives(w,blade).length); snd.page(); break;
       case 'setting': settingId=''; change('rack','setting');break;
       case 'fitting': settingId=key;break;
       case 'inlay':

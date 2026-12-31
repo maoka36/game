@@ -1,4 +1,5 @@
-import { drawWeather } from './next-blade/road/climate.js';
+import { armorMask, lightFloor } from './pixel/armor.js';
+import { drawWeather, weatherAt } from './next-blade/road/climate.js';
 import { WORLD } from "../src/sim/data.ts";
 import { installValley } from './next-blade/field-scenes.js';
 import { drawGate } from './gate.js';
@@ -12,7 +13,7 @@ import { inkText } from './pixel/pixel-text.js';
 
 // Preserve the single overworld simulation, including its hit timing and Y queue.
 // A gait advances only by the distance actually walked, never by joystick intent.
-export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, { people, meta }) {
+export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, { people, meta }, footfalls) {
   const sheet = Object.assign(new Image(), {src:people});
   Renderer.prototype.drawCityBoundary = drawGate;
   attachFieldArt(Renderer,getWorldState);
@@ -33,14 +34,22 @@ export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, 
     previous = {x,y,t};
 
     const obscured=document.getElementById('overlay-layer')?.hidden===false;
-    const model=motion.read(this.engine,getWorldState(),{x,y,t,facing,weapon,obscured},gait.pose);
+    footfalls?.({area:this.engine.area,x,y},dt,gait.pose);
+    const state=getWorldState();
+    const model=motion.read(this.engine,state,{x,y,t,facing,weapon,obscured},gait.pose);
+    const armor=armorMask(state);
+    if(armor){
+      model.mine=this.engine.area==='mine';
+      if(!model.calm&&!reduceMotion.matches)model.rain=weatherAt(state).rain;
+    }
     const rig=weapon ? swordRig(weapon) : null;
     ctx.save();
     ctx.translate(Math.round(x),Math.round(y));
     ctx.imageSmoothingEnabled = false;
     ctx.scale(scale,scale);
+    lightFloor(ctx,armor,model);
     cast.shadow(0,0,model.action ? 25 : 21);
-    paintSmith(ctx,gender===1?'ella':'ryan',model,rig,scale);
+    paintSmith(ctx,gender===1?'ella':'ryan',model,rig,scale,armor);
     ctx.restore();
     inkText(ctx,label,Math.round(x),Math.round(y+16),'#ffe6ad');
     return true;

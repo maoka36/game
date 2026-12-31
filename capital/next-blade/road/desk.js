@@ -5,6 +5,8 @@ import { applyItemDestination, takeSmallGuildDeposit, refundSmallGuildDeposit } 
 import { choose } from '../neighbors/card.js';
 import { guildBoard, rankLabel, receiptLine, townVisit, supper, supperRow } from '../neighbors/afterwork.js';
 import { available, counters, onBench, slipFor, buy, refillCost, write, nextStop, finish, guardJob } from './progress.js';
+import { returnVisit, bendTail, keepsake } from '../neighbors/visitor.js';
+import { keepsakeArt } from '../neighbors/swallow.js';
 import { snd } from '../../forge/sound.js';
 
 export const notice = (title,note,leave='收好',seal='七') => choose({title,note,rows:[],leave,seal});
@@ -57,7 +59,8 @@ export async function ticket(key) {
     key==='whiteFeather'?'莉雅把佩带往上收了一孔，左手攥着缰绳，右手一抽，刀尖刚好让过马耳朵。她说，西桥见。':
     key==='smallGuildDeposit'?'哈克把你的名字添进了给金狮的引荐信。柜台上多了一封蓝色火漆的试单。':
     key==='bigGuildCoop'?'上次叫你让开的那位会长，这回托人问你下个月还有没有空。':'货送到了。柜台上又空出了一格。';
-  await notice(order.customer+'已签收',after+'　'+tx.receiptNo+' · 收到 '+tx.paid+' 金。','收好回单','收');
+  const invite=key==='regular'&&returnVisit(world())?.id===order.orderId?' 门口的新人替他带了回单，去柜台看看。':'';
+  await notice(order.customer+'已签收',after+invite+'　'+tx.receiptNo+' · 收到 '+tx.paid+' 金。','收好回单','收');
 }
 export async function supply() {
   for (;;) {
@@ -74,12 +77,25 @@ export async function supply() {
     snd.accept();
   }
 }
+async function thankYou(guest) {
+  const kind=await choose({title:'洛安 · 再来七号铺',seal:'燕',note:guest.line,illustration:keepsakeArt(null,world().settings),rows:[
+    ['hook','在炉旁钉个燕尾钩','挂最近一把长期单的剑样，记下握法和重量。'],
+    ['clip','弯成柜台上的票夹','压住最新的长期回单，记下单号和实收。'],
+  ],leave:'先把燕子留直，改天再想'});
+  if(!kind)return;
+  if(!bendTail(guest.id,kind).ok)return failed();
+  snd.ding();
+  const k=keepsake(world());
+  await choose({title:k.sign,seal:'燕',note:(k.hook?'“以后有人来试刀，就让他挂在这里。第一张剑样我来画。”':'洛安把第一张回单压好。“这回我有东西能拿给人看了。”')+
+    '\n'+k.summary+' 手记里能看到最新的交货记录。',illustration:keepsakeArt(kind,world().settings),rows:[],leave:k.hook?'挂上去':'夹好回单'});
+}
 export async function desk({visit, apprentice, replay, recruit, repair, journal}) {
   const s=world(), n=s.neighbors||{}, pinned=onBench(s), r=s.road||{};
   const rows=[];
   if (r.bell)rows.push(['regular',...wording(s,'regular')]);
   if (r.newcomer)rows.push(rankLabel(s));
-  const meal=supperRow(s), guests=[];
+  const meal=supperRow(s), guests=[], visitor=returnVisit(s);
+  if(visitor)guests.push(['returning','洛安 · 门口的新人回来了',visitor.who+'托他带了回单。']);
   if (r.bell&&!r.newcomer) rows.unshift(['new','门口的新人','他的箱子里只有一把试样。']);
   if (guardJob()) rows.push(['repair','莉雅带回了原剑','护手松了，替她看看。']);
   if(!s.lea.deliveredItemId)rows.push(['lea',n.lea?'莉雅 · 交白羽委托':'招呼莉雅','她进门还攥着一截缰绳。']);
@@ -88,12 +104,13 @@ export async function desk({visit, apprentice, replay, recruit, repair, journal}
   if (r.rubbing&&!n.pitLamp)guests.push(['pitLamp','回访 · 蒂娅的蓝灯','井口的人也要换班了。']);
   if(meal)guests.push(meal);
   if(guests.length===1)rows.push(guests[0]);
-  if(guests.length>1)rows.push(['guests','铺里的人 · '+guests.length,guests.map(([id])=>id==='breadRun'?'面包师':id==='pitLamp'?'蒂娅':meal[1].split(' · ')[0]).join('、')]);
+  if(guests.length>1)rows.push(['guests','铺里的人 · '+guests.length,guests.map(([id])=>id==='returning'?'洛安':id==='breadRun'?'面包师':id==='pitLamp'?'蒂娅':meal[1].split(' · ')[0]).join('、')]);
   if(n.finn) rows.push(['finn','托芬恩看铺','熟单交给他，出城一趟再来核账。']);
   rows.push(['journal','翻看手记和收据'],['replay','重温艾琳试剑','只看往事，不重复结账。']);
   let what=await choose({title:'七号铺 · 柜台',note:pinned?'铁砧上压着「'+wording(s,pinned.slipKey)[0]+'」。':nextStop(s)[3],rows,leave:'回到铺里',seal:'七'});
-  if(what==='guests')what=await choose({title:'铺里的人',seal:'客',note:'芬恩挪开手边的工具，给客人腾出地方。',rows:guests,leave:'改天再来'});
+  if(what==='guests')what=await choose({title:'铺里的人',seal:'客',note:n.finn?'芬恩挪开手边的工具，给客人腾出地方。':'你把工具往边上挪了挪。',rows:guests,leave:'改天再来'});
   if(!what)return;
+  if(what==='returning'&&visitor)return thankYou(visitor);
   if(what==='regular')return ticket('regular');
   if(what==='rank')return guildBoard(ticket);
   if(what==='breadRun'||what==='pitLamp')return townVisit(what);

@@ -1,0 +1,43 @@
+.echo-panel {
+  position:absolute;inset:0;z-index:143;display:grid;place-items:center;
+  padding:10px;color:#ffe7be;background:rgba(13,11,24,.86);touch-action:manipulation;
+  --gold:#edbd72;--rim:#9d6e45;--lit:#8ce4d3;
+}
+.echo-panel, .echo-panel * {box-sizing:border-box;border-radius:0}
+.echo-panel article {
+  display:grid;grid-template-rows:auto auto auto;max-height:100%;width:min(100%,526px);
+  background:#271d29;box-shadow:0 0 0 2px #ac7646,0 0 0 5px #261928,0 16px 44px #10081acd;
+  overflow:auto;overscroll-behavior:contain;
+}
+.echo-panel header,.echo-panel nav{display:flex;align-items:center;gap:4px}
+.echo-panel header{padding:0 6px 0 12px;background:#322531;border-bottom:1px solid var(--rim)}
+.echo-panel header span{flex:1;font:15px/1.35 PX,sans-serif;color:var(--gold)}
+.echo-panel button {
+  cursor:pointer;min-width:50px;min-height:44px;padding:0 9px;
+  font:14px/1.25 PX,sans-serif;color:#efd9b2;background:transparent;border:none;
+}
+.echo-panel button:disabled{opacity:.35}
+.echo-panel button:focus-visible{outline:2px solid var(--lit);outline-offset:-3px}
+.echo-panel button:active{color:#fff5d7}
+.echo-panel button[data-echo=auto]{color:var(--lit)}
+.echo-stage{background:#1a1421;display:grid;place-items:center}
+.echo-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.echo-panel footer{padding:11px 13px 9px;border-top:2px solid var(--rim)}
+.echo-words{min-height:107px}
+.echo-words strong{font:18px/23px PX,serif;color:var(--gold)}
+.echo-words p{font:16px/1.48 PX,sans-serif;color:#fff2d9;margin:4px 0 8px}
+.echo-panel nav{justify-content:space-between}
+.echo-panel nav button:first-child{padding:0 5px}
+.echo-panel nav button:last-child{min-width:86px;background:#225349;box-shadow:inset 0 0 0 2px #559680,inset 0 -5px #143e39;color:#fff4cc;font-size:16px}
+.echo-panel nav span{display:flex;gap:9px}
+.echo-panel i{display:block;width:6px;height:6px;transform:rotate(45deg);background:#66505a}
+.echo-panel i.lit{background:var(--gold)}
+@media (max-height:500px) and (min-aspect-ratio:11/10) {
+  .echo-panel article{width:min(100%,820px);grid-template-columns:minmax(0,1.6fr) minmax(213px,1fr);grid-template-rows:auto 1fr}
+  .echo-panel header{grid-column:1/-1}
+  .echo-panel footer{border:none;border-left:2px solid var(--rim);display:flex;flex-direction:column;justify-content:space-between;padding:10px}
+  .echo-panel nav span{gap:5px}
+  .echo-panel nav button:last-child{min-width:73px}
+  .echo-words p{font-size:15px;line-height:1.42}
+  .echo-stage canvas{max-height:calc(100dvh - 72px);object-fit:contain}
+}

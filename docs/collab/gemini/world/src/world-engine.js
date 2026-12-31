@@ -7,7 +7,7 @@ import { WorldSim } from '../../../../../src/sim/world.ts';
 import { WORLD, OUTPOSTS } from '../../../../../src/sim/data.ts';
 import { getWorldState, mutateWorld, recordCash, saveWorldState, hasExternalStorageMutation } from './state.js';
 import { addMaterialToBagMut, MATERIAL_NAMES } from './inventory.js';
-import { computeWielderCombatProfile, computeLiveStrikeDamage } from './forge-combat.js';
+import { BRIDGE, computeWielderCombatProfile, computeLiveStrikeDamage } from './forge-combat.js';
 import { HANDLE_LABELS } from '../../data/preview.js';
 import { sfx } from '../../audio/sfx.js';
 import { INTERIORS, clampInteriorPos, isInteriorSightBlocked } from './interiors.js';
@@ -343,9 +343,7 @@ export class WorldEngine {
       L.critDmg = prof.totalCritMult;
       L.defense = prof.armorDefense;
       L.wmax = prof.maxDurability;
-      const hasDur = typeof eq.currentDurability === 'number' && Number.isFinite(eq.currentDurability);
-      const rawDur = hasDur ? eq.currentDurability : prof.maxDurability;
-      L.wdur = Math.min(prof.maxDurability, Math.max(0, rawDur));
+      L.wdur = prof.currentDurability;
     } else {
       const unarmedProf = computeWielderCombatProfile(
         'smith',
@@ -775,12 +773,12 @@ export class WorldEngine {
     this.cartEvent.active = true;
     this.cartEvent.escortCandidate = chosen;
     this.cartEvent.wolvesCleared = false;
-    this.cartEvent.smithAtkCd = 0.12;
-    this.cartEvent.escortAtkCd = 0.25;
+    this.cartEvent.smithAtkCd = BRIDGE.smithWindup;
+    this.cartEvent.escortAtkCd = BRIDGE.escortWindup;
     this.cartEvent.combatLog = [];
     this.cartEvent.wolves = [
-      { id: 'bridge-wolf-1', x: s.westCart.cartX - 68, y: s.westCart.cartY - 56, hp: 95, maxHp: 95, armor: 4, atkCd: 0.9, facing: 1 },
-      { id: 'bridge-wolf-2', x: s.westCart.cartX + 68, y: s.westCart.cartY - 52, hp: 95, maxHp: 95, armor: 4, atkCd: 1.15, facing: -1 },
+      { id: 'bridge-wolf-1', x: s.westCart.cartX - 68, y: s.westCart.cartY - 56, hp: 95, maxHp: 95, armor: BRIDGE.armor, atkCd: 0.9, facing: 1 },
+      { id: 'bridge-wolf-2', x: s.westCart.cartX + 68, y: s.westCart.cartY - 52, hp: 95, maxHp: 95, armor: BRIDGE.armor, atkCd: 1.15, facing: -1 },
     ];
     mutateWorld((st) => {
       st.westCart.phase = 'fighting';
@@ -982,14 +980,12 @@ export class WorldEngine {
         const rawEq = s.items[s.smith.equippedWeaponId];
         const eq = rawEq && rawEq.owner === 'equipped:smith' && rawEq.formed !== false ? rawEq : null;
         const prof = computeWielderCombatProfile('smith', eq, { armorDef: smithArmorDef });
-        const strike = computeLiveStrikeDamage(prof, nearest.armor ?? 4);
+        const strike = computeLiveStrikeDamage(prof, nearest.armor ?? BRIDGE.armor);
         nearest.hp = Math.max(0, nearest.hp - strike.damage);
         this.cartEvent.smithAtkCd = prof.effectiveInterval;
         if (eq) {
-          const hasDur = typeof eq.currentDurability === 'number' && Number.isFinite(eq.currentDurability);
-          const curDur = hasDur ? eq.currentDurability : prof.maxDurability;
           eq.maxDurability = prof.maxDurability;
-          eq.currentDurability = Math.max(0, Number((curDur - prof.drainPerHit).toFixed(1)));
+          eq.currentDurability = strike.durabilityAfter;
           eq.combatHits = (eq.combatHits || 0) + 1;
           if (this.syncedWeaponId === eq.itemId) {
             L.wmax = prof.maxDurability;
@@ -1004,7 +1000,7 @@ export class WorldEngine {
           isCrit: strike.isCrit,
           interval: prof.effectiveInterval,
           baseHitDamage: prof.baseHitDamage,
-          targetArmor: nearest.armor ?? 4,
+          targetArmor: nearest.armor ?? BRIDGE.armor,
         });
         L.swingT = 0.25;
         L.strikePoint = { x: nearest.x, y: nearest.y, ore: false };
@@ -1030,8 +1026,10 @@ export class WorldEngine {
         : (s.bran.assignedWeaponId && s.items[s.bran.assignedWeaponId]
           ? s.items[s.bran.assignedWeaponId]
           : { itemId: 'bran-default', label: '随身旧重剑', weight: 16, sharpness: 24, toughness: 24, handle: 'wood', technique: { craftCritRate: 0.04, craftCritMult: 1.5, durability: 75 } });
-      if (liveWolves.length > 0) {
-        const target = liveWolves[0];
+      // The smith may already have felled the wolf this frame. Never take
+      // wear from an escort's sword for hitting a defeated target.
+      const target = liveWolves.find(w => w.hp > 0);
+      if (target) {
         const dx = target.x - actor.x;
         const dy = target.y - actor.y;
         const d = Math.hypot(dx, dy);
@@ -1039,16 +1037,14 @@ export class WorldEngine {
           moveFollowerStep(actor, target.x, target.y, Math.min(d, 105 * dt));
         } else if (this.cartEvent.escortAtkCd <= 0) {
           const escortProf = computeWielderCombatProfile(role, escortWeapon, { armorDef: role === 'bran' ? 4 : 2 });
-          const strike = computeLiveStrikeDamage(escortProf, target.armor ?? 4);
+          const strike = computeLiveStrikeDamage(escortProf, target.armor ?? BRIDGE.armor);
           target.hp = Math.max(0, target.hp - strike.damage);
           this.cartEvent.escortAtkCd = escortProf.effectiveInterval;
           // R16: ONLY apply wear to the ACTUAL escort's real item (NEVER Lea's sword when Bran escorts!)
           if (escortWeapon?.itemId && s.items[escortWeapon.itemId]) {
             const realItem = s.items[escortWeapon.itemId];
-            const hasDur = typeof realItem.currentDurability === 'number' && Number.isFinite(realItem.currentDurability);
-            const curDur = hasDur ? realItem.currentDurability : escortProf.maxDurability;
             realItem.maxDurability = escortProf.maxDurability;
-            realItem.currentDurability = Math.max(0, Number((curDur - escortProf.drainPerHit).toFixed(1)));
+            realItem.currentDurability = strike.durabilityAfter;
             realItem.combatHits = (realItem.combatHits || 0) + 1;
             saveWorldState();
           }
@@ -1059,7 +1055,7 @@ export class WorldEngine {
             isCrit: strike.isCrit,
             interval: escortProf.effectiveInterval,
             baseHitDamage: escortProf.baseHitDamage,
-            targetArmor: target.armor ?? 4,
+            targetArmor: target.armor ?? BRIDGE.armor,
           });
           this.spawnSlashSparks(target.x, target.y - 10, strike.isCrit ? 15 : 10);
           this.sim.floats.push({

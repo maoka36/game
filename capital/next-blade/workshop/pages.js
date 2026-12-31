@@ -1,4 +1,5 @@
 import { MATERIALS_TABLE as metals, GRIP_LABELS } from '../../../docs/collab/gemini/world/src/forge-data.js';
+import { simulateSparringTrial } from '../../../docs/collab/gemini/world/src/forge-combat.js';
 import { HANDLE_LABELS } from "../../../docs/collab/gemini/data/preview.js";
 import { countsText,measure } from './model.js';
 import { patterns,checkPattern } from './research.js';
@@ -53,9 +54,11 @@ export function workshopPages({chip, tray, paper, esc, toggle}) {
     const t=blade.technique, used=blade.currentDurability??t.durability;
     let right=paper(`<b>${installed?'已装 · '+installed.name:'剑首与刃口 · 只能选一件'}</b>${installed?installed.effect:'挑一件试装。装好无法拆回，重量和寄售价不变。'}`);
     const preview=chosen&&!installed?fitted(blade,chosen.id):blade;
+    const estimate=seconds=>simulateSparringTrial('smith',preview,{durationSec:seconds}).totalDamage;
     const allowed=chosen && !installed && !draft && preview.maxDurability>=12 && Object.entries(chosen.cost).every(([id,n])=>w.materials[id]>=n);
     if(!installed) right+='<div class="ws-list">'+fittings.map(f=>toggle('fitting:'+f.id,
       `<b>${f.name} · ${countsText(f.cost)}</b><span>${f.effect}</span>`,f===chosen)).join('')+'</div>';
+    right+='<p class="ws-warm ws-estimate">西桥狼 · 预计总伤　12 秒 '+estimate(12)+'　90 秒 '+estimate(90)+'</p>';
     if(used<t.durability) right+=chip('mend','修回满耐久 · '+t.repairCost+' 金','',w.gold<t.repairCost?'disabled':'');
     return {
       left:`<div class="ws-display ws-fitted"><canvas width="284" height="88" aria-label="装配预览"></canvas></div>`+

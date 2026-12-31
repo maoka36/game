@@ -155,6 +155,7 @@ export function finish(event, value) {
       case 'newcomer':
         if(!r.bell||!['teach','introduce'].includes(value))return false;
         if(value==='teach'&&!spend(s,'iron',2))return false;
+        r.firstVisitAt=r.repeats||0;
         break;
       default:return false;
     }

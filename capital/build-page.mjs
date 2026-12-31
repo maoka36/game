@@ -19,7 +19,7 @@ export const pages = {
 };
 
 function templateFor(name, html) {
-  if (name === 'next-play') return html.replace('下一把剑 · 第一章试看', '七号铺 · 炉火归途');
+  if (name === 'next-play') return html.replace('下一把剑 · 第一章试看', '七号铺 · 第三声');
   if (name !== 'second-play') return html;
   const harness = /<div id="sf-harness-wrap">[\s\S]*?<\/details>\s*<\/div>/;
   if (!harness.test(html)) throw new Error('Missing second-forge review panel');

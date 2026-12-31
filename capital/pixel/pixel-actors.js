@@ -1,6 +1,8 @@
 // 人物的绘制和走动，铺内与街上共用。
 import { createGait, walkTracks } from './motion.js';
-import { expressionFrame, drawStanding } from '../faces/patches.js';
+import { getWorldState } from '../../docs/collab/gemini/world/src/state.js';
+import { armorMask, armorFrame, dressWalk } from './armor.js';
+import { expressionFrame, drawStanding, moods } from '../faces/patches.js';
 import { inkText } from './pixel-text.js';
 
 // g：低分辨率画布；sheet / P：people.png 和 people.json
@@ -24,10 +26,23 @@ export function createCast(g, sheet, P) {
     // 按步态画一个人：走路取帧；刚停下保持侧身，站久了转回四分之三正面
     draw(who, pose, x, y, t, seed = 0, front = who === 'ryan') {
       const frame = frameAt(who, pose);
-      if (frame) return blit(frame, x, y, (pose.via || pose.dir) === 'side' && flipOf(frame, pose.face));
-      const own = who + '_' + pose.dir, side = pose.dir === 'side';
-      const name = side && front && pose.still > 1.1 && P[who] ? who : P[own] ? own : P[who + '_down'] ? who + '_down' : who;
-      idle(name, x, y, side && flipOf(name, pose.face), t, seed);
+      // Scripted movement is handled by the stage before this function.
+      // Keep work clothes indoors and let the acting rig own staged gestures.
+      const s = who === 'ryan' || who === 'ella' ? getWorldState() : null;
+      const kit = s?.nextBlade === 'roam' && s.location.area === 'capital' &&
+        (frame || !moods.stage.playing('smith')) ? armorMask(s) : 0;
+      const dir = frame ? pose.via || pose.dir : pose.dir;
+      const own = who + '_' + dir, side = dir === 'side';
+      const turn = !kit && side && front && pose.still > 1.1 && P[who];
+      const name = frame || (turn ? who : P[own] ? own : P[who + '_down'] ? who + '_down' : who);
+      const flip = side && flipOf(name, pose.face);
+      if (frame) blit(name, x, y, flip);
+      else idle(name, x, y, flip, t, seed);
+      if (kit) {
+        g.save(); g.translate(x, y);
+        dressWalk(g, kit, who, dir, armorFrame(name), flip, {t, seed, calm:moods.calm});
+        g.restore();
+      }
     },
     label(q, t) { if (q.label) inkText(g, q.label, q.x, q.y - q.top - 5, '#fff1cf'); if (q.mark) bubble(g, q.x, q.y - q.top - 19 + (Math.sin(t * 4) > 0 ? 1 : 0)); }
   };

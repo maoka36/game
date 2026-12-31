@@ -2,6 +2,7 @@
 //   const fig = createFigures({ meta, sheets, packs, old })
 //   fig.draw(g, 'ella_down', x, y, { flip, face:{eyes:'down',mouth:'press'}, arm:'look', chest:0, head:[0,1], t, seed, calm })
 // face 也可以只写一个旧表情名：face:'smile'。arm 只在站着、正面时画。
+import { drawProfile } from './profile.js';
 const NEXT = { press: 'calm', breath: 'calm', part: 'calm', corner: 'smile', knit: 'frown', up: 'calm', soft: 'calm', flat: 'calm', hide: 'calm', down: 'calm', left: 'calm', right: 'calm', wide: 'calm', shut: 'calm' };
 export function createFigures({ meta, sheets, packs = {}, old = null }) {
   // meta：帧名 → {x,y,w,h,ax,ay,waist,face}；sheets(帧名) → 图；packs：人 → {img,json}；old：{img,json} 第八轮后做的整脸贴片
@@ -16,8 +17,13 @@ export function createFigures({ meta, sheets, packs = {}, old = null }) {
     const f = meta[name]; if (!f) return null; const e = view.get(name), body = hide && e?.pack?.json.bodies[e.v + '-' + hide], b = body || f;
     const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d'); g.drawImage(body ? e.img : sheets(name), b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
     if (e) { const ox = e.at[0] + b.ax - f.ax, oy = e.at[1] + b.ay - f.ay, put = (r) => { if (r) g.drawImage(e.img, r.x, r.y, r.w, r.h, ox + r.dx, oy + r.dy, r.w, r.h); };
-      if (e.whole) { const n = typeof face === 'string' ? face : face?.mouth === 'smile' || face?.mouth === 'corner' ? 'smile' : 'calm', r = (e.whole[n] || e.whole.calm)?.[name.endsWith('_blink') ? 'blink' : 'all']; if (r) g.drawImage(e.img, r[0], r[1], r[2], r[3], ox + r[4], oy + r[5], r[2], r[3]); }
-      else { const p = typeof face === 'string' ? { brow: face, eyes: face, mouth: face } : face || {}; put(slot(e.q.brow, p.brow)); if (!name.endsWith('_blink')) put(slot(e.q.eyes, p.eyes)); put(slot(e.q.mouth, p.mouth, 'calm')); } }
+      if (e.whole) { const n = typeof face === 'string' ? face : face?.mouth === 'smile' || face?.mouth === 'corner' ? 'smile' : 'calm', r = (e.whole[n] || e.whole.calm)?.[name.endsWith('_blink') ? 'blink' : 'all']; if (r) g.drawImage(e.img, r[0], r[1], r[2], r[3], ox + r[4], oy + r[5], r[2], r[3]);
+        // 莉雅的旧图集只有闭眼笑时的独立嘴型，其余表情为整脸贴片。
+        const mouth = e.v === 'lea_side' && e.whole.joy?.blink;
+        if (mouth) drawProfile(g, e.v, ox, oy, {dx:mouth[4],dy:mouth[5]}, face?.mouth || n);
+      }
+      else { const p = typeof face === 'string' ? { brow: face, eyes: face, mouth: face } : face || {}; put(slot(e.q.brow, p.brow)); if (!name.endsWith('_blink')) put(slot(e.q.eyes, p.eyes)); put(slot(e.q.mouth, p.mouth, 'calm'));
+        drawProfile(g,e.v,ox,oy,e.q.mouth.talk,p.mouth); } }
     cut?.run(g, b);          // 动作库伸手时，把垂着的那条胳膊让开
     const out = { c, w: b.w, h: b.h, ax: b.ax, ay: b.ay, neck: Math.round(f.h * 0.43) - f.ay, waist: (f.waist ?? Math.round(f.h * 0.58)) - f.ay }; if (cache.size > 600) cache.clear(); cache.set(id, out); return out;
   }

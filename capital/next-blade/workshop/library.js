@@ -53,9 +53,12 @@ export const fittings=[
   {id:'copper',name:'铜箍',effect:'耐久上限 +12，修理费 +2 金',cost:{copper:1,iron:1}},
   {id:'silver',name:'嵌银刃',effect:'锋利度 +1.5，耐久上限 −6',cost:{silver:1,steel:1}},
 ];
-export function canRefit(blade) {
-  return own(blade) && blade.owner==='warehouse' && !blade.isPureGold && blade.materialCounts?.gold!==10 &&
+export function canService(blade) {
+  return own(blade) && ['warehouse','equipped:smith'].includes(blade.owner) && !blade.isPureGold && blade.materialCounts?.gold!==10 &&
     Number.isFinite(blade.technique?.durability) && Number.isFinite(blade.technique.repairCost) && Number.isFinite(blade.sharpness);
+}
+export function canRefit(blade) {
+  return canService(blade) && blade.owner==='warehouse';
 }
 export function fitted(b,id) {
   const t=b.technique, silver=id==='silver';
@@ -63,7 +66,9 @@ export function fitted(b,id) {
   const sharpness=+(b.sharpness+(silver?1.5:0)).toFixed(1);
   const repairCost=t.repairCost+(silver?0:2);
   return {...b,inlay:id,sharpness,maxDurability:durability,
-    currentDurability:Math.min(durability,b.currentDurability??durability),
+    // A new sword and a restored sword both start full. Worn or broken
+    // blades keep their actual remaining life, even under a new collar.
+    currentDurability:b.currentDurability>=t.durability ? durability : Math.min(durability,b.currentDurability??durability),
     technique:{...t,durability,repairCost,finalSharpness:sharpness}};
 }
 export function fit(id,part) {
