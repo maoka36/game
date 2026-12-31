@@ -18,7 +18,8 @@ const blit = (sheet, meta) => (g, name, x, y, flip = false) => {
   if (flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); x = 0; }
   g.drawImage(sheet, m.x, m.y, m.w, m.h, x - m.ax, y - m.ay, m.w, m.h); if (flip) g.restore(); return true;
 };
-export const piece = blit(img.close, closeMeta), small = blit(img.cast, castMeta), bust = blit(img.bust, bustMeta);
+export const piece = blit(img.close, closeMeta), small = blit(img.cast, castMeta), big = blit(img.bust, bustMeta);
+export const bust = (g, name, x, y) => big(g, bustMeta[name] ? name : name.split('_')[0] + '_calm', x, y);      // 缺的表情先用平时的脸
 export const sizeOf = name => closeMeta[name] || castMeta[name] || bustMeta[name];
 
 // 头像框：优先用本目录画的大脸，缩成框里的大小；没有就用原来的小人头像
@@ -49,9 +50,9 @@ export function createSay(deps) {
     const p = s.until(dt => {
       const tap = s.tapped() && L.cut !== false;
       if (s.st.typing) { if (tap) s.st.finishLine(); return false; }
-      if (tap) { v?.stop?.(); return true; } return (k += dt) > need && over;
+      if (tap) { v?.stop?.(); s.st.stopSpeech?.(); return true; } return (k += dt) > need && over && !s.st.speaking;
     });
-    p.catch(() => v?.stop?.()); return p.then(() => { if (live === v) live = null; });
+    p.catch(() => v?.stop?.()); const q = p.then(() => { if (live === v) live = null; }); q.catch(() => {}); return q;
   };
   return { say, pause: () => live?.pause?.(), resume: () => live?.resume?.() };
 }
@@ -68,11 +69,15 @@ export function createPause(show, talk) {
 // 一段戏的外壳：跳过、出错、演完都走同一个 settle；完了告诉外面停在哪儿
 export async function scene(show, pause, label, body, settle, after) {
   if (show.scene) return { ok: false, reason: 'busy' };
-  const skipped = await show.play(label, body, s => { pause.set(false); settle(s); });
+  // 近景开合的那一小段没人等着，这时跳过会冒出一条没人接的“跳过”，先垫一层接住
+  const safe = async s => { for (const n of ['run', 'until', 'wait']) { const f = s[n]; if (f) s[n] = (...a) => { const q = f(...a); q?.catch?.(() => {}); return q; }; } await body(s); };
+  const skipped = await show.play(label, safe, s => { pause.set(false); settle(s); });
   after?.();      // show.play 收场时会清掉掌柜身上的附加画面，要留的在这里再挂上
   const m = show.me; return { ok: true, skipped: !!skipped, area: m.area, x: Math.round(m.x), y: Math.round(m.y) };
 }
 
+// 近脸说话：字还在往外出时嘴一张一合，出完就停在 p.face
+export const lips = (show, p, open) => (p.talk && show.scene?.st.typing && Math.floor(show.time * 6.5) % 2 ? open : p.face);
 export const shake = (t, amp, rate, fade) => Math.sin(t * rate) * amp * Math.exp(-t * fade);
 export const between = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
 export function dither(g, x, y, w, h, colour, k) { g.fillStyle = colour; const n = Math.round(clamp(k, 0, 1) * 4); for (let j = 0; j < h; j += 2) for (let i = ((j / 2) % 2) * 2; i < w; i += 4) if (((i / 2 + j) % 4) < n) g.fillRect(x + i, y + j, 2, 2); }

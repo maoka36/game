@@ -3,6 +3,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import argparse, json, shutil, time
 from bench import Bench
+from routes import drives
 
 src = Path(__file__).resolve().parent.parent
 args = argparse.ArgumentParser()
@@ -55,22 +56,11 @@ def record(name):
     assert log["cashCheck"]["ok"] and not errors, errors
     return s
 
-def drives():
-    def js(file): return (src/file).read_text().replace("export ","")
-    page.evaluate("""() => {
-      const market = ("""+js("market/market.json")+""");
-      const rooms = {...("""+js("halls/rooms.json")+""").rooms,...market.rooms};
-    """+js("royal/play/scene.js")+js("market/play/extend.js")+"""
-    const extended = extend({FLOOR,BLOCK,SPOTS,FOLK,LIGHTS,EDGE,SMOKE,sideOf,camLimit,zone},market);
-    { const sideOf = extended.sideOf;
-      const onRoom = (room,x,y)=>room.floor.some(q=>inside(q,x,y))&&!room.block.some(q=>inside(q,x,y));
-    """+js("tests/drive.js")+"\n}}")
-
 def ready():
     page.wait_for_function("()=>!!window.__WORLD_TEST__ && !document.getElementById('load')")
     wait(350)
     assert page.evaluate("()=>__WORLD_TEST__.getStorageKey()")=="forge_world_v01"
-    drives()
+    drives(page)
 
 def reload():
     wait(240)

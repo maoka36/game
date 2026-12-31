@@ -57,11 +57,14 @@ export function createShow({ calm }) {
   let shot = null, pos = null, dim = null;
   const state = () => core.getWorldState(), here = () => state().location.area;
 
+  // Each area has its own gait. The bag and hand props must follow the
+  // active actor, including the first still frame after a doorway.
+  const currentHero = () => heroes[here()] || heroes.rooms;
   /* ---------- people ---------- */
   const floor = (a, x, y) => (a === 'shop' ? walkable(x, y) : a === 'capital' ? onFloor('front', x, y) || onFloor('back', x, y) : onRoom(rooms[a], x, y));
   // 街上本来就有的人（卫兵、文书、巡逻的艾琳）也算在内：剧情里的人一样要绕开他们
   const others = me => [...actors.values()].filter(a => a !== me && a.on && a.solid && a.area === me.area).concat(api.bystanders?.(me.area) || []);
-  const me = { id: 'hero', fx: null, get who() { return state().smith.gender ? 'ella' : 'ryan'; }, view: () => { const p = heroes.now?.gait.pose || { dir: 'down', face: 1 }; return { dir: p.dir, flip: p.dir === 'side' && p.face > 0 }; }, on: true, solid: true, get area() { return here(); }, get x() { return state().location.x; }, get y() { return state().location.y; } };
+  const me = { id: 'hero', fx: null, get who() { return state().smith.gender ? 'ella' : 'ryan'; }, view: () => { const p = currentHero()?.gait.pose || { dir: 'down', face: 1 }; return { dir: p.dir, flip: p.dir === 'side' && p.face > 0 }; }, on: true, solid: true, get area() { return here(); }, get x() { return state().location.x; }, get y() { return state().location.y; } };
   const blockedBy = (a, x, y) => [...others(a), ...(a === me ? [] : me.area === a.area ? [me] : [])].find(o => { const n = apart({ x, y }, o); return n < SPACE && n < apart(a, o) - 1e-6; });
   function actor(id, o = {}) {
     const a = { id, who: id, pack: 'cast', label: '', r: 20, area: null, x: 0, y: 0, on: true, solid: true, face: null, sprite: null, flip: false, dy: 0, arm: null, speed: 96, run: false, path: null, seed: id.length, gait: createGait(o.stride), under: null, over: null, ...o };
@@ -160,7 +163,7 @@ export function createShow({ calm }) {
     const up = st.wide && !st.el.classList.contains('silent') ? p.rise ?? 46 : 0; p.up = Math.round((p.up || 0) + clamp(up - (p.up || 0), -6, 6)); g.fillStyle = '#2a1620'; g.fillRect(x, y0, W, h);
     g.translate(x - ((340 - W) >> 1), y - p.up); p.paint(g, p); g.restore();
   }
-  function lock(on) { locked = on; document.body.classList.toggle('nb-lock', on); if (on) { heroPath.path = null; heroes.now?.stopNow(); } else { for (const h of Object.values(heroes)) h.stopNow(); mute = { fresh: false }; } }
+  function lock(on) { locked = on; document.body.classList.toggle('nb-lock', on); if (on) { heroPath.path = null; currentHero()?.stopNow(); } else { for (const h of Object.values(heroes)) h.stopNow(); mute = { fresh: false }; } }
 
   /* ---------- joined to the engine ---------- */
   function install(c, more) {
@@ -191,8 +194,9 @@ export function createShow({ calm }) {
     const m = h.speed * (last ? clamp(d / 22, 0.22, 1) : 1); return { x: dx / d * m, y: dy / d * m };
   }
   const stage = {
+    hidePatrol: () => api.hide?.('capital')?.includes('艾琳'),
     get locked() { return locked; },
-    adopt(kind, h) { heroes[kind] = h; heroes.now = h; },
+    adopt(kind, h) { heroes[kind] = h; },
     view(where, cx, cy, vw, vh, dt, origin) {
       view = { vw, vh }; const [ox, oy] = origin || [0, 0];
       if (!shot || shot.area !== where) { if (!pos) return [cx, cy]; const e = 1 - Math.exp(-dt * 5); pos.x += (cx - pos.x) * e; pos.y += (cy - pos.y) * e; if (Math.hypot(cx - pos.x, cy - pos.y) < 1.5) { pos = null; return [cx, cy]; } return [Math.round(pos.x), Math.round(pos.y)]; }

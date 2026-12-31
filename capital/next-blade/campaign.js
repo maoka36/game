@@ -1,3 +1,6 @@
+import { createChapter } from './chapter.js';
+import secondFont from './second-scenes/font.css?inline';
+import forgeCss from '../second-forge/second-forge.css?inline';
 import css from './next-blade.css?inline';
 import font from './font.css?inline';
 import { createShow, artReady } from './show.js';
@@ -6,11 +9,11 @@ import { titlePage } from './ui.js';
 import { commissionStage } from '../../docs/collab/gemini/world/src/bran-commission.js';
 import { getWorldState, mutateWorld } from '../../docs/collab/gemini/world/src/state.js';
 
-document.head.append(Object.assign(document.createElement('style'), { textContent: font + css }));
+document.head.append(Object.assign(document.createElement('style'), { textContent: font + secondFont + css + forgeCss }));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const show = createShow({ calm });
 const tale = createTale(show, {
-  calm, query: new URLSearchParams(),
+  calm, second: createChapter, query: new URLSearchParams(),
   checkpoint(part) {
     if (getWorldState().nextBlade !== part) mutateWorld(s => { s.nextBlade = part; });
   },
@@ -19,11 +22,15 @@ const tale = createTale(show, {
 globalThis.__CAPITAL_SAMPLE__ = {
   storageKey: import.meta.env.HAS_VOICE_TRIAL ? 'forge_voice_trial_v3' : 'forge_next_play_v1',
   guildEnding: true,
+  cityOnly: true,
   stage: show.stage,
   seed() {
     // Rebuild the cast at a boundary instead of loading an empty room mid-cutscene.
     const s = getWorldState();
-    if (commissionStage(s) === 'done') Object.assign(s.location, { area: 'shop', x: 214, y: 494 });
+    if (commissionStage(s) !== 'done') return;
+    const carrying = s.nextBlade === 'carry' && s.social?.smallGuild?.patrolSupply?.state === 'accepted';
+    // For a free walk the city already knows how to validate a saved position.
+    if (!carrying) Object.assign(s.location, { area: 'shop', x: 214, y: 494 });
   },
   install(core, scenery, more) {
     show.install(core, more);

@@ -3,7 +3,7 @@ import { fig, small, sizeOf } from './kit.js';
 import { held } from './blade.js';
 
 // 每个姿势里手在哪儿、剑朝哪边（以脚底为原点，面朝左）
-export const HAND = { hark_take: [-24, -52, 3.05], hark_sight: [-20, -72, 3.05], hark_grip: [-22, -56, -2.1] };
+export const HAND = { hark_take: [-20, -72, 2.72], hark_sight: [-5, -82, 3.44], hark_grip: [-33, -66, -1.75] };
 const STEP = 46;      // 走一个来回（两步）的路程
 export function dressHark(a, calm) {
   if (a.hark) return a; a.hark = true; a.item = null; a.pose = null; a.tilt = 0; a.lift = 0; let lx, ly, dist = 0;
@@ -14,10 +14,12 @@ export function dressHark(a, calm) {
       for (const [o, far] of [[Math.PI, 1], [0, 0]]) { const u = Math.cos(k + o), v = Math.max(0, -Math.sin(k + o)); if (p.dir === 'side') small(g, 'hark_boot_side', x + s * (-u * 9 + (far ? 1 : -1)), y - v * 4 - far, flip); else small(g, 'hark_boot', x + (far ? -6 : 6), y - v * 3 - (u > 0) * 1, !!far); }
       small(g, base + '_coat', x, y - bob, flip);
     } else {
-      const name = a.pose || (p.dir === 'side' ? 'hark' : p.dir === 'up' ? 'hark_up' : 'hark_front'), H = HAND[name], w = a.item && H;
-      if (w && name !== 'hark_grip') { g.save(); g.translate(Math.round(x + H[0]), Math.round(y + H[1] + a.lift)); held(g, a.item, H[2] + a.tilt); g.restore(); }
-      fig.draw(g, sizeOf(name) ? name : 'hark', x + (f.dx || 0), y + (f.dy || 0), { flip: flip && !a.pose, head: f.head || null, chest: f.chest || 0, t, seed: 5, calm });
-      if (w && name === 'hark_grip') { g.save(); g.translate(Math.round(x + H[0]), Math.round(y + H[1] + a.lift)); held(g, a.item, H[2] + a.tilt); g.restore(); small(g, 'hark_fist', x + H[0], y + H[1] + a.lift); }
+      const name = a.pose || (p.dir === 'side' ? 'hark' : p.dir === 'up' ? 'hark_up' : 'hark_front'), H = HAND[name], w = a.item && H, out = a.pose && flip;      // out：转身把剑递给另一边，柄朝外
+      fig.draw(g, sizeOf(name) ? name : 'hark', x + (f.dx || 0), y + (f.dy || 0), { flip, head: f.head || null, chest: f.chest || 0, t, seed: 5, calm });
+      if (w) {      // 掌心托着时剑在手上面；看刃和试握时手在剑外面
+        g.save(); g.translate(Math.round(x + (out ? 44 : H[0])), Math.round(y + (out ? -63 : H[1]) + a.lift)); held(g, a.item, out ? Math.PI - 0.1 : H[2] + a.tilt); g.restore();
+        if (sizeOf(name + '_hands')) small(g, name + '_hands', x, y, flip); if (name === 'hark_grip') small(g, 'hark_fist', x, y, flip);
+      }
     }
     a.over?.(g, x, y, t);
   };

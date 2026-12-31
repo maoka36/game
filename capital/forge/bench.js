@@ -181,6 +181,20 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     if (c.luck && !c.luck.out) { const p = at(c.luck), b = st.tick % 30 < 15 ? 1 : 0; R(p.x - 3 - b, p.y, 7 + b * 2, 1, '#d9fbff'); R(p.x, p.y - 3 - b, 1, 7 + b * 2, '#d9fbff'); R(p.x - 1, p.y - 1, 3, 3, '#ffffff'); }
     if (c.luck?.out) { const p = at(c.luck); for (let a = 0; a < 40; a++) for (const r of [5, 10]) { const X = Math.cos(a / 6.4) * r, Y = Math.sin(a / 6.4) * r; if (Math.abs(p.x + X - CX) < C.widthAt(disp.w, clamp((BY - p.y - Y) / L, 0, 1), form) - 1) P(p.x + X, p.y + Y, '#d9fbff'); } }
   }
+  // Trace where the hot billet used to be for a moment. Measure the change
+  // from the same widths the smith actually struck, including forgiving blows.
+  function drawImprint() {
+    if (!hit?.profile || st.calm || hit.a > 15) return;
+    const { profile, length, heat, y: centre, a: age } = hit;
+    for (let y = Math.max(1, BY - centre - 42); y < Math.min(length, BY - centre + 42); y++) {
+      const t = y / length, old = Math.round(C.widthAt(profile, t, c.form));
+      const now = Math.round(C.widthAt(disp.w, t, c.form));
+      const falloff = Math.abs(y - BY + centre) / 42;
+      if (old <= now || age + falloff * 9 > 16 || (age > 9 && y % 2)) continue;
+      const colour = heat < 0.26 ? '#98807c' : age < 7 ? '#ffdc8a' : '#ed7843';
+      P(CX - old, BY - y, colour); P(CX + old, BY - y, colour);
+    }
+  }
   function drawHammerHead() {
     if (!hit) return; const k = hit.a, L = k < 4 ? 0 : (k - 3) * 5, x = hit.x + 8 + L, y = hit.y - 9 - L, s = hit.heavy ? 1.3 : 1;
     if (k < 14) { R(x + 4, y + 4, 46, 6, INK); R(x + 4, y + 5, 46, 4, '#9a6238'); R(x - 13 * s, y - 6 * s, 20 * s, 24 * s, INK); R(x - 12 * s, y - 5 * s, 18 * s, 22 * s, '#77808f'); R(x - 12 * s, y - 5 * s, 18 * s, 4, '#c3ccd6'); }
@@ -188,8 +202,9 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   }
   const SAY = { crack: '重锤砸在黑点上，裂了！', 'spot-soft': '松动了，再轻点一下。', 'spot-out': '挤出来了！', 'luck-soft': '亮点软了，再轻点一下。', 'luck-out': '化开了！这把剑会长出自己的花纹。', 'luck-lost': '哎呀，重锤把亮点砸散了。' };
   function smash(p, heavy) {
+    const profile = c.w.slice(), length = C.lengthOf(c);
     const y = clamp(p.y, BY - disp.len, BY), before = C.fitOf(c), heat = c.heat, r = C.strike(c, p.x - CX, BY - y, heavy);
-    hit = { x: p.x, y, heavy, a: 0 }; snd.clang(heavy, heat, (BY - y) / disp.len); st.kick(heavy ? 5 : 2); ps.burst(p.x, y, Math.round((heavy ? 26 : 11) * (0.4 + c.heat))); note = null; idle = 0;
+    hit = { x: p.x, y, heavy, a: 0, profile, length, heat }; snd.clang(heavy, heat, (BY - y) / disp.len); st.kick(heavy ? 5 : 2); ps.burst(p.x, y, Math.round((heavy ? 26 : 11) * (0.4 + c.heat))); note = null; idle = 0;
     if (heavy) learned('heavy');
     if (r) { tell(SAY[r], r === 'crack' || r === 'luck-lost' ? 'oh' : 'grin'); if (r === 'crack') { snd.crack(); if (first) remark('哎，这一声听着不对。', 'wince'); } if (r === 'spot-out') { learned('spot'); ps.burst(p.x, y, 22, ['#170c10', '#4c2a30', '#f58a26']); } if (r === 'luck-out') { snd.ding(); ps.burst(p.x, y, 30, ['#d9fbff', '#ffffff', '#8fd8ea']); } }
     else if (before < 88 && C.fitOf(c) >= 88) { snd.ding(); if (first) remark('有样子了！', 'joy'); }
@@ -210,7 +225,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   }
   function drawHammer() {
     drawAnvil(); disp.w = disp.w.map((v, i) => v + (c.w[i] - v) * 0.35); disp.len += (C.lengthOf(c) - disp.len) * 0.3; disp.heat += (c.heat - disp.heat) * 0.2;
-    const p = st.ptr, pull = p && p.far > 9 ? clamp(p.y - p.y0, -14, 60) : 0, keepY = oy; oy += pull * 0.8; tongs(); drawBar(disp.heat); oy = keepY;
+    const p = st.ptr, pull = p && p.far > 9 ? clamp(p.y - p.y0, -14, 60) : 0, keepY = oy; oy += pull * 0.8; tongs(); drawBar(disp.heat); drawImprint(); oy = keepY;
     if (pull > 5) R(32, 218, 116, 9, pull > 42 ? '#8fc7d3' : '#2e6c80');
     if (p && p.far <= 9) { const k = clamp((performance.now() - p.at) / C.HEAVY_MS, 0, 1), q = local({ x: p.x0, y: p.y0 }); for (let a = 0; a < 32 * k; a++) R(q.x + Math.cos(a / 5.1 - 1.57) * 17, q.y + Math.sin(a / 5.1 - 1.57) * 17, 2, 2, k >= 1 ? '#ffffff' : '#ffd98a'); if (k >= 1 && !p.rang) { p.rang = true; snd.ready(); } }
     drawHammerHead();

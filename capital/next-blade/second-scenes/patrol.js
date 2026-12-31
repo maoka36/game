@@ -15,7 +15,7 @@ export function createPatrol(show, k) {
   }
   function patrol(item) {
     k.begin('patrol', item); const at = [me.x, me.y], inside = show.area === 'capital' && Math.hypot(at[0] - S.hero[0], at[1] - S.hero[1]) < 90; rest(item, false); if (inside) show.put(...at);
-    const light = item.weight <= 10;      // 9–10 轻一点，11–15 正合适；都是合格的
+    const light = deps.light?.(item) ?? item.weight < 11;      // 9–10 轻一点，11–15 正合适；都是合格的
     return scene(show, pause, '盾没动', async s => {
       const e = k.actor('eileen'); show.shot(w => (w ? [214, 356] : [212, 372]), { rate: 3 }); await s.goto(...S.hero, { speed: 0.6 }); show.face('side', 1);
       e.mood = { eyes: 'down', brow: 'calm', mouth: 'press' }; await say(s, 'h1'); s.hush(); e.pose = { arm: 'hilt', sword: 'hip' }; await s.wait(0.35);

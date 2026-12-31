@@ -6,6 +6,11 @@ import { held } from './blade.js';
 
 const img = Object.assign(new Image(), { src: url }); export const guardReady = () => img.decode();
 // a.item：她带着的剑（没交剑之前是 null）；a.pose：{ arm:'hilt'|'hold'|'reach'|'salute', sword:'hip'|'hand'|'tilt'|'none', face, head }
+// The same blue steel shield carried by the walking sprite, edge on the rim path.
+export function drawShield(g) {
+  const f = data.frames.shield_guard;
+  g.drawImage(img, f.x, f.y, f.w, f.h, 206, -90, 120, 210);
+}
 export function dressGuard(a, calm) {
   if (a.guard) return a; const art = createEileen(img, data), walk = createGuard(data.stride); a.guard = walk; a.item = null; a.pose = null; let lx, ly, lt;
   a.draw = (g, x, y, t) => {

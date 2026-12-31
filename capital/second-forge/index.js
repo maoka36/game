@@ -30,6 +30,7 @@ import {
   submitTrial,
 } from '../../docs/collab/gemini/world/src/second-commission.js';
 import { openBench as defaultOpenBench } from '../forge/bench.js';
+import { plainLook, swordFlat } from '../forge/sword.js';
 import { peopleReady } from '../forge/people.js';
 
 const SIM_RECIPES = {
@@ -64,6 +65,7 @@ export function mountSecondForge(container, {
   openBench = defaultOpenBench,
   onToast = null,
   onSettled = null,
+  onInspect = null,
   onClose = null,
   onStateChange = null,
   allowCrossCheckPanel = false,
@@ -89,6 +91,7 @@ export function mountSecondForge(container, {
 
   const root = document.createElement('div');
   root.className = reviewTools ? 'sf-root' : 'sf-root sf-play';
+  if (onInspect) root.classList.add('sf-campaign');
   root.setAttribute('data-second-forge-root', '1');
   container.replaceChildren(root);
 
@@ -204,7 +207,7 @@ export function mountSecondForge(container, {
           if (activeCraft) saveTrialCraft(activeCraft);
           teardownBench();
           root.hidden = false;
-          notify('已暂放梅芙客供剑坯，刷新或切后台回来都可继续（自有草稿与库存不受影响）。', 'info');
+          notify('剑坯留在砧上，回来接着打。', 'info');
           onStateChange?.(getTrialStatus());
           render();
         },
@@ -213,7 +216,7 @@ export function mountSecondForge(container, {
           teardownBench();
           root.hidden = false;
           if (ab.ok) {
-            notify(`已放弃这炉重来（第 ${ab.attempts} 次退回客料，未增减库存与金币），可重新开炉。`, 'info');
+            notify(`这一炉的料收好了，可以重新开炉。`, 'info');
           } else {
             notify('未能放弃当前剑坯，请稍后重试。', 'err');
           }
@@ -315,7 +318,7 @@ export function mountSecondForge(container, {
     const leftHtml = `
       <section class="sf-card" aria-label="梅芙试单与芬恩指点">
         <div class="sf-head">
-          <h2>第二炉 · 街灯巡防试单</h2>
+          <h2>第二炉 · 巡防剑</h2>
           <div class="sf-badges">
             <span class="sf-pill" id="sf-gold-pill">${state.gold} 金</span>
             <span class="sf-pill teal" id="sf-stage-pill" data-stage="${stage}">${
@@ -338,12 +341,12 @@ export function mountSecondForge(container, {
 
         <div class="sf-finn" id="sf-finn-cue">
           <span class="sf-finn-tag">芬恩</span>
-          <p>${esc(FINN_SECOND_FORGE_CUE)}</p>
+          <p>${onInspect && stage === 'ready' ? (status.weight < status.eileenComfort.min ? '这把偏轻，但在哈克要的分量里。' : '分量正合适。请哈克来看看吧。') : esc(FINN_SECOND_FORGE_CUE)}</p>
         </div>
 
         <div class="sf-slip" id="sf-kraft-slip" data-collapsed="${slipCollapsed ? '1' : '0'}">
           <div class="sf-slip-bar">
-            <span class="sf-slip-title">📜 巡防剑 · 哈克验，艾琳用</span>
+            <span class="sf-slip-title">巡防剑 · 哈克验，艾琳用</span>
             <button type="button" class="sf-btn sm" id="sf-slip-toggle">${slipCollapsed ? '展开试单' : '收起试单'}</button>
           </div>
           <div class="sf-slip-body" id="sf-slip-body" ${slipCollapsed ? 'hidden' : ''}>
@@ -376,14 +379,14 @@ export function mountSecondForge(container, {
         </div>
 
         <div class="sf-lock-box" id="sf-lock-note">
-          ${reviewTools ? `梅芙只出这一炉专料（8 轻铁 + 2 精钢，料值 84 金），<b>不入仓、不扣你的库存</b>（铺内炉房仓 ${whIron}铁${whSteel}钢 + 行囊 ${bagIron}铁${bagSteel}钢 完好不动），要求亲手新造，不可用货架现货或旧剑替交。` : `梅芙出 8 铁 2 钢，请你亲手打。不动铺里的料，锻打会有损耗，验剑看成品重量。`}
+          ${reviewTools ? `梅芙只出这一炉专料（8 轻铁 + 2 精钢，料值 84 金），<b>不入仓、不扣你的库存</b>（铺内炉房仓 ${whIron}铁${whSteel}钢 + 行囊 ${bagIron}铁${bagSteel}钢 完好不动），要求亲手新造，不可用货架现货或旧剑替交。` : `梅芙给了 8 份轻铁和 2 份精钢。反复回炉会损耗铁料，哈克只称成剑。`}
         </div>
       </section>
     `;
 
     // Right column: stage-driven decisions, simulator, bench controls, submission & anti-substitution, cross-check
     let bodyHtml = '';
-    if (lastBanner && (reviewTools || stage !== 'delivered')) {
+    if (lastBanner && !(onInspect && stage === 'ready' && lastBanner.kind === 'ok') && (reviewTools || stage !== 'delivered')) {
       bodyHtml += `
         <div class="sf-banner ${lastBanner.kind}" id="sf-banner" role="status">
           ${esc(lastBanner.text)}
@@ -405,19 +408,19 @@ export function mountSecondForge(container, {
       const leatherNet = realSupplyPrev.handleQuotes.leather.netPaid;
       const canLaunch = preForgePrev.eligible && simRecipeKey === 'maeve';
       bodyHtml += `
-        <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;color:#4a2414">选握柄 · 装柄时还能换</div>
+        <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;color:#4a2414">选握柄 · 落柄前还能换</div>
         <div class="sf-choice-row">
           <button type="button" class="sf-choice-btn ${status.handleChoice === 'wood' ? 'on' : ''}" id="sf-handle-wood" data-sf-handle="wood">
-            <b>夹木柄 · 净收 ${woodNet} 金</b>
+            <b>木柄 · 净收 ${woodNet} 金</b>
             <small>${realSupplyPrev.handleQuotes.wood.grossTotal} − 料值 ${status.suppliedMaterialCost}（含小费）</small>
           </button>
           <button type="button" class="sf-choice-btn ${status.handleChoice === 'leather' ? 'on' : ''}" id="sf-handle-leather" data-sf-handle="leather">
-            <b>缠皮条 · 净收 ${leatherNet} 金</b>
+            <b>皮缠柄 · 净收 ${leatherNet} 金</b>
             <small>${realSupplyPrev.handleQuotes.leather.grossTotal} − 料值 ${status.suppliedMaterialCost}（无小费）</small>
           </button>
         </div>
 
-        <div class="sf-sim" id="sf-sim-box">
+        ${onInspect ? '<div class="sf-sample"><canvas aria-label="所选握柄与剑身预览"></canvas></div>' : `<div class="sf-sim" id="sf-sim-box">
           <div class="sf-sim-head">
             <span>配料与剑型 · 仅供试算</span>
             <button type="button" class="sf-btn sm" id="sf-sim-toggle">${simOpen ? '收起试算' : '打开试算'}</button>
@@ -448,15 +451,15 @@ export function mountSecondForge(container, {
             ${preForgePrev.gaps.map((g) => `<li>${g.ok ? '✓' : '✕'} ${esc(g.message)}</li>`).join('')}
           </ul>
           ${(!canLaunch) ? `<div style="margin-top:5px"><button type="button" class="sf-btn teal sm" id="sf-sim-reset">恢复梅芙专料单手方案（8铁2钢）</button></div>` : ''}
-        </div>
+        </div>`}
 
         <div class="sf-actions">
           ${stage === 'forging'
-            ? `<button type="button" class="sf-btn gold grow" id="sf-resume-forge" ${canLaunch ? '' : 'disabled'}>🔥 继续打梅芙客供巡防剑</button>
+            ? `<button type="button" class="sf-btn gold grow" id="sf-resume-forge" ${canLaunch ? '' : 'disabled'}>继续打巡防剑</button>
                <button type="button" class="sf-btn crimson sm" id="sf-abandon-forge">退料重打</button>`
             : `<button type="button" class="sf-btn gold grow" id="sf-start-forge" ${canLaunch ? '' : 'disabled'}>点火上砧 · 打巡防剑</button>`}
         </div>
-        ${status.attempts > 0 ? `<div style="font-size:10.5px;color:#664024;margin-top:4px">已退回重打 ${status.attempts} 次（梅芙专料原样退回重开，未增加库存或金币）。</div>` : ''}
+        ${status.attempts > 0 ? `<div style="font-size:10.5px;color:#664024;margin-top:4px">用原来的料重打了 ${status.attempts} 次。</div>` : ''}
 
         ${reviewTools ? `<details style="margin-top:6px;font-size:11px;color:#4a2414" id="sf-presubmit-guard">
           <summary style="cursor:pointer;font-weight:800">🛡️ 核验防替交规则（未出炉前不可交货架剑/旧剑）</summary>
@@ -480,7 +483,7 @@ export function mountSecondForge(container, {
       const dispPrev = itemPrev || previewTrial({ itemId: bound.itemId }, state);
       bodyHtml += `
         <div class="sf-sword-box" id="sf-ready-sword">
-          <div class="sf-sword-art">${renderWeaponUnifiedSVG(selectedItem || bound, {
+          <div class="sf-sword-art">${onInspect ? '<canvas aria-label="这把剑的实际外观"></canvas>' : renderWeaponUnifiedSVG(selectedItem || bound, {
             orientation: 'horizontal',
             glow: !state.settings?.reduceFlash,
             scaleMode: 'hand',
@@ -495,7 +498,7 @@ export function mountSecondForge(container, {
 
         <div class="sf-diag ${dispPrev.eligible ? 'ok' : 'fail'}" id="sf-submit-verdict" data-sf-reason="${esc(dispPrev.reason)}" data-sf-net="${dispPrev.netPaid ?? 0}">
           <b>${dispPrev.eligible
-            ? `✅ 巡防剑合格 · 工钱 +${dispPrev.netPaid} 金（总价 ${dispPrev.grossTotal} − 客料 ${dispPrev.suppliedDeduction}）`
+            ? `${onInspect ? "预计工钱 " : "巡防剑合格 · 工钱 +"}${dispPrev.netPaid} 金（总价 ${dispPrev.grossTotal} − 来料 ${dispPrev.suppliedDeduction}）`
             : `❌ ${esc(dispPrev.reasonText)}（0 金）`}</b>
           ${!isBoundSelected && bound
             ? `<div style="margin-top:5px"><button type="button" class="sf-btn teal sm" id="sf-pick-bound">切回已绑定的梅芙客供剑</button></div>`
@@ -517,7 +520,7 @@ export function mountSecondForge(container, {
 
         <div class="sf-actions">
           <button type="button" class="sf-btn gold grow" id="sf-submit-btn" ${dispPrev.eligible ? '' : 'disabled'}>
-            ${dispPrev.eligible ? `交给哈克（+${dispPrev.netPaid} 金）` : '仅可交付已绑定梅芙客供剑'}
+            ${dispPrev.eligible ? onInspect ? "请哈克验剑" : `交给哈克（+${dispPrev.netPaid} 金）` : '仅可交付已绑定梅芙客供剑'}
           </button>
         </div>
       `;
@@ -572,6 +575,15 @@ export function mountSecondForge(container, {
       </div>
     `;
 
+    if (onInspect) {
+      root.dataset.stage = stage;
+      const slot = root.querySelector('canvas');
+      if (slot) {
+        const blade = swordFlat(status.boundItem?.look || plainLook('willow'), handle, { mark: stage === 'ready' });
+        slot.width = blade.width; slot.height = blade.height;
+        slot.getContext('2d').drawImage(blade, 0, 0);
+      }
+    }
     const guard = root.querySelector('#sf-presubmit-guard');
     if (guard && guardOpen) guard.open = true;
     root.querySelectorAll('.sf-col').forEach((col, index) => {
@@ -643,9 +655,10 @@ export function mountSecondForge(container, {
     });
     root.querySelector('#sf-abandon-forge')?.addEventListener('click', () => {
       sfx.tap();
+      if (onInspect && !window.confirm('把这炉剑坯熔掉重打？原来的料会退回，锻造进度会清空。')) return;
       const res = abandonTrialForge();
       if (res.ok) {
-        notify(`已放弃当前剑坯并退回梅芙专料（第 ${res.attempts} 次重开），未变动库存与金币。`, 'info');
+        notify(`这一炉的料收好了，可以重新开炉。`, 'info');
       } else {
         notify(`当前无法放弃（${res.reason}）`, 'err');
       }
@@ -666,7 +679,7 @@ export function mountSecondForge(container, {
       render();
     });
     root.querySelector('#sf-try-presubmit')?.addEventListener('click', handleSubmit);
-    root.querySelector('#sf-submit-btn')?.addEventListener('click', handleSubmit);
+    root.querySelector('#sf-submit-btn')?.addEventListener('click', onInspect ? () => onInspect(status.itemId) : handleSubmit);
     root.querySelector('#sf-retry-submit')?.addEventListener('click', handleSubmit);
     root.querySelector('#sf-submit-again-test')?.addEventListener('click', handleSubmit);
 

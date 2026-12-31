@@ -1,3 +1,4 @@
+import { arrival } from './arrival.js';
 // Everything of the trial page that is HTML: title page, chapter card, side tag, note page, last page.
 import titleURL from './art/title.png?inline';
 import { close, img } from './show.js';
@@ -15,7 +16,13 @@ export function titlePage({ quiet, onStart, onPart, opening = false }) {
     <label class="nb-check"><input type="checkbox" ${quiet ? 'checked' : ''}><i></i><span>初看模式：不显示文字导航</span></label>
     <div class="nb-parts"></div><small>独立试看，不读取、不改动正式存档</small>`);
   if (opening) {
-    el.querySelector('.nb-go').textContent = '推开七号铺的门';
+    el.classList.add('nb-arrival');
+    el.querySelector('.nb-tale').innerHTML = '<h1 class="px-big">炉印与远征　·　七号铺</h1>' + lines([
+      '三天前，我拉开修理铺的卷帘门。门外那条老巷子，竟变成了陌生的王城。',
+      '今天，登记处的诺拉看到我箱里的铁钳，递来一把钥匙。', '「铁匠街七号缺个铁匠。楼上能住人，学徒芬恩在等你。」',
+      '入夜，炉火刚旺，雨里就有人敲门。',
+    ]);
+    el.querySelector('.nb-go').textContent = '给第一位客人开门';
     el.querySelector('.nb-check').remove();
     el.querySelector('small').textContent = '试玩进度单独保存';
   }
@@ -24,7 +31,8 @@ export function titlePage({ quiet, onStart, onPart, opening = false }) {
   const fit = () => { const w = el.clientWidth, h = el.clientHeight, wide = w > h * 1.1; el.classList.toggle('wide', wide); const d = window.devicePixelRatio || 1, k = Math.max(1, wide ? Math.min(Math.floor(w * 0.52 * d / 340), Math.floor((h - 16) * d / 230)) : Math.min(Math.ceil(w * d / 340), Math.max(1, Math.floor(h * 0.46 * d / 230)))), c = el.querySelector('canvas'); c.style.width = 340 * k / d + 'px'; c.style.height = 230 * k / d + 'px'; };
   fit(); const watch = new ResizeObserver(fit); watch.observe(el);
   const parts = el.querySelector('.nb-parts'); for (const [key, text] of onPart?.list || []) { const b = make('', text, 'button'); b.type = 'button'; b.dataset.part = key; b.onclick = () => go(q => onPart.run(key, q)); parts.append(b); }
-  const go = f => { snd.wake(); const q = el.querySelector('input')?.checked ?? false; watch.disconnect(); el.remove(); f(q); };
+  const stop = opening && arrival(el.querySelector('canvas'));
+  const go = f => { if (stop) stop(); snd.wake(); const q = el.querySelector('input')?.checked ?? false; watch.disconnect(); el.remove(); f(q); };
   el.querySelector('.nb-go').onclick = () => go(onStart); el.querySelector('.nb-go').focus({ preventScroll: true });
 }
 
@@ -61,7 +69,7 @@ export function notePage({ goal, story, onCard, onClose }) {
   app().append(el); el.addEventListener('pointerdown', e => e.stopPropagation()); el.querySelector('[data-do=card]').onclick = () => { el.remove(); onCard(); }; el.querySelector('[data-do=close]').onclick = () => { el.remove(); onClose(); }; el.querySelector('[data-do=close]').focus({ preventScroll: true });
 }
 export function lastPage({ title, text, ticket, onAgain, onStay, again = '从头再看', stay = '留在这里走走' }) {
-  const el = make('nb-note nb-last', `<div class="nb-paper">${ticket ? `<div class="nb-ticket" aria-label="展示用小票">${ticket.map(t => `<b class="px-big">${t}</b>`).join('')}</div>` : ''}<h2 class="px-big">${title}</h2>${lines(text)}<div class="nb-row"><button type="button" class="btn btn-gold" data-do="again">${again}</button><button type="button" class="btn btn-wood" data-do="stay">${stay}</button></div></div>`);
+  const el = make('nb-note nb-last', `<div class="nb-paper">${ticket ? `<div class="nb-ticket" aria-label="委托记录">${ticket.map(t => `<b class="px-big">${t}</b>`).join('')}</div>` : ''}<h2 class="px-big">${title}</h2>${lines(text)}<div class="nb-row"><button type="button" class="btn btn-gold" data-do="again">${again}</button><button type="button" class="btn btn-wood" data-do="stay">${stay}</button></div></div>`);
   app().append(el); el.addEventListener('pointerdown', e => e.stopPropagation()); el.style.pointerEvents = 'none'; const row = el.querySelector('.nb-row'); row.style.visibility = 'hidden'; setTimeout(() => { el.style.pointerEvents = ''; row.style.visibility = ''; }, 900); // a last quick tap from the scene must not restart it
   el.querySelector('[data-do=again]').onclick = () => { el.remove(); onAgain(); }; el.querySelector('[data-do=stay]').onclick = () => { el.remove(); onStay(); };
 }

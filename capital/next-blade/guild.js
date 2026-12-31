@@ -18,12 +18,12 @@ const along = (x, y) => { let best = 1e9, s = 0; for (let i = 0; i < WAY.length 
 const pt = s => { let i = 1; while (i < WAY.length - 1 && LEN[i] < s) i++; const u = clamp((s - LEN[i - 1]) / (LEN[i] - LEN[i - 1]), 0, 1), [a, b] = [WAY[i - 1], WAY[i]]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
 const rest = s => WAY.filter((p, i) => LEN[i] > s + 4).map(p => [...p]);
 
-export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL, checkpoint }) {
+export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL, checkpoint, onTrial }) {
   const add = (id, o) => (A[id] = show.actor(id, { on: false, ...o })); let lead = null;
   add('greven', { who: 'greven', pack: 'crew', label: '格雷文', r: 20 }); add('old', { who: 'old', label: '老铁匠', r: 23, stride: 58 }); add('trader', { who: 'trader', label: '粮商', r: 21 }); add('nora', { who: 'nora', label: '诺拉', r: 19 }); add('maeve', { who: 'maeve', pack: 'crew', label: '梅芙', r: 19 });
   add('guestA', { who: 'patron', pack: 'town', r: 20 }); add('guestB', { who: 'shopper', pack: 'town', r: 20 });
   // 卫兵、文书和巡逻的艾琳照旧走自己的，剧情里的人绕开他们
-  show.bystanders = where => (where !== 'capital' ? [] : [...FOLK.filter(q => q.side === 'front' && q.id !== 'nora').map(q => ({ x: q.at[0], y: q.at[1] })), ...(show.engine?.cityPatrol ? [patrolPoint(show.engine)] : [])]);
+  show.bystanders = where => (where !== 'capital' ? [] : [...FOLK.filter(q => q.side === 'front' && q.id !== 'nora').map(q => ({ x: q.at[0], y: q.at[1] })), ...(show.engine?.cityPatrol && !show.stage.hidePatrol() ? [patrolPoint(show.engine)] : [])]);
   const face = (id, name, pack, frame) => v => ({ id, name, face: v || '', picture: show.portrait(pack, frame + (v ? '_' + v : '')) });
   const GREVEN = v => ({ id: 'greven', name: '格雷文', face: v || 'look', picture: show.portrait('crew', 'greven_' + (v || 'look')) }), OLD = face('old', '老铁匠', 'cast', 'old'), NORA = face('nora', '诺拉', 'cast', 'nora'), MAEVE = v => ({ id: 'maeve', name: '梅芙', face: v || 'greet', picture: show.portrait('crew', 'maeve_' + (v || 'greet')) });
   const M = show.moves;
@@ -278,15 +278,7 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL, checkpoint 
       const n = A.nora, m = A.maeve; T.table = 'done'; T.phase = 'done'; m.dy = 0; m.path = null; setLamp(); n.solid = true; n.at(LAMP, 232, 283).turn('side', -1); n.side = null; show.put(136, 273); show.face('up'); show.shot(null); setGoal('');
     });
     T.last = (T.last || 0) + 1; show.held = true;
-    if (checkpoint) {
-      lastPage({
-        title: '街灯的第一份委托', ticket: ['巡防剑一把', '街灯出料', '哈克验剑'],
-        text: ['本次试玩到这里结束。', '下一炉，要让他们记住七号铺的名字。'],
-        again: '重看第一章', onAgain: () => { checkpoint('b'); location.reload(); },
-        onStay: () => { show.held = false; },
-      });
-      return;
-    }
+    if (onTrial) { show.held = false; await onTrial(); return; }
     lastPage({ title: '停在这张桌子', ticket: ['巡防剑一把', '街灯出料', '哈克验剑'], text: ['下一炉还没开。样片到这里结束，等审阅。'], onAgain: () => location.reload(), onStay: () => { show.held = false; } });
   }
 

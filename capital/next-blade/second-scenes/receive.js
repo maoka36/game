@@ -1,7 +1,7 @@
 // F · 后屋接票。接在 guild.js 推料那一镜后面：料和单子已经在桌上。
 import { snd } from '../../forge/sound.js';
 import { clamp, ease, lerp } from '../show.js';
-import { backdrop, bust, piece, small, scene } from './kit.js';
+import { backdrop, bust, lips, piece, scene, sizeOf, small } from './kit.js';
 import { TH, TW, slip, ticket } from './ticket.js';
 
 export const LAMP = 'lamp-backroom';
@@ -19,15 +19,15 @@ export function createReceive(show, k) {
     piece(g, 'bg_table', 0, 0);
     const x = Math.round(p.x), y = Math.round(p.y), hx = x - Math.round((1 - p.hero) * 120), hy = y + Math.round((1 - p.hero) * 150), mx = x + Math.round((1 - p.maeve) * 170), my = y - Math.round((1 - p.maeve) * 120 + p.lift * 3);
     g.fillStyle = 'rgba(60,22,8,.34)'; g.beginPath(); Q.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](a + x + 5, b + y + 7)); g.fill();
-    if (p.hero > 0) piece(g, 'hero_hand', hx, hy); if (p.maeve > 0) piece(g, p.lift ? 'maeve_open' : 'maeve_press', mx, my);
+    if (p.hero > 0) piece(g, 'hero_hand', hx, hy); if (p.maeve > 0) piece(g, p.lift && sizeOf('maeve_open') ? 'maeve_open' : 'maeve_press', mx, my);
     piece(g, 'slip_big', x, y);
     if (p.read >= 0) LINES3.forEach(([u, v, w], i) => { const q = clamp(p.read - i, 0, 1); g.fillStyle = '#c4512e'; for (let j = 0; j < w * q; j++) { const [a, b] = on((u + j) / 140, v / 128); g.fillRect(Math.round(a + x), Math.round(b + y), 2, 2); } });
     if (p.grip > 0) { g.strokeStyle = '#c79a5e'; g.lineWidth = 1; for (const [u, v, w] of [[36, 118, 16], [40, 112, 9]]) { const a = on(u / 140, v / 128), b = on((u + w * p.grip) / 140, (v - 5) / 128); g.beginPath(); g.moveTo(a[0] + x, a[1] + y); g.lineTo(b[0] + x, b[1] + y); g.stroke(); } }
     if (p.hero > 0.9) { piece(g, 'hero_shade', hx, hy); piece(g, 'hero_thumb', hx, hy + (p.grip > 0.5 ? 1 : 0)); }
-    if (p.maeve > 0.9 && !p.lift) { piece(g, 'maeve_shade', mx, my); piece(g, 'maeve_thumb', mx, my); } else if (p.lift && p.maeve > 0.9) piece(g, 'maeve_open_front', mx, my);
+    if (p.maeve > 0) { if (!p.lift) piece(g, 'maeve_shade', mx, my); piece(g, 'maeve_thumb', mx, my); }
   }
   /* 近脸：一条横幅，只看眼睛和嘴 */
-  function near(g, p) { backdrop(g, 'lamp'); bust(g, p.face, 176 + Math.round(p.x), 230); }
+  function near(g, p) { backdrop(g, 'lamp'); bust(g, lips(show, p, 'maeve_talk'), 176 + Math.round(p.x), 230); }
 
   function rest(done) {      // 演完、跳过、重来，都落在这里
     const n = k.actor('nora'), m = k.actor('maeve'); for (const a of [n, m]) { if (!a) continue; M.clear(a); a.path = null; a.mine = null; a.over = a.under = null; a.dy = 0; a.on = true; a.solid = true; }
@@ -57,12 +57,12 @@ export function createReceive(show, k) {
         p.lift = 1; snd.paper(); await s.wait(0.24); await s.run(0.5, q => { p.maeve = 1 - ease(q); p.x = lerp(3, -14, ease(q)); p.y = lerp(-3, 10, ease(q)); }); p.read = -1; await s.wait(0.5);
       });
       state.slip = 'hand'; m.mine = 'maeve_soft'; M.set(me, { hand: 'chest', side: 'R', hold: g => slip(g, 0, -4), face: { eyes: 'down' } });
-      await s.insert(near, async p => { Object.assign(p, { rise: 0, face: 'maeve_calm', x: 0 }); await s.wait(0.55); p.face = 'maeve_blink'; await s.wait(0.12); p.face = 'maeve_soft'; const w = say(s, 'r4'); await s.wait(0.5); p.face = 'maeve_talk'; await s.until(() => !s.st.typing); p.face = 'maeve_soft'; await w; s.hush(); await s.wait(0.2); });
+      await s.insert(near, async p => { Object.assign(p, { rise: 0, face: 'maeve_calm', x: 0 }); await s.wait(0.55); p.face = 'maeve_blink'; await s.wait(0.12); p.face = 'maeve_calm'; p.talk = true; const w = say(s, 'r4'); await s.wait(1.3); p.face = 'maeve_soft'; await w; s.hush(); await s.wait(0.2); });
       // 单子收进围裙，再去背料
       show.look({ face: 'calm' }); await M.act(me, 'tuck', { on: { gone: () => { me.fx.hold = null; state.slip = 'apron'; snd.paper(); } } });
       show.face('side', -1); await s.wait(0.12); await M.act(me, 'take', { to: [ON.pack[0] + 14, ON.pack[2] - 2], stay: true }); await s.wait(0.1); snd.scrape();
       M.clear(me); drop('pack'); show.face('up'); k.carry(true, 'lift'); state.pack = 'back'; snd.clang(true, 0.1); await s.run(0.16, q => { show.look({ dy: Math.round(3 * Math.sin(q * 1.57)) }); }); await s.run(0.3, q => { show.look({ dy: Math.round(3 * (1 - ease(q))) }); }); k.carry(true);
-      await s.wait(0.2); show.face('side', 1); show.look({ face: { brow: 'worry', eyes: 'calm', mouth: 'corner' } }); n.turn('side', -1); n.sprite = 'nora_talk'; await say(s, 'r5'); s.hush(); n.sprite = 'nora_tender'; await M.act(me, 'nod');
+      await s.wait(0.2); show.face('side', 1); show.look({ face: { brow: 'worry', eyes: 'calm', mouth: 'corner' } }); n.turn('side', -1); await say(s, 'r5'); s.hush(); n.sprite = 'nora_tender'; await M.act(me, 'nod');
       m.mine = null; m.go([[118, 213]], { speed: 84, clock: s.until }).catch(() => {});
       // 单子缩到角上，变成目标小签
       if (deps.goalAt) { snd.paper(); await s.run(calm ? 0.2 : 0.6, q => { const u = ease(q); s.art = g => { const to = deps.goalAt(s.st), kx = lerp(1.15, 0.2, u), x = lerp(s.st.W / 2, to[0], u), y = lerp((s.st.free.y0 + s.st.free.y1) / 2, to[1], u); g.imageSmoothingEnabled = false; if (calm) g.globalAlpha = 1 - u; g.drawImage(ticket(), Math.round(x - TW * kx / 2), Math.round(y - TH * kx / 2), Math.round(TW * kx), Math.round(TH * kx)); g.globalAlpha = 1; }; }); s.art = null; }

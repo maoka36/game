@@ -44,7 +44,7 @@ export function walkStreet(side, x, y, dx, dy, solid) {
   return [x, y];
 }
 
-export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Engine, stage }, art, { onEdge } = {}) {
+export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Engine, stage }, art, { onEdge, cityOnly = false } = {}) {
   const front = art.front.map(load), back = load(art.back), occI = load(art.occ), folkI = load(art.folk), sheet = load(art.people), { origin: [OX, OY], occ, back: BK } = art.scene;
   const hero = createHero(168); stage?.adopt('capital', hero); const buf = document.createElement('canvas'), g = buf.getContext('2d'), cast = createCast(g, sheet, art.meta), town = createCast(g, folkI, art.folkMeta), PM = art.meta;
   let side = 'front', fade = 0, cam = null, look = 0.62, last = 0, edge = 0, parked = false, crowd = [], speech = null; const trail = [], bran = createFollower(62, 54), lea = createFollower(58, 96), leaWalk = { gait: createGait(58), x: 0, y: 0, on: false }, smoke = [], spray = [], leaves = Array.from({ length: 10 }, (_, i) => ({ u: (i * 0.618) % 1, v: (i * 0.37) % 1, s: 0.6 + ((i * 0.73) % 1) * 0.6 }));
@@ -64,7 +64,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     }
     [x, y] = onFloor(side, x, y) ? [x, y] : slide(side, x, y, 0, 0);
     streetPlayer = s.location;
-    const solid = side === 'front' ? [...crowd, { ...patrolPoint(this), r: guardSpace }] : crowd;
+    const solid = side === 'front' && !stage?.hidePatrol?.() ? [...crowd, { ...patrolPoint(this), r: guardSpace }] : crowd;
     [x, y] = hero.step(dt, v, x, y, (a, b, c, d) => walkStreet(side, a, b, c, d, solid));
     const next = sideOf(side, x, y); if (next !== side && onFloor(next, x, y)) side = next;
     if (Math.abs(v.x) > 0.08 * Math.hypot(v.x, v.y)) s.location.facing = v.x >= 0 ? 1 : -1;
@@ -75,6 +75,11 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     if (speech && (speech.t -= dt) <= 0) nextLine(); if (speech && Math.hypot(speech.x - x, speech.y - y) > 120) speech = null;
     if (this.doorCooldown <= 0 && v.y < -0.3 && Math.abs(x - DOOR[0]) < 26 && y < DOOR[1] + 5) { this.doorCooldown = 0.6; hero.stopNow(); this.enterArea('shop'); return; }
     if (side === 'front' && x > 385 && x < 490 && y < 295 && v.y < -0.35 && this.doorCooldown <= 0) {
+      if (cityOnly) {
+        this.doorCooldown = 2;
+        onEdge?.('先把城里的事办完吧');
+        return;
+      }
       this.enterArea('overworld', ...northGate.outside, gesture);
       onEdge('北门外 · 沿路向北，左转去西桥');
       return;

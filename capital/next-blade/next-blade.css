@@ -41,3 +41,60 @@ body:has(#nb-tag) #world-app .toast { margin-top: 40px; }
 @media (max-width: 359px) { .nb-page:not(.wide) .nb-parts { flex-wrap: nowrap; gap: 4px; margin: 8px 4px; } .nb-page:not(.wide) .nb-parts button { padding: 0 4px; white-space: nowrap; } }
 
 .nb-retry { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 95; white-space: nowrap; }
+
+.nb-workbench { position: absolute; inset: 0; z-index: 240; pointer-events: auto; isolation: isolate; }
+
+/* Keep the shop visible behind the order. The actual bench still fills the game. */
+.nb-arrival:not(.wide) { justify-content: safe center; }
+.nb-arrival:not(.wide) .nb-tale { margin-top: 16px; max-width: 400px; }
+.nb-arrival:not(.wide) small { margin-bottom: 12px; }
+.nb-arrival .nb-tale p { font-size: 16px !important; line-height: 1.45; }
+@media (max-height: 620px) {
+  .nb-arrival .nb-tale p { font-size: 14px !important; margin-bottom: 5px; }
+  .nb-arrival:not(.wide) .nb-go { margin: 2px 0 7px; min-height: 43px; }
+}
+.nb-workbench .sf-campaign { background: rgba(18,9,18,.75); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.nb-workbench .sf-campaign:not([hidden]) { display: grid; align-items: safe center; }
+.sf-campaign .sf-shell { width: min(100%, 462px); }
+.sf-campaign .sf-card { box-shadow: inset 0 0 0 2px #fbedc0, 0 0 0 2px #25121a, 0 4px 0 #1a0e15; }
+.sf-campaign .sf-finn p { font-size: 13px; line-height: 1.55; }
+.sf-campaign .sf-lock-box { border: none; border-top: 1px dashed #b38755; background: transparent; color: #633420; margin: 0; }
+.sf-campaign .sf-steps { display: none; }
+.sf-campaign .sf-choice-btn.on { color: #fff2ca; background: #126052; box-shadow: inset 0 0 0 1px #4e9c79; }
+.sf-campaign .sf-choice-btn.on :is(b,small) { color: inherit; }
+.sf-campaign .sf-sample { background: linear-gradient(#291626, #422332); border: 2px solid #241018; margin: 8px 0; }
+.sf-campaign canvas { display:block; image-rendering:pixelated; width:100%; height:auto; max-width:284px; margin:auto; }
+.sf-campaign .sf-actions .sf-btn.gold { border: 2px solid #693116; background: #efac43; color:#381808; box-shadow:inset 0 2px #ffd780,0 2px #6c351f; font-size:14px; }
+.sf-campaign[data-stage="ready"] .sf-lock-box { display:none; }
+.sf-campaign .sf-sword-art { width: 45%; height: auto; }
+@media (max-height: 650px) {
+  .sf-campaign .sf-sample { display:none; }
+  .sf-campaign .sf-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sf-campaign .sf-finn p { font-size:12px; line-height:1.35; }
+  .sf-campaign .sf-metric { padding-inline:1px; }
+}
+@media (min-width: 680px) and (max-height: 460px) {
+  .sf-campaign .sf-shell { width:100%; height:auto; max-height:100%; }
+  .sf-campaign .sf-sample { display:block; }
+}
+.nb-city-map svg { display:block; width:100%; background:#f2d699; border:1px dashed #b5874d; }
+.nb-city-map button { width:100%; }
+.nb-city-map .nb-paper p { line-height:1.55; }
+@media (orientation: landscape) and (min-width:600px) {
+  .nb-city-map .nb-paper { width:min(680px,100%); display:grid; grid-template-columns:55% 1fr; gap:12px 18px; align-items:center; }
+  .nb-city-map svg { grid-area:1/1/4/2; }
+  .nb-city-map .nb-paper p { margin:0; }
+}
+.nb-arrival .nb-pic { position:relative; }
+.nb-arrival .nb-three-days { position:absolute; inset:0; display:grid; place-content:center; gap:10px; text-align:center; background:#1a1018; opacity:0; pointer-events:none; }
+.nb-arrival .nb-three-days span { font-size:32px !important; letter-spacing:6px; color:#ffe2a8; }
+.nb-arrival .nb-three-days small { color:#e8c997; }
+.nb-arrival .nb-tale h1 { font-size:24px !important; color:#efbf6f; line-height:1.2; margin:0 0 12px; font-weight:400; }
+@media (max-height: 650px) { .nb-arrival .nb-tale h1 { display:none; } }
+/* Leave the notebook controls in the first screen on short landscape phones. */
+@media (orientation:landscape) and (max-height:460px) and (min-width:560px) {
+  .nb-note:not(.nb-last):not(.nb-city-map) .nb-paper { width:min(620px,100%); padding:12px 18px; }
+  .nb-note:not(.nb-last):not(.nb-city-map) .nb-paper :is(h2,h3) { display:inline-block; margin:0 15px 6px 0; }
+  .nb-note:not(.nb-last):not(.nb-city-map) .nb-paper p { margin-bottom:4px; }
+  .nb-note .nb-row { margin-top:7px; }
+}

@@ -81,7 +81,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   const s = getWorldState();
   restoreScene(s, allRooms);
   installPixelShop(core, { shop, people, meta });
-  const district = installPixelDistrict(core, streetArt, { onEdge: showToast });
+  const district = installPixelDistrict(core, streetArt, { onEdge: showToast, cityOnly: sample?.cityOnly });
   const doors = installDoors(core);
   const rooms = installPixelRooms(core, roomArt, { district, pop: showToast });
   installOutdoorSmith(core, { people, meta });
