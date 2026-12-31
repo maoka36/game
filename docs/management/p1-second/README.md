@@ -8,17 +8,21 @@
 
 ## Claude · 梅芙递料、芬恩教学演出、哈克验剑、艾琳试用与章末动画
 
-[任务书 0a017bb](https://github.com/maoka36/game/blob/claude/p1-second-scenes/docs/collab/p1/second/claude/START.md)
+[最新执行单及分镜编号对照](CLAUDE.md) · [原任务书 0a017bb](https://github.com/maoka36/game/blob/claude/p1-second-scenes/docs/collab/p1/second/claude/START.md)
 
-> 在 maoka36/game 切到已有分支 claude/p1-second-scenes，读取 docs/collab/p1/second/claude/START.md 和同级上层 README.md，按任务书直接开发。先交 F 短样并继续 G、H。复用现有动作，交独立预览和三尺寸证据。 分段提交并推送本分支，回报 SHA、验证证据和未测项。不要改 main。
+> 在 maoka36/game 继续已有分支 claude/p1-second-scenes。保留在途工作。运行 `git fetch origin codex/p00-handoff`，再用 `git show FETCH_HEAD:docs/management/p1-second/CLAUDE.md` 阅读执行单。对照本分支 docs/collab/p1/second/claude/START.md。按本轮编号先交 F，接梅芙桌上现有的票，让玩家走回铺，在铁砧边看芬恩举盾示范单手用剑。推送可玩短样和竖屏录像后继续 G 哈克验剑、H 艾琳试用与第一章收尾。保留精细像素风格，表演与构图由你导演。分段回报 SHA、独立预览、三尺寸证据及未测项。主线、交易、锻造界面、录音由 Codex 协调整合，不动 main。
 
-## Gemini · 连玩试单供料、第二炉教学与交付防重
+## 已验收的历史派单
+
+以下两份保留作追溯。Gemini 和 Grok 本轮已验，详见[验收记录](review/README.md)，无需重派。
+
+### Gemini · 连玩试单供料、第二炉教学与交付防重
 
 [任务书 2fba3c7](https://github.com/maoka36/game/blob/gemini/p1-second-forge/docs/collab/p1/second/gemini/START.md)
 
 > 在 maoka36/game 切到已有分支 gemini/p1-second-forge，读取 docs/collab/p1/second/gemini/START.md 和同级上层 README.md，按任务书直接开发。先复现供料冲突并交接口和测试，再做手机教学与交易实走。保留普通模式规则。 分段提交并推送本分支，回报 SHA、验证证据和未测项。不要改 main。
 
-## Grok · 供料资格、重量边界、工钱与新手误操作
+### Grok · 供料资格、重量边界、工钱与新手误操作
 
 [任务书 bcdea33](https://github.com/maoka36/game/blob/grok/p1-second-check/docs/collab/p1/second/grok/START.md)
 
