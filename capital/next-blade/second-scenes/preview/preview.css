@@ -7,3 +7,4 @@
 .fb.nb[data-speaker=finn] .fb-who { background: #8a5a2c; } .fb.nb[data-speaker=hark] .fb-who { background: #3c4f78; } .fb.nb[data-speaker=eileen] .fb-who { background: #4d4a86; }
 .ss-pause { position: absolute; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(18, 8, 18, .55); } .ss-pause button { min-width: 150px; min-height: 52px; font-size: 18px; }
 #ss-hold { position: absolute; right: max(6px, env(safe-area-inset-right, 0px)); top: calc(46px + env(safe-area-inset-top, 0px)); z-index: 40; min-width: 44px; min-height: 34px; border: 0; background: #4a2a34; color: #ffeccb; font: 12px PX, sans-serif; clip-path: var(--cut2); }
+.ss-pick { background: rgba(26, 16, 24, .93); } .ss-page .ss-cap { font-size: 12px; color: #c98a3c; margin-top: 4px; }

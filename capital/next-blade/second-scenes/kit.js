@@ -22,9 +22,8 @@ export const piece = blit(img.close, closeMeta), small = blit(img.cast, castMeta
 export const sizeOf = name => closeMeta[name] || castMeta[name] || bustMeta[name];
 
 // 头像框：优先用本目录画的大脸，缩成框里的大小；没有就用原来的小人头像
-export const face = (name, dy = 0) => (g, size) => {
-  const m = bustMeta[name]; g.imageSmoothingEnabled = false; g.fillStyle = '#3a2c3c'; g.fillRect(0, 0, size, size); if (!m) return;
-  const h = m.head || [0, 0, m.w, m.w], k = size / h[2]; g.drawImage(img.bust, m.x + h[0], m.y + h[1], h[2], h[3], 0, dy, size, Math.round(h[3] * k));
+export const face = name => (g, size) => {
+  const m = bustMeta['head_' + name] || bustMeta['head_' + name.split('_')[0] + '_calm']; g.imageSmoothingEnabled = false; g.fillStyle = '#4a3a4c'; g.fillRect(0, 0, size, size); g.fillStyle = '#5a4759'; g.fillRect(0, 0, size, Math.round(size * 0.45)); if (m) g.drawImage(img.bust, m.x, m.y, m.w, m.h, 0, 0, size, size);
 };
 
 // 演员换上本目录画的姿势：a.mine 是帧名，走起路来自动回到原来的走路帧。呼吸、点头、眨眼照旧。
@@ -43,8 +42,8 @@ export function wear(show, a, calm) {
 //   deps.voice(line) 返回 { done:Promise, stop(), pause?(), resume?() }，没有就不返回
 export function createSay(deps) {
   let live = null;
-  const say = (s, id, { who } = {}) => {
-    const L = LINES[id], v = deps.voice?.({ id, ...L }) || null; let k = 0, over = !v; live = v; v?.done?.then(() => { over = true; });
+  const say = (s, id, { who, text } = {}) => {
+    const L = text ? { ...LINES[id], text } : LINES[id], v = deps.voice?.({ id, ...L }) || null; let k = 0, over = !v; live = v; v?.done?.then(() => { over = true; });
     s.tapped(); s.st.say(L.text, who || deps.speaker(L.who, L.face), { next: true });
     const need = L.stay + L.text.length * 0.085 + (deps.calm ? 0.6 : 0);
     const p = s.until(dt => {

@@ -5,16 +5,22 @@
 import { createSay, createPause, face, ready, small, wear } from './kit.js';
 import { createReceive } from './receive.js';
 import { createFinnScene } from './finn.js';
+import { createInspect } from './inspect.js';
+import { createPatrol } from './patrol.js';
+import { createEnding } from './ending.js';
+import { guardReady, dressGuard } from './guard.js';
+import { dressHark } from './hark.js';
+import { useLook } from './blade.js';
 import { LINES } from './lines.js';
 
 const NAMES = { nora: '诺拉', maeve: '梅芙', finn: '芬恩', hark: '哈克', eileen: '艾琳' };
 export function createSecondScenes(show, given = {}) {
-  const deps = { calm: false, ...given };
+  const deps = { calm: false, ...given }; useLook(deps.look);
   // 说话的人：掌柜用玩家自己的名字和脸；别人用本目录的大脸
   deps.speaker = (who, f) => (who === 'hero' ? { id: show.me.who, face: f, ...deps.hero() } : who === 'nora' ? { id: 'nora', name: NAMES.nora, face: f, picture: show.portrait('cast', 'nora_' + f) } : { id: who, name: NAMES[who], face: f, picture: face(who + '_' + f) });
   const { say, ...talk } = createSay(deps), pause = createPause(show, talk), state = { on: null, pack: 'none', slip: 'none', runs: {} };
   // 演员由外面给（deps.actors），这里只借用；没给就自己建一个
-  const mine = {}, actor = id => { const a = deps.actors?.[id] || (mine[id] ||= show.actor(id, { on: false, label: NAMES[id] })); return a && wear(show, a, deps.calm); };
+  const mine = {}, actor = id => { const a = deps.actors?.[id] || (mine[id] ||= show.actor(id, { on: false, label: NAMES[id] })); return id === 'eileen' ? dressGuard(a, deps.calm) : id === 'hark' ? dressHark(a, deps.calm) : a && wear(show, a, deps.calm); };
   // 背上的料：走路、停下都跟着身子，绳子勒在肩上
   function carry(on, mode) {
     if (!on) { show.look({ under: null, over: null }); return; } let sway = 0;
@@ -25,5 +31,5 @@ export function createSecondScenes(show, given = {}) {
     });
   }
   const k = { deps, say, pause, state, actor, carry, begin(name, order) { state.on = name; state.order = order; deps.onBegin?.(name); }, end(name) { state.on = null; state.runs[name] = (state.runs[name] || 0) + 1; deps.onEnd?.(name); } };
-  return { ready, lines: LINES, state, receive: createReceive(show, k), finn: createFinnScene(show, k), pause: v => pause.set(v !== false), get paused() { return pause.on; }, carry };
+  return { ready: () => Promise.all([ready(), guardReady()]), lines: LINES, state, receive: createReceive(show, k), finn: createFinnScene(show, k), inspect: createInspect(show, k), patrol: createPatrol(show, k), ending: createEnding(show, k), pause: v => pause.set(v !== false), get paused() { return pause.on; }, carry };
 }
