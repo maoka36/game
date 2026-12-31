@@ -106,7 +106,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
       if (c.cracks.length || c.folds) acts.push({ id: 'fb-fold', text: '对折', off: c.heat < 0.3, kind: key === 'fold' ? 'btn-gold' : 'btn-wood', run: fold });
       acts.push({ id: 'fb-dunk', text: '入水', off: !C.formed(c), kind: key === 'dunk' ? 'btn-gold' : 'btn-wood', run: dunk });
     }
-    if (mode === 'grind') { const E = C.edgeOf(c); acts.push({ id: 'fb-regrind', text: '磨平重来', off: E.mean < 0.2, kind: E.burr ? 'btn-gold' : 'btn-wood', run: () => { C.regrind(c); G.red = false; snd.hiss(0.15); keep(); ui(); } }, { id: 'fb-ground', text: '收手，去装柄', kind: E.low > 0.75 && !E.burr ? 'btn-gold' : 'btn-wood', off: E.mean < 0.08, run: startFit }); }
+    if (mode === 'grind') { const E = C.edgeOf(c); acts.push({ id: 'fb-regrind', text: '磨平重来', off: E.mean < 0.2, kind: E.burr ? 'btn-gold' : 'btn-wood', run: () => { C.regrind(c); G.red = false; snd.hone(); keep(); ui(); } }, { id: 'fb-ground', text: '收手，去装柄', kind: E.low > 0.75 && !E.burr ? 'btn-gold' : 'btn-wood', off: E.mean < 0.08, run: startFit }); }
     if (mode === 'fit' && K.st === 'crook') acts.push({ id: 'fb-leave', text: '歪着就歪着', run: () => { C.leavePart(c); next(); } });
     if (mode === 'fit' && (K.st === 'ask' || (c.part === 1 && K.st === 'swing'))) for (const [h, text] of [['leather', '缠皮条'], ['wood', '夹木柄']]) acts.push({ id: `fb-${h}`, text, kind: K.st === 'ask' ? (h === 'leather' ? 'btn-teal' : 'btn-wood') : c.handle === h ? 'btn-teal' : 'btn-wood', run: () => { c.handle = h; c.asked = true; K.parts[1] = swordCells(K.o, h, { only: 'grip' }); if (K.st === 'ask') { swing(); remark(h === 'leather' ? '好，淋了雨也攥得住。' : '木头也成，擦干了照样使。'); } keep(); ui(); } });
     st.acts(acts); st.stepTo(STEP[mode]);
@@ -119,7 +119,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   function pour() { if (mode !== 'smelt') return; blowing = false; C.pour(c); keep(); enter('pour'); snd.pour(); if (first) remark('嚯，亮得睁不开眼。', 'worry'); }
   function stepSmelt() {
     hot = clamp(hot + (blowing ? 0.03 : -0.012), 0, 1);
-    if (blowing) { wind += 1; if (wind % 26 === 1) snd.bellows(); if (wind % 22 === 16) { if (C.blow(c)) { blobs.push(blob(c.up.at(-1))); snd.bubble(); learned('blow'); } keep(); ui(); } }
+    if (blowing) { wind += 1; if (wind % 52 === 1) snd.bellows(); if (wind % 22 === 16) { if (C.blow(c)) { blobs.push(blob(c.up.at(-1))); snd.bubble(); learned('blow'); } keep(); ui(); } }
     for (let i = blobs.length - 1; i >= 0; i--) {
       const b = blobs[i]; b.age += 1; b.in = Math.min(1, b.in + 0.08); const dx = b.x - CX, dy = b.y - PY;
       b.vx -= dy * 0.00035; b.vy += dx * 0.00035; b.x += b.vx; b.y += b.vy; b.vx *= 0.93; b.vy *= 0.93;
@@ -161,7 +161,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     if (A % 2) ps.burst(CX, BY - L * f, 2);
   }
   function startHammer() {
-    disp = { w: [...c.w], len: C.lengthOf(c), heat: c.heat }; enter('hammer'); snd.clang(true, 1); st.kick(3);
+    disp = { w: [...c.w], len: C.lengthOf(c), heat: c.heat }; enter('hammer'); snd.place(); st.kick(3);
     if (c.luck && !first) tell('里头有个亮点！轻点两下，剑上会长花纹。', 'grin'); else if (first && !c.spots.length) remark('好干净的坯，一个黑点都没有。', 'joy');
   }
 
@@ -188,8 +188,8 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   }
   const SAY = { crack: '重锤砸在黑点上，裂了！', 'spot-soft': '松动了，再轻点一下。', 'spot-out': '挤出来了！', 'luck-soft': '亮点软了，再轻点一下。', 'luck-out': '化开了！这把剑会长出自己的花纹。', 'luck-lost': '哎呀，重锤把亮点砸散了。' };
   function smash(p, heavy) {
-    const y = clamp(p.y, BY - disp.len, BY), before = C.fitOf(c), r = C.strike(c, p.x - CX, BY - y, heavy);
-    hit = { x: p.x, y, heavy, a: 0 }; snd.clang(heavy, c.heat, (BY - y) / disp.len); st.kick(heavy ? 5 : 2); ps.burst(p.x, y, Math.round((heavy ? 26 : 11) * (0.4 + c.heat))); note = null; idle = 0;
+    const y = clamp(p.y, BY - disp.len, BY), before = C.fitOf(c), heat = c.heat, r = C.strike(c, p.x - CX, BY - y, heavy);
+    hit = { x: p.x, y, heavy, a: 0 }; snd.clang(heavy, heat, (BY - y) / disp.len); st.kick(heavy ? 5 : 2); ps.burst(p.x, y, Math.round((heavy ? 26 : 11) * (0.4 + c.heat))); note = null; idle = 0;
     if (heavy) learned('heavy');
     if (r) { tell(SAY[r], r === 'crack' || r === 'luck-lost' ? 'oh' : 'grin'); if (r === 'crack') { snd.crack(); if (first) remark('哎，这一声听着不对。', 'wince'); } if (r === 'spot-out') { learned('spot'); ps.burst(p.x, y, 22, ['#170c10', '#4c2a30', '#f58a26']); } if (r === 'luck-out') { snd.ding(); ps.burst(p.x, y, 30, ['#d9fbff', '#ffffff', '#8fd8ea']); } }
     else if (before < 88 && C.fitOf(c) >= 88) { snd.ding(); if (first) remark('有样子了！', 'joy'); }
@@ -249,7 +249,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     idle = 0;
     if (K.st === 'swing') { if (K.age < 12) return; learned('drop'); K.x = K.h.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a)); K.st = 'fall'; K.vy = 1; snd.drop(); return; }
     if (K.st === 'crook') {
-      const side = p.x >= CX ? 1 : -1, i = c.part, y = FY - (K.mid[i] - GY), r = C.knockPart(c, side); hit = { x: CX + side * (i ? 8 : 27), y, heavy: false, a: 0 }; snd.clang(false, 0.4); st.kick(2); ps.burst(CX + side * (i ? 6 : 25), y, 8);
+      const side = p.x >= CX ? 1 : -1, i = c.part, y = FY - (K.mid[i] - GY), r = C.knockPart(c, side); hit = { x: CX + side * (i ? 8 : 27), y, heavy: false, a: 0 }; snd.rivet(); st.kick(2); ps.burst(CX + side * (i ? 6 : 25), y, 8);
       if (r === 'true') { snd.snug(); next(); } else { tell(r === 'closer' ? '挪过来一点了，再敲一下。' : '敲反了！换另一边。', r === 'closer' ? 'calm' : 'oh'); keep(); ui(); } return;
     }
     if (K.st === 'rivet') {
@@ -261,7 +261,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     if (K.st === 'swing') { K.ph += [0.028, 0.034, 0.04][c.part] * (first ? 0.86 : 1); K.x = Math.sin(K.ph) * 34; K.age += 1; K.h = [...K.h.slice(-3), K.x]; }
     if (K.st === 'fall') {
       K.vy += 0.75; K.dy += K.vy; const i = c.part, y = FY - (K.mid[i] - GY);
-      if (Math.abs(K.x) <= 14 && K.dy >= 0) { K.dy = 0; const r = C.dropPart(c, K.x); if (r === 'true') { snd.ding(); snd.clang(false, 0.2); st.kick(3); ps.burst(CX, y, 18, ['#ffffff', '#fff0a8', '#ffd56a']); if (first && i === 0) remark('咔的一下，真齐。'); next(); } else { K.st = 'crook'; snd.crooked(); st.kick(2); keep(); ui(); } }
+      if (Math.abs(K.x) <= 14 && K.dy >= 0) { K.dy = 0; const r = C.dropPart(c, K.x); if (r === 'true') { snd.fit(); st.kick(3); ps.burst(CX, y, 18, ['#ffffff', '#fff0a8', '#ffd56a']); if (first && i === 0) remark('咔的一下，真齐。'); next(); } else { K.st = 'crook'; snd.crooked(); st.kick(2); keep(); ui(); } }
       else if (Math.abs(K.x) > 14 && K.dy > FY) { C.dropPart(c, K.x); swing(); K.miss = true; snd.miss(); keep(); ui(); }
     }
     if (K.st === 'end' && ++K.rot > 24) reveal();
@@ -304,6 +304,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   st.step = () => {
     if (paused) return;
     A += 1; idle = st.ptr ? 0 : idle + 1; if (hit && ++hit.a > 16) hit = null;
+    if (A % 9 === 1 && mode !== 'done') snd.hearth(mode === 'smelt' || mode === 'pour' ? 0.16 : 0.075);
     if (mode === 'quench') {
       if (A === 7) snd.quench(from);
       if (c.quench.boil && A === 16) { st.kick(9); ps.burst(CX, 110, 60, ['#ffffff', '#bfe6ea']); snd.crack(); }

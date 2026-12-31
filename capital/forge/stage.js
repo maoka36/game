@@ -94,7 +94,7 @@ export function createStage({ label, steps = null, exit = null, skip = null, roo
     debt = Math.min(4, debt + (last ? now - last : 16.667) / 16.667); last = now; if (debt < 0.99) return;
     while (debt >= 0.99 && !st.closed) {
       debt -= 1; st.tick += 1; ps.step(); st.step?.(); shake = shake > 0.3 ? shake * 0.78 : 0;
-      if (typed < line.length && st.tick % 2 === 0) { text.children[typed]?.classList.add('in'); typed += 1; if (typed % 3 === 1) snd.type(el.dataset.speaker); }
+      if (typed < line.length && st.tick % 2 === 0) { text.children[typed]?.classList.add('in'); typed += 1; }
     }
     if (st.closed || !st.W) return;
     st.sx = Math.round((Math.random() - 0.5) * shake); st.sy = Math.round((Math.random() - 0.5) * shake);

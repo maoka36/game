@@ -5,7 +5,6 @@ let ac, master, bank, muted = false;
 const voices = new Set();
 const silent = () => muted || globalThis.document?.hidden;
 export const isMuted = () => muted;
-export const output = () => master;
 function syncOutput() {
   if (!master) return;
   master.gain.value = silent() ? 0 : 0.78;
@@ -41,7 +40,7 @@ export function context() {
     master.connect(limit).connect(ac.destination);
     syncOutput();
     document.addEventListener('visibilitychange', syncOutput);
-    loadBank(ac).catch(() => { /* Use the procedural cues on unsupported browsers. */ });
+    loadBank(ac).catch(() => { /* Audio is optional. Keep the game playable without a decoder. */ });
   }
   if (ac.state === 'suspended') ac.resume().catch(() => {});
   return ac;
@@ -68,48 +67,64 @@ function voice(level, rate) {
   return { source, gain: gain.gain };
 }
 
-// Only a missing sample should trigger the synthesized fallback.
+// Never queue a late strike while the bank is decoding.
 export function play(id, level, rate = 1, length = Infinity) {
-  if (!context()) return true;
-  if (!bank) return false;
+  if (!context() || !bank) return;
   const [start, size] = clips[id], duration = Math.min(size / rate, length);
   const { source, gain } = voice(level, rate);
   const now = ac.currentTime;
-  gain.setValueAtTime(level, now + duration * 0.75);
+  gain.setValueAtTime(level, now + duration * 0.68);
   gain.linearRampToValueAtTime(0, now + duration);
   source.start(now, start);
   source.stop(now + duration);
-  return true;
 }
 
-let hit = 0;
+// Preserve the pitch of the recorded anvil. Vary material, attack and damping.
+let heavyHit = 0, lightHit = 0;
 export function strike(heavy, heat = 0.5, position = 0.5) {
-  const hot = Math.min(1, Math.max(0, heat));
-  const speed = (heavy ? 0.86 : 1.04) + 0.16 * position - 0.13 * hot;
-  const i = hit++;
-  if (!play('iron' + i % 3, (heavy ? 0.65 : 0.46) - 0.12 * hot, speed, 0.81 - 0.4 * hot)) return false;
-  return play('body' + i % 2, heavy ? 0.56 : 0.12, heavy ? 0.92 : 1.19);
+  const hot = Math.min(1, Math.max(0, heat)), tip = position > 0.72;
+  const tail = 0.72 - hot * 0.34;
+  if (heavy) {
+    const i = heavyHit++ % 3;
+    play('mass' + i, 0.55);
+    play(hot > 0.52 ? 'hot' : tip ? 'plate' : 'thick', 0.47, 1, tail - i * 0.04);
+    play(tip ? 'tap' + i : 'rivet' + i, 0.08 + position * 0.13, 1, 0.32);
+  } else {
+    const i = lightHit++;
+    play('tap' + i % 4, tip ? 0.39 : 0.31);
+    play(tip ? 'plate' : 'rivet' + i % 3, 0.29 - hot * 0.13, 1, tail);
+  }
+  if (hot < 0.42) play('ring', (0.42 - hot) * 0.35);
 }
 
-let stone;
-// Each contact renews one friction sound. Without another tick it fades on its own.
-export function grind(edge, hot) {
-  if (!context()) return true;
-  if (!bank) return false;
-  const now = ac.currentTime, [start, size] = clips.wheel;
-  if (!stone || !voices.has(stone.source) || now >= stone.end) {
-    stone = voice(0, 1);
-    stone.source.loop = true;
-    stone.source.loopStart = start;
-    stone.source.loopEnd = start + size;
-    stone.source.start(now, start);
-  }
-  const { source, gain } = stone;
-  source.playbackRate.setTargetAtTime(hot ? 0.83 : 1 + Math.min(0.2, edge * 0.06), now, 0.03);
-  gain.cancelScheduledValues(now);
-  gain.setTargetAtTime(hot ? 0.4 : 0.27, now, 0.012);
-  gain.setTargetAtTime(0, now + 0.1, 0.022);
-  stone.end = now + 0.2;
-  source.stop(stone.end);
-  return true;
+export function quench(heat = 0.6) {
+  play('splash', 0.21, 1, 0.43);
+  play('steam', 0.14 + heat * 0.28, 1, 0.88 + heat);
 }
+
+// A renewed contact extends one looping voice. It fades automatically when
+// movement stops, the player leaves the bench or the app stops ticking.
+function sustained(id, hold, release) {
+  let track;
+  return (level, rate = 1) => {
+    if (!bank || silent() || ac.state !== 'running') return;
+    const now = ac.currentTime;
+    if (!track || !voices.has(track.source) || now >= track.end) {
+      const [start, size] = clips[id];
+      track = voice(0, rate);
+      track.source.loop = true;
+      track.source.loopStart = start;
+      track.source.loopEnd = start + size;
+      track.source.start(now, start);
+    }
+    const { source, gain } = track;
+    source.playbackRate.setTargetAtTime(rate, now, 0.04);
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(level, now, release / 6);
+    gain.setTargetAtTime(0, now + hold, release / 5);
+    track.end = now + hold + release;
+    source.stop(track.end);
+  };
+}
+export const hearth = sustained('hearth', 0.23, 0.29);
+export const wheel = sustained('wheel', 0.09, 0.105);

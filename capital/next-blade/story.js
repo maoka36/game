@@ -125,7 +125,7 @@ export function createTale(show, { calm, query, checkpoint }) {
         p.tilt = 0.12; p.deep = 1; p.raise = 0.4; await s.wait(0.35); const tilt = [0.07, 0.028, 0], deep = [0.62, 0.3, 0];
         for (let i = 0; i < 3; i++) {
           await s.run(0.26, k => { p.raise = lerp(0.4, 1, ease(k)); }); await s.wait(0.06); await s.run(0.08, k => { p.raise = 1 - k * k; });
-          const a = p.tilt, d = p.deep; p.hit = show.time; snd.knock(); s.run(0.07, k => { p.tilt = lerp(a, tilt[i], k); p.deep = lerp(d, deep[i], k); }); await s.wait(0.13); await s.run(0.18, k => { p.raise = 0.4 * ease(k); });
+          const a = p.tilt, d = p.deep; p.hit = show.time; snd.nail(); s.run(0.07, k => { p.tilt = lerp(a, tilt[i], k); p.deep = lerp(d, deep[i], k); }); await s.wait(0.13); await s.run(0.18, k => { p.raise = 0.4 * ease(k); });
         }
         T.sign = 0; await s.wait(0.5);
       });

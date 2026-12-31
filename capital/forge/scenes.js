@@ -150,7 +150,7 @@ export async function playOpening({ gender = 0, short = false, onDone, crateOnly
   await bran.to(D, 282, 422, 1.3); bran.dir = 'down'; await D.wait(6);
   await D.say('掌柜的，给我打把双手重剑。明早我得押麦车。', BRAN(calmFace));
   bran.face = { brow: 'knit', eyes: 'calm', mouth: 'press' }; await D.say('碰上石甲兽，第一剑得劈得开，第二剑得抬得起来。', BRAN(bran.face));
-  st.say('料我带来了。', BRAN({ brow: 'up', eyes: 'calm', mouth: 'corner' })); bran.face = { brow: 'up', eyes: 'down', mouth: 'corner' }; snd.clang(false, 0.3); D.run(26, k => { box.lid = k; }).then(() => { box.lid = 0; }); box.open = 1; smith.dir = 'side'; smith.flip = P[hero + '_side'].face < 0;
+  st.say('料我带来了。', BRAN({ brow: 'up', eyes: 'calm', mouth: 'corner' })); bran.face = { brow: 'up', eyes: 'down', mouth: 'corner' }; snd.latch(); D.run(26, k => { box.lid = k; }).then(() => { box.lid = 0; }); box.open = 1; smith.dir = 'side'; smith.flip = P[hero + '_side'].face < 0;
   for (let i = 0; i < 10; i++) { const b = { i, steel: i > 3, on: true, x: 230, y: 418 }, col = i < 4 ? i : (i - 4) % 6, tx = i < 4 ? 184 + col * 20 : 164 + col * 20, ty = i < 4 ? 402 : 384; bars.push(b); if (i % 2 === 0) snd.ding(); D.run(20, k => { const e = ease(k); b.x = lerp(230, tx, e); b.y = lerp(418, ty, e) - Math.sin(e * 3.14) * 18; }); await D.wait(4); }
   finn.to(D, 132, 344, 1.4).then(() => { finn.dir = 'down'; finn.face = 'grin'; }); await D.wait(18);
   await D.say('四块轻铁，六块精钢！掌柜的，我拉风箱，开炉吧！', FINN('grin'), 44);
@@ -251,7 +251,7 @@ export async function playEnding({ guildEnding = false, item, wishes, smith, fro
   const sword = swordUp(item.look, item.handle, { half: true });
   D.paint = g => { g.drawImage(art.day, 0, 0); sign(g, tilt); if (bran.dir === 'up') { shadow(g, bran.x, bran.y, 27); } bran.draw(g, D.t, st.calm); if (bran.dir !== 'up' || !hammer) { g.save(); g.translate(Math.round(bran.x + (bran.dir === 'up' ? 6 : 2)), Math.round(bran.y - 62)); g.rotate(-0.62); g.drawImage(sword, -20, -86); g.restore(); if (bran.dir === 'side') bran.draw(g, D.t, st.calm); } if (hammer) { const k = hammer; rect(g, bran.x - 5 + 1, bran.y - 124 - k, 4, 22, INK); rect(g, bran.x - 3, bran.y - 124 - k, 2, 20, '#9a6238'); rect(g, bran.x - 10, bran.y - 132 - k, 15, 9, INK); rect(g, bran.x - 9, bran.y - 131 - k, 13, 7, '#77808f'); rect(g, bran.x - 9, bran.y - 131 - k, 13, 2, '#c3ccd6'); } st.ps.each(p => rect(g, p.x, p.y, p.s, p.s, p.c)); };
   st.card('天亮了', '雨停了'); await D.reveal(18); await D.wait(30); await D.say('你这招牌，跟我那柄一样，歪的。', BRAN({ brow: 'up', eyes: 'up', mouth: 'corner' }), 36);
-  await bran.to(D, 170, 716, 1.2); bran.dir = 'up'; for (let i = 0; i < 3; i++) { await D.run(12, k => { hammer = 1 + k * 12; }); await D.run(4, k => { hammer = 1 + (1 - k) * 12; }); const a = tilt, b = [0.1, 0.035, 0][i]; snd.knock(); st.kick(2); st.ps.burst(174, 556, 9); D.run(6, k => { tilt = lerp(a, b, k); }); await D.wait(9); } hammer = 0;
+  await bran.to(D, 170, 716, 1.2); bran.dir = 'up'; for (let i = 0; i < 3; i++) { await D.run(12, k => { hammer = 1 + k * 12; }); await D.run(4, k => { hammer = 1 + (1 - k) * 12; }); const a = tilt, b = [0.1, 0.035, 0][i]; snd.nail(); st.kick(2); st.ps.burst(174, 556, 9); D.run(6, k => { tilt = lerp(a, b, k); }); await D.wait(9); } hammer = 0;
   await D.say('正了。七号铺，我记住了。', BRAN('grin'), 40); st.say(''); bran.to(D, 420, 800, 1.7); await D.wait(70); await D.cover(16);
   // A slip of paper comes in under the door.
   const hero = actor(smith.gender ? 'ella' : 'ryan', 206, 430, 'down'), finn = actor('finn', 140, 344, 'down', { face: 'oh' }); let slip = 0; D.size = [448, 560]; D.cam = [212, 432]; D.t = 0; D.each = null;
@@ -276,7 +276,7 @@ function stampMark({ item, smith, onMark }) {
     }
     st.step = () => {
       if (fall < 0) return; fall += 1; const f = st.free, x = (f.x0 + f.x1) / 2, y = (f.y0 + f.y1) / 2;
-      if (fall === 20) { done = true; snd.clang(true, 0.3); snd.hiss(0.25); st.kick(7); st.ps.burst(x, y, 46); onMark(who.gender, who.name[who.gender]); }
+      if (fall === 20) { done = true; snd.clang(true, 0.3); snd.hiss(); st.kick(7); st.ps.burst(x, y, 46); onMark(who.gender, who.name[who.gender]); }
       if (fall > 24 && fall < 90 && fall % 3 === 0) st.ps.add({ x: x + (Math.random() - 0.5) * 40, y, vx: (Math.random() - 0.5) * 0.6, vy: -1.2, life: 44, s: 3 });
       if (fall === 46) st.say(`${who.name[who.gender]}。好，我记住这个印了。十五金，数好。`, BRAN('grin')); if (fall === 80 || fall === 88 || fall === 96) snd.coin();
       if (fall === 60) st.acts([{ id: 'fb-coin', text: '收下 15 金', kind: 'btn-gold', run: () => { snd.coin(); st.close(); next(); } }]);

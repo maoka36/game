@@ -40,3 +40,53 @@ test('the bench and world share mute and work without Web Audio', () => {
   sfx.hammer();
   snd.grind(0.3, false);
 });
+
+test('all bench and world cues reference existing recordings and stop on mute', async () => {
+  const played = [];
+  const param = { setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {} };
+  const node = () => ({ connect: dest => dest, gain: param, threshold: {}, knee: {}, ratio: {} });
+  const { vi } = await import('vitest');
+  const stop = vi.fn();
+  class AudioContext {
+    currentTime = 0;
+    state = 'running';
+    createGain = node;
+    createDynamicsCompressor = node;
+    decodeAudioData = () => ({});
+    createBufferSource() {
+      return { ...node(), playbackRate: param, stop, start(time, offset) {
+        played.push(Object.keys(clips).find(id => clips[id][0] === offset));
+      } };
+    }
+  }
+  vi.stubGlobal('window', { AudioContext });
+  vi.stubGlobal('document', { addEventListener() {} });
+  vi.stubGlobal('fetch', async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }));
+  try {
+    snd.wake();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    for (let i = 0; i < 4; i++) snd.clang(false, 0.7, 0.1);
+    assert.deepEqual(played.filter(id => id.startsWith('tap')).sort(), ['tap0', 'tap1', 'tap2', 'tap3']);
+    snd.clang(true, 0.88);
+    snd.clang(true, 0.28);
+    assert.ok(played.includes('hot') && played.includes('thick'));
+    for (const api of [snd, sfx]) {
+      for (const [name, cue] of Object.entries(api)) {
+        if (!['toggleMute', 'setMuted', 'grind', 'hearth'].includes(name)) cue();
+      }
+    }
+    for (let i = 0; i < 5; i++) { snd.hearth(0.1); snd.grind(1, false); }
+    assert.equal(played.filter(id => id === 'wheel').length, 1);
+    assert.equal(played.filter(id => id === 'hearth').length, 1);
+    assert.ok(!played.includes(undefined));
+    const count = played.length;
+    stop.mockClear();
+    sfx.setMuted(true);
+    assert.ok(stop.mock.calls.length > 0);
+    snd.clang(true, 0.9); sfx.stamp(); snd.grind(1, true);
+    assert.equal(played.length, count);
+  } finally {
+    sfx.setMuted(false);
+    vi.unstubAllGlobals();
+  }
+});
