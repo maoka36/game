@@ -40,7 +40,8 @@ export function createFinnScene(show, k) {
     if (Math.hypot(at[0] - BOSS[0], at[1] - BOSS[1]) < 90) show.put(...at); f0.at('shop', ...was);
     return scene(show, pause, '还剩几只手', async s => {
       const f = k.actor('finn'); show.shot(w => (w ? [204, 316] : RIM.shot.shop), { rate: 3.2 }); f.turn('side', 1);
-      f.go(show.way(f, ...FINN), { speed: 92, clock: s.until }).catch(() => {}); await s.goto(...BOSS, { speed: 0.6 });
+      const walk = () => f.go(show.way(f, ...FINN), { speed: 92, clock: s.until }), tight = Math.hypot(at[0] - f.x, 2 * (at[1] - f.y)) < 110;      // 掌柜站得太近就先让掌柜走，免得两个人互相顶住
+      if (!tight) walk().catch(() => {}); await s.goto(...BOSS, { speed: 0.6 }); if (tight) await walk();
       // 卸料：先弯腰，东西着地才直起来
       show.face('side', -1); await s.run(0.22, q => { show.look({ dy: Math.round(3 * ease(q)) }); }); k.carry(false); put('pack', PACK[0], PACK[1], 10, 'pack'); snd.thud(); state.pack = 'anvil'; await s.run(0.26, q => { show.look({ dy: Math.round(3 * (1 - ease(q))) }); }); show.look({ face: 'calm' });
       await s.until(() => !f.path); f.turn('side', 1); await M.act(me, 'take', { to: [me.x - 6, me.y - 34], stay: true }); snd.paper(); await M.hand(me, f, g => slip(g, 0, -3), { angle: 0.1, turn: 0, on: { swap: () => { snd.snug(); state.slip = 'finn'; } } });

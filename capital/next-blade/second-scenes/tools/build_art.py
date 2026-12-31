@@ -2,7 +2,7 @@
 python3 build_art.py <缝合像素字体 ttf> <马善政毛笔 ttf>  缺哪张画稿就跳过哪一项，并列出来。"""
 import sys
 from PIL import Image
-import busts, hands, hark, papers, people, props, rims
+import busts, hands, hark, papers, pen, people, props, rims
 from common import SRC, key, panel, sheet, small
 from ticket_big import lay
 FONT, BRUSH = sys.argv[1:3]; miss = []
@@ -20,6 +20,7 @@ close['maeve_press'] = hands.cutout('hands', hands.MAEVE); close['maeve_thumb'] 
 if have('table'): close['bg_table'] = (panel('table'), 0, 0)
 close['slip_flat_big'] = papers.sheet_flat(FONT); close['sign_name'] = papers.name(BRUSH); close['sign_stamp'] = papers.stamp(BRUSH); close['invite_big'] = papers.lay_any(papers.invite(FONT, BRUSH), papers.QUAD)
 close.update(rims.make(have))
+if have('pen'): close['pen_hand'] = pen.make()
 close['grip_fist'] = close['finn_fist']      # 哈克也戴皮手套，同一只拳头，袖子由程序画
 sheet('close', close)
 big, heads = busts.make(have); sheet('bust', {**big, **heads}); print('还缺画稿：', miss)
