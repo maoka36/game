@@ -1,0 +1,9 @@
+.ss-page { position: absolute; inset: 0; z-index: 95; overflow: auto; background: #1a1018; color: #fff1cf; font-family: PX, "PingFang SC", "Microsoft YaHei", sans-serif; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 18px; text-align: center; user-select: none; -webkit-user-select: none; }
+.ss-page canvas { image-rendering: pixelated; box-shadow: 0 0 0 3px #c98a3c, 0 0 0 6px #0e070d; margin-bottom: 10px; max-width: 100%; }
+.ss-page h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 400; } .ss-page p { margin: 0; font-size: 12px; line-height: 19px; color: #ebd3a6; max-width: 320px; text-wrap: balance; }
+.ss-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 360px; } .ss-row button { min-height: 44px; padding: 0 14px; border: 0; background: #3a222c; color: #ebd3a6; font: inherit; font-size: 12px; clip-path: var(--cut2); cursor: pointer; } .ss-row button[aria-pressed=true] { background: #c98a3c; color: #2a1218; }
+.ss-page .btn-gold { width: min(300px, 86vw); min-height: 52px; font-size: 24px; }
+@media (orientation: landscape) and (max-height: 500px) { .ss-page { grid-template-columns: auto minmax(0, 340px); column-gap: 26px; } .ss-page canvas { grid-row: 1 / 9; align-self: center; margin: 0; } }
+.fb.nb[data-speaker=finn] .fb-who { background: #8a5a2c; } .fb.nb[data-speaker=hark] .fb-who { background: #3c4f78; } .fb.nb[data-speaker=eileen] .fb-who { background: #4d4a86; }
+.ss-pause { position: absolute; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(18, 8, 18, .55); } .ss-pause button { min-width: 150px; min-height: 52px; font-size: 18px; }
+#ss-hold { position: absolute; right: max(6px, env(safe-area-inset-right, 0px)); top: calc(46px + env(safe-area-inset-top, 0px)); z-index: 40; min-width: 44px; min-height: 34px; border: 0; background: #4a2a34; color: #ffeccb; font: 12px PX, sans-serif; clip-path: var(--cut2); }
