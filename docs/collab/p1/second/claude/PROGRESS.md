@@ -18,6 +18,8 @@ node capital/next-blade/second-scenes/build.mjs
 
 生成 `dist/next-second/index.html`，单个文件，双击就能开，不联网。数据只在内存里，不读也不写玩家存档。
 
+手机上点开就能玩的私有试玩页见交付消息，内容和这个文件一样。
+
 网址后面可以加 `?part=` 直接到某一段：`receive` 接票，`walk` 背着料在后屋门口，`shop` 刚进铺，`inspect` 验剑（可再加 `&sword=ok12 / ok10 / ok9 / two / heavy / light / steel`），`sign` 签收，`patrol` 试剑，`ending` 收章。`&who=ella` 是女掌柜，`&calm` 是减弱动态。
 
 检查：
@@ -123,6 +125,19 @@ if (scenes.patrol.near()) { await scenes.patrol(item); await scenes.ending(item)
 | ending | 同上 | 街上 (186, 402) | 都走了 |
 
 跳过、中途出错、演完都走同一段收尾，所以落点一样。
+
+## 接进 codex/p1-chapter 的办法
+
+`codex/p1-chapter`（8119c38）是把 756d925 的文件拷进去再改的，直接 merge 会每个文件都冲突。用增量补丁就只剩两处：
+
+```bash
+git diff --binary 756d925 origin/claude/p1-second-scenes -- capital/next-blade/second-scenes/art 'capital/next-blade/second-scenes/*.js' | git apply --3way
+```
+
+- `rimart.js` 整个用我的。艾琳的底图、手臂和拳头都有正式画稿了，临时拼的那套不再需要，`guard.js` 里的 `drawShield` 可以删。
+- `inspect.js` 只差签收那一行，保留 Codex 的 `no`，把 `rise: 0` 改成 `rise: 26`。
+
+照这样在 8119c38 的单独副本里试接过：171 项测试通过，`build:story` 构建通过，芬恩示范、试剑和收章用我的试玩壳跑过。没有跑整章脚本 `chapter.py`，这边缺它要的 Python 组件。Codex 让掌柜签收后走到 (214, 449)，`check.mjs` 里签收的落点还是旧的 (178, 402)，合过去要跟着改。
 
 ## 盾沿机位（F 留给 H 的画面）
 
