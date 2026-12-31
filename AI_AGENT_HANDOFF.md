@@ -1,6 +1,8 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
-[当前状态](docs/management/PROJECT_STATUS.md) · [接续](docs/management/NEXT_SESSION.md) · [全部程序](docs/management/program/README.md)。当前源码 [f63fe17](https://github.com/maoka36/game/tree/f63fe17)，五个页面共享构建配置，三份玩家页面和两份审阅页面分开。第二炉仍是独立试玩。
+**第一章连玩**　当前共享源码 [8119c38](https://github.com/maoka36/game/tree/8119c3897b2d5d5761b033a851a3e10a08edbb23)，分支 `codex/p1-chapter`，已接 Claude 至 `756d925`。主线从新档到请柬、重看和自由逛城已通。见[验收与接续](docs/management/NEXT_SESSION.md)。下方保留历次检查记录。
+
+[当前状态](docs/management/PROJECT_STATUS.md) · [接续](docs/management/NEXT_SESSION.md) · [全部程序](docs/management/program/README.md)。整合前源码 [f63fe17](https://github.com/maoka36/game/tree/f63fe17)，五个页面共享构建配置，三份玩家页面和两份审阅页面分开。第二炉仍是独立试玩。
 
 **接续调整**　已撤销按余额排期和等待刷新口令的旧安排，按[试玩路线](docs/management/ROADMAP.md)推进。Claude 最新核对到 `44c9740`，已在独立副本构建并分段检查接票与芬恩演示，见[检查范围和遗留项](docs/management/NEXT_SESSION.md)。本次更新管理文档，未整合游戏、改动订阅、发布版本或另行派单。
 

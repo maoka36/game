@@ -4,6 +4,7 @@
 
 | 版本或交付 | 用途 | 进度 |
 | --- | --- | --- |
+| [8119c38](https://github.com/maoka36/game/tree/8119c3897b2d5d5761b033a851a3e10a08edbb23) | `codex/p1-chapter` 第一章连玩 | 171 项测试通过，竖屏两种握柄从新档到收章，横屏分段复测。[实测范围](NEXT_SESSION.md) |
 | [f63fe17](https://github.com/maoka36/game/tree/f63fe17) | [重做实录音效](https://github.com/maoka36/game/blob/f63fe17/docs/collab/gemini/audio/SOURCES.md) | 167 项测试、第二炉与断网解码通过，待主创试听 |
 | [7646134](https://github.com/maoka36/game/tree/7646134) | 锻造、剧情和城内拟音 | 166 项测试、五页构建与启动通过，第二炉竖屏通过，实体机听感待回访 |
 | [4c0a6f0](https://github.com/maoka36/game/tree/4c0a6f0) | 已整理源码与构建 | 五页可启动，产物与 d0f0abf 一致 |
@@ -14,7 +15,7 @@
 | 本地 392e396 | 第三轮配音试玩 | 28 条配音分段匹配，未定声。录音不在共享分支 |
 | main 401cdfa | 已发布城内版 | 本轮保持不变 |
 
-按[第一章试玩路线](ROADMAP.md)先把两次新造接到同一存档，再接哈克签收和艾琳试用。章末需按实际成品反馈，正式售价和会籍待定。
+按[第一章试玩路线](ROADMAP.md)进入新玩家回访与真机核对。当前停在收到请柬、自由逛城。正式定价和会籍待定。
 
 ## 历次进度快照
 
