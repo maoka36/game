@@ -66,7 +66,7 @@ export function createInspect(show, k) {
       for (const n of [3, 2]) { await s.run(0.2, q => { h.lift = Math.round(n * Math.sin(q * Math.PI / 2)); }); await s.run(0.24, q => { h.lift = Math.round(n * (1 - ease(q)) - (1 - q) * q * 6); }); } await s.wait(0.2);
       h.pose = 'hark_sight'; await s.wait(0.3);
       await s.insert(sight, async p => {
-        Object.assign(p, { rise: 0, item, face: 'hark_calm', x: 60, light: -1 }); await s.run(0.4, q => { p.x = lerp(60, 0, ease(q)); }); p.face = 'hark_look'; const w = say(s, 'g3'); snd.ding(); const stop = code === 'steel' ? 0.46 : 1;
+        Object.assign(p, { rise: 44, item, face: 'hark_calm', x: 60, light: -1 }); await s.run(0.4, q => { p.x = lerp(60, 0, ease(q)); }); p.face = 'hark_look'; const w = say(s, 'g3'); snd.ding(); const stop = code === 'steel' ? 0.46 : 1;
         await s.run(1.25, q => { p.light = q * stop; p.dim = code === 'steel' ? 1 - Math.max(0, q - 0.75) * 2.4 : 1; }); if (code === 'steel') p.stop = true; else p.light = -1; await w; s.hush();
         if (code === 'steel') { await say(s, 'g_steel'); s.hush(); }
       });
@@ -74,7 +74,7 @@ export function createInspect(show, k) {
         h.pose = 'hark_grip'; snd.snug(); await s.wait(0.35);
         if (code === 'heavy') { await s.run(0.9, q => { h.tilt = -0.42 * ease(q); }); } if (code === 'light') await s.run(0.7, q => { h.tilt = calm ? 0 : shake(q, 0.16, 38, 3); });
         await s.insert(grip, async p => {
-          Object.assign(p, { rise: 0, item, hand: 0, drop: 0, mark: 0 }); await s.run(0.28, q => { p.hand = ease(q); }); snd.snug(); await s.wait(0.25);
+          Object.assign(p, { rise: 20, item, hand: 0, drop: 0, mark: 0 }); await s.run(0.28, q => { p.hand = ease(q); }); snd.snug(); await s.wait(0.25);
           if (code === 'two') { await s.run(0.4, q => { p.mark = q; }); } if (code === 'light') p.shake = show.time;
           const w = say(s, code ? 'g_' + code : 'g6', result.reason?.text && code === 'other' ? { text: result.reason.text } : {}); if (code === 'heavy') s.run(2.2, q => { p.drop = ease(q); }).catch(() => {}); if (code === 'light') { await s.wait(0.9); p.shake = show.time; } await w; s.hush();
         }); h.tilt = 0;
@@ -95,7 +95,7 @@ export function createInspect(show, k) {
     k.begin('sign', item); rest(item, 'pending'); const gold = receipt.paidGold ?? item?.paidGold;
     return scene(show, pause, '签收', async s => {
       const [h, e] = cast(); shot(); h.item = item; await s.wait(0.3);
-      await s.insert(paper, async p => { Object.assign(p, { rise: 0, name: 0, pen: 0, stamp: false }); await s.run(0.32, q => { p.pen = ease(q); }); const w = say(s, 'g8'); snd.paper(); await s.run(1.5, q => { p.name = q; }); await s.run(0.3, q => { p.pen = 1 - ease(q); }); p.stamp = true; snd.stamp?.() ?? snd.thud(); await w; s.hush(); await s.wait(0.35); });
+      await s.insert(paper, async p => { Object.assign(p, { rise: 26, name: 0, pen: 0, stamp: false }); await s.run(0.32, q => { p.pen = ease(q); }); const w = say(s, 'g8'); snd.paper(); await s.run(1.5, q => { p.name = q; }); await s.run(0.3, q => { p.pen = 1 - ease(q); }); p.stamp = true; snd.stamp?.() ?? snd.thud(); await w; s.hush(); await s.wait(0.35); });
       state.signed = true; deps.onSigned?.({ receiptNo: no });
       if (gold > 0) { M.act(me, 'take', { to: [(HERO[0] + HARK[0]) / 2, HERO[1] - 46] }).catch(() => {}); await s.wait(0.32); snd.coin?.(); show.talk('hero', `工钱 ${gold} 金`, 1.6); await s.wait(0.7); }
       // 同一把剑，柄朝她

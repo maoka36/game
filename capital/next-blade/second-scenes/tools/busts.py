@@ -8,7 +8,7 @@ SET = {
  'maeve_calm': ('maeve_bust', 84, 6, 360), 'maeve_soft': ('maeve_soft', 84, 6, 360), 'maeve_talk': ('maeve_talk', 84, 6, 360), 'maeve_blink': ('maeve_blink', 84, 6, 360),
  'finn_calm': ('finn_bust', 84, 6, 360), 'finn_oh': ('finn_oh', 84, 6, 360), 'finn_smile': ('finn_smile', 84, 6, 360), 'finn_blink': ('finn_blink', 84, 6, 360),
  'hark_stern': ('hark_bust', 84, 6, 360), 'hark_calm': ('hark_ease', 84, 6, 360), 'hark_look': ('hark_look', 84, 6, 360), 'hark_talk': ('hark_talk', 84, 6, 360), 'hark_soft': ('hark_soft', 84, 6, 360), 'hark_blink': ('hark_blink', 84, 6, 360),
- 'eileen_calm': ('eileen_calm', 60, 4, 390), 'eileen_smile': ('eileen_smile', 60, 4, 390), 'eileen_oh': ('eileen_surprise', 60, 4, 390), 'eileen_joy': ('eileen_happy', 60, 4, 390), 'eileen_blink': ('eileen_tired', 60, 4, 390), 'eileen_shy': ('eileen_shy', 60, 4, 390),
+ 'eileen_calm': ('eileen_calm', 60, 4, 390), 'eileen_smile': ('eileen_smile', 60, 4, 390), 'eileen_oh': ('eileen_surprise', 60, 4, 390), 'eileen_joy': ('eileen_happy', 60, 4, 390), 'eileen_blink': ('eileen_blink', 60, 4, 390), 'eileen_shy': ('eileen_shy', 60, 4, 390),
 }
 # 表情画稿只借一块：名字 → (底图, x0, y0, x1, y1)。画师常把眉毛画凶，所以眉眼用平时那张，只换嘴
 # 后两个数：缩到几成、贴的时候往下挪几点

@@ -67,10 +67,17 @@ export function createPause(show, talk) {
 }
 
 // 一段戏的外壳：跳过、出错、演完都走同一个 settle；完了告诉外面停在哪儿
+function covered(st) {
+  if (!st.wide || !st.free) return 0; const box = st.el.getBoundingClientRect(), bar = st.el.querySelector('.fb-paper')?.getBoundingClientRect(); if (!bar?.height || !box.height) return 0;
+  return Math.max(0, Math.round(Math.max(6, (st.free.y1 - 230) / 2) + 230 - (bar.top - box.top) * st.H / box.height));
+}
 export async function scene(show, pause, label, body, settle, after) {
   if (show.scene) return { ok: false, reason: 'busy' };
   // 近景开合的那一小段没人等着，这时跳过会冒出一条没人接的“跳过”，先垫一层接住
-  const safe = async s => { for (const n of ['run', 'until', 'wait']) { const f = s[n]; if (f) s[n] = (...a) => { const q = f(...a); q?.catch?.(() => {}); return q; }; } await body(s); };
+  const safe = async s => { for (const n of ['run', 'until', 'wait']) { const f = s[n]; if (f) s[n] = (...a) => { const q = f(...a); q?.catch?.(() => {}); return q; }; }
+    // 横屏对话框会盖住近景下沿，盖住多少跟手机有关：按实际量，近景只抬到刚好露出来，最多抬 rise 那么多
+    const insert = s.insert; s.insert = (paint, f) => insert(paint, p => { let cap = 0; Object.defineProperty(p, 'rise', { get: () => Math.min(cap, covered(s.st)), set: v => { cap = v; }, configurable: true }); return f(p); });
+    await body(s); };
   const skipped = await show.play(label, safe, s => { pause.set(false); settle(s); });
   after?.();      // show.play 收场时会清掉掌柜身上的附加画面，要留的在这里再挂上
   const m = show.me; return { ok: true, skipped: !!skipped, area: m.area, x: Math.round(m.x), y: Math.round(m.y) };

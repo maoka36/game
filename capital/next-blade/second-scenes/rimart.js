@@ -2,7 +2,8 @@
 import { piece, shake } from './kit.js';
 import { RIM, along, slant } from './rim.js';
 import { flat } from './blade.js';
-const SKIN = { finn: ['#ffd2b8', '#f0a78c', '#ffe6d4'], eileen: ['#c9d2e0', '#8c98b0', '#f2f6fb'] };
+const SKIN = { finn: ['#ffd2b8', '#f0a78c', '#ffe6d4'], eileen: ['#dcdfe8', '#9a9fb4', '#fbfbfe'] };
+const ELBOW = { eileen: [80, 170] };      // 她的袖口比芬恩低一点
 export const GUARD = 94;      // 平放的剑图里，护手中线离左边多远
 // p：{ who:'finn'|'eileen', item, pull, turn, hand 0..1, open, hit }
 export function paintRim(g, p, time, calm) {
@@ -13,8 +14,10 @@ export function paintRim(g, p, time, calm) {
   frame(...RIM.hip, () => { const L = w === 'eileen' ? ['#e6c878', '#a87a34', '#2c3560', '#1d2344', '#141833'] : ['#d6a45c', '#94602e', '#6b4028', '#4c2a1e', '#331b16']; const r = (k, ...q) => { g.fillStyle = k; g.fillRect(...q); };
     r('#26161f', 1, -12, 150, 24); r(L[2], 2, -11, 149, 22); r(L[3], 2, 1, 149, 10); r(L[4], 2, 8, 149, 3); r('#26161f', -1, -13, 13, 26); r(L[1], 0, -12, 11, 24); r(L[0], 0, -12, 11, 5); r('#26161f', 11, -12, 1, 24); });
   if (p.hand > 0) {      // 前臂从手肘接到拳头：手到哪儿，胳膊跟到哪儿
-    const [ex, ey] = RIM.elbow, [u, v] = along(p.pull + RIM.hold, turn), hx = ex + 26 + (u - ex - 26) * p.hand, hy = ey + 24 + (v - ey - 24) * p.hand, b = Math.atan2(hy - ey, hx - ex), L = Math.hypot(hx - ex, hy - ey) - 40, T = SKIN[w];
-    g.save(); g.translate(ex, ey); g.rotate(b); if (L > 0) { g.fillStyle = '#26161f'; g.fillRect(-4, -12, L + 8, 24); g.fillStyle = T[0]; g.fillRect(-4, -11, L + 8, 22); g.fillStyle = T[1]; g.fillRect(-4, 3, L + 8, 8); g.fillStyle = T[2]; g.fillRect(-4, -11, L + 8, 3); } g.restore();
+    const [ex, ey] = ELBOW[w] || RIM.elbow, [u, v] = along(p.pull + RIM.hold, turn), hx = ex + 26 + (u - ex - 26) * p.hand, hy = ey + 24 + (v - ey - 24) * p.hand, b = Math.atan2(hy - ey, hx - ex), L = Math.hypot(hx - ex, hy - ey) - 40, T = SKIN[w];
+    g.save(); g.translate(ex, ey); g.rotate(b); const x0 = w === 'eileen' ? 10 : -4, len = L + 4 - x0; if (len > 0) { g.fillStyle = '#26161f'; g.fillRect(x0, -12, len, 24); g.fillStyle = T[0]; g.fillRect(x0, -11, len, 22); g.fillStyle = T[1]; g.fillRect(x0, 3, len, 8); g.fillStyle = T[2]; g.fillRect(x0, -11, len, 3); }
+    if (w === 'eileen') { for (const [r, c] of [[13, '#1a2150']]) { g.fillStyle = c; for (let j = -r; j <= r; j++) { const n = Math.floor(Math.sqrt(r * r - j * j)); g.fillRect(-n, j, n * 2, 1.6); } } const R = (k, ...q) => { g.fillStyle = k; g.fillRect(...q); }; R('#1a1428', 11, -13, 6, 26); R('#e6c060', 12, -12, 4, 24); R('#a8762e', 12, 4, 4, 8); }      // 袖口和金边盖住手肘，抬手时不露方头
+    g.restore();
     g.save(); g.translate(Math.round(hx), Math.round(hy)); g.rotate(b); piece(g, w + '_fist', 0, 0); g.restore();
   }
   g.restore();

@@ -1,5 +1,7 @@
 # 无名铁匠 · V0.1 接续
 
+**第二批演出 F、G、H · 分支 claude/p1-second-scenes**　接票与回铺、芬恩示范、哈克验剑返工签收、艾琳试剑、梅芙邀请与收章都能独立试玩。代码在 capital/next-blade/second-scenes，[进度、接口和证据](docs/collab/p1/second/claude/PROGRESS.md)、[台本](docs/collab/p1/second/claude/SCRIPT.md)。判定、写盘、交易都由外部传入，没改公用引擎、存档和 main。运行 node capital/next-blade/second-scenes/build.mjs 生成试玩页。哈克造型待审，配音与主线未接，未做真手机验证。玩法规则没有变动。
+
 **王都街道碰撞复验**　从 90b05bb 修复艾琳画面被平移与部分墙脚穿透，见 capital/street-collision.test.mjs。109 项单测及两个入口构建通过。Chromium 390×844 顶住、让行、可交谈，320×568 贴墙停住并绕行。未做实体手机验证。九项演出其余交 Claude，交易交 Gemini，路线测算交 Grok。
 
 **当前试拍分支 claude/p1-next-blade**　[任务](docs/collab/claude/next-blade/START.md) · [分镜](docs/collab/claude/next-blade/BOARD.md)。基线 ddea3e8 选取 8568606 的姓名、炉印、提示与测试，保留 fde67bc 的预览修复和原玩法。重建通过，105 项测试通过。走位预演通过 1,406 个采样及占位反例，只说明几何脚点。尚未做游戏动画或整合外部分支的供料与经济变更。检查点 B、C–E、A05。历史提案中的生病理由、多选指路、担保及重心不再适用。

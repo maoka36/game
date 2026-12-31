@@ -1,5 +1,5 @@
 // 连续录像：node capital/next-blade/second-scenes/tests/record.mjs <宽x高> <输出.mp4> <剧本> [网址参数]
-// 用假时钟一格一格走，每秒 20 格，机器再忙也不掉帧。走路是真的按着摇杆推，不改坐标。剧本：f 接票到开炉，g 验剑到签收，h 试剑到收章
+// 用假时钟一格一格走，每秒 20 格，机器再忙也不掉帧。走路是真的按着摇杆推，不改坐标。剧本：f 接票到开炉，g 验剑到签收，h 试剑到收章，all 从头到尾
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import path from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright'), file = 'file://' + path.resolve(fileURLToPath(import.meta.url), '../../../../../dist/next-second/index.html');
 const [size, out, play, query = ''] = process.argv.slice(2), [w, h] = size.split('x').map(Number), FPS = 20, DPR = +(process.env.DPR || 2);
@@ -22,10 +22,16 @@ async function walk(points, area, stop = 'false') {
   await touch('touchEnd', null); await step();
 }
 const free = '!__SS_TEST__.show.scene', HOME = [[1700, 218], [1440, 258], [1226, 294], [1213, 334], [1217, 356], [1194, 462], [1144, 492], [864, 622], [504, 592], [184, 382], [164, 366]];
+// 点画面下方那颗金色按钮
+const gold = () => p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); for (const t of ['pointerdown', 'pointerup']) e.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 9, pointerType: 'touch', isPrimary: true })); e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y })); }, [w / 2, h * 0.885]);
 const press = async sel => { const q = await p.$(sel); await q.click({ noWaitAfter: true, force: true }); };
-if (play === 'f') {
+if (play === 'f' || play === 'all') {
   if (process.env.SKIP) { await ev("[...document.querySelectorAll('button')].find(b=>b.textContent==='跳过')?.click()"); } else if (!query.includes('part=')) { mark('标题页'); await wait(1.2); await press('[data-go]'); await wait(0.5); } await until(free); mark('接票演完，从这里起自己走'); await wait(0.6); await walk([[176, 334]], 'lamp-backroom'); await wait(0.4); await walk(HOME, 'capital'); mark('走到七号铺门口'); await wait(0.5);
-  if ((await ev('__SS_TEST__.show.area')) === 'capital') { await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); for (const t of ['pointerdown', 'pointerup']) e.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: x, clientY: y, pointerId: 9, pointerType: 'touch', isPrimary: true })); e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y })); }, [w / 2, h * 0.885]); await until("__SS_TEST__.show.area==='shop'", 4); } mark('进铺'); await wait(0.8); await walk([[214, 352]], 'shop', '!!__SS_TEST__.show.scene'); mark('走到铁砧，芬恩开始'); await until(free); mark('示范完，轮到开炉'); await wait(1.6);
+  if ((await ev('__SS_TEST__.show.area')) === 'capital') { await gold(); await until("__SS_TEST__.show.area==='shop'", 4); } mark('进铺'); await wait(0.8); await walk([[214, 352]], 'shop', '!!__SS_TEST__.show.scene'); mark('走到铁砧，芬恩开始'); await until(free); mark('示范完，轮到开炉'); await wait(1.6);
+}
+if (play === 'all' || play === 'out') {      // 接着 f：点开炉、挑一把合格的、写盘成功、自己走出门，一直到“完”
+  if (play === 'all') { await gold(); await until("!!document.querySelector('[data-pick=ok12]')", 4); mark('开炉页（模拟）'); await press('[data-pick=ok12]'); } await until("!!document.querySelector('[data-pick=save]')", 60); mark('写盘页（模拟）'); await press('[data-pick=save]'); await until("__SS_TEST__.world.phase==='signed'", 60); await until(free); mark('签收完，自己出门'); await wait(0.4);
+  await walk([[206, 440], [212, 516]], 'shop'); await wait(0.3); await gold(); await until("__SS_TEST__.show.area==='capital'", 4); mark('在 ' + await ev('__SS_TEST__.show.area')); await walk([[190, 396]], 'capital', '!!__SS_TEST__.show.scene'); await until("__SS_TEST__.world.phase==='done'", 110); mark('完');
 }
 if (play === 'g') { await until('!!__SS_TEST__.show.scene', 3); for (let i = 0; i < 90 * FPS; i++) { const s = await ev("[__SS_TEST__.world.phase,!!document.querySelector('[data-pick=save]')]"); if (s[1]) { mark('写盘页（模拟）'); await wait(1); await press('[data-pick=save]'); } if ((s[0] === 'signed' || s[0] === 'rework') && await ev(free)) break; await step(); } mark('收'); await wait(1.4); }
 if (play === 'h') { await until('!!__SS_TEST__.show.scene', 3); await until("__SS_TEST__.world.phase==='done'", 110); mark('收'); }
