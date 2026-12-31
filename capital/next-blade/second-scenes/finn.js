@@ -53,18 +53,18 @@ export function createFinnScene(show, k) {
       await say(s, 'f3'); s.hush(); f.mine = 'finn_grab'; await s.wait(0.35);
 
       await s.insert(rim, async p => {
-        Object.assign(p, { rise: 24, who: 'finn', item: LONG, pull: 0, turn: 0, hand: 0, hit: null }); await s.run(0.36, q => { p.hand = ease(q); }); snd.snug(); await s.wait(0.25);
+        Object.assign(p, { rise: 0, who: 'finn', item: LONG, pull: 0, turn: 0, hand: 0, hit: null }); await s.run(0.36, q => { p.hand = ease(q); }); snd.snug(); await s.wait(0.25);
         // 往上一提，柄头顶在盖沿上，弹回来；再试一次，还是顶着
         for (const hard of [1, 0.6]) { await s.run(0.2, q => { p.pull = 11 * q * q; }); p.hit = show.time; snd.clang(false, 0.15 * hard); await s.run(0.12, q => { p.pull = lerp(11, 5, q); }); await s.wait(hard === 1 ? 0.4 : 0.2); }
         await say(s, 'f4'); const ask = say(s, 'f5'); await s.wait(0.2); await s.run(0.34, q => { p.hand = 1 - ease(q); p.pull = 5 * (1 - q); }); await ask; s.hush(); await s.wait(0.35);
       });
       f.mine = 'finn_lid'; show.look({ face: { brow: 'up', eyes: 'calm', mouth: 'calm' } });
       await s.insert(pair, async p => {
-        Object.assign(p, { rise: 18, a: 0, b: 0, hands: 0 }); await s.run(0.3, q => { p.a = q; }); p.hands = 1; snd.snug(); await s.wait(0.22); p.hands = 2; snd.snug(); await s.wait(0.5); await s.run(0.3, q => { p.b = q; }); snd.ding(); await say(s, 'f6'); s.hush();
+        Object.assign(p, { rise: 0, a: 0, b: 0, hands: 0 }); await s.run(0.3, q => { p.a = q; }); p.hands = 1; snd.snug(); await s.wait(0.22); p.hands = 2; snd.snug(); await s.wait(0.5); await s.run(0.3, q => { p.b = q; }); snd.ding(); await say(s, 'f6'); s.hush();
       });
       // 换短柄，同一个动作再来一次：什么声音也没有
       await s.insert(rim, async p => {
-        Object.assign(p, { rise: 24, who: 'finn', item: SHORT, pull: 0, turn: 0, hand: 1, hit: null }); await s.wait(0.3); await s.run(0.3, q => { p.turn = ease(q); }); await s.run(0.55, q => { p.pull = lerp(0, RIM.travel, ease(q)); }); await s.wait(0.6);
+        Object.assign(p, { rise: 0, who: 'finn', item: SHORT, pull: 0, turn: 0, hand: 1, hit: null }); await s.wait(0.3); await s.run(0.3, q => { p.turn = ease(q); }); await s.run(0.55, q => { p.pull = lerp(0, RIM.travel, ease(q)); }); await s.wait(0.6);
       });
       f.mine = 'finn_lid'; await say(s, 'f7'); s.hush(); f.mine = null; f.over = (g, x, y) => small(g, 'lid_side', x + 6, y - 26); await f.go(show.way(f, LID[0], LID[1] - 14), { speed: 118, clock: s.until }); f.over = null; put('lid', LID[0], LID[1], 0, 'lid_lean'); snd.knock();
     }, () => { rest(true); k.end('finn'); deps.onGoal?.('开炉 · 单手巡防剑'); deps.onForge?.({ from: 'finn', ...order }); });

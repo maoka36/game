@@ -35,7 +35,7 @@ export const LINES = {
   g7: { shot: 'G07 验完', who: 'hark', face: 'soft', text: '行。等我落了笔，剑就是她的。', act: '剑还在哈克手里。停在这儿等签收', stay: 0.7, cut: true, note: '认可，压着没多夸' },
   g8: { shot: 'G08 签收', who: 'hark', face: 'look', text: '街灯出的料，七号铺打的剑。哈克，收。', act: '写下名字，红印「收」落在单子上', stay: 0.7, cut: true, note: '边写边念' },
   g9: { shot: 'G09 交剑', who: 'hark', face: 'soft', text: '艾琳，你的剑。', act: '同一把剑，柄朝艾琳递过去', stay: 0.5, cut: true, note: '' },
-  g10: { shot: 'G09 交剑', who: 'eileen', face: 'shy', text: '柄上有炉印……是七号铺的。', act: '她先看剑柄，再抬头', stay: 0.9, cut: true, note: '小声，舍不得移开眼' },
+  g10: { shot: 'G09 交剑', who: 'eileen', face: 'calm', text: '柄上有炉印……是七号铺的。', act: '她先看剑柄，再抬头', stay: 0.9, cut: true, note: '小声，舍不得移开眼' },
   // H · 艾琳试剑、梅芙邀请、收章
   h1: { shot: 'H01 门口', who: 'eileen', face: 'calm', text: '我先试一下。', act: '艾琳左手把盾提到平时的高度，右手摸到柄', stay: 0.4, cut: true, note: '说给自己听' },
   h_low: { shot: 'H03 看向掌柜', who: 'eileen', face: 'smile', text: '轻了点儿。你看，盾不用放下了。', act: '第二次拔完，她才转头。盾还举着', stay: 1, cut: true, note: '重 9–10 用。是实话，不是嫌弃' },
