@@ -1,6 +1,6 @@
 # 七号铺 · 任务与启动词
 
-[最新分工与启动词](p1-second/README.md) · [项目状态](PROJECT_STATUS.md)。Gemini 和 Grok 上轮已验，Claude F 初稿已见，G、H 待收。后续建议见[第一章路线](ROADMAP.md)。避免重复派发已验任务。
+**七号铺到北境**　[游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) · [北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) · [构建与回归](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/README.md)。分支 `codex/p1-chapter`，主入口 `dist/next-play/index.html`。保留 main 的城内发布版。 先前 Gemini 与 Grok 的复核已记档，Claude 第二炉至 4ea8803 已接。暂未给外部 AI 发新单。后续任务按[接续](NEXT_SESSION.md)准备。
 
 ## 过往任务单
 

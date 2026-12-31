@@ -4,6 +4,7 @@
 
 | 版本或交付 | 用途 | 进度 |
 | --- | --- | --- |
+| [游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) | 北境连玩、像素城外、锻造与经营 | Claude 核至 4ea8803，226 项测试和五入口通过，[北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) |
 | [8119c38](https://github.com/maoka36/game/tree/8119c3897b2d5d5761b033a851a3e10a08edbb23) | `codex/p1-chapter` 第一章连玩 | 171 项测试通过，竖屏两种握柄从新档到收章，横屏分段复测。[实测范围](NEXT_SESSION.md) |
 | [f63fe17](https://github.com/maoka36/game/tree/f63fe17) | [重做实录音效](https://github.com/maoka36/game/blob/f63fe17/docs/collab/gemini/audio/SOURCES.md) | 167 项测试、第二炉与断网解码通过，待主创试听 |
 | [7646134](https://github.com/maoka36/game/tree/7646134) | 锻造、剧情和城内拟音 | 166 项测试、五页构建与启动通过，第二炉竖屏通过，实体机听感待回访 |
@@ -15,7 +16,7 @@
 | 本地 392e396 | 第三轮配音试玩 | 28 条配音分段匹配，未定声。录音不在共享分支 |
 | main 401cdfa | 已发布城内版 | 本轮保持不变 |
 
-按[第一章试玩路线](ROADMAP.md)进入新玩家回访与真机核对。当前停在收到请柬、自由逛城。正式定价和会籍待定。
+第一章后已经能自由锻造、入会、约见街坊或出城。短任务通到第十章铸钟、尾声与循环经营。手机尺寸为浏览器模拟，下一步见[接续](NEXT_SESSION.md)。
 
 ## 历次进度快照
 

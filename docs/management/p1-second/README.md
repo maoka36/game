@@ -1,6 +1,8 @@
 # 第一章第二炉 · 并行开发
 
-**本轮查收**　[Gemini 修正、Grok 复算与玩家单文件](review/README.md)。验收分支 codex/p1-second-review 已到 d0f0abf，Claude 随后推送了 F 进度 `44c9740`。接票和芬恩示范已分段试跑，仍需补头像并完成整路复核。见[接续步骤](../NEXT_SESSION.md)。
+**七号铺到北境**　[游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) · [北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) · [构建与回归](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/README.md)。分支 `codex/p1-chapter`，主入口 `dist/next-play/index.html`。保留 main 的城内发布版。Claude 4ea8803 已验并取运行依赖。之前的第二炉拆分单已结束。
+
+**此前查收**　[Gemini 修正、Grok 复算与玩家单文件](review/README.md)。验收分支 codex/p1-second-review 已到 d0f0abf，Claude 随后推送了 F 进度 `44c9740`。接票和芬恩示范已分段试跑，仍需补头像并完成整路复核。见[接续步骤](../NEXT_SESSION.md)。
 
 **上轮已验**　[城内版四条路线和小屏修正](check/README.md)。集成分支更新至 8c854b3。下列三份任务的原基线仍是 1559239，合并时保留两次柜台修正。
 

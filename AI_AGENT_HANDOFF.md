@@ -1,6 +1,8 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
-**第一章连玩**　当前共享源码 [8119c38](https://github.com/maoka36/game/tree/8119c3897b2d5d5761b033a851a3e10a08edbb23)，分支 `codex/p1-chapter`，已接 Claude 至 `756d925`。主线从新档到请柬、重看和自由逛城已通。见[验收与接续](docs/management/NEXT_SESSION.md)。下方保留历次检查记录。
+**七号铺到北境**　[游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) · [北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) · [构建与回归](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/README.md)。分支 `codex/p1-chapter`，主入口 `dist/next-play/index.html`。保留 main 的城内发布版。Claude 第二炉核至 4ea8803，已取所需镜头与图集。双炉、街坊、自由锻造、矿洞、北境和尾声连玩。五入口构建及 226 项测试通过。商驿联署路线实走 320×568 和 390×844，木柄与皮柄两条线尾声刷新分别保留 456、446 金。配音仍为内部试听，未入库。
+
+**历史 · 第一章连玩**　当前共享源码 [8119c38](https://github.com/maoka36/game/tree/8119c3897b2d5d5761b033a851a3e10a08edbb23)，分支 `codex/p1-chapter`，已接 Claude 至 `756d925`。主线从新档到请柬、重看和自由逛城已通。见[验收与接续](docs/management/NEXT_SESSION.md)。下方保留历次检查记录。
 
 [当前状态](docs/management/PROJECT_STATUS.md) · [接续](docs/management/NEXT_SESSION.md) · [全部程序](docs/management/program/README.md)。整合前源码 [f63fe17](https://github.com/maoka36/game/tree/f63fe17)，五个页面共享构建配置，三份玩家页面和两份审阅页面分开。第二炉仍是独立试玩。
 
