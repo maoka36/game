@@ -27,7 +27,7 @@ function templateFor(name, html) {
     '<footer id="sf-harness-wrap" style="display:flex;align-items:center;justify-content:space-between;color:#ffdb92;font-size:12px">七号铺 · 第二炉独立试玩<button type="button" class="sf-btn sm" id="play-again">重玩试单</button></footer>');
 }
 
-export async function buildPage(name) {
+export async function buildPage(name, trial = null) {
   const { input, license } = pages[name];
   const template = path.posix.join(path.posix.dirname(input), 'index.html');
   const sources = [template, css, pixelLicense];
@@ -36,6 +36,7 @@ export async function buildPage(name) {
   // CSS url() assets (notably fonts) can be inlined without a JS module id.
   const assets = [];
   const { output } = await build({
+    define: { 'import.meta.env.HAS_VOICE_TRIAL': JSON.stringify(!!trial), 'import.meta.env.VOICE_TRIAL': JSON.stringify(trial) },
     configFile: false, root, base: './', logLevel: 'warn',
     build: {
       target: 'es2020', write: false,
@@ -59,7 +60,7 @@ export async function buildPage(name) {
     .replace('</html>', () => '<!--\n' + notices.join('\n\n').replaceAll('-->', '-- >') + '\n-->\n</html>')
     .replace(link, () => '<style>' + styles + '</style>')
     .replace(script, () => '<script type="module">' + entry.code.replace(/<\/script/gi, '<\\/script') + '</script>');
-  const dir = path.resolve(root, '../dist', name);
+  const dir = path.resolve(root, '../dist', trial ? name + '-voice' : name);
   const file = path.join(dir, 'index.html');
   await mkdir(dir, { recursive: true });
   await writeFile(file, html);

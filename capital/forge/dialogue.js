@@ -1,0 +1,37 @@
+// A trial build supplies local MP3 data, keyed by speaker and the exact subtitle.
+// Never synthesize at runtime or hold up a scene when playback is unavailable.
+import { context, playDialogue } from '../../docs/collab/gemini/audio/foley.js';
+
+export function dialogue(bank, getContext = context, play = playDialogue) {
+  let current;
+  function stop() {
+    const line = current;
+    current = null;
+    line?.source?.stop();
+  }
+  async function say(id, text) {
+    stop();
+    const url = bank[id]?.[text];
+    if (!url) return;
+    const c = getContext();
+    if (!c || c.state !== 'running') return;
+    const line = current = { until: performance.now() + 1200 };
+    const finish = () => { if (current === line) current = null; };
+    try {
+      const data = await (await fetch(url)).arrayBuffer();
+      const buffer = await c.decodeAudioData(data);
+      if (current !== line) return;
+      if (performance.now() > line.until || c.state !== 'running') return finish();
+      line.until = performance.now() + buffer.duration * 1000 + 500;
+      line.source = play(buffer, finish);
+      if (!line.source) finish();
+    } catch { finish(); }
+  }
+  return {
+    say, stop,
+    get playing() {
+      if (current && performance.now() > current.until) stop();
+      return !!current;
+    },
+  };
+}

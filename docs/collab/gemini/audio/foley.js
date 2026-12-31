@@ -6,6 +6,7 @@ const voices = new Set();
 const silent = () => muted || globalThis.document?.hidden;
 export const isMuted = () => muted;
 function syncOutput() {
+  if (silent()) speech?.stop();
   if (!master) return;
   master.gain.value = silent() ? 0 : 0.78;
   if (silent()) {
@@ -49,6 +50,22 @@ if (globalThis.document?.addEventListener) {
   for (const event of ['pointerdown', 'keydown', 'touchend']) {
     document.addEventListener(event, context, { capture: true, once: true });
   }
+}
+
+// Speech shares the limiter and mute switch but cannot be evicted by footsteps.
+let speech;
+export function playDialogue(buffer, finish) {
+  if (silent() || ac?.state !== 'running') return null;
+  speech?.stop();
+  const source = speech = ac.createBufferSource();
+  source.buffer = buffer;
+  source.connect(master);
+  source.onended = () => {
+    if (speech === source) speech = null;
+    finish();
+  };
+  source.start();
+  return source;
 }
 
 function voice(level, rate) {

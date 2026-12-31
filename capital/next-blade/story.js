@@ -114,7 +114,7 @@ export function createTale(show, { calm, query, checkpoint }) {
       // Then the eyes.
       if (wide()) show.shot(w => (w ? [246, 276] : [240, 330]), { cut: true });
       reach = 0.55; A.finn.gait.pose.dir = 'side'; await s.run(0.25, k => { reach = 0.55 * (1 - k); }); A.finn.turn('down'); A.finn.face = 'oh'; show.face('up'); await s.wait(0.5);
-      s.say('掌柜的，那明天……咱们给谁打呀？', FINN('oh'), 1.2).catch(() => {}); await s.wait(0.5); A.bran.turn('up'); await s.until(() => !s.st.typing); A.bran.turn('side', 1); A.bran.face = { brow: 'up', eyes: 'calm', mouth: 'corner' }; await s.wait(1.5); s.hush();
+      s.say('掌柜的，那明天……咱们给谁打呀？', FINN('oh'), 1.2).catch(() => {}); await s.wait(0.5); A.bran.turn('up'); await s.until(() => !s.st.typing); A.bran.turn('side', 1); A.bran.face = { brow: 'up', eyes: 'calm', mouth: 'corner' }; await s.wait(1.5); await s.until(() => !s.st.speaking); s.hush();
       A.bran.face = null; A.bran.go([[204, 498], [212, 534]], { speed: 84 }); await s.wait(0.55); A.finn.face = 'calm'; s.walk([[206, 420], [204, 452]], { speed: 0.7 }); await s.wait(0.35); await s.cover();
 
       /* B02 布兰站稳了才敲；敲在近景里，手、锤、钉一个画面看全 */

@@ -47,7 +47,7 @@ function director({ label, skip = null, exit = null, slow = 1 }) {
     until(fn) { return new Promise(done => jobs.push([fn, done])); },
     wait(n) { let k = 0; return D.until(() => ++k >= n); },
     run(n, fn) { let k = 0; return D.until(() => { k += 1; fn(Math.min(1, k / n), k); return k >= n; }); },
-    async say(text, who, stay = 42) { tap = false; let k = 0; st.say(text, who, { next: true }); await D.until(() => { if (st.typing) { if (tap) { st.finishLine(); tap = false; } return false; } return tap || ++k > stay + text.length * 1.6; }); tap = false; },
+    async say(text, who, stay = 42) { tap = false; let k = 0; st.say(text, who, { next: true }); await D.until(() => { if (st.typing) { if (tap) { st.finishLine(); tap = false; } return false; } if (tap) { st.stopSpeech(); return true; } return ++k > stay + text.length * 1.6 && !st.speaking; }); tap = false; },
     async cover(n = 16, color = '#1a1018') { D.wipeColor = color; await D.run(n, k => { D.wipe = k; }); },
     async reveal(n = 18) { await D.run(n, k => { D.wipe = 1 - k; }); },
     close() { st.close(); },

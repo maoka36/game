@@ -125,7 +125,7 @@ export function createShow({ calm }) {
       wait: s => { let k = 0; return S.until(dt => (k += dt) >= s); },
       run: (s, fn) => { let k = 0; return S.until(dt => { k += dt; fn(Math.min(1, k / s), k); return k >= s; }); },
       // Moves on by itself after a calm reading time, or at once on a tap. A tap first completes the line.
-      say: (text, who, stay = 1.1) => { tap = false; let k = 0; st.say(text, who, { next: true }); return S.until(dt => { if (st.typing) { if (tap) { st.finishLine(); tap = false; } return false; } return tap || (k += dt) > stay + text.length * 0.085; }).then(() => { tap = false; }); },
+      say: (text, who, stay = 1.1) => { tap = false; let k = 0; st.say(text, who, { next: true }); return S.until(dt => { if (st.typing) { if (tap) { st.finishLine(); tap = false; } return false; } if (tap) { st.stopSpeech(); return true; } return (k += dt) > stay + text.length * 0.085 && !st.speaking; }).then(() => { tap = false; }); },
       line: (text, who) => st.say(text, who),
       hush: () => st.say(''),
       walk(points, { speed = 0.72 } = {}) { heroPath.path = points.map(p => [...p]); heroPath.speed = speed; heroPath.wait = 0; return S.until(() => !heroPath.path); },

@@ -2,6 +2,7 @@
 // a dialogue box with a face, a row of numbers and a row of buttons. Landscape puts the text aside.
 import { sfx } from '../../docs/collab/gemini/audio/sfx.js';
 import { INK, particles, rect } from './pixels.js';
+import { dialogue } from './dialogue.js';
 import { snd } from './sound.js';
 import { facePicture } from './people.js';
 
@@ -22,7 +23,10 @@ export function createStage({ label, steps = null, exit = null, skip = null, roo
   const q = s => el.querySelector(s), cv = q('.fb-cv'), out = cv.getContext('2d'), low = document.createElement('canvas'), g = low.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, ps = particles(), text = q('.fb-paper p');
   let said = null, shown = null, buttons = null, needs = '', shake = 0, raf = 0, last = 0, debt = 0, typed = 0, line = '', cardTimer = 0;
+  const speech = import.meta.env.HAS_VOICE_TRIAL ? dialogue(import.meta.env.VOICE_TRIAL) : null;
   const st = {
+    get speaking() { return speech?.playing || false; },
+    stopSpeech() { speech?.stop(); },
     el, g, ps, calm, W: 0, H: 0, tick: 0, k: 1, wide: false, free: { x0: 0, y0: 0, x1: 1, y1: 1 }, ptr: null, sx: 0, sy: 0,
     step: null, draw: null, down: null, move: null, up: null, resized: null, closed: false,
     kick(v) { shake = calm ? 0 : Math.max(shake, v); },
@@ -30,7 +34,9 @@ export function createStage({ label, steps = null, exit = null, skip = null, roo
     say(words, who = null, { next = false } = {}) {
       const id = (who?.name || '') + words; q('.fb-next').hidden = !next;
       if (who) { const f = JSON.stringify([who.id, who.face]); if (f !== shown) { shown = f; const c = q('.fb-face').getContext('2d'); if (who.picture) who.picture(c, 64); else facePicture(c, who.id, who.face, 64); } }
-      if (id === said) return; said = id; line = words; typed = calm ? words.length : 0;
+      if (st.closed || id === said) return;
+      speech?.say(who?.id, words);
+      said = id; line = words; typed = calm ? words.length : 0;
       el.classList.toggle('silent', !words); q('.fb-who').textContent = who?.name || ''; el.dataset.speaker = who?.id || '';
       text.innerHTML = [...words].map(c => `<span class="px-big">${c}</span>`).join(''); text.setAttribute('aria-label', words); if (calm) text.classList.add('all'); else text.classList.remove('all');
     },
@@ -55,7 +61,7 @@ export function createStage({ label, steps = null, exit = null, skip = null, roo
     hand(x, y, pressed = false) { const o = pressed ? 1 : 0; x = Math.round(x) - 3; y = Math.round(y) + o; HAND.forEach((r, j) => [...r].forEach((c, i) => { if (c === '1' || c === '2') rect(g, x + i, y + j, 1, 1, c === '1' ? INK : i > 9 || j > 11 ? '#e9b98c' : '#ffe3c0'); })); if (pressed) for (const [a, b] of [[-5, -3], [9, -3], [2, -7]]) rect(g, x + a, y + b, 3, 2, '#fff0a8'); },
     // Dim everything but one round patch. Drawn as a coarse dither so it stays pixel art.
     spot(x, y, r, a = 0.5) { g.fillStyle = `rgba(20,8,18,${a})`; for (let j = 0; j < st.H; j += 2) { const d = j - y, w = Math.abs(d) < r ? Math.sqrt(r * r - d * d) : 0; if (w) { g.fillRect(0, j, Math.max(0, Math.round((x - w) / 2) * 2), 2); g.fillRect(Math.round((x + w) / 2) * 2, j, st.W, 2); } else g.fillRect(0, j, st.W, 2); } },
-    close() { if (st.closed) return; st.closed = true; cancelAnimationFrame(raf); clearTimeout(cardTimer); watch.disconnect(); el.remove(); },
+    close() { if (st.closed) return; st.closed = true; speech?.stop(); cancelAnimationFrame(raf); clearTimeout(cardTimer); watch.disconnect(); el.remove(); },
   };
   const mute = () => { q('.fb-snd').textContent = sfx.isMuted() ? '静音' : '有声'; };
   q('.fb-snd').onclick = () => { sfx.toggleMute(); mute(); snd.ding(); }; mute();
