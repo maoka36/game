@@ -1,6 +1,10 @@
 # 《铁匠铺与讨伐小队》AI 跨模型全量交接文档 (`AI_AGENT_HANDOFF.md`)
 
-**炉火归途 · 当前版本**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**第三声 · 当前版本**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+五页构建与 43 个文件 341 项测试通过。木柄、皮缠柄两条自动化路线通到重新开店。四人侧脸、落脚、街外护具、短打与长途试剑、共餐、六幕回放和洛安回访已接。试映不读档，分段改用 forge_echo_1_*。试配沿用内部 28 句，录音不进仓库。
+
+**上一版 · 炉火归途**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 看汽提剑、门槛落位、巡逻避让、三张研制图、私方与装配、西桥矿井、雨雪营火与四件护具、柜台回访、王室三路换防和婚约后的共餐已接。五入口、37 文件 307 项测试通过，双路线至尾声。分段使用预备存档，不能据此推断经济难度。外测无语音，试配沿用 BreezeBlue 28 句。未改 main。
 

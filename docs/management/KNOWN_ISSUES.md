@@ -1,6 +1,10 @@
 # 需回访的问题
 
-**炉火归途 · 当前版本**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**第三声 · 当前版本**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+外测包无角色配音。浏览器模拟四个手机尺寸，HTML 解包后按本地响应断网测首屏。云端策略禁止直接访问 file URL，手机文件预览、音频中断和实体机未验。护甲暂未覆盖室内和固定剧情。分段库存是测试条件。二至十章是短任务，已有两条关系线。
+
+**上一版 · 炉火归途**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 **验证边界**　Chromium 触屏与 HTTP 分发已验。云端策略限制 file URL，未验手机文件预览、iOS 和 Android 真机、后台长时挂起、音频中断与低内存。二至十章仍有短任务和局部演出。护具当前在图样、行囊和防御值可见，未更新角色逐帧外观。一次王室合约、两条同住关系与既有配音不能覆盖整套长期规划。
 

@@ -1,6 +1,12 @@
 # 无名铁匠 · 七号铺接续
 
-**炉火归途 · 当前版本**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**第三声 · 当前版本**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+1. 从上方固定版本继续，先读源码仓库的创意档案、交接和玩法设计。试映另运行 `node capital/tests/matinee/build.mjs`。回访侧脸与脚步，特别看持剑、转向和门框遮挡。
+2. 用验收包 seeds 构建分段页。review-touch.py 走六入口、日常、燕尾钩，diary.py 测另一张回单与回看。cart-escort.py 复测护车和过桥时刷新。
+3. 后续优先手机外放、音频中断和旧存档，再看室内护具、日常委托与人物出场。请保留玩家正在体验的文件。
+
+**上一版 · 炉火归途**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 1. 从 `dist/next-play/index.html` 新档，确认布兰的重剑、提剑时机、诺拉进门后提示和哈克验单。木柄注入一次签收失败再试为 119 金，尾声 456 金。试配皮缠柄为 109 金，尾声 446 金。
 2. 需要定位后段时解压验收包的 seeds，按游戏 README 运行 review-scenes.py 和 review-touch.py。西桥、矿井、制甲、饭桌、剑架、风车溪进度各自独立，分段内为测试关系、材料和样剑。
