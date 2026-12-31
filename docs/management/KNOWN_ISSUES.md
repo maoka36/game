@@ -1,6 +1,10 @@
 # 需回访的问题
 
-**第三声 · 当前版本**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**门前灯 · 当前版本**　[游戏源码 77a9f7a](https://github.com/maoka36/game/tree/77a9f7a569bf5a6644298db29631267a07d8be15) · [玩法、验收与计划](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/门前灯.md) · [复测](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/README.md) · [程序索引](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+用 Chromium 模拟四种手机尺寸并按离线响应测首屏。横屏进屋首帧腿部在画面下沿外，随后走入。未测实体机的来电、蓝牙、文件管理器和持续帧率。固定剧情保留原构图。内部试配沿用 28 条，矿灯支线用动作音和字幕，外测包不放试音。分段页含测试库存。
+
+**上一版 · 第三声**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 外测包无角色配音。浏览器模拟四个手机尺寸，HTML 解包后按本地响应断网测首屏。云端策略禁止直接访问 file URL，手机文件预览、音频中断和实体机未验。护甲暂未覆盖室内和固定剧情。分段库存是测试条件。二至十章是短任务，已有两条关系线。
 

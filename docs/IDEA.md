@@ -1,6 +1,10 @@
 # 炉印与远征 · 游戏创意档案
 
-**第三声 · 当前版本**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**门前灯 · 当前版本**　[游戏源码 77a9f7a](https://github.com/maoka36/game/tree/77a9f7a569bf5a6644298db29631267a07d8be15) · [玩法、验收与计划](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/门前灯.md) · [复测](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/README.md) · [程序索引](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+主创希望持续按优先级推进并改善嘴部前突。莱恩、艾拉、莉雅和芬恩沿用上一版收拢后的轮廓，布兰、艾琳、诺拉这轮加入。人物试看片独立于存档，能镜像、慢放、逐帧查看。井灯委托结算后，贝克能双手端汤越过绳结，回到矿口还能看到玩家的做法。下一轮可让西桥修车后的面粉回到街上，暂列提案。
+
+**上一版 · 第三声**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 主创反馈主角侧面嘟嘴。现按人物和帧位置重画下颌并把嘴形收进去。为让选择留在画面里，西桥回放按当次护送人取剑，尾声新人在玩家交出新长期单后登门道谢。铁燕能挂剑样或夹回单。新人暂名洛安，待回访手机侧脸、音频、近景和委托的观感。主创希望按优先级连续推进，不必逐项等待。
 

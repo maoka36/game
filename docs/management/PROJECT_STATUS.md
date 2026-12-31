@@ -4,6 +4,7 @@
 
 | 版本或交付 | 用途 | 进度 |
 | --- | --- | --- |
+| [游戏源码 77a9f7a](https://github.com/maoka36/game/tree/77a9f7a569bf5a6644298db29631267a07d8be15) | 门前灯 · 七人试看片、转身握剑、过门、室内护具与夜班三镜 | 五入口、360 项通过，两路线至再开店。[玩法、验收与计划](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/门前灯.md)。待手机实测 |
 | [游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) | 第三声 · 人物动作、六幕回看、护具、试剑、共餐和铁燕 | 五入口、341 项通过，双路线至尾声，[玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md)。手机实机待验 |
 | [游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) | 炉火归途 · 提剑研制、救援、营火护具、柜台与晚饭 | 五入口、307 项通过，双路线至尾声，[玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md)。实体机体验待确认 |
 | [游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) | 听风试剑 · 动作和声音、剑架试挥、沿路见闻 | 五入口、271 项自动化测试，双路线至尾声，[试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md)。待真机回访 |
