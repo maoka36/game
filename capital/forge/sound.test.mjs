@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { movementAudio } from './movement-audio.js';
 import { clips } from '../../docs/collab/gemini/audio/clips.js';
+import { clips as actions } from './actions/clips.js';
 import { snd } from './sound.js';
 import { sfx } from '../../docs/collab/gemini/audio/sfx.js';
 
@@ -52,16 +53,17 @@ test('all bench and world cues reference existing recordings and stop on mute', 
     state = 'running';
     createGain = node;
     createDynamicsCompressor = node;
-    decodeAudioData = () => ({});
+    decodeAudioData = async bytes => ({ url: bytes.url });
     createBufferSource() {
       return { ...node(), playbackRate: param, stop, start(time, offset) {
-        played.push(Object.keys(clips).find(id => clips[id][0] === offset));
+        const catalog = this.buffer.url.endsWith('actions.mp3') ? actions : clips;
+        played.push(Object.keys(catalog).find(id => catalog[id][0] === offset));
       } };
     }
   }
   vi.stubGlobal('window', { AudioContext });
   vi.stubGlobal('document', { addEventListener() {} });
-  vi.stubGlobal('fetch', async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(1) }));
+  vi.stubGlobal('fetch', async url => ({ ok: true, arrayBuffer: async () => ({ url: String(url) }) }));
   try {
     snd.wake();
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -79,6 +81,7 @@ test('all bench and world cues reference existing recordings and stop on mute', 
     assert.equal(played.filter(id => id === 'wheel').length, 1);
     assert.equal(played.filter(id => id === 'hearth').length, 1);
     assert.ok(!played.includes(undefined));
+    assert.ok(played.some(id => id.startsWith('cross')));
     const count = played.length;
     stop.mockClear();
     sfx.setMuted(true);

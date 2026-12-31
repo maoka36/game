@@ -48,6 +48,7 @@ import { evaluateFeatherOrder } from './pricing.js';
 import { registerClaudeArtHooks, setCityLifeNpcAnchorProvider } from './art-theme.js';
 import { defaultSceneManager } from './scene-registry.js';
 import { queryGuildRoomDisplays, queryCityLifeSummary } from './city-life-facts.js';
+import { mountMixer } from '../../audio/mixer.js';
 import { sfx } from '../../audio/sfx.js';
 
 // One entry per page. Optional scenes are installed on scoped engine/renderer subclasses.
@@ -350,7 +351,7 @@ function syncHudUI() {
 // W12: Draw / Sheathe stance button right on top HUD
 document.getElementById('btn-stance')?.addEventListener('click', () => {
   engine.smithDrawn = !engine.smithDrawn;
-  if (engine.smithDrawn) sfx.drawSword(); else sfx.tap();
+  if (engine.smithDrawn) sfx.drawSword(); else sfx.sheatheSword();
   const b = document.getElementById('btn-stance');
   if (b) b.textContent = engine.smithDrawn ? '🗡️收剑' : '⚔️拔剑';
 });
@@ -391,6 +392,7 @@ document.getElementById('btn-dock-map')?.addEventListener('click', () => {
 
 document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
   if (!switchToDock()) return;
+  toastEl.hidden = true;
   const s = getWorldState();
   const ps = getWorldPersistenceStatus();
   const saveStatusText = ps.lastSaveFailed
@@ -405,8 +407,9 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
             ? '旧档凭据冲突已保留 · 临时内存试玩（本次进度不会保存）'
             : '存储受限 · 纯内存试玩（本次进度不会保存）';
   mountSimpleInfoSheet(overlayLayer, {
-    title: '设置与进度（试玩数据）',
-    bodyHTML: `存储键：<code>${WORLD_STORAGE_KEY}</code>（<span id="settings-save-status">${saveStatusText}</span>）<br>余额校验：${verifyCashInvariant().ok ? '✅ 账实一致' : '⚠️ 异常'}（${s.gold} 金）`,
+    title: '声音与进度',
+    bodyHTML: `<div id="sound-mixer"></div><span id="settings-save-status">${saveStatusText}</span>
+      <details><summary>存档详情</summary><code>${WORLD_STORAGE_KEY}</code> · ${verifyCashInvariant().ok ? '账实一致' : '余额异常'}（${s.gold} 金）</details>`,
     actions: [
       ...(ps.lastSaveFailed && !ps.tempSession ? [{
         label: '重试保存',
@@ -448,6 +451,7 @@ document.getElementById('btn-dock-settings')?.addEventListener('click', () => {
     ],
     onClose: closeOverlay,
   });
+  mountMixer(overlayLayer.querySelector('#sound-mixer'));
 });
 
 function endStory(firstDay) {

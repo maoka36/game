@@ -28,6 +28,7 @@ export interface SquadUnit {
   elem: Elem | null;
   elemMult: number;
   swingT: number;
+  strikePoint?: { x: number; y: number; ore: boolean };
   hurtT: number;
 }
 
@@ -83,7 +84,7 @@ export interface AmbientNpc {
 }
 
 export type WorldEvent =
-  | { t: 'hit'; crit: boolean; weak: boolean }
+  | { t: 'hit'; crit: boolean; weak: boolean; ore?: boolean; surface?: string }
   | { t: 'hurt' }
   | { t: 'kill'; boss: boolean }
   | { t: 'pickup'; gear: boolean }
@@ -357,6 +358,7 @@ export class WorldSim {
       if (target) {
         u.cd = u.interval;
         u.swingT = 0.24;
+        u.strikePoint = { x: target.x, y: target.y, ore: target.def.rank === "ore" };
         u.facing = target.x >= u.x ? 1 : -1;
         this.heroStrike(u, target);
       }
@@ -495,7 +497,7 @@ export class WorldSim {
 
     e.hurtT = 0.16;
     if (e.def.rank !== 'dummy') e.hp = Math.max(0, e.hp - dmg);
-    this.events.push({ t: 'hit', crit, weak });
+    this.events.push({ t: 'hit', crit, weak, ore: e.def.rank === 'ore', surface: e.def.art });
     this.floats.push({
       x: e.x + (this.rand() - 0.5) * 18,
       y: e.y - e.def.radius - 14,

@@ -4,7 +4,7 @@ import { createStage } from './stage.js';
 import { people, P, branArt, bodies, facePicture, figure } from './people.js';
 import { snd } from './sound.js';
 import { INK, clamp, ease, hash, lerp, rect } from './pixels.js';
-import { MARK, SH, SW, swordCells, swordUp } from './sword.js';
+import { MARK, SH, SW, swordCells, swordLook, swordUp } from './sword.js';
 import { inkText } from '../pixel/pixel-text.js';
 import { CANDIDATE_NAMES } from '../../docs/collab/gemini/data/lore.js';
 
@@ -52,7 +52,7 @@ function director({ label, skip = null, exit = null, slow = 1 }) {
     async reveal(n = 18) { await D.run(n, k => { D.wipe = 1 - k; }); },
     close() { st.close(); },
   };
-  let held = 0; st.step = () => { if (slow > 1 && ++held % slow) return; D.t += 1; D.each?.(); for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i][0]()) { const [[, done]] = jobs.splice(i, 1); done(); } if (D.rain && D.t % 70 === 1) snd.rain(); };
+  let held = 0; st.step = () => { if (slow > 1 && ++held % slow) return; D.t += 1; D.each?.(); for (let i = jobs.length - 1; i >= 0; i--) if (jobs[i][0]()) { const [[, done]] = jobs.splice(i, 1); done(); } };
   // Camera: a point of the painting sits in the middle of whatever the interface leaves free.
   st.draw = g => {
     const f = st.free, [bw, bh] = D.size, fit = (at, room, all) => Math.round(all >= room ? clamp(at, room - all, 0) : (room - all) / 2), cx = fit((f.x0 + f.x1) / 2 - D.cam[0], st.W, bw), cy = fit((f.y0 + f.y1) / 2 - D.cam[1] + (st.wide ? 44 : 0), st.H, bh);
@@ -106,7 +106,7 @@ export async function playOpening({ gender = 0, short = false, onDone, crateOnly
   const art = await scene(); let over = false; const finish = () => { if (over) return; over = true; D.close(); onDone(); };
   const D = director({ label: '雨夜的第一单', skip: () => finish(), slow }), { st } = D, calm = st.calm, hero = gender ? 'ella' : 'ryan';
   const bran = actor('bran', 258, 880, 'up', { r: 27 }); let knock = 0, light = 0, down = 0;
-  D.rain = 1; D.wipe = 1; st.say('');
+  D.rain = 1; st.el.dataset.rain = "on"; D.wipe = 1; st.say('');
   if (!short) {
     D.size = [704, 1152];
     D.cam = [160, 500];
@@ -125,7 +125,7 @@ export async function playOpening({ gender = 0, short = false, onDone, crateOnly
     D.run(14, k => { light = k; }); await D.wait(16); await D.cover(14); await D.wait(4);
   }
   // Inside. The fire is the only light. Rain stays outside.
-  D.rain = 0; D.t = 0; D.each = null; D.size = [448, 560]; D.cam = [208, 402];
+  D.rain = 0; delete st.el.dataset.rain; D.t = 0; D.each = null; D.size = [448, 560]; D.cam = [208, 402];
   Object.assign(bran, { x: 212, y: 562, dir: 'up' }); let hold = null, step = [212, 556]; const smith = actor(hero, 166, 402, 'down'), finn = actor('finn', 120, 340, 'side', { flip: true, face: 'oh' }); let box = null, bars = [], big = 0, hop = 0;
   D.paint = g => {
     g.drawImage(art.room.night, 0, 0); flames(g, D.t, big); const wet = []; for (let i = 0; i < 5; i++) if (bran.y < 520 - i * 26) wet.push([212 + i * 9 + (i % 2) * 8, 524 - i * 26]); for (const [x, y] of wet) { rect(g, x, y, 7, 2, '#3c4a66'); rect(g, x + 1, y + 2, 4, 1, '#3c4a66'); }
@@ -228,7 +228,7 @@ export async function playEnding({ guildEnding = false, item, wishes, smith, fro
   if (from === 'trial') await new Promise(next => {
     let gone = false; const go = () => { if (gone) return; gone = true; D.close(); next(); };
     D = director({ label: '布兰试剑', skip: go }); (async () => {
-      const { st } = D, sword = swordUp(item.look, item.handle, { mark: false, half: true }), finn = actor('finn', 132, 356, 'down', { face: 'grin' }), hero = actor(smith.gender ? 'ella' : 'ryan', 158, 396, 'side', { flip: false });
+      const { st } = D, sword = swordUp(swordLook(item), item.handle, { mark: false, half: true }), finn = actor('finn', 132, 356, 'down', { face: 'grin' }), hero = actor(smith.gender ? 'ella' : 'ryan', 158, 396, 'side', { flip: false });
       hero.flip = P[hero.who + '_side'].face < 0; const B = { x: 214, y: 452, ang: 0.5, gx: 6, gy: -50, face: { brow: 'up', eyes: 'down', mouth: 'corner' }, behind: false }; let broke = 0, hit = false, arc = null, bob = 0;
       D.cam = [226, 408]; D.wipe = 1; st.say('');
       D.paint = g => {
@@ -250,7 +250,7 @@ export async function playEnding({ guildEnding = false, item, wishes, smith, fro
   D = director({ label: '招牌与退货单', skip: finish }); D.size = [704, 1152]; const { st } = D;
   // Dawn. The rain has gone, and so has one of the two things that were crooked.
   const bran = actor('bran', 178, 738, 'up', { r: 27 }); let tilt = 0.19, hammer = 0; D.cam = [160, 650]; D.wipe = 1; st.say('');
-  const sword = swordUp(item.look, item.handle, { half: true });
+  const sword = swordUp(swordLook(item), item.handle, { half: true });
   D.paint = g => { g.drawImage(art.day, 0, 0); sign(g, tilt); if (bran.dir === 'up') { shadow(g, bran.x, bran.y, 27); } bran.draw(g, D.t, st.calm); if (bran.dir !== 'up' || !hammer) { g.save(); g.translate(Math.round(bran.x + (bran.dir === 'up' ? 6 : 2)), Math.round(bran.y - 62)); g.rotate(-0.62); g.drawImage(sword, -20, -86); g.restore(); if (bran.dir === 'side') bran.draw(g, D.t, st.calm); } if (hammer) { const k = hammer; rect(g, bran.x - 5 + 1, bran.y - 124 - k, 4, 22, INK); rect(g, bran.x - 3, bran.y - 124 - k, 2, 20, '#9a6238'); rect(g, bran.x - 10, bran.y - 132 - k, 15, 9, INK); rect(g, bran.x - 9, bran.y - 131 - k, 13, 7, '#77808f'); rect(g, bran.x - 9, bran.y - 131 - k, 13, 2, '#c3ccd6'); } st.ps.each(p => rect(g, p.x, p.y, p.s, p.s, p.c)); };
   st.card('天亮了', '雨停了'); await D.reveal(18); await D.wait(30); await D.say('你这招牌，跟我那柄一样，歪的。', BRAN({ brow: 'up', eyes: 'up', mouth: 'corner' }), 36);
   await bran.to(D, 170, 716, 1.2); bran.dir = 'up'; for (let i = 0; i < 3; i++) { await D.run(12, k => { hammer = 1 + k * 12; }); await D.run(4, k => { hammer = 1 + (1 - k) * 12; }); const a = tilt, b = [0.1, 0.035, 0][i]; snd.nail(); st.kick(2); st.ps.burst(174, 556, 9); D.run(6, k => { tilt = lerp(a, b, k); }); await D.wait(9); } hammer = 0;
@@ -267,7 +267,7 @@ export async function playEnding({ guildEnding = false, item, wishes, smith, fro
 // The first mark: whose hands made this. Name and looks are chosen here, because here they mean something.
 function stampMark({ item, smith, onMark }) {
   return new Promise(next => {
-    const st = createStage({ label: '落下炉印', room: [178, 200] }), cells = swordCells(item.look, item.handle, { mark: false }), who = { gender: smith.gender, name: smith.licensed ? [smith.name, smith.name] : [smith.maleName, smith.femaleName] }; let page = 0, fall = -1, done = false;
+    const st = createStage({ label: '落下炉印', room: [178, 200] }), cells = swordCells(swordLook(item), item.handle, { mark: false }), who = { gender: smith.gender, name: smith.licensed ? [smith.name, smith.name] : [smith.maleName, smith.femaleName] }; let page = 0, fall = -1, done = false;
     const Z = 3, box = document.createElement('div'); box.className = 'fb-id'; box.innerHTML = '<div class="fb-id-pics"></div><div class="fb-id-names"></div>';
     function choices() {
       const pics = box.children[0], names = box.children[1], all = CANDIDATE_NAMES[who.gender], cur = who.name[who.gender], list = all.slice(page * 7, page * 7 + 7);

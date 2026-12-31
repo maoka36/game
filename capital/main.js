@@ -1,3 +1,4 @@
+import { updateSoundscape } from './forge/valley/score.js';
 import { movementAudio } from './forge/movement-audio.js';
 import { patrolReady } from './patrol/eileen.js';
 import { installOutdoorSmith } from './field.js';
@@ -105,7 +106,8 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
     story: createStory({ shop, street: [f0, f1] }, { guildEnding: sample?.guildEnding }),
     beforeRender(st, dt, paused) {
       const area = st.location.area;
-      steps(st.location, paused || core.stage?.locked);
+      steps(st.location, paused || core.stage?.locked, dt);
+      updateSoundscape(st.location, dt, paused || core.stage?.locked);
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
       moods.step(st, dt, paused);
     },

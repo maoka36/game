@@ -139,3 +139,10 @@
   #ws-shop .ws-fittings .ws-row { gap:2px; }
   #ws-shop .ws-fittings button { padding-inline:1px; }
 }
+#ws-shop .ws-yard { display:grid; place-items:center; background:#35212a; }
+#ws-shop .ws-yard canvas { image-rendering:pixelated; width:min(100%,284px); height:auto; }
+@media (max-height:735px) and (orientation:portrait), (max-height:385px) and (orientation:landscape) {
+  #ws-shop .ws-yard canvas { width:min(100%,218px); }
+  #ws-shop .ws-desk[data-step=try] .ws-slip { display:none; }
+  #ws-shop .ws-desk[data-step=try] .ws-trial { gap:0; }
+}

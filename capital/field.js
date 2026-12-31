@@ -4,7 +4,9 @@ import { drawGate } from './gate.js';
 import { createCast } from './pixel/pixel-actors.js';
 import { createGait } from './pixel/motion.js';
 import { attachFieldArt } from './next-blade/field-art.js';
-import { swordCanvas } from './pixel/pixel-sword.js';
+import { swordRig } from './pixel/pixel-sword.js';
+import { fieldMotion } from './next-blade/field-motion.js';
+import { paintSmith } from './next-blade/field-motion-art.js';
 import { inkText } from './pixel/pixel-text.js';
 
 // Preserve the single overworld simulation, including its hit timing and Y queue.
@@ -15,8 +17,9 @@ export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, 
   attachFieldArt(Renderer,getWorldState);
   installValley(Renderer);
   const gait = createGait();
-  let cast, previous, weaponArt, weaponKey;
-  Renderer.prototype.drawLocalSmith = function (ctx, {x,y,t,facing,gender,weapon,label,pose}) {
+  const motion=fieldMotion();
+  let cast, previous;
+  Renderer.prototype.drawLocalSmith = function (ctx, {x,y,t,facing,gender,weapon,label}) {
     if (!sheet.naturalWidth) return false;
     cast ??= createCast(ctx,sheet,meta);
     const scale = this.engine.area === 'mine' ? 0.82 : 0.75;
@@ -28,71 +31,15 @@ export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, 
     else gait.rest(dt);
     previous = {x,y,t};
 
-    if (weapon) {
-      const key = [weapon.grade,weapon.handle,weapon.patternId,weapon.damagedGuard,weapon.itemId].join('/');
-      if (key !== weaponKey) {
-        weaponKey = key;
-        weaponArt = swordCanvas({
-          grade:weapon.grade, handle:weapon.handle, damagedGuard:weapon.damagedGuard,
-          swallow:weapon.patternId === 'swallow_return', look:weapon.look,
-        });
-      }
-    }
-    const swing = pose === 'slash';
-    const drawn = swing || this.engine.smithDrawn;
-    const swingTime = this.engine.sim.leader.swingT || 0;
-    const strike = swing ? Math.min(1,Math.max(0,1-swingTime/0.24)) : 0;
-    const turn = strike * strike * (3-2*strike);
-    const who = gender === 1 ? 'ella' : 'ryan';
-    // Use actual travel for gait and facing. During a hit, face the combat
-    // target and keep a braced stance for the original 0.24 s swing.
-    const stance = swing ? { ...gait.pose, walking:false, dir:'side', via:null, face:facing, still:0 } : gait.pose;
-    const side = (stance.via || stance.dir) === 'side';
-    const dir = (side ? stance.face : facing) < 0 ? -1 : 1;
-    const phase = stance.walking ? Math.cos(Math.floor(stance.phase*12)*Math.PI/6) : 0;
-    const lift = Math.round(Math.abs(phase)*2);
+    const obscured=document.getElementById('overlay-layer')?.hidden===false;
+    const model=motion.read(this.engine,getWorldState(),{x,y,t,facing,weapon,obscured},gait.pose);
+    const rig=weapon ? swordRig(weapon) : null;
     ctx.save();
     ctx.translate(Math.round(x),Math.round(y));
     ctx.imageSmoothingEnabled = false;
     ctx.scale(scale,scale);
-    cast.shadow(0,0,21);
-    if (weapon && !drawn) {
-      ctx.save();
-      ctx.scale(dir,1);
-      ctx.translate(-10,-51+lift);
-      ctx.rotate(2.23);
-      ctx.scale(0.59,0.59);
-      ctx.drawImage(weaponArt,-23,-20);
-      ctx.restore();
-    }
-    cast.draw(who,stance,0,0,t,0,!drawn && who==='ryan');
-    if (weapon && drawn) {
-      ctx.save();
-      ctx.scale(dir,1);
-      // Follow the near glove of the twelve-frame walk. Avoid passing a
-      // raised blade across the actor's face when the back arm swings.
-      const reach = side ? -4-Math.round(13*phase) : 20;
-      const hy = (side ? -35 : -33) + lift;
-      const hx = swing ? 5 + Math.round(12*Math.sin(turn*Math.PI)) : reach;
-      const nearby = this.engine.nearby;
-      const talking = !swing && (nearby?.id==='windmillMira' || nearby?.id==='riverpost');
-      const ang = swing ? -1.08 + turn*1.83 : talking ? 1.05 : side ? -.28 + phase*.12 : -.58;
-      const dot=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
-      if (swing) {
-        dot(-6,hy-6,hx+9,10,'#291721');
-        dot(-5,hy-4,hx+7,6,'#edb488');
-      }
-      ctx.translate(hx,hy);
-      ctx.save();
-      ctx.rotate(ang);
-      const length = talking ? .37 : .73;
-      ctx.scale(length,talking ? .62 : .73);
-      ctx.drawImage(weaponArt,-23,-20);
-      ctx.restore();
-      dot(-5,-4,10,9,'#291721');dot(-4,-3,8,6,'#794028');
-      dot(-2,-3,5,2,'#b57841');dot(1,-1,2,3,'#572529');
-      ctx.restore();
-    }
+    cast.shadow(0,0,model.action ? 25 : 21);
+    paintSmith(ctx,gender===1?'ella':'ryan',model,rig,scale);
     ctx.restore();
     inkText(ctx,label,Math.round(x),Math.round(y+16),'#ffe6ad');
     return true;
@@ -109,6 +56,7 @@ export function installOutdoorSmith({ WorldRenderer: Renderer, getWorldState }, 
       transition = null;
       previous = null;
       gait.stop();
+      motion.reset();
       // North gate and mine mouth both lead up-screen. Returning through
       // the mine door heads back down; never inherit the last room's pose.
       Object.assign(gait.pose,{dir:to==='mine'||from==='capital'?'up':'down',still:0});

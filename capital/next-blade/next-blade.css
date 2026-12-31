@@ -98,3 +98,10 @@ body:has(#nb-tag) #world-app .toast { margin-top: 40px; }
   .nb-note:not(.nb-last):not(.nb-city-map) .nb-paper p { margin-bottom:4px; }
   .nb-note .nb-row { margin-top:7px; }
 }
+
+.nb-mix-link { font:inherit; padding:5px; border:none; color:#efc791; background:transparent; text-decoration:underline; }
+.nb-page.wide > dialog.nb-mix, dialog.nb-mix { background:transparent; border:none; margin:auto; padding:0; width:min(490px,95vw); max-height:94dvh; }
+dialog.nb-mix::backdrop { background:#140d16b8; }
+.nb-mix .parchment { padding:14px; overflow:auto; max-height:91dvh; }
+.nb-mix h2 { margin:0 0 6px; font-size:17px; }
+.nb-mix .btn-gold { width:100%; }

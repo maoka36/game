@@ -2,10 +2,11 @@ import { openBench } from '../../forge/bench.js';
 import { snd } from '../../forge/sound.js';
 import { getWorldState as world, getWorldPersistenceStatus } from '../../../docs/collab/gemini/world/src/state.js';
 import { MATERIALS_TABLE as metals, TEN_SLOT_SAMPLES, WEAPON_NAME_PREFIXES, WEAPON_NAME_SUFFIXES, CHARACTER_COMFORT, GRIP_LABELS, expandRecipeToSlots } from '../../../docs/collab/gemini/world/src/forge-data.js';
-import { computeBilletMetrics, evaluateCraftOrder, smeltAlloyPure } from '../../../docs/collab/gemini/world/src/forge-rules.js';
+import { checkHiddenPatternDiscovery, computeBilletMetrics, evaluateCraftOrder, smeltAlloyPure } from '../../../docs/collab/gemini/world/src/forge-rules.js';
 import { orderQuote } from '../../../docs/collab/gemini/world/src/forge-quote.js';
 import { MAX_LOSS } from '../../../docs/collab/gemini/world/src/craft-rules.js';
-import { simulateSparringTrial } from '../../../docs/collab/gemini/world/src/forge-combat.js';
+import { previewSwings, quietTrial } from './trial.js';
+import { computeWielderCombatProfile, simulateSparringTrial } from '../../../docs/collab/gemini/world/src/forge-combat.js';
 import { GRADE_META, HANDLE_LABELS } from '../../../docs/collab/gemini/data/preview.js';
 import {
   alloys, countsText, label, rack, research, plan, recommend, measure, diagram, pending, start, persist, finish,
@@ -196,6 +197,10 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     const note = info ? info.name+' ×1　重 '+info.weight+'　锋利度 '+info.sharpness+'　韧性 '+info.toughness :
       mix.ridge && diagram(mix,m).every(([ok])=>ok)
         ? '和图上的尺寸一样，打出来看看！' : materialHint(m);
+    // Until the discovery, show only what the smith can infer from the metals.
+    const pattern = researchStage.pattern && full && checkHiddenPatternDiscovery({
+      metrics:m, technique:{formed:true,finalWeight:m.weight}, keepRidge:mix.ridge, guardFold:mix.guard,
+    });
     const toggleRows = '<div class="ws-fittings">' +
       tray(toggle('one','单手剑',isOne)+toggle('two','双手重剑',!isOne)) +
       tray(toggle('wood','木柄',mix.handle==='wood')+toggle('leather','皮缠柄',mix.handle==='leather')) + '</div>'
@@ -211,7 +216,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
         feature ? chip('research',researchStage.pattern?'对照燕返':'对照残图') : chip('book','查剑谱'))) + chip('start',!ready?'配齐再开炉':verdict && !verdict.eligible?'照样开炉':'开炉新造','gold','id="ws-start"'+(ready?'':' disabled'))),
       tip:shortageJob ? '钱不够补料，找老铁匠分拣旧料。' :
         missing.length && shortage(w) ? missingText(missing)+'。回柜台进货。' : txt,
-      sword:{profileId:mix.profileId,handle:mix.handle,materialCounts:m.counts,technique:{guardFold:mix.guard,keepRidge:mix.ridge}},
+      sword:{profileId:mix.profileId,handle:mix.handle,patternId:pattern?.patternId,materialCounts:m.counts,technique:{guardFold:mix.guard,keepRidge:mix.ridge}},
     };
   }
   function bookView(w,r) {
@@ -281,14 +286,14 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       : free ? '收进剑架了，随时能来取。' : worn ? '放回剑架才能交单或寄售。' : '只留锻造记录，可照方再打。';
     const hasRecipe = blade.materialCounts && Object.values(blade.materialCounts).reduce((a,n)=>a+n,0)===10;
     const index = list.findIndex(x=>x.itemId===blade.itemId);
-    const look = `<div class="ws-line">${chip('prev','上把','',list.length===1?'disabled':'')}<span>${index+1} / ${list.length} · ${owner}</span>${chip('next','下把','',list.length===1?'disabled':'')}</div>
-      <div class="ws-display ${blade.patternId === 'swallow_return'?'ws-wing':''}"><canvas width="284" height="88" aria-label="成剑"></canvas></div>
+    const line = `<div class="ws-line">${chip('prev','上把','',list.length===1?'disabled':'')}<span>${index+1} / ${list.length} · ${owner}</span>${chip('next','下把','',list.length===1?'disabled':'')}</div>`;
+    const look = line + `<div class="ws-display ${blade.patternId === 'swallow_return'?'ws-wing':''}"><canvas width="284" height="88" aria-label="成剑"></canvas></div>
       <h2>${esc(label(blade))} · ${GRADE_META[blade.grade]?.tier||''}</h2>
       <p>${GRIP_LABELS[blade.grip]} · ${HANDLE_LABELS[blade.handle]}　${countsText(blade.materialCounts)}</p>`+
       baseStats(blade);
     let right = `<p class="ws-warm">${desc}</p>` +
       (free || worn ? tray(chip('equip',worn?'放回架上':'佩在腰间')+chip('name','刻名','',worn?'disabled':'')+chip('sale','寄售','',worn?'disabled':'')) : '') +
-      tray(chip('try','木桩试剑')+chip('copy','照方再打','',draft || !hasRecipe?'disabled':'')) +
+      tray(chip('try','试挥 · 木桩')+chip('copy','照方再打','',draft || !hasRecipe?'disabled':'')) +
       `<p>${esc(blade.makerMark)}　${blade.firstWielder ? '首用 · '+esc(blade.firstWielder) : '未用过'}</p>` +
       (blade.history?.length ? `<p>${blade.history.map(esc).join('。')}。</p>` : '');
     let foot = tray(chip('mix','再打一把')+chip('close', verdict?.eligible?'留作交单':'收好离开','gold'));
@@ -311,8 +316,13 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       });
       right = paper('<b>试算十二秒 · 同一木桩</b>按各人臂力和挥速估算，不磨损实剑。')+
         `<p>工艺暴击率 ${Math.round((t.craftCritRate||0)*1000)/10}%　暴伤 ×${t.craftCritMult||1}　修理 ${t.repairCost??'—'} 金</p>` + compare.join('');
-      foot = chip('back','回剑架');
-      tip = '过重会拖慢挥速。薄刃易磨损。';
+      const {effectiveInterval} = computeWielderCombatProfile('smith',blade);
+      const left = line + `<div class="ws-yard"><canvas width="284" height="184" aria-label="掌柜用${esc(label(blade))}试挥"></canvas></div>
+        <p>${esc(label(blade))} · 重 ${blade.weight} · ${HANDLE_LABELS[blade.handle]}</p>`;
+      const quiet = quietTrial(w);
+      foot = tray(chip('back','回剑架') + (quiet ? '' : chip('try','再挥三剑','gold')));
+      tip = '掌柜 '+effectiveInterval.toFixed(2)+' 秒一剑 · 试算 12 秒，不扣耐久';
+      return { left, right, foot, tip, demo:blade, effectiveInterval };
     }
     return { left:look, right, foot, tip, sword:blade };
   }
@@ -330,6 +340,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       <div class="ws-body"><div>${page.left}</div><div>${page.right}</div></div>
       <footer><div role="status">${esc(notice || page.tip)}</div>${body}</footer></section>`;
     if (sub==='sort') pane.querySelectorAll('[data-scrap]').forEach(displayScrap);
+    if (page.demo) previewSwings(pane.querySelector('canvas'),page.demo,w,page.effectiveInterval);
     if (page.sword) displayBlade(pane.querySelector('canvas'),page.sword);
     if (tab==='mix' && !draft && !sub) pane.querySelector('.ws-body').scrollTop = previous;
     if (focused) [...pane.querySelectorAll('button')].find(b=>b.dataset.ws===focused)?.focus({preventScroll:true});

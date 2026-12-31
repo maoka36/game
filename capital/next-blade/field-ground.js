@@ -2,7 +2,7 @@
 // the map's real bridge spans, including the full width of the timber deck.
 import { WORLD } from '../../src/sim/data.ts';
 
-const trails = [
+export const trails = [
   [[1100,3060],[1100,2740]],
   [[1100,2740],[1490,2690],[1635,2220],[1680,1980],[1690,1440]],
   [[1100,2740],[720,2560],[550,2220],[455,1980],[520,1450]],

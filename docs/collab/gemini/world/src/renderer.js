@@ -379,6 +379,7 @@ export class WorldRenderer {
 
     // 5) Build Y-sorted draw queue (props + cart + enemies + NPCs + player smith)
     const drawables = [];
+    this.queueWayside?.(ctx, drawables, s);
 
     for (const p of WORLD_PROPS) {
       if (p.x < ox - 160 || p.x > ox + vw + 160 || p.y < oy - 160 || p.y > oy + vh + 184) continue;
@@ -651,7 +652,7 @@ export class WorldRenderer {
     });
 
     // 6) Combat/rope slash effects & WorldSim damage floats
-    if (this.engine.combatFx.slashT > 0) {
+    if (!this.drawLocalSmith && this.engine.combatFx.slashT > 0) {
       ctx.strokeStyle = 'rgba(255, 245, 195, 0.92)';
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -1065,7 +1066,7 @@ export class WorldRenderer {
 
   drawLandmarksAndSignposts(ctx, s) {
     const signs = [
-      { x: 1100, y: 2740, text: '←西桥 ｜ 风车村→' },
+      { x: 1037, y: 2646, text: '←西桥 ｜ 风车村→' },
       { x: 895, y: 3448, text: '🚪 铁匠铺门口' },
       { x: 1310, y: 3448, text: '🚪 公会门口' },
       ...this.drawValley ? [] : [{ x: 1690, y: 1945, text: '青石矿洞井口' }],

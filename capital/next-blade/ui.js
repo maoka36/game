@@ -1,3 +1,4 @@
+import { mountMixer } from '../../docs/collab/gemini/audio/mixer.js';
 import { arrival } from './arrival.js';
 // Everything of the trial page that is HTML: title page, chapter card, side tag, note page, last page.
 import titleURL from './art/title.png?inline';
@@ -25,7 +26,20 @@ export function titlePage({ quiet, onStart, onPart, opening = false }) {
     ]);
     el.querySelector('.nb-go').textContent = '给第一位客人开门';
     el.querySelector('.nb-check').remove();
-    el.querySelector('small').textContent = '试玩进度单独保存';
+    const foot = el.querySelector('small');
+    foot.textContent = '试玩进度单独保存　';
+    const sound = make('nb-mix-link', '声音设置', 'button');
+    sound.type = 'button';
+    foot.append(sound);
+    sound.onclick = () => {
+      const panel = make('nb-mix', '<div class="parchment"><h2>声音设置</h2><div id="sound-mixer"></div><button class="btn btn-gold">确定</button></div>', 'dialog');
+      panel.setAttribute('aria-label','声音设置');
+      panel.querySelector('button').onclick = () => panel.close();
+      el.append(panel);
+      mountMixer(panel.querySelector('#sound-mixer'));
+      panel.onclose = () => {panel.remove(); sound.focus({preventScroll:true});};
+      panel.showModal();
+    };
   }
   close(el.querySelector('canvas').getContext('2d'), 'cover', 0, 0); app().append(el);
   // The picture reaches both edges in portrait: a whole number of device pixels, cropped at the sides.

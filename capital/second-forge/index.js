@@ -30,7 +30,7 @@ import {
   submitTrial,
 } from '../../docs/collab/gemini/world/src/second-commission.js';
 import { openBench as defaultOpenBench } from '../forge/bench.js';
-import { plainLook, swordFlat } from '../forge/sword.js';
+import { swordLook, swordFlat } from '../forge/sword.js';
 import { peopleReady } from '../forge/people.js';
 
 const SIM_RECIPES = {
@@ -579,7 +579,7 @@ export function mountSecondForge(container, {
       root.dataset.stage = stage;
       const slot = root.querySelector('canvas');
       if (slot) {
-        const blade = swordFlat(status.boundItem?.look || plainLook('willow'), handle, { mark: stage === 'ready' });
+        const blade = swordFlat(swordLook(status.boundItem || { grip:'one',materialCounts:{ iron:8,steel:2 } }), handle, { mark: stage === 'ready' });
         slot.width = blade.width; slot.height = blade.height;
         slot.getContext('2d').drawImage(blade, 0, 0);
       }

@@ -1,9 +1,10 @@
 import {test,expect} from 'vitest';
 import {SceneManager} from '../../../docs/collab/gemini/world/src/scene-registry.js';
 import {footprints} from './footprints.js';
+import {jobs} from './errands.js';
 import {waypoint} from './compass.js';
 const scene=new SceneManager(footprints);
-const locations=[[1100,3040],[550,2315],[1520,2660],[430,1960],[1690,1960],[1100,1130]];
+const locations=[[1100,3040],[550,2315],[1520,2660],[430,1960],[1690,1960],[1100,1130],...Object.values(jobs).map(j=>[j.x,j.y])];
 test.each(locations.map(([x,y])=>[{x,y}]))('compass route to %j is walkable',target=>{
   for(const start of [...locations,...footprints.map(({bounds:b})=>[b.x+b.w/2,b.y-50])]){
     let [x,y]=start;

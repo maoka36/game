@@ -539,3 +539,26 @@ dialog.save-conflict {
   border:1px solid #103f36; box-shadow:inset 0 2px #498774,inset 0 -3px #113935;
 }
 .book-plan:active { background:#f8d99d; }
+
+#sound-mixer { margin-bottom: 12px; }
+.mix-sliders { display: grid; gap: 2px 20px; margin-bottom: 8px; }
+.mix-sliders label { display: grid; grid-template-columns: 3.2em minmax(0,1fr) 3em; gap: 6px; align-items: center; font-size: 14px; font-weight: bold; }
+.mix-sliders input { width: 100%; height: 34px; accent-color: #8d3923; touch-action: pan-y; margin: 0; }
+.mix-sliders output { text-align: right; font-variant-numeric: tabular-nums; }
+@media (min-width: 530px) {
+  .mix-sliders { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  .mix-sliders { margin-bottom: 4px; }
+  .mix-sliders input { height: 30px; }
+  #sound-mixer { margin-bottom: 4px; }
+}
+
+@media (min-width: 530px) {
+  .mix-sliders { column-gap: 14px; }
+  .mix-sliders label { font-size: 13px; }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  #sound-mixer .mix-sliders input { height: 26px; }
+  #sound-mixer .mix-sliders { gap: 0 16px; }
+}

@@ -448,7 +448,7 @@ export function mountMineNodeOverlay(layerEl, engine, nodeId, { onToast, onClose
     });
     layerEl.querySelector('#mn-mine')?.addEventListener('click', () => {
       if (getWorldState().mine.nodesMined.includes(nodeId)) return;
-      sfx.hammer(0.8);
+      sfx.mine(nodeId);
       const pos = engine.playerPos;
       const area = getWorldState().location.area;
 

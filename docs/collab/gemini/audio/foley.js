@@ -1,110 +1,165 @@
 import { clips } from './clips.js';
 
-// One context and one decoded buffer for the world, cutscenes and both benches.
-let ac, master, effects, bank, muted = false;
-const voices = new Set();
-const silent = () => muted || globalThis.document?.hidden;
+// Preferences are device-wide. They never mutate a save or the player's ledger.
+const settingsKey = 'forge_mix_1';
+export const defaults = Object.freeze({ master: 84, speech: 100, effects: 86, steps: 68, ambience: 60, music: 52 });
+const levels = { ...defaults };
+const safe = (n, fallback) => Number.isFinite(n) ? Math.max(0, Math.min(100,n)) : fallback;
+let muted = false;
+try {
+  const saved = JSON.parse(globalThis.localStorage?.getItem(settingsKey) || '{}');
+  for (const key of Object.keys(levels)) levels[key] = safe(saved[key], defaults[key]);
+  muted = saved.muted === true;
+} catch { /* Private windows may disable storage. */ }
+function remember() {
+  try { globalThis.localStorage?.setItem(settingsKey,JSON.stringify({...levels,muted})); } catch { /* Keep session values. */ }
+}
+let ac, master, effects, bank, speech;
+const buses = {}, voices = new Set(), banks = new Map(), listeners = new Set();
+const silent = () => muted || !levels.master || globalThis.document?.hidden;
 export const isMuted = () => muted;
+export const mixLevels = () => ({...levels});
+export function onOutputChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+export function busNode(key) { return buses[key]; }
+export function currentAudio() { return silent() || ac?.state !== 'running' ? null : ac; }
+function duck(talking) {
+  const time = ac.currentTime;
+  for (const [node, gain] of [[effects,.59],[buses.music,.31],[buses.ambience,.5]]) {
+    const amount = node === effects ? 1 : levels[node===buses.music ? 'music':'ambience']/100;
+    node.gain.setTargetAtTime(amount*(talking?gain:1), time, talking ? .028 : .22);
+  }
+}
 function syncOutput() {
-  if (silent()) speech?.stop();
-  if (!master) return;
-  master.gain.value = silent() ? 0 : 0.78;
   if (silent()) {
-    for (const voice of voices) voice.stop();
+    speech?.stop();
+    for (const source of voices) source.stop();
     voices.clear();
   }
+  if (master) master.gain.value = silent() ? 0 : levels.master/100;
+  for (const fn of listeners) fn();
 }
 export function setMuted(value) {
   muted = !!value;
+  remember();
   syncOutput();
+  if(!muted)context();
   return muted;
 }
-
-async function loadBank(c) {
-  // Vite replaces this URL with embedded audio in each offline build.
-  const url = new URL('./workshop.mp3', import.meta.url);
+export function setMix(key,value) {
+  if(!Object.hasOwn(defaults,key))return;
+  levels[key]=safe(value,levels[key]);
+  if (key==='master' && levels.master) context();
+  if (ac && key !== 'master') {
+    if (key==='speech' && levels[key]===0) speech?.stop();
+    if(key==='music'||key==='ambience')duck(!!speech);
+    else buses[key].gain.setTargetAtTime(levels[key]/100,ac.currentTime,.018);
+  }
+  syncOutput();
+  remember();
+}
+export function resetMix() {
+  for (const [key,value] of Object.entries(defaults))setMix(key,value);
+  setMuted(false);
+}
+export async function decodeSample(url, rate) {
   const response = await fetch(url);
   if (!response.ok) throw new Error('Audio unavailable');
-  bank = await c.decodeAudioData(await response.arrayBuffer());
+  const bytes = await response.arrayBuffer();
+  // A minute of mono music should cost the same in memory on 48 and 96 kHz devices.
+  if (rate && window.OfflineAudioContext) {
+    try { return await new OfflineAudioContext(1,1,rate).decodeAudioData(bytes.slice(0)); }
+    catch { /* Older mobile WebKit can require the playback context. */ }
+  }
+  return ac.decodeAudioData(bytes);
+}
+function loadExtra(key) {
+  const entry=banks.get(key);
+  if(!ac || entry.loading)return;
+  entry.loading=true;
+  decodeSample(key).then(b=>{entry.buffer=b;}).catch(()=>{});
+}
+export function registerSampleBank(url) {
+  if(!banks.has(url)) banks.set(url,{});
+  loadExtra(url);
 }
 export function context() {
-  if (silent() || typeof window === 'undefined') return null;
-  if (!ac) {
+  if(silent() || typeof window==='undefined')return null;
+  if(!ac){
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    try { ac = new AC(); } catch { return null; }
-    master = ac.createGain();
-    effects = ac.createGain();
+    if(!AC)return null;
+    try { ac=new AC(); } catch { return null; }
+    master=ac.createGain();
+    effects=ac.createGain();
     effects.connect(master);
-    const limit = ac.createDynamicsCompressor();
-    limit.threshold.value = -6;
-    limit.knee.value = 6;
-    limit.ratio.value = 8;
+    for (const key of ['speech','steps','effects','ambience','music']){
+      const node=buses[key]=ac.createGain();
+      node.gain.value=levels[key]/100;
+      node.connect(key==='steps'||key==='effects'?effects:master);
+    }
+    const limit=ac.createDynamicsCompressor();
+    limit.threshold.value=-7; limit.knee.value=6; limit.ratio.value=8;
     master.connect(limit).connect(ac.destination);
     syncOutput();
     document.addEventListener('visibilitychange', syncOutput);
-    loadBank(ac).catch(() => { /* Audio is optional. Keep the game playable without a decoder. */ });
+    decodeSample(new URL('./workshop.mp3', import.meta.url)).then(b=>{bank=b;}).catch(()=>{});
+    for (const key of banks.keys())loadExtra(key);
   }
-  if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
+  if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{});
   return ac;
 }
-if (globalThis.document?.addEventListener) {
-  for (const event of ['pointerdown', 'keydown', 'touchend']) {
-    document.addEventListener(event, context, { capture: true, once: true });
-  }
+if(globalThis.document?.addEventListener){
+  // A later tap can resume audio after an incoming call, even after an initial mute.
+  for (const event of ['pointerdown','keydown','touchend'])document.addEventListener(event,context,{capture:true,passive:true});
 }
 
-// Speech shares the limiter and mute switch but cannot be evicted by footsteps.
-let speech;
-export function playDialogue(buffer, finish) {
-  if (silent() || ac?.state !== 'running') return null;
+export function playDialogue(buffer,finish){
+  if(!currentAudio() || !levels.speech)return null;
   speech?.stop();
-  const source = speech = ac.createBufferSource();
-  source.buffer = buffer;
-  source.connect(master);
-  // Lower only the workshop and street beneath an actual spoken line. During
-  // the trial, most lines remain silent and need no change to the mix.
-  effects.gain.setTargetAtTime(0.58, ac.currentTime, 0.024);
-  source.onended = () => {
-    if (speech === source) {
-      speech = null;
-      effects.gain.setTargetAtTime(1, ac.currentTime, 0.14);
-    }
+  const source=speech=ac.createBufferSource();
+  source.buffer=buffer;
+  source.connect(buses.speech);
+  duck(true);
+  source.onended=()=>{
+    if(speech===source){speech=null;duck(false);}
     finish();
   };
   source.start();
   return source;
 }
-
-function voice(level, rate) {
-  if (voices.size >= 16) {
-    // Keep continuous contact sound when several metal transients overlap.
-    let oldest;
-    for (const v of voices) if (!v.loop) { oldest = v; break; }
-    oldest ??= voices.values().next().value;
-    oldest.stop();
-    voices.delete(oldest);
+function voice(level,rate,buffer=bank,bus='effects'){
+  if(voices.size>=16){
+    const oldest=[...voices].find(v=>!v.loop) || voices.values().next().value;
+    oldest.stop(); voices.delete(oldest);
   }
-  const source = ac.createBufferSource(), gain = ac.createGain();
-  source.buffer = bank;
-  source.playbackRate.value = rate;
-  gain.gain.value = level;
-  source.connect(gain).connect(effects);
+  const source=ac.createBufferSource(),gain=ac.createGain();
+  source.buffer=buffer;
+  source.playbackRate.value=rate;
+  gain.gain.value=level;
+  source.connect(gain).connect(buses[bus]||buses.effects);
   voices.add(source);
-  source.onended = () => voices.delete(source);
-  return { source, gain: gain.gain };
+  source.onended=()=>voices.delete(source);
+  return {source,gain:gain.gain};
 }
-
-// Never queue a late strike while the bank is decoding.
-export function play(id, level, rate = 1, length = Infinity, delay = 0) {
-  if (context()?.state !== 'running' || !bank || !(level > 0)) return;
-  const [start, size] = clips[id], duration = Math.min(size / rate, length);
-  const { source, gain } = voice(level, rate);
-  const now = ac.currentTime + delay;
-  gain.setValueAtTime(level, now + duration * 0.68);
-  gain.linearRampToValueAtTime(0, now + duration);
-  source.start(now, start);
-  source.stop(now + duration);
+function trigger(buffer,start,size,level,rate,length,delay,bus){
+  if(!buffer || !(level>0) || !(rate>0) || !(size>0) || !(length>0))return false;
+  const duration=Math.min(size/rate,length),now=ac.currentTime+delay;
+  const {source,gain}=voice(level,rate,buffer,bus);
+  gain.setValueAtTime(level,now+duration*.68);
+  gain.linearRampToValueAtTime(0,now+duration);
+  source.start(now,start);
+  source.stop(now+duration);
+  return true;
+}
+export function playSample(url,start,size,{level=1,rate=1,delay=0,length=Infinity,bus='effects'}={}){
+  if(context()?.state!=='running')return false;
+  return trigger(banks.get(url)?.buffer,start,size,level,rate,length,delay,bus);
+}
+// Trim particularly sharp recordings at the source, before the limiter.
+const trim={door:.69,thud:.67,draw:.8,crack:.88,steam:.87,book:.83,coin:1.14,change:.9,air0:.86};
+export function play(id,level,rate=1,length=Infinity,delay=0,bus){
+  if(context()?.state!=='running'||!clips[id])return false;
+  const [start,size]=clips[id];
+  return trigger(bank,start,size,level*(trim[id]??1),rate,length,delay,bus||(/^(boot|floor)/.test(id)?'steps':'effects'));
 }
 
 // Preserve the pitch of the recorded anvil. Vary material, attack and damping.

@@ -637,6 +637,13 @@ export class WorldEngine {
     if (Array.isArray(this.sim.events) && this.sim.events.length > 0) {
       const evs = this.sim.events.splice(0, this.sim.events.length);
       for (const ev of evs) {
+        if (ev.t === 'hit') {
+          if (ev.ore) sfx.mine('surface');
+          else sfx.hit(ev.crit, s.items[s.smith.equippedWeaponId]?.weight, ev.surface);
+        }
+        if (ev.t === 'hurt') sfx.hurt();
+        if (ev.t === 'pickup') sfx.pickup(ev.gear);
+        if (ev.t === 'bagFull') sfx.warn();
         if (ev.t === 'defeat') {
           this.syncEquippedStats();
           mutateWorld((st) => {
@@ -804,7 +811,7 @@ export class WorldEngine {
         : (s.smith.equippedWeaponId || 'smith-default');
 
     this.spawnSlashSparks(s.westCart.cartX - 28, s.westCart.cartY + 4, 22);
-    sfx.hammer(0.75);
+    sfx.cutRope();
 
     mutateWorld((st) => {
       st.westCart.escortActual = role;
@@ -1000,6 +1007,7 @@ export class WorldEngine {
           targetArmor: nearest.armor ?? 4,
         });
         L.swingT = 0.25;
+        L.strikePoint = { x: nearest.x, y: nearest.y, ore: false };
         this.spawnSlashSparks(nearest.x, nearest.y - 10, strike.isCrit || (eq && eq.weight >= 15) ? 16 : 10);
         this.sim.floats.push({
           x: nearest.x,
@@ -1009,7 +1017,7 @@ export class WorldEngine {
           life: 0.7,
           big: strike.isCrit || (eq && eq.weight >= 15),
         });
-        sfx.hammer(0.55);
+        sfx.hit(strike.isCrit, eq?.weight, 'wolf');
       }
     }
 
@@ -1237,6 +1245,7 @@ export class WorldEngine {
       });
     }
 
+    if (this.waysideCandidates) candidates.push(...this.waysideCandidates(s));
     for (const c of candidates) {
       // Strict wall & river reachability checks (W08): cannot interact across Dawn Capital North Wall or River!
       if ((L.y >= 3068 && c.y <= 3032) || (L.y <= 3032 && c.y >= 3068)) continue;

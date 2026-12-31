@@ -2,6 +2,8 @@
 
 玩家在铁匠街开铺，亲手锻剑，沿街找订单，再去看客人怎样使用自己打的剑。
 
+**听风试剑**　开场点「声音设置」，进城后点齿轮。出北门拔剑靠近敌人，修好风车后看「手记 → 沿路见闻」。在七号铺铁砧旁打开「剑架 → 试挥 · 木桩」，可以拿两把剑接连试。详见[音效、剑型、旅途事件与后续计划](docs/听风试剑.md)。
+
 **第一次试玩选「七号铺到北境」**。打开 `dist/next-play/index.html`。序章与第一章有两次完整新造和交付。看到请柬后点「继续开店」，能接散客单、逛街坊或出北门。第二至十章和尾声是可玩的短任务原型。
 
 - 点「给第一位客人开门」，跟着画面提示熔炼、锻打、开刃、落柄。布兰要新造双手重剑，艾琳举盾，用单手巡防剑。
@@ -37,6 +39,7 @@ npm run preview -- --host 127.0.0.1 --port 5180 --strictPort
 安装 Python Playwright 和 Chromium，先按上面的方法构建并启动本地服务。测试只使用新建的浏览器上下文，截图写入 `dist/verification`。默认跳过可跳的演出，`--watch` 观看完整演出，`--fail` 模拟一次签收写入失败再重试。`--north` 继续走西桥、矿井和北境，检查铸钟收款和尾声读档。
 
 ```sh
+python capital/tests/sound.py http://127.0.0.1:5180/next-play/index.html
 python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 320x568 --fail --north
 python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 390x844 --handle leather --watch
 ```

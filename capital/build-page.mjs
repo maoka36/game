@@ -19,7 +19,7 @@ export const pages = {
 };
 
 function templateFor(name, html) {
-  if (name === 'next-play') return html.replace('第一章试看', '七号铺北境连玩');
+  if (name === 'next-play') return html.replace('下一把剑 · 第一章试看', '七号铺 · 听风试剑');
   if (name !== 'second-play') return html;
   const harness = /<div id="sf-harness-wrap">[\s\S]*?<\/details>\s*<\/div>/;
   if (!harness.test(html)) throw new Error('Missing second-forge review panel');
@@ -32,6 +32,8 @@ export async function buildPage(name, trial = null) {
   const template = path.posix.join(path.posix.dirname(input), 'index.html');
   const sources = [template, css, pixelLicense];
   if (license) sources.push(license);
+  sources.push('../docs/collab/gemini/audio/SOURCES.md','forge/actions/SOURCES.md');
+  if (!name.startsWith('second-')) sources.push('forge/valley/SOURCES.md');
   const [source, styles, ...notices] = await Promise.all(sources.map(read));
   // CSS url() assets (notably fonts) can be inlined without a JS module id.
   const assets = [];

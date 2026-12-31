@@ -1,3 +1,4 @@
+import { installWayside } from './road/wayside.js';
 import { waypoint } from './road/compass.js';
 import { dressMine } from './road/mine.js';
 import { createChapter } from './chapter.js';
@@ -38,9 +39,10 @@ globalThis.__CAPITAL_SAMPLE__ = {
   install(core, scenery, more) {
     show.install(core, more);
     dressMine(core);
+    installWayside(core, calm);
     const renderer=core.WorldRenderer.prototype, compass=renderer.drawDirectionCompass;
     renderer.drawDirectionCompass=function(ctx,x,y,target){
-      const direction=target.road ? waypoint(x,y,target) : target;
+      const direction=target.road || target.errand ? waypoint(x,y,target) : target;
       if(direction!==target){
         const dx=direction.x-x,dy=direction.y-y,d=Math.hypot(dx,dy);
         if(d>0&&d<70)return compass.call(this,ctx,x,y,{x:x+dx*80/d,y:y+dy*80/d});

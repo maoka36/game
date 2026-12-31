@@ -1,7 +1,8 @@
 import { sfx } from '../../docs/collab/gemini/audio/sfx.js';
 import { context, play, strike, quench, hearth, wheel } from '../../docs/collab/gemini/audio/foley.js';
+import { actionAudio } from './actions/audio.js';
 
-let stride = 0, knock = 0, nail = 0, air = 0, coin = 0, skim = 0;
+let knock = 0, nail = 0, air = 0, coin = 0, skim = 0;
 export const snd = {
   wake: context,
   hearth, quench, clang: strike,
@@ -17,14 +18,8 @@ export const snd = {
     if (i === 2) play('tap2', 0.075, 1, 0.1);
   },
   // Grip and scabbard are separate from paper, which is still used at the guild desk.
-  draw(quick = false) {
-    play('draw', quick ? 0.126 : 0.15, 1, quick ? 0.23 : 0.31);
-    play('edge', quick ? 0.14 : 0.18, quick ? 1.05 : 1, quick ? 0.32 : 0.48, 0.04);
-  },
-  sheathe() {
-    play('rasp', 0.12, 0.96, 0.3);
-    play('set', 0.23, 1, 0.15, 0.17);
-  },
+  draw: actionAudio.draw,
+  sheathe: actionAudio.sheathe,
   invite() { play('paper', 0.23, 0.96); },
   stamp: sfx.stamp,
   accept() {
@@ -56,14 +51,12 @@ export const snd = {
   snug() { play('book', 0.26); },
   thud() { play('thud', 0.55); },
   ready() { play('swing', 0.14, 1, 0.13); },
-  swing(big) { play(big ? 'swing' : 'cut', big ? 0.46 : 0.35); },
+  swing: actionAudio.swing,
   break() { play('crack', 0.61); play('thud', 0.37); },
   knock() { play('knock' + knock++ % 3, 0.49); },
   nail() { play('nail' + nail++ % 3, 0.42); },
-  step(level = 0.18, indoors = false) {
-    const beat = stride++;
-    play((indoors ? 'floor' : 'boot') + beat % 3, level * (beat % 2 ? 0.87 : 1), 1, indoors ? 0.33 : 0.24);
-  },
+  step: actionAudio.step,
+  wagon: actionAudio.wagon,
   coin() {
     const change = coin++ % 2;
     play(change ? 'change' : 'coin', change ? 0.27 : 0.4);

@@ -26,18 +26,21 @@ function bank(x,y,target) {
   return target;
 }
 
-// The destination is at the door. From the back of a building, lead the
-// player around the nearer corner before aiming at the doorstep.
+// Work in the direction of travel. Either side of a building can be
+// the entry edge when guiding to a roadside stop rather than its door.
 export function waypoint(x,y,target) {
   const next=bank(x,y,target);
+  const sign=next.y<y?-1:1;
+  const from=sign*y, to=sign*next.y;
   for(const {bounds:b} of footprints){
-    const l=b.x-11,r=b.x+b.w+11,back=b.y-11,front=b.y+b.h+11;
-    if(next.y<=front || y>=front || Math.max(x,next.x)<=l || Math.min(x,next.x)>=r) continue;
-    const line=at=>x+(Math.max(at,y)-y)*(next.x-x)/(next.y-y);
-    const a=line(back),z=line(front);
+    const l=b.x-11,r=b.x+b.w+11;
+    const near=(sign>0?b.y:-b.y-b.h)-11, far=near+b.h+22;
+    if(to<=far || from>=far || Math.max(x,next.x)<=l || Math.min(x,next.x)>=r) continue;
+    const line=at=>x+(Math.max(at,from)-from)*(next.x-x)/(to-from);
+    const a=line(near),z=line(far);
     if(Math.max(a,z)<=l || Math.min(a,z)>=r) continue;
     const guide=x<=l?l-20:x>=r?r+20:x<(l+r)/2?l-20:r+20;
-    return {x:guide,y:x>l&&x<r?back-8:front+16};
+    return {x:guide,y:sign*(x>l&&x<r?near-8:far+16)};
   }
   return next;
 }

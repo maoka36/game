@@ -1,3 +1,5 @@
+import { beginRound, needsRound } from './errands.js';
+import { meet, consult } from './wayside.js';
 import { MAP_LANDMARKS } from '../../../docs/collab/gemini/world/src/map-overlay.js';
 import { getWorldState as world } from '../../../docs/collab/gemini/world/src/state.js';
 import { mountApprenticeOverlay } from '../../../docs/collab/gemini/world/src/apprentice-overlay.js';
@@ -42,12 +44,14 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
     const line=heading(ch)+' · '+title;
     const answer=await choose({title:'铁匠手记 · '+s.guild.rank+' 级',seal:'记',note:line+'　'+info,rows:[
       [s.road?.city ? 'map' : 'track', s.road?.city ? '改跟主线走' : '改跟街坊走', s.road?.city ? info : neighbors.hint()],
+      ...(s.road?.round ? [['wayside','沿路见闻','听听这趟的消息，在野外指路。']] : []),
       ['city', '城里的人', '查公会身份、来往和约定。'],
       ['pay','炉印与收据',s.receipts.length+' 笔交剑，手头 '+s.gold+' 金。'],
       ['past','做过的事','看留下的痕迹与通车记录。'],
       ...(ch===3 ? [['delay','先去西桥','不等白羽单，稍后还能再接。']]:[]),
     ],leave:'合上'});
     if(!answer)return;
+    if(answer==='wayside')return consult(show.engine);
     if(answer==='pay'){
       const rows=s.receipts.slice().reverse().map((r,i)=>[String(i),r.buyerName+'　'+r.receiptNo,'实收 '+r.paidGold+' 金 · '+r.itemLabel]);
       const picked=await choose({title:'交剑存根',note:'结算只记实际到手的工钱。',rows,seal:'账',leave:'合上'});
@@ -122,6 +126,7 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
   function offer(q){
     if(!active())return;
     const s=world(),r=s.road||{},act=(label,key)=>({...q,label,action:'road-'+key});
+    if(q.action==='road-errand')return q;
     if(q.id==='shop-anvil')return act(r.pump&&!r.bell?'最后一炉 · 试铸钟舌':'开炉 · 配料与剑架','forge');
     if(q.id==='shop-counter')return act(r.bell&&!r.newcomer?'门口 · 抱箱的新人':guardJob()?'莉雅 · 修护手':!s.lea.deliveredItemId?'莉雅 · 柜台接单':'柜台 · 委托与进货','counter');
     if(q.id==='shop-hearth')return act('炉边进货','supply');
@@ -138,6 +143,7 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
   }
   function interact(q){
     if(!active())return false;
+    if(q.action==='road-errand'){run(()=>meet(q,show.engine));return true;}
     if(neighbors.interact(q))return true;
     if(!q.action?.startsWith('road-'))return false;
     const fn=handlers[q.action.slice(5)];
@@ -154,11 +160,15 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
     if(!place)return {tag:'七号铺 · 日常',hint:neighbors.hint(),landmark:neighbors.landmark()};
     return {tag:heading(n)+' · '+title,hint:info,landmark:['windmill','westBridge','riverInn','mineCamp','ashFort'].includes(place)?'north':place};
   };
-  let last=0,lastPoint=null;
+  let last=0,lastPoint=null, retryAfter=0;
   function update(){
     if(!active()||show.locked||show.held)return;
     const s=world(),[n,title,place]=nextStop(s);
     if(s.location.area==='overworld'){
+      if(needsRound(s) && performance.now()>=retryAfter){
+        if(!beginRound().ok)retryAfter=performance.now()+5000;
+        else if(!s.road?.round?.previous?.length)show.engine.onToast?.('路上有新消息，翻开手记看「沿路见闻」。',2600);
+      }
       const dest=MAP_LANDMARKS.find(k=>k.id===(s.road?.city?'northGate':place)) || MAP_LANDMARKS.find(k=>k.id==='northGate');
       if(s.road?.pointed!==dest.id && lastPoint!==dest.id){
         lastPoint=dest.id;

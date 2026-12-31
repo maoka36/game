@@ -2,9 +2,10 @@
 // Gestures, timing and drawing follow the approved sketch docs/collab/p01/forge-lab/claude/smelt-hammer.html.
 // craft-rules.js decides what a gesture does. This file draws it, sounds it and coaches.
 import * as C from '../../docs/collab/gemini/world/src/craft-rules.js';
+import { checkHiddenPatternDiscovery } from '../../docs/collab/gemini/world/src/forge-rules.js';
 import { createStage } from './stage.js';
 import { snd } from './sound.js';
-import { GL, GY, NC, SH, SW, halfWidth, partMiddle, steelAt, swordCells } from './sword.js';
+import { GL, GY, NC, SH, SW, halfWidth, partMiddle, steelAt, swordCells, swordLook } from './sword.js';
 import { INK, clamp, hash, heatColor, pack } from './pixels.js';
 
 const CX = 90, BY = 196, PY = 102, PR = 70, EB = 197, FY = 156, W0 = 180, H0 = 264;
@@ -237,7 +238,12 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
   }
 
   /* ---------- 开刃 ---------- */
-  function startGrind() { G = { o: C.lookOf(c), side: 1, rot: 0, y: 150, red: false }; G.o.th = c.edge; ps.clear(); enter('grind'); }
+  function liveLook() {
+    const technique = C.shapeOf(c, metrics);
+    const pattern = c.stage === 'fit' && checkHiddenPatternDiscovery({ metrics, technique, keepRidge: c.ridge, guardFold: c.guard });
+    return swordLook({ materialCounts: metrics.counts, technique, grade: technique.grade, patternId: pattern?.patternId }, C.lookOf(c));
+  }
+  function startGrind() { G = { o: liveLook(), side: 1, rot: 0, y: 150, red: false }; G.o.th = c.edge; ps.clear(); enter('grind'); }
   function stepGrind() {
     G.rot += 1; const p = st.ptr; if (!p) { G.red = false; return; } idle = 0;
     const q = local(p), L = G.o.L, t = (EB - q.y) / L; G.side = q.x >= CX ? 1 : -1; G.y = clamp(q.y, EB - L, EB - 2); if (t < -0.06 || t > 1.08 || Math.abs(q.x - CX) > 70) return;
@@ -256,7 +262,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
 
   /* ---------- 落柄 ---------- */
   function hang() { return 38 - (FY - (K.mid[c.part] - GY)); }
-  function readyFit() { const o = C.lookOf(c); o.off = [0, 0, 0]; K = { o, st: 'swing', ph: -1.57, x: -34, dy: 0, vy: 0, age: 0, h: [], rot: 0, miss: false, mid: partMiddle(c.form), blade: swordCells(o, c.handle, { only: 'blade' }), parts: C.PARTS.map(p => swordCells(o, c.handle, { only: p })) }; }
+  function readyFit() { const o = liveLook(); o.off = [0, 0, 0]; K = { o, st: 'swing', ph: -1.57, x: -34, dy: 0, vy: 0, age: 0, h: [], rot: 0, miss: false, mid: partMiddle(c.form), blade: swordCells(o, c.handle, { only: 'blade' }), parts: C.PARTS.map(p => swordCells(o, c.handle, { only: p })) }; }
   function startFit() { C.startFit(c, metrics); keep(); readyFit(); K.dy = hang(); enter('fit'); }
   function swing() { K.st = 'swing'; K.ph = c.part % 2 ? 1.57 : -1.57; K.dy = hang(); K.vy = 0; K.age = 0; K.h = []; }
   function next() { K.miss = false; keep(); if (c.part >= 3) K.st = 'rivet'; else if (c.part === 1 && first && !c.asked) { swing(); K.st = 'ask'; K.x = 0; } else swing(); ui(); }
@@ -296,7 +302,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
 
   /* ---------- the sword itself ---------- */
   function reveal() {
-    mode = 'done'; A = 0; resultShown = false; st.stepTo(4); st.el.querySelector('.fb-exit')?.remove(); final = swordCells(item.look, item.handle, { mark: !first }); snd.ding(); ps.clear();
+    mode = 'done'; A = 0; resultShown = false; st.stepTo(4); st.el.querySelector('.fb-exit')?.remove(); final = swordCells(swordLook(item), item.handle, { mark: !first }); snd.ding(); ps.clear();
     st.need(C.wishStatus({ ...c }, metrics, wishes)); st.acts([]); talk();
   }
   function showResult() {

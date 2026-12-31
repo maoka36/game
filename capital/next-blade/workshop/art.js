@@ -1,56 +1,11 @@
-import { GY, plainLook, SH, SW, swordCells } from '../../forge/sword.js';
-import { formOf } from '../../../docs/collab/gemini/world/src/craft-rules.js';
+import { swordFlat,swordLook } from '../../forge/sword.js';
 
-// Keep the blade's real contour, defects and maker's mark. The guard is
-// repoussé metal, so it gets its own silhouette on the discovered pattern.
-export function displayBlade(canvas, sword) {
+export function displayBlade(canvas,sword) {
   const g = canvas.getContext('2d');
-  const look = sword.look || plainLook(formOf(sword.profileId));
-  const pixels = swordCells(look, sword.handle, { mark:!!sword.look });
-  const m = sword.materialCounts || {};
-  const hidden = sword.patternId === 'swallow_return';
-  const warm = m.goldGleamSteel || m.gold === 10;
-  const copper = m.redCopperSteel || m.copper;
-  const cold = m.featherSteel || m.mithril;
-  const light = warm ? '#fff09c' : copper ? '#ffd499' : '#ceffff';
-  const dark = warm ? '#b87229' : copper ? '#bb5a35' : '#447f95';
-  const ink = '#211320';
-  const pixel = (x, y, color) => {
-    g.fillStyle = color;
-    g.fillRect(SH - 1 - y, x + 4, 1, 1);
-  };
-  // 284 × 88, drawn at integer positions with smoothing off.
+  const art = swordFlat(swordLook(sword),sword.handle,{mark:!!sword.look});
   g.imageSmoothingEnabled = false;
-  g.clearRect(0, 0, SH, SW + 8);
-  for (let i = 0; i < pixels.length; i++) {
-    const c = pixels[i];
-    if (!c) continue;
-    const x = i % SW, y = Math.floor(i / SW);
-    const blade = y < GY - 20 && c !== '#1c0e14';
-    const stripe = (x === 40 || x === 41) && (cold || warm || copper || hidden || sword.technique?.keepRidge);
-    pixel(x, y, blade && stripe ? (x === 40 ? light : dark) : c);
-    if (blade && m.gold === 10 && x !== 40) pixel(x, y, x < 40 ? '#ffe58a' : '#cb8937');
-  }
-  if (hidden || sword.technique?.guardFold === 'inward') {
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < (hidden ? 3 : 1); i++) {
-        const length = (hidden ? 35 : 27) - i * 6;
-        for (let j = 2; j <= length; j++) {
-          const y = GY + 1 + Math.round((j / length) ** 2 * (hidden ? 17 : 8)) - i * 6;
-          const w = Math.round((1 - j / length) * 3);
-          for (let t = -w-1; t <= w+1; t++) {
-            pixel(40 + side * j, y + t, Math.abs(t) > w ? ink : t <= 0 ? light : dark);
-          }
-        }
-      }
-    }
-    for (let j = -6; j <= 6; j++) {
-      for (let i = -6; i <= 6; i++) {
-        const d = Math.abs(i) + Math.abs(j);
-        if (d <= 6) pixel(40+i, GY+2+j, d > 5 ? ink : d > 3 ? '#ebae52' : i+j <= -1 ? '#d0fffc' : '#2b928a');
-      }
-    }
-  }
+  g.clearRect(0,0,canvas.width,canvas.height);
+  g.drawImage(art,Math.round((canvas.width-art.width)/2),Math.round((canvas.height-art.height)/2));
 }
 
 // Little 28×22 scrap tiles. Metal catches the light, wood shows its grain.

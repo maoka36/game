@@ -220,8 +220,8 @@ export function createTale(show, { calm, query, checkpoint, second }) {
   function wagonIn() {
     const w = T.wagon = { x: -190, v: 150, go: false }; const horse = { area: 'capital', x: 0, y: 502, r: 58, top: 140, draw: (g, x, y) => prop(g, 'horse' + Math.floor((w.x / 52 * 8 % 8 + 8) % 8), x, y) };
     const car = { area: 'capital', x: 0, y: 502, r: 82, top: 160, draw(g, x, y, t) { const j = Math.abs(w.v) > 20 && !calm && Math.sin(t * 17) > 0.6 ? 1 : 0; g.fillStyle = '#2a1620'; for (let i = 0; i < 60; i++) g.fillRect(x + 84 + i, y - 62 + j - Math.round(i * 0.34) + Math.round(Math.sin(i / 60 * 3.14) * 7), 1, 1); prop(g, 'wagon', x, y - j); for (const a of [-50, 52]) prop(g, 'wheel' + Math.floor(((w.x / 4.5) % 4 + 4) % 4), x + a, y - 22); } };
-    show.things.push(car, horse); snd.thud(); let beat = 0;
-    show.until(dt => { if (T.wagon !== w) return true; const want = w.go ? 120 : w.x < 40 ? 150 : w.x < 178 ? Math.max(9, (182 - w.x) * 1.5) : 6; w.v += (want - w.v) * (1 - Math.exp(-dt * 3)); w.x += w.v * dt; car.x = w.x; horse.x = w.x + 170; beat += w.v * dt; if (beat > 26) { beat = 0; snd.step(); } if (w.x > 620) { show.things.length = 0; T.wagon = null; return true; } return false; });
+    show.things.push(car, horse); let beat = Math.floor(w.x / 26);
+    show.until(dt => { if (T.wagon !== w) return true; const want = w.go ? 120 : w.x < 40 ? 150 : w.x < 178 ? Math.max(9, (182 - w.x) * 1.5) : 6; w.v += (want - w.v) * (1 - Math.exp(-dt * 3)); w.x += w.v * dt; car.x = w.x; horse.x = w.x + 170; const phase = Math.floor(w.x / 26); if (phase !== beat) { beat = phase; snd.wagon(w.v, w.x); } if (w.x > 620) { show.things.length = 0; T.wagon = null; return true; } return false; });
   }
 
   /* ---------- walking on ---------- */
