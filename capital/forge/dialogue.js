@@ -1,4 +1,4 @@
-// A trial build supplies local MP3 data, keyed by speaker and the exact subtitle.
+// A trial build supplies local MP3 data, keyed by speaker and the exact script line.
 // Never synthesize at runtime or hold up a scene when playback is unavailable.
 import { context, playDialogue } from '../../docs/collab/gemini/audio/foley.js';
 
@@ -11,7 +11,8 @@ export function dialogue(bank, getContext = context, play = playDialogue) {
   }
   async function say(id, text) {
     stop();
-    const url = bank[id]?.[text];
+    const take = bank[id]?.[text];
+    const url = typeof take === 'string' ? take : take?.url;
     if (!url) return;
     const c = getContext();
     if (!c || c.state !== 'running') return;
@@ -29,6 +30,7 @@ export function dialogue(bank, getContext = context, play = playDialogue) {
   }
   return {
     say, stop,
+    subtitle(id, text) { return bank[id]?.[text]?.text ?? text; },
     get playing() {
       if (current && performance.now() > current.until) stop();
       return !!current;

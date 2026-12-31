@@ -150,11 +150,11 @@ export async function playOpening({ gender = 0, short = false, onDone, crateOnly
   await bran.to(D, 282, 422, 1.3); bran.dir = 'down'; await D.wait(6);
   await D.say('掌柜的，给我打把双手重剑。明早我得押麦车。', BRAN(calmFace));
   bran.face = { brow: 'knit', eyes: 'calm', mouth: 'press' }; await D.say('碰上石甲兽，第一剑得劈得开，第二剑得抬得起来。', BRAN(bran.face));
-  st.say('料我带来了。', BRAN({ brow: 'up', eyes: 'calm', mouth: 'corner' })); bran.face = { brow: 'up', eyes: 'down', mouth: 'corner' }; snd.latch(); D.run(26, k => { box.lid = k; }).then(() => { box.lid = 0; }); box.open = 1; smith.dir = 'side'; smith.flip = P[hero + '_side'].face < 0;
+  const materials = D.say('料我带来了。', BRAN({ brow: 'up', eyes: 'calm', mouth: 'corner' }), 0); bran.face = { brow: 'up', eyes: 'down', mouth: 'corner' }; snd.latch(); D.run(26, k => { box.lid = k; }).then(() => { box.lid = 0; }); box.open = 1; smith.dir = 'side'; smith.flip = P[hero + '_side'].face < 0;
   for (let i = 0; i < 10; i++) { const b = { i, steel: i > 3, on: true, x: 230, y: 418 }, col = i < 4 ? i : (i - 4) % 6, tx = i < 4 ? 184 + col * 20 : 164 + col * 20, ty = i < 4 ? 402 : 384; bars.push(b); if (i % 2 === 0) snd.ding(); D.run(20, k => { const e = ease(k); b.x = lerp(230, tx, e); b.y = lerp(418, ty, e) - Math.sin(e * 3.14) * 18; }); await D.wait(4); }
   finn.to(D, 132, 344, 1.4).then(() => { finn.dir = 'down'; finn.face = 'grin'; }); await D.wait(18);
   // The crate may finish opening before Bran finishes speaking.
-  if (st.speaking) await D.until(() => !st.speaking || tap);
+  await materials;
   await D.say('四块轻铁，六块精钢！掌柜的，我拉风箱，开炉吧！', FINN('grin'), 44);
   bars.forEach((b, i) => D.wait(1 + i * 4).then(() => { b.fly = true; const x = b.x, y = b.y; return D.run(20, k => { b.x = lerp(x, FIRE[0], k); b.y = lerp(y, FIRE[1] + 10, k) - Math.sin(k * 3.14) * 46; }); }).then(() => { b.on = false; big = Math.min(1, big + 0.12); snd.fire(); st.ps.burst(FIRE[0], FIRE[1], 8); }));
   await D.wait(66); await D.cover(14, '#f58a26'); finish();

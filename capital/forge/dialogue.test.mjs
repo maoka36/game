@@ -53,3 +53,17 @@ test('shared protagonist subtitles use the selected character and never fall bac
   assert.deepEqual(heard, ['Ryan', 'Ella']);
   assert.equal(speech.playing, false);
 });
+
+test('alternate audition wording is scoped to the speaker and keyed by the original line', async () => {
+  const script = '我刚给布兰打过一把。';
+  const take = { text: '整批？我刚给布兰打过一把。', url: 'data:,Ella' };
+  const speech = dialogue({ ella: { [script]: take }, ryan: { [script]: 'data:,Ryan' } },
+    () => ctx, () => ({ stop() {} }));
+  assert.equal(speech.subtitle('ella', script), take.text);
+  assert.equal(speech.subtitle('ryan', script), script);
+  assert.equal(speech.subtitle('ella', '没录的台词'), '没录的台词');
+  await speech.say('ella', script);
+  assert.equal(speech.playing, true);
+  await speech.say('ella', take.text);
+  assert.equal(speech.playing, false);
+});

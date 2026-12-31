@@ -17,7 +17,7 @@ const tale = createTale(show, {
 });
 
 globalThis.__CAPITAL_SAMPLE__ = {
-  storageKey: import.meta.env.HAS_VOICE_TRIAL ? 'forge_voice_trial_v2' : 'forge_next_play_v1',
+  storageKey: import.meta.env.HAS_VOICE_TRIAL ? 'forge_voice_trial_v3' : 'forge_next_play_v1',
   guildEnding: true,
   stage: show.stage,
   seed() {

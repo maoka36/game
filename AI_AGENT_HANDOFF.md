@@ -2,6 +2,8 @@
 
 **当前接续**　[程序索引](docs/程序索引.md) · [运行方式](README.md) · [本轮证据](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/p1-second/review/README.md)。以 d0f0abf 的游戏内容为基线。五个入口统一打包，旧命令仍可用。第二炉可独立试玩，连玩尚止于梅芙递料。下一步接入真实剧情授权、哈克验收和艾琳试用。Claude 的 F、G、H 演出待交。
 
+**第三轮试配 · codex/p1-breeze-trial**　接 3fc48c8，独立存档 `forge_voice_trial_v3`。BreezeBlue TTS 2.6 Master 临时试音，账户积分差 210.5。用第三轮试配包按 `node capital/next-blade/build-voice.mjs <解压目录>` 重建。清单可填 `scriptText` 匹配原剧情，`text` 显示对应掌柜实际说的台词，兼容原包。主包 28 条，另选 17 条，对戏室含上轮对照。芬恩开炉两版的 WAV 尾部 2.34 秒与第二轮 B 逐样本相同，后两条沿用 B。格雷文、诺拉和梅芙的九条音频逐文件一致。较长的新录音暴露开箱等待误用作用域外的 tap，改用场景现有的对白等待，保留同时开箱。Chromium 本机 HTTP 分段回放两条路线，28/28 角色和字幕配对，静音、跳过、开箱点击切句正常。对戏室 64 个音频入口解码与四种视口检查通过，171 项自动测试和五入口构建通过。未做真机测试，云端浏览器禁止直接打开 file URL。待听音选角和核定正式使用范围。录音和账号资料均留在仓库外。
+
 **第二轮试配 · codex/p1-breeze-trial**　接 2edefec，独立存档 `forge_voice_trial_v2`。BreezeBlue TTS 2.6 Master 本轮账户积分差 245.4。A 组独立试玩内嵌 28 条，其中布兰 8、芬恩 3、两种主角各 4，其他三人共 9 条沿用。B 组 11 条仅用于对比。开箱、指路和会长名字三处补等人声结束。按五个场景分段回放，角色与台词配对 28/28，静音、跳过、170 项测试及常规五入口构建通过。对戏室含首轮对照共 44 条，检验过 320×568、390×844、844×390、1240×960。录音不随代码分支发布，拿第二轮试配包按下方命令重建。未做正式选角、发行授权核定或真机听感验收。
 
 **独立试配 · codex/p1-breeze-trial**　从 f63fe17 分出。BreezeBlue TTS 2.6 Master 临时音色，五人 14 句，账号共用 90.5 积分。录音包解压后用 `node capital/next-blade/build-voice.mjs <解压目录>` 生成 `dist/next-play-voice/index.html`，素材只需 `cast.json` 与 `mix/*.mp3`。独立进度 `forge_voice_trial_v1`。常规五个构建不含人声，试配只读内嵌录音。已核对开场三句和分段演出十一句，静音、跳过与 169 项测试通过。云端设备授权、临时音色标识、音频不入 Git。发行前仍需确认选角与使用范围。
