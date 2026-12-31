@@ -282,6 +282,38 @@ export function paintHelm(g,mask,dir,who,m){
     g.fillStyle='#f4fdff';g.fillRect(tx,ty,1,1);
   }
 }
+// A narrow specular edge picks up the actual furnace, counter lamp or
+// window. Stay on the metal pixels so this never paints over faces or hands.
+// Use both sides separately to avoid a jump between neighbouring lights.
+function rim(g,mask,dir,flip,{ lights,feet }) {
+  if(!lights || !(mask & (PIT|FORD|KEEP)))return;
+  const side=dir==='side';
+  for(const [x,y,radius,rgb] of lights){
+    const dx=(x-feet.x)*(flip?-1:1),dy=y-(feet.y-75);
+    const falloff=1-(dx*dx+dy*dy)/(radius*radius*2.25);
+    if(falloff<=0)continue;
+    const sign=dx<0?-1:1;
+    g.save();
+    // Fade through the center instead of popping across the sprite.
+    g.globalAlpha*=falloff*.78*Math.min(1,Math.abs(dx)/14);
+    g.fillStyle='rgb('+rgb+')';
+    if(mask&PIT){
+      const edge=(side?-3:0)+sign*(dir==='up'?15:16);
+      g.fillRect(edge-2,-103,4,2);
+      g.fillRect(edge-2-sign*2,-105,3,2);
+      g.fillRect(edge-1+sign,-101,2,4);
+    }
+    if(mask&FORD){
+      const x=(side?7:sign*(dir==='up'?15:16))+sign*3;
+      g.fillRect(x-2,dir==='up'?-65:-64,4,2);
+      g.fillRect(x-2+sign*2,dir==='up'?-63:-62,3,1);
+    }
+    if(mask&KEEP && (!side || sign<0)){
+      g.fillRect(side?-10:sign*6-1,dir==='up'?-54:-55,3,2);
+    }
+    g.restore();
+  }
+}
 // Same anchor and delayed breathing as createFigures.draw. No clock is
 // accumulated here, so animation stops with the actor on a paused frame.
 export function dressWalk(g,mask,who,dir,index,flip,pose){
@@ -297,7 +329,9 @@ export function dressWalk(g,mask,who,dir,index,flip,pose){
   g.translate(0,dy);
   paintChest(g,mask,dir);
   paintPauldrons(g,mask,dir,index);
+  rim(g,mask & (FORD|KEEP),dir,flip,pose);
   g.translate(stride?0:head?.[0]||0,headY-dy);
   paintHelm(g,mask,dir,who,pose);
+  rim(g,mask & PIT,dir,flip,pose);
   g.restore();
 }

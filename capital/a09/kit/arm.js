@@ -48,8 +48,9 @@ function createFist(open, [x, y], ux, uy, r) {
   return [at(1.2, 0, r)];
 }
 // 画一只伸出去的手。hand 是目标点；hold(g) 画手里的东西，原点就是手心，angle 是它歪多少
-export function drawArm(g, who, dir, x, y, { side = 'R', hand = 'rest', flip = false, open = null, hold = null, angle = 0, lift = 0 } = {}) {
-  const a = armOf(who, dir, side); if (!a) return null; const to = typeof hand === 'string' ? spot(who, dir, side, hand) : hand, k = elbow(a.at, to, RIG[who].len, a.out), L = limb(who, a.at, k.e, k.h, hold ? null : open), hx = Math.round(k.h[0]), hy = Math.round(k.h[1]);
+// joint 可指定同坐标系中的肘点，供有透视缩短的握剑姿势使用。
+export function drawArm(g, who, dir, x, y, { side = 'R', hand = 'rest', flip = false, open = null, hold = null, angle = 0, lift = 0, joint = null } = {}) {
+  const a = armOf(who, dir, side); if (!a) return null; const to = typeof hand === 'string' ? spot(who, dir, side, hand) : hand, k = joint ? { e: joint, h: to } : elbow(a.at, to, RIG[who].len, a.out), L = limb(who, a.at, k.e, k.h, hold ? null : open), hx = Math.round(k.h[0]), hy = Math.round(k.h[1]);
   g.save(); g.translate(Math.round(x), Math.round(y) + lift); if (flip) g.scale(-1, 1); g.imageSmoothingEnabled = false; g.drawImage(L.c, L.x, L.y);
   if (hold) { g.save(); g.translate(hx, hy); g.rotate(angle); hold(g); g.restore(); const r = Math.ceil(RIG[who].hand) + 2; g.beginPath(); g.rect(hx - r, hy - r, r * 2 + 1, r * 2 + 1); g.clip(); const F = fist(who); g.drawImage(F.c, hx + F.x, hy + F.y); }
   g.restore(); return [x + (flip ? -k.h[0] : k.h[0]), y + k.h[1]];

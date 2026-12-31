@@ -18,14 +18,14 @@
 <section style="visibility:hidden" id="hearth" aria-label="分段试玩">
 <article><header>七号铺 <span>分段试玩</span></header>
 <canvas aria-hidden="true"></canvas>
-<h1>第三声</h1>
+<h1>门前灯</h1>
 <nav>
 <button data-scene="anvil">三把新剑<b>进入 ›</b><small>点铁砧，去剑架比较短打和持久战</small></button>
 <button data-scene="cart">西桥救车<b>进入 ›</b><small>稳住车轮，找出缠住车轴的绳子</small></button>
 <button data-scene="pit">蓝灯矿井<b>进入 ›</b><small>装好导轮，转动绞盘，提起救生篮</small></button>
 <button data-scene="camp">风车溪的火光<b>进入 ›</b><small>在火边装一壶汤，看看沿路的见闻</small></button>
 <button data-scene="kit">四件护具<b>进入 ›</b><small>点制甲，把火边学来的图样做出来</small></button>
-<button data-scene="desk">七号铺的晚饭<b>进入 ›</b><small>去柜台共餐，或翻手记重看旅途</small></button>
+<button data-scene="desk">七号铺的晚饭<b>进入 ›</b><small>去柜台找蒂娅试灯，或邀人共餐</small></button>
 </nav>
 <p>六段各自存档，刷新可换一段。使用测试进度、备料和样剑，不影响正篇。</p>
 </article></section>
@@ -38,7 +38,7 @@ globalThis.__hearthSlot=await new Promise(resolve=>{
   const stop=firelight('mill',matchMedia('(prefers-reduced-motion:reduce)').matches)(page.querySelector('canvas'));
   document.querySelector('#world-app').inert=true;
   for(const btn of page.querySelectorAll('[data-scene]')){
-    const id=btn.dataset.scene, key='forge_echo_1_'+id;
+    const id=btn.dataset.scene, key='forge_lamp_1_'+id;
     try {if(localStorage.getItem(key))btn.querySelector('b').textContent='继续 ›';} catch{}
     btn.onclick=()=>{
       try {if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seeds[id]));}

@@ -14,9 +14,9 @@ try {
 function remember() {
   try { globalThis.localStorage?.setItem(settingsKey,JSON.stringify({...levels,muted})); } catch { /* Keep session values. */ }
 }
-let ac, master, effects, bank, speech;
+let ac, master, effects, bank, speech, away = false;
 const buses = {}, voices = new Set(), banks = new Map(), listeners = new Set();
-const silent = () => muted || !levels.master || globalThis.document?.hidden;
+const silent = () => away || muted || !levels.master || globalThis.document?.hidden;
 export const isMuted = () => muted;
 export const mixLevels = () => ({...levels});
 export function onOutputChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
@@ -29,14 +29,26 @@ function duck(talking) {
     node.gain.setTargetAtTime(amount*(talking?gain:1), time, talking ? .028 : .22);
   }
 }
+function endSpeech() {
+  if (!speech) return;
+  // Suspended contexts may not deliver 'ended' until a later gesture.
+  const { source, done } = speech;
+  source.stop();
+  source.onended = null;
+  done();
+}
 function syncOutput() {
-  if (silent()) {
-    speech?.stop();
+  if (!currentAudio()) {
+    endSpeech();
     for (const source of voices) source.stop();
     voices.clear();
   }
-  if (master) master.gain.value = silent() ? 0 : levels.master/100;
+  if (master) master.gain.value = currentAudio() ? levels.master/100 : 0;
   for (const fn of listeners) fn();
+}
+function returnToPage() {
+  syncOutput();
+  if (ac && !silent()) context();
 }
 export function setMuted(value) {
   muted = !!value;
@@ -50,7 +62,7 @@ export function setMix(key,value) {
   levels[key]=safe(value,levels[key]);
   if (key==='master' && levels.master) context();
   if (ac && key !== 'master') {
-    if (key==='speech' && levels[key]===0) speech?.stop();
+    if (key==='speech' && levels[key]===0) endSpeech();
     if(key==='music'||key==='ambience')duck(!!speech);
     else buses[key].gain.setTargetAtTime(levels[key]/100,ac.currentTime,.018);
   }
@@ -100,7 +112,13 @@ export function context() {
     limit.threshold.value=-7; limit.knee.value=6; limit.ratio.value=8;
     master.connect(limit).connect(ac.destination);
     syncOutput();
-    document.addEventListener('visibilitychange', syncOutput);
+    document.addEventListener('visibilitychange', returnToPage);
+    // Safari can suspend a visible page for a call or audio route change.
+    // Discard deferred impacts before recovering the room at its bookmark.
+    ac.addEventListener?.('statechange',syncOutput);
+    window.addEventListener?.('pagehide',()=>{ away=true; syncOutput(); });
+    window.addEventListener?.('pageshow',()=>{ away=false; returnToPage(); });
+    window.addEventListener?.('focus',returnToPage);
     decodeSample(new URL('./workshop.mp3', import.meta.url)).then(b=>{bank=b;}).catch(()=>{});
     for (const key of banks.keys())loadExtra(key);
   }
@@ -114,15 +132,16 @@ if(globalThis.document?.addEventListener){
 
 export function playDialogue(buffer,finish){
   if(!currentAudio() || !levels.speech)return null;
-  speech?.stop();
-  const source=speech=ac.createBufferSource();
+  speech?.source.stop();
+  const source=ac.createBufferSource();
   source.buffer=buffer;
   source.connect(buses.speech);
   duck(true);
-  source.onended=()=>{
-    if(speech===source){speech=null;duck(false);}
+  const done=source.onended=()=>{
+    if(speech?.source===source){speech=null;duck(false);}
     finish();
   };
+  speech={source,done};
   source.start();
   return source;
 }

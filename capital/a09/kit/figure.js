@@ -2,7 +2,7 @@
 //   const fig = createFigures({ meta, sheets, packs, old })
 //   fig.draw(g, 'ella_down', x, y, { flip, face:{eyes:'down',mouth:'press'}, arm:'look', chest:0, head:[0,1], t, seed, calm })
 // face 也可以只写一个旧表情名：face:'smile'。arm 只在站着、正面时画。
-import { drawProfile } from './profile.js';
+import { drawProfile, drawBranProfile, drawNoraProfile } from './profile.js';
 const NEXT = { press: 'calm', breath: 'calm', part: 'calm', corner: 'smile', knit: 'frown', up: 'calm', soft: 'calm', flat: 'calm', hide: 'calm', down: 'calm', left: 'calm', right: 'calm', wide: 'calm', shut: 'calm' };
 export function createFigures({ meta, sheets, packs = {}, old = null }) {
   // meta：帧名 → {x,y,w,h,ax,ay,waist,face}；sheets(帧名) → 图；packs：人 → {img,json}；old：{img,json} 第八轮后做的整脸贴片
@@ -22,8 +22,19 @@ export function createFigures({ meta, sheets, packs = {}, old = null }) {
         const mouth = e.v === 'lea_side' && e.whole.joy?.blink;
         if (mouth) drawProfile(g, e.v, ox, oy, {dx:mouth[4],dy:mouth[5]}, face?.mouth || n);
       }
-      else { const p = typeof face === 'string' ? { brow: face, eyes: face, mouth: face } : face || {}; put(slot(e.q.brow, p.brow)); if (!name.endsWith('_blink')) put(slot(e.q.eyes, p.eyes)); put(slot(e.q.mouth, p.mouth, 'calm'));
-        drawProfile(g,e.v,ox,oy,e.q.mouth.talk,p.mouth); } }
+      else {
+        const p = typeof face === 'string' ? { brow: face, eyes: face, mouth: face } : face || {};
+        put(slot(e.q.brow, p.brow));
+        if (!name.endsWith('_blink')) put(slot(e.q.eyes, p.eyes));
+        if (e.v==='bran_side') drawBranProfile(g,ox,oy,e.q.mouth.grin,p.mouth);
+        else {
+          put(slot(e.q.mouth, p.mouth, 'calm'));
+          drawProfile(g,e.v,ox,oy,e.q.mouth.talk,p.mouth);
+        }
+      }
+    } else if (name.startsWith('nora_side') || name.startsWith('nora_run')) {
+      drawNoraProfile(g,name,b.ax,typeof face==='string'?face:face?.mouth);
+    }
     cut?.run(g, b);          // 动作库伸手时，把垂着的那条胳膊让开
     const out = { c, w: b.w, h: b.h, ax: b.ax, ay: b.ay, neck: Math.round(f.h * 0.43) - f.ay, waist: (f.waist ?? Math.round(f.h * 0.58)) - f.ay }; if (cache.size > 600) cache.clear(); cache.set(id, out); return out;
   }

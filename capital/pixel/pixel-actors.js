@@ -2,8 +2,20 @@
 import { createGait, walkTracks } from './motion.js';
 import { getWorldState } from '../../docs/collab/gemini/world/src/state.js';
 import { armorMask, armorFrame, dressWalk } from './armor.js';
+import { LIGHTS as shopLights } from './shop-scene.js';
+import halls from '../halls/rooms.json' with { type: 'json' };
+import market from '../market/market.json' with { type: 'json' };
 import { expressionFrame, drawStanding, moods } from '../faces/patches.js';
 import { inkText } from './pixel-text.js';
+
+// Like the light sources, the saved feet are room-relative. x/y passed to
+// draw() may instead include a street offset while a door is sliding open.
+const rooms = { ...halls.rooms, ...market.rooms };
+function localLights({ area, y }) {
+  const room = rooms[area];
+  if (room) return y < room.points.entry.at[1] ? room.lights : null;
+  return area === 'shop' ? shopLights : null;
+}
 
 // g：低分辨率画布；sheet / P：people.png 和 people.json
 export function createCast(g, sheet, P) {
@@ -26,11 +38,13 @@ export function createCast(g, sheet, P) {
     // 按步态画一个人：走路取帧；刚停下保持侧身，站久了转回四分之三正面
     draw(who, pose, x, y, t, seed = 0, front = who === 'ryan') {
       const frame = frameAt(who, pose);
-      // Scripted movement is handled by the stage before this function.
-      // Keep work clothes indoors and let the acting rig own staged gestures.
-      const s = who === 'ryan' || who === 'ella' ? getWorldState() : null;
-      const kit = s?.nextBlade === 'roam' && s.location.area === 'capital' &&
-        (frame || !moods.stage.playing('smith')) ? armorMask(s) : 0;
+      // The street, shop and rooms all draw the walking smith here. Room
+      // transitions may change area before the feet clear the threshold.
+      // Fixed blocking already took the stage.hero branch; a stationary
+      // forge gesture can also supply its own frame and hands.
+      const smith = who === 'ryan' || who === 'ella';
+      const s = smith ? getWorldState() : null;
+      const kit = s?.nextBlade === 'roam' && (frame || !moods.stage.playing('smith')) ? armorMask(s) : 0;
       const dir = frame ? pose.via || pose.dir : pose.dir;
       const own = who + '_' + dir, side = dir === 'side';
       const turn = !kit && side && front && pose.still > 1.1 && P[who];
@@ -39,8 +53,10 @@ export function createCast(g, sheet, P) {
       if (frame) blit(name, x, y, flip);
       else idle(name, x, y, flip, t, seed);
       if (kit) {
-        g.save(); g.translate(x, y);
-        dressWalk(g, kit, who, dir, armorFrame(name), flip, {t, seed, calm:moods.calm});
+        g.save(); g.translate(Math.round(x), Math.round(y));
+        dressWalk(g, kit, who, dir, armorFrame(name), flip, {
+          t, seed, calm: moods.calm, lights: localLights(s.location), feet: s.location,
+        });
         g.restore();
       }
     },

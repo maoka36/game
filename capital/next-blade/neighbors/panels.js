@@ -1,10 +1,9 @@
 // These are close-ups inside the existing stage. No second map, hero or inventory.
-import { close, ease, img } from '../show.js';
+import { castFigure, close, ease, img } from '../show.js';
 import { figure as smithFigure } from '../../forge/people.js';
 import { shopBird } from './swallow.js';
 import { snd } from '../../forge/sound.js';
 import { displayBlade } from '../workshop/art.js';
-import casts from '../art/cast.json';
 import town from '../../market/play/art/town.json';
 import { plain } from '../second-scenes/ticket.js';
 
@@ -171,7 +170,7 @@ export async function sunset(s, hero, guest) {
   await s.insert((g,p) => {
     dusk(g,p);
     smithFigure.draw(g,hero+'_side',135,208,{flip:true,face:'calm',calm:true});
-    if (guest==='nora') figure(g,img.cast,casts.nora_side,205);
+    if (guest==='nora') castFigure.draw(g,'nora_side',205,208,{face:'corner',calm:true});
     else figure(g,img.town,town.potter,205,true);
   },async p => {
     p.city=document.createElement('canvas');

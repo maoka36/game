@@ -6,6 +6,7 @@ import { choose } from './card.js';
 import { atHome, household, table, shareTable, mealReply } from './home.js';
 import { missingForCourt, signCourt, settleCourt, courtProgress, royalTerms, bridgeStory, mineStory, helpTown } from './charter.js';
 import { townInsert } from './table-art.js';
+import { playScene } from '../road/echo/play.js';
 import { hangLamp } from './lamps.js';
 
 const paper = (title,note,seal='七',leave='收好',art) =>
@@ -36,7 +37,8 @@ export async function townVisit(scene) {
     (made?'车夫用力扳了两下，车栏纹丝不动。面包师数出 22 金。':'车夫把长钉打回车栏，剩下两截断头，回炉得轻铁 2。')+
       '“下回坐前头。后头坐不得，都是刚出炉的面包。”':
     (made?'灯架锁好了，蓝光刚好落在绳结上。精钢 2 份入库。':'蒂娅记下绳结的位置。精钢 1 份入库。')+
-      '“到了这个结就停。换谁值夜都能挂准。”',bridge?'麦':'井','收好',bridge?art('bread',{choice}):null);
+      '蒂娅提着灯回了矿上。',bridge?'麦':'井',bridge?'收好':'看看当晚的井口',bridge?art('bread',{choice}):null);
+  if(!bridge)await playScene('lantern',world());
 }
 export function rankLabel(s) {
   const c=courtProgress(s);

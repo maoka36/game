@@ -230,7 +230,7 @@ function helmet(p,x,y,amber) {
   });
 }
 // The two helmets match the service window. Faces turn towards the cage.
-function miner(p,x,y,amber,t,look,raise,smile=false) {
+function miner(p,x,y,amber,t,look,raise,smile=false,freeHands=false) {
   const {g,r,line}=p;
   layer(g,x,y,1,()=>{
     const b=round(Math.sin(t*2.4)) + round(look*3);
@@ -272,6 +272,7 @@ function miner(p,x,y,amber,t,look,raise,smile=false) {
       helmet(p,0,-3,amber);
     });
     r(-19,-43+b,35,8,ink);r(-17,-42+b,31,5,amber?wheat:blue);r(-16,-42+b,23,2,amber?cream:aqua);
+    if(freeHands)return;
     const hx=25+round(17*raise),hy=-10-round(23*raise);
     arm(p,-16,-30,-4,-9,hx,hy,amber?oak:slate,amber?rust:iron);
     if(!amber)lamp(p,hx,hy+20,aqua);
@@ -691,7 +692,110 @@ function fourth(p,t) {
   light(p,19,15,50,wheat);motes(p,t);
 }
 
+// A lamp at boot height. Re-use the original shaft and miners from "第三声".
+// Keep the fastener from the actual job, including when replaying old saves.
+function fastening(p,x,y,bracket){
+  const {r,line,bolt}=p;
+  if(bracket){
+    lines(p,x-38,y+19,x-10,y-5,5,rust,wheat);
+    r(x-44,y-11,9,36,ink);r(x-42,y-9,5,32,rust);
+    for(const v of [-5,18])bolt(x-40,y+v);
+    r(x-42,y-10,47,8,ink);r(x-38,y-9,41,4,rust);r(x-38,y-9,38,1,cream);
+  }else{
+    lines(p,x-38,y-20,x,y-15,3,oak,wheat);
+    for(let i=0;i<4;i++)line(x-53,y-26+4*i,x-31,y-23+4*i,wheat,3);
+    lines(p,x,y-14,x,y-4,3,oak,cream);
+    line(x-4,y-9,x+4,y-7,cream,3);
+    line(x-4,y-6,x+4,y-4,wheat,3);
+  }
+}
+function tie(p,d,t){
+  const {g,r,line}=p;
+  mine(p);
+  timber(p,48,-4,21,157);
+  const x=100,y=round(39+8*ease(t,.05,.92));
+  fastening(p,x,y-13,d.bracket);
+  light(p,x,y,42,aqua);
+  lamp(p,x,y,aqua);
+  // Light reaches the knot as the hand lets go.
+  for(let i=0;i<66;i++)r(x-3-i*.52,y+8+i,6+i*1.04,1,'#6adeff22');
+  timber(p,0,121,240,24);
+  oval(p,x,128,53,6,'#76eee94d');
+  lines(p,-6,110,111,124,5,oak,wheat);
+  for(let i=0;i<4;i++)lines(p,87+4*i,117,84+4*i,127,3,oak,y>44?ice:wheat);
+  const back=ease(t,.95,1.85);
+  layer(g,172,139,1,()=>{
+    miner(p,0,0,false,t,back,0,false,true);
+    arm(p,14,-29,42-3*back,-54+28*back,67-25*back,y-153+53*back,slate,iron);
+  },true);
+  line(97,y-13,103,y-13,cream,1);
+  motes(p,t,ice);
+}
+function boot(p,x,y){
+  layer(p.g,x,y,1,()=>{
+    const {r,line}=p;
+    r(-20,-147,40,136,ink);r(-16,-147,32,119,slate);r(9,-143,4,92,iron);
+    r(-23,-71,48,54,ink);r(-20,-68,42,49,oak);
+    r(-24,-67,49,10,shade);r(-21,-65,43,5,rust);
+    r(-19,-48,40,9,shade);r(8,-49,10,10,wheat);r(10,-47,6,6,shade);
+    for(let i=0;i<3;i++)line(-12,-36+i*5,21,-40+i*5,rust,2);
+    oval(p,15,-15,38,16,ink);oval(p,15,-16,34,12,oak);
+    r(-22,-26,38,15,oak);r(26,-25,19,4,rust);r(29,-25,10,2,cream);
+    r(-23,-9,77,10,ink);r(-20,-8,71,4,'#72423d');
+    r(-20,-4,18,2,aqua);r(18,-4,32,2,aqua);
+  });
+}
+function stride(p,d,t){
+  const {r}=p;
+  mine(p);
+  for(let i=0;i<4;i++)timber(p,-4,70+i*20,250,20);
+  oval(p,115,107,110,24,'#5cedff35');light(p,113,99,80,aqua);
+  lines(p,95,68,118,160,8,oak,wheat);
+  for(let i=0;i<5;i++)lines(p,92+i,98+5*i,117+i,93+5*i,4,oak,ice);
+  for(const [a,b,y,start,end] of [[.08,.90,91,31,187],[.84,1.74,128,-60,153],[1.75,2.6,91,187,321]]){
+    if((a===.08&&t>=1.75)||(a===1.75&&t<1.75))continue;
+    const x=round(start+(end-start)*ease(t,a,b)),lift=pulse(t,a,b);
+    oval(p,x+14,y,44-round(13*lift),5,'#190f2780');
+    boot(p,x,y-round(lift*42));
+  }
+}
+function soup(p,d,t){
+  const {r,g,line}=p;
+  mine(p);
+  const lower=ease(t,.35,1.13), letGo=ease(t,1.2,2.24);
+  const y=round(101+20*lower),x=118;
+  light(p,117,39,60,aqua);lamp(p,117,39,aqua);
+  miner(p,48,144,true,t,1-lower,0,true,true);
+  layer(g,184,144,1,()=>miner(p,0,0,false,t,lower,0,true,true),true);
+  timber(p,-4,132,250,23);
+  oval(p,x,138,43,6,shade);
+  // The far hand braces the back rim until the pot is on the bench.
+  arm(p,63,111,81-13*letGo,102,110-42*letGo,y-16+11*letGo,oak,rust);
+  for(const u of [-41,29]){
+    r(x+u,y-7,13,12,ink);r(x+u+2,y-5,9,7,rust);r(x+u+4,y-4,6,4,shade);
+  }
+  oval(p,x,y+4,32,15,ink);oval(p,x,y+3,29,13,rust);
+  r(x-32,y-7,65,12,ink);r(x-30,y-7,60,12,oak);
+  r(x-25,y+4,8,5,wheat);r(x-21,y+10,10,2,cream);
+  oval(p,x,y-8,34,10,ink);oval(p,x,y-8,32,8,wheat);
+  oval(p,x,y-8,29,6,shade);oval(p,x,y-6,27,5,'#f18c3a');
+  for(let i=0;i<12;i++)r(x-20+i*3.3,y-7+Math.sin(i*4)*3,3,2,i%3?cream:'#799548');
+  for(let j=0;j<3;j++)for(let i=0;i<11;i++){
+    const h=(i*3+t*14)%33;
+    r(x+13*(j-1)+Math.sin(h*.2+j+t)*3,y-10-h,3,4,h<20?'#fff4be72':'#fff8de35');
+  }
+  arm(p,32,114,44,129,85-18*letGo,y-3+7*letGo,oak,rust);
+  const dip=ease(t,1.25,1.95),lift=ease(t,2,2.76);
+  const bx=135-8*dip-10*lift, by=94+19*dip-22*lift;
+  const handX=158-6*dip-5*lift, handY=by-9;
+  line(bx,by,handX+5,handY-3,ink,5);line(bx,by,handX+5,handY-3,iron,2);
+  oval(p,bx,by,9,5,ink);oval(p,bx,by,7,3,iron);
+  oval(p,bx,by-2,7,2,lift>0?wheat:slate);
+  arm(p,197,115,174,126,handX+4,handY,slate,iron);
+  motes(p,t);
+}
 const shots={
+  tie,stride,soup,
   cable:(p,d,t)=>crossing(p,d,t,false),return:(p,d,t)=>crossing(p,d,t,true),
   sample:(p,d,t)=>sample(p,t,false),joint:(p,d,t)=>sample(p,t,true),
   stamp,ring:(p,d,t)=>toll(p,t),reply:(p,d,t)=>reply(p,t),fourth:(p,d,t)=>fourth(p,t),

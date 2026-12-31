@@ -30,7 +30,11 @@ h1{margin:0;font:30px/1 PX,serif;letter-spacing:2px;color:#ffedae;text-shadow:0 
 #all b{font-size:19px;font-weight:400;letter-spacing:1px}
 #all b:before{margin-right:12px;vertical-align:-1px}
 #all span{font-size:14px;color:#b0e4d3}
+.playlist{position:relative}
 #scenes{border-top:1px solid #775044}
+#lamp:not([hidden]){display:flex;gap:3px;position:absolute;right:2px;bottom:5px}
+#lamp button{height:40px;min-width:46px;font-size:14px;color:#d4ae94;background:#382936}
+#lamp button[aria-pressed=true]{color:#aff1dd;background:#1e4542;box-shadow:inset 0 0 0 2px #498a76}
 #scenes button{width:100%;display:grid;grid-template-columns:35px 84px 1fr 30px;align-items:center;text-align:left;min-height:51px;padding:0 9px;border-bottom:1px solid #5d4140}
 #scenes button.lit{background:linear-gradient(90deg,#573037,#2e2027);box-shadow:inset 3px 0 #efb460}
 #scenes button i{font-style:normal;color:#db9b66}
@@ -64,8 +68,7 @@ h1{margin:0;font:30px/1 PX,serif;letter-spacing:2px;color:#ffedae;text-shadow:0 
 @media (max-width:600px) and (orientation:landscape){
   .picture header>span{display:none}
 }
-/* On phones, all six stops must remain immediate actions. Short landscape
-   views use the same two-column program next to the live preview. */
+/* The phone program stays beside the live preview on short screens. */
 @media (max-width:799px), (max-height:590px){
   #scenes.extended{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7px}
   #scenes.extended button{display:grid;grid-template-columns:25px 1fr 25px;min-height:60px;padding:6px 9px;grid-template-rows:1fr 1.3fr}
@@ -82,6 +85,19 @@ h1{margin:0;font:30px/1 PX,serif;letter-spacing:2px;color:#ffedae;text-shadow:0 
   .program{gap:10px}
   #scenes.extended button{min-height:54px;padding-block:5px}
   #trailer{max-width:calc((100dvh - 360px)*1.64);margin:auto}
+}
+/* The epilogue occupies the full row, with two independent lamp fittings.
+   Its buttons never obscure the title, duration or play target. */
+#scenes.extended>[data-key="lantern"]{grid-column:1/-1;width:calc(100% - 100px);padding-right:4px}
+@media (min-width:800px) and (min-height:591px){
+  #scenes.extended>[data-key="lantern"]{grid-template-columns:22px 46px 1fr 21px;font-size:14px;padding-left:5px}
+}
+@media (max-width:799px), (max-height:590px) {
+  #scenes.extended>[data-key="lantern"]{min-height:50px;padding-block:3px}
+}
+@media (max-height:340px) and (orientation:landscape){
+  #scenes.extended button{min-height:48px;padding-block:4px}
+  .program{gap:8px}
 }
 /* Mid-height landscape just above the game's side-by-side breakpoint. */
 @media (min-height:501px) and (max-height:579px) and (orientation:landscape){

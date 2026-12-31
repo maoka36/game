@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>七号铺 · 人物与动作</title>
+<style>
+/*fonts*/
+*{box-sizing:border-box}
+body{margin:0;display:grid;place-content:center;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 48% 36%,#49303a,#141320 84%);color:#fce7c4;font:16px/1.2 PX,sans-serif}
+main{width:min(94vw,520px);display:grid;gap:14px;padding:14px 0}
+header,footer,.row,.seek{display:flex;align-items:center;gap:8px}
+header{color:#d9ae78;font-size:15px}
+header b{font-weight:400;color:#fff0cc;font-size:21px}
+header span{margin-left:auto}
+header i{transform:rotate(45deg);width:12px;height:12px;border:2px solid #ebaa65;margin:0 4px}
+.stage{position:relative;border:2px solid #ca955e;box-shadow:0 0 0 3px #291928,0 5px 12px #110c1855;background:#e3d0ab}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#name{position:absolute;top:8px;left:9px;background:#312438;color:#ffdfa8;padding:5px 10px;border-left:4px solid #b0503c}
+#options{display:grid;gap:10px;align-content:center}
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.row{gap:5px}
+button{font:inherit;cursor:pointer;border:1px solid #7c5650;color:inherit;background:#342533;box-shadow:inset 0 -3px #241b28;min-height:41px;padding:4px 5px;touch-action:manipulation}
+button[aria-pressed=true]{color:#241822;background:#efbe7c;border-color:#ffd697;box-shadow:inset 0 -3px #c48050}
+button:focus-visible,input:focus-visible{outline:2px solid #82ead9;outline-offset:1px}
+.row button,footer button{flex:1}
+#play{background:#254a4c;border-color:#6fb2a4;color:#ddfff0}
+button:disabled{opacity:.43;cursor:default}
+button:active{transform:translateY(1px)}
+.seek{font-size:14px;color:#d9ae78;justify-content:space-between}
+input{min-width:0;flex:1;accent-color:#e9af69;margin:0;height:32px}
+#counter{min-width:63px;text-align:right;font-variant-numeric:tabular-nums}
+#stamp{margin-inline-end:auto;font-size:14px;color:#d5a785}
+@media(max-width:364px),(max-height:680px){main,#options{gap:7px} main{padding:8px 0}button{min-height:36px;font-size:14px}header b{font-size:17px}header,#stamp{font-size:13px}}
+@media(min-aspect-ratio:6/5) and (min-width:500px){
+ main{width:min(95vw,1020px);grid-template-columns:1.1fr 1fr;align-items:center;column-gap:18px}
+ .stage{grid-column:1;grid-row:2/4}#options{grid-column:2;grid-row:1/5}
+ header{grid-column:1;align-self:end}#stamp{grid-column:1;align-self:start}
+}
+@media(max-width:715px) and (orientation:landscape){.row,footer{gap:4px}button{padding:4px 2px;font-size:13px}header span{font-size:12px}}
+</style>
+<main>
+<header><i></i><b>人物与动作</b><span>七号铺 · 门前灯</span></header>
+<section class="stage"><canvas width="264" height="172" aria-label="角色动作预览"></canvas><span id="name"></span></section>
+<section id="options">
+<div class="people" aria-label="角色"></div>
+<div class="row" id="mode" aria-label="动作"></div>
+<div class="row" id="gear" aria-label="装备与放大">
+<button id="crop" aria-pressed="true">看侧脸</button>
+<button id="grip" aria-pressed="true">双手剑</button>
+<button id="armor" aria-pressed="false">披甲</button>
+</div>
+<div class="seek"><input type="range" min="0" max="119" step="1" value="0" aria-label="动作进度"><output id="counter"></output></div>
+<footer><button id="play">暂停</button><button id="prev">上一帧</button><button id="next">下一帧</button><button id="slow" aria-pressed="false">慢放</button></footer>
+</section>
+<span id="stamp">拖动进度条，或用左右键逐帧看</span>
+</main>
+<!-- study -->
+</html>

@@ -43,3 +43,49 @@ for (const [key,view,top,edge,lip] of [
     }
   } finally { vi.unstubAllGlobals(); }
 });
+
+test('Bran keeps his beard, Nora closes her lips on side steps and runs, forward poses stay intact', async()=>{
+  const {default:bran}=await import('./a09/cast/bran/art.json');
+  const {default:cast}=await import('./next-blade/art/cast.json');
+  vi.stubGlobal('document',{createElement:canvas});
+  try {
+    const rig=createFigures({meta:{...meta,...cast},sheets:()=>null,packs:{bran:{json:bran}}});
+    for(const [frame,[dx,dy]] of Object.entries(bran.views.bran_side.at)){
+      const grin=rig.cell(frame,'grin').c.pixels;
+      assert.equal(grin.get([20+dx,31+dy].join(',')),'#351e1c');
+      assert.equal(grin.get([21+dx,31+dy].join(',')),'#fff3d7');
+      assert.notDeepEqual(grin,rig.cell(frame,'grit').c.pixels);
+      assert.notDeepEqual(rig.cell(frame,'talk').c.pixels,rig.cell(frame).c.pixels);
+    }
+    for(const [key,f] of Object.entries(cast)){
+      if(!key.startsWith('nora'))continue;
+      const closed=rig.cell(key).c.pixels;
+      if(!/^nora_(side|run)/.test(key)){assert.equal(closed.size,0);continue;}
+      const x=key.startsWith('nora_run')?f.ax-14:18;
+      assert.equal(closed.get(x+',25'),'#a85f55');
+      assert.equal(rig.cell(key,{mouth:'talk'}).c.pixels.get(x+',25'),'#ee8874');
+    }
+  } finally { vi.unstubAllGlobals(); }
+});
+
+test('Eileen’s side smile stays clear of the contour through her twelve shield strides', async()=>{
+  const {default:data}=await import('./a09/cast/eileen/art.json');
+  const {createEileen}=await import('./a09/kit/eileen.js');
+  vi.stubGlobal('document',{createElement:canvas});
+  try {
+    const guard=createEileen({},data);
+    let pixels;
+    const g={save(){},translate(){},restore(){},scale(){},drawImage(c){if(c.pixels)pixels=c.pixels;}};
+    for (let i=0;i<data.steps;i++){
+      const f=data.frames['side'+i], y=f.ay+data.walk.side[i].bob-89;
+      const gait={view:'side',phase:i/data.steps,flip:i%2===0};
+      guard.draw(g,0,0,{gait,pose:{face:{mouth:'smile'}}});
+      const color=x=>pixels.get([f.ax+x,y].join(','));
+      assert.equal(color(-13),'#261622');
+      assert.equal(color(-12),'#fcd0bc');
+      assert.equal(color(-11),'#722e2a');
+      guard.draw(g,0,0,{gait,pose:{face:{mouth:'talk'}}});
+      assert.equal(color(-11),'#ee8874');
+    }
+  } finally { vi.unstubAllGlobals(); }
+});

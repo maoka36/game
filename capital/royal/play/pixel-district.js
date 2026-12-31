@@ -1,3 +1,4 @@
+import { doorway, indoors } from '../../halls/play/shop-frame.js';
 import { createPatrolActor } from '../../patrol/eileen.js';
 // 王都街区：铁匠街 → 金狮公会广场 → 侧拱 → 河岸 → 面包房后巷，一整片地连着走。
 // 只替换画面、街面走动和这一带的互动点；铺内、订单、对话、存档仍是游戏原来的。
@@ -144,7 +145,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     return best;
   };
   const nextLine = () => { if (++speech.i >= speech.lines.length) speech = null; else speech.t = 1.4 + speech.lines[speech.i].length * 0.12; };
-  const api = { get speaker() { return speech?.who; }, say(q) { const { x, y } = q; speech = { x, y, who: q.speaker, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
+  const api = { hero, get speaker() { return speech?.who; }, say(q) { const { x, y } = q; speech = { x, y, who: q.speaker, over: q.over || 110, lines: q.say, i: 0, t: 1.4 + q.say[0].length * 0.12, born: last }; }, tap() { if (!speech) return false; nextLine(); return true; }, state: () => ({ side, fade, cam: cam && { ...cam }, speech: speech?.lines[speech.i] || null }) };
 
   const patrol = createPatrolActor();
   // Advance the walk cycle by distance on the projected street, even on slow frames.
@@ -179,8 +180,15 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     }
     stage?.cast('capital', Q, { g, t, dt, side, fade });
     crowd = side === 'front' || stage ? Q.filter((q) => q.solid).map((q) => ({ x: q.x, y: q.y, r: 27 })) : [];
-    const who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan'; put(cast, who, '', lx, ly, 20, (x, y) => stage?.hero(g, who, hero.gait.pose, x, y, t) || cast.draw(who, hero.gait.pose, x, y, t), false);
-    const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y); for (const q of Q) cast.shadow(q.x, q.y, q.r); hero.drawDust(g, dt, '196,190,196');
+    const who = s.smith.gender === 1 && PM.ella ? 'ella' : 'ryan';
+    const crossing = this.engine.shopPass;
+    if (crossing?.angle > 0) doorway(g,crossing.angle);
+    put(cast, who, '', crossing?.x ?? lx, crossing?.y ?? ly, 20, (x,y) => {
+      if (crossing?.behind) { g.save(); indoors(g); g.clip(); }
+      if (!stage?.hero(g,who,hero.gait.pose,x,y,t)) cast.draw(who,hero.gait.pose,x,y,t);
+      if (crossing?.behind) g.restore();
+    }, false);
+    const me = Q[Q.length - 1]; Q.sort((a, b) => a.y - b.y); for (const q of Q) if (q !== me || !crossing?.behind) cast.shadow(q.x, q.y, q.r); hero.drawDust(g, dt, '196,190,196');
     let lost = false;
     for (const q of Q) { q.fn(q.x, q.y); for (const o of occ) {
       if (q.x + 45 < o.x || q.x - 45 > o.x + o.w || q.y >= baseAt(o.base, q.x) || q.y - q.top > o.y + o.h) continue;
@@ -199,7 +207,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
       for (const f of leaves) { const q = (f.v + t * 0.045 * f.s) % 1, x = cx + Math.round((((f.u + q * 0.35 - cx / 900) % 1 + 1) % 1) * vw + Math.sin(t * 1.4 + f.u * 20) * 9), y = cy + Math.round(q * vh), a = Math.sin(t * 5 * f.s + f.u * 9); g.fillStyle = f.s > 0.9 ? '#d98a3a' : '#a9b04a'; g.fillRect(x, y, a > 0 ? 3 : 2, a > 0 ? 1 : 2); }
     }
     for (const q of Q) if (Math.hypot(q.x - lx, q.y - ly) < 170 && !(speech && Math.hypot(q.x - speech.x, q.y - speech.y) < 4)) q.C.label(q, t);
-    if (!stage?.locked && Math.hypot(lx - DOOR[0], ly - DOOR[1]) < 70) { arrow(g, DOOR[0], DOOR[1] - 96 + (Math.sin(t * 5) > 0 ? 1 : 0)); inkText(g, '铁匠街七号', DOOR[0], DOOR[1] - 102, '#ffe7ae'); }
+    if (!stage?.locked && !crossing && this.engine.nearby?.action !== 'enter-shop' && Math.hypot(lx - DOOR[0], ly - DOOR[1]) < 70) arrow(g, 146, 211);
     if (!stage?.locked && Math.hypot(lx - 430, ly - 302) < 216) {
       arrow(g, 430, 289); inkText(g, '北门 · 原野', 430, 267, '#ffe7ae');
     }

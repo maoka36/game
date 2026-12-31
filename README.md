@@ -1,6 +1,21 @@
 # 炉印与远征 · 七号铺
 
-**第三声 · 当前版本**　[试玩路线与验收记录](docs/第三声.md)。先看侧脸和动作，进七号铺试剑。通车后可以重看沿途六幕，尾声再交一张长期单，新人会带铁燕回来。想只看演出，运行 `node capital/tests/matinee/build.mjs`，打开 `dist/matinee/index.html`。[试映复测](capital/tests/matinee/README.md)
+**门前灯 · 当前版本**　[试玩路线与验收记录](docs/门前灯.md)。从柜台回访蒂娅可解锁《鞋尖前的光》。人物页能放大看侧脸、转身和出剑。两份独立预览都不写游戏进度。
+
+| 单独看 | 构建 | 入口 |
+|---|---|---|
+| 七人侧脸和双主角持剑 | `node capital/tests/poses/build.mjs` | `dist/poses/index.html` |
+| 七幕 25 镜与井灯两种做法 | `node capital/tests/matinee/build.mjs` | `dist/matinee/index.html` |
+
+构建后用 Python Playwright 和 Chromium 检查。最后一行依赖下文「仅供分段测试」的分段页，使用全新浏览器上下文。
+
+```sh
+python capital/tests/poses/verify.py /tmp/poses
+python capital/tests/matinee/verify.py --auto --screens /tmp/screen 568x320 320x568 844x390 390x844
+python capital/tests/lamp.py http://127.0.0.1:5180/chapters.html /tmp/lamp
+```
+
+**上一版 · 第三声**　[试玩路线与验收记录](docs/第三声.md)。先看侧脸和动作，进七号铺试剑。通车后可以重看沿途六幕，尾声再交一张长期单，新人会带铁燕回来。想只看演出，运行 `node capital/tests/matinee/build.mjs`，打开 `dist/matinee/index.html`。[试映复测](capital/tests/matinee/README.md)
 
 玩家在铁匠街开铺，亲手锻剑，沿街找订单，再去看客人怎样使用自己打的剑。
 
@@ -49,7 +64,7 @@ python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --siz
 python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 390x844 --handle leather --watch
 ```
 
-**仅供分段测试**　构建正篇后，解压本轮验收包里的 `seeds` 目录，运行 `python capital/tests/review-scenes.py /path/to/seeds dist/chapters.html`。打开本地预览的 `/chapters.html`。测试进度含预备的材料、关系与试用库存，按场景使用 `forge_echo_1_*` 存档。勿用个人存档制作对外样本。运行 `python capital/tests/review-touch.py http://127.0.0.1:5180/chapters.html /tmp/hearth-review` 检查入口、签收、喝汤与存档隔离。
+**仅供分段测试**　构建正篇后，解压本轮验收包里的 `seeds` 目录，运行 `python capital/tests/review-scenes.py /path/to/seeds dist/chapters.html`。打开本地预览的 `/chapters.html`。测试进度含预备的材料、关系与试用库存，按场景使用 `forge_lamp_1_*` 存档。勿用个人存档制作对外样本。运行 `python capital/tests/review-touch.py http://127.0.0.1:5180/chapters.html /tmp/hearth-review` 检查入口、签收、喝汤与存档隔离。
 
 分段页还支持三组专项复测。以下各次运行都新建空白浏览器上下文。
 

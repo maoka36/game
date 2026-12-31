@@ -9,12 +9,15 @@ const home=el('main'), cover=el('#cover'), stage=el('canvas'), all=el('#all'), t
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const keys=Object.keys(fragments);
 el('#scenes').classList.toggle('extended',keys.length>4);
-all.querySelector('b').textContent=({4:'四',6:'六'}[keys.length]||keys.length)+'幕连放';
-let gender=0, role='smith', muted=false;
+const encore=keys.indexOf('lantern');
+el('#lamp').hidden=encore<0;
+all.querySelector('b').textContent=({4:'四',6:'六',7:'七'}[keys.length]||keys.length)+'幕连放';
+let gender=0, role='smith', lamp='make', muted=false;
 let animation=0, playing=false, ready=false, shown=0, last=0, time=.25, data, preview;
 function state(){
   const name=gender?'艾拉':'莱恩';
   return {smith:{gender,name},settings:{},lea:{deliveredItemId:'loan'},
+    neighbors:{pitLamp:lamp},
     westCart:{escortActual:role,escortWeaponId:role==='lea'?'loan':null},
     road:{prop:'hand',signature:name,bell:{joint:'分段连接'}}};
 }
@@ -29,7 +32,7 @@ const buttons=keys.map((k,i)=>{
   b.onclick=()=>run([k]);el('#scenes').append(b);
   return b;
 });
-function reset(){
+function reset(index=encore){
   data=evidence(state());
   let total=0;
   preview=keys.map((k,i)=>{
@@ -38,7 +41,7 @@ function reset(){
     return lines[0];
   });
   all.querySelector('span').textContent='约 '+Math.round(total)+' 秒';
-  selectPreview(0);
+  selectPreview(Math.max(0,index));
 }
 function selectPreview(i){
   shown=i;time=.25;last=0;
@@ -68,11 +71,12 @@ function setUp(which,set){
   const group=[...document.querySelectorAll('[data-'+which+']')];
   group.forEach(b=>b.onclick=()=>{
     group.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
-    set(b.dataset[which]);reset();refresh();
+    set(b.dataset[which]);reset(which==='role'?0:encore);refresh();
   });
 }
 setUp('hero',v=>{gender=Number(v)});
 setUp('role',v=>{role=v});
+setUp('lamp',v=>{lamp=v});
 el('#sound').onclick=e=>{
   muted=!muted;setMuted(muted);
   e.target.setAttribute('aria-pressed',String(!muted));

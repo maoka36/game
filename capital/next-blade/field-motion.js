@@ -31,9 +31,9 @@ export function bearing(dx,dy,facing) {
     side:Math.abs(dx)>3 ? Math.sign(dx) : facing<0?-1:1};
 }
 export function fieldMotion() {
-  let prev, action, heldAim, hurtAt=-Infinity, draw=0, raisedUntil=0, lastStrike=-Infinity, combo=0;
+  let prev, action, heldAim, turn, hurtAt=-Infinity, draw=0, raisedUntil=0, lastStrike=-Infinity, combo=0;
   function reset() {
-    prev=action=heldAim=null;
+    prev=action=heldAim=turn=null;
     hurtAt=lastStrike=-Infinity;
     draw=raisedUntil=combo=0;
   }
@@ -79,14 +79,31 @@ export function fieldMotion() {
     const calm=!!(s.settings?.reduceFlash||s.settings?.skipAnim);
     if (calm || (action && !action.pick)) draw=raised?1:0;
     else draw=clamp(draw+(raised?1:-1)*dt/(raised ? .32 : .38));
-    prev={hp,t,hurt,swing,cut:!!cart.ropeCut,nodes:obscured && prev ? prev.nodes : nodes.length};
     const progress=action?clamp((t-action.at)/action.duration):0;
     const recoil=clamp(1-(t-hurtAt)/.25);
     const idleDir=gait.via||gait.dir;
     const dir=action?.dir||heldAim?.dir||idleDir;
-    const side=action?.side || heldAim?.side || (idleDir==='side'?gait.face:1);
-    return {action,progress,calm,draw,raised,recoil,dir,side,walking:gait.walking,
+    // Preserve the grip side through vertical strides. Small changes in
+    // horizontal joystick noise must not repeatedly flip the whole actor.
+    const stance=idleDir==='side' || gait.via==='down' ? gait.face : draw>0 && prev?.model.side;
+    const side=action?.side || heldAim?.side || stance || 1;
+    const model={action,progress,calm,draw,raised,recoil,dir,side,walking:gait.walking,
       phase:gait.phase, t, heavy:action?.heavy || weapon?.grip==='two' || (weapon?.weight||0)>=14};
+    // The walk cycle already turns the body via a middle view. Only pivot
+    // the held sword when changing hands on screen, never rotate a hit.
+    if (calm || draw<.85 || action?.pick || !weapon) turn=null;
+    else if(prev?.model.draw>=.85 && side!==prev.model.side) {
+      const pose=samplePose(prev.model,{two:weapon.grip==='two'});
+      const old=turnGuard(prev.model,pose);
+      turn={from:{...pose,dir:old.dir,side:old.side},at:prev.t};
+    }
+    if(turn){
+      const time=clamp((t-turn.at)/.14);
+      if(time<1)model.turn={from:turn.from,time};
+      else turn=null;
+    }
+    prev={hp,t,hurt,swing,cut:!!cart.ropeCut,nodes:obscured && prev ? prev.nodes : nodes.length,model};
+    return model;
   }
   return {read,reset};
 }
@@ -125,14 +142,19 @@ export function samplePose(m,rig) {
     const follow=smooth((p-impact)/.26);
     const recover=smooth((p-impact-.26)/(1-impact-.26));
     const drive=calm?0:(1-recover)*(strike-.38*prep*(1-strike));
-    const aim=side?Math.max(-.45,Math.min(.63,Math.atan2(a.dy+17,Math.max(1,Math.abs(a.dx))))):up?-.98:1;
+    // A head-on hit should not cut 40 pixels to one side. Keep the rear
+    // blade just clear of the silhouette, then fan out as the target moves.
+    const pitch=Math.atan2(Math.max(1,Math.abs(a.dy)),Math.max(1,Math.abs(a.dx)));
+    const aim=side?Math.max(-.45,Math.min(.63,Math.atan2(a.dy+17,Math.max(1,Math.abs(a.dx))))):
+      up?-Math.min(1.38,pitch):Math.min(1.56,pitch);
     let wind=rise ? .6 : thrust ? .06 : -1.08;
     let stop=rise?-.95:thrust?aim:Math.min(.85,aim+.62);
     if(!side){
       wind=thrust?aim*.75:rise?(up?-1.38:1.35):(up?-.26:-.42);
-      stop=thrust?aim:rise?(up?-.22:-.46):(up?-1.37:1.42);
+      stop=thrust?aim:rise?(up?-.22:-.46):(up?-1.53:1.64);
     }
-    const peak=side?(thrust?36:rig?.two?28:25):rig?.two?11:21;
+    const peak=side ? (thrust?36:rig?.two?28:25) :
+      up ? (rig?.two?18:23) : (rig?.two?9:15);
     const level=side?-51:up?-59:-39;
     const cock=side?(rise?-37:-62):up?-53:-46;
     const reach=mix(mix(x,side?(thrust?13:21):12,prep),peak,strike);
@@ -158,4 +180,28 @@ export function samplePose(m,rig) {
     draw>.5?{eyes:'calm',brow:'calm',mouth:'calm'}:null;
   return {x:Math.round(x),y:Math.round(y),angle,lean:Math.round(lean),bend:Math.round(bend+bounce),
     length,arc,contact,face,exposed,impact};
+}
+
+export function turnGuard(m, p) {
+  if(!m.turn || m.calm) return m;
+  const {from,time}=m.turn;
+  // Cross at waist height, with the tip pointing downstage, before the
+  // shoulders square up. Always release the guard before the strike.
+  const k=m.action ? Math.max(time,m.progress/(p.impact*.76)) : time;
+  if(k>=1)return m;
+  // A rapid reversal can return to the original side before the blade
+  // has crossed centre. Unwind from that actual pose without crossing twice.
+  if(from.side===m.side){
+    const back=smooth(k);
+    for(const key of ['x','y','length','angle'])p[key]=mix(from[key],p[key],back);
+    return {...m,dir:back<.5?from.dir:m.dir};
+  }
+  const cross=Math.sin(Math.PI*k);
+  const dir=k<.18 ? from.dir : k>.82 ? m.dir : 'down';
+  p.angle=mix(k<.5 ? from.angle : p.angle,1.57,cross);
+  p.length=mix(k<.5?from.length:p.length,.52,cross);
+  p.x=Math.round(mix(k<.5?from.x:p.x,3,cross));
+  p.y=Math.round(mix(k<.5?from.y:p.y,-48,cross));
+  p.arc=0;
+  return {...m,dir,side:k<.5?from.side:m.side};
 }

@@ -88,3 +88,9 @@ export async function hangLamp(bracket) {
     }});
   return result==='fix' && set;
 }
+
+export const lampRecord=bracket=>canvas=>{
+  canvas.width=240;canvas.height=90;
+  canvas.classList.add('town-cut');
+  paint(pen(canvas.getContext('2d')),beam(bracket?6:4,bracket),bracket);
+};

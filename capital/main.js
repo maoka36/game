@@ -82,9 +82,9 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
   sample?.seed?.();
   const s = getWorldState();
   restoreScene(s, allRooms);
-  installPixelShop(core, { shop, people, meta });
+  const smith = installPixelShop(core, { shop, people, meta });
   const district = installPixelDistrict(core, streetArt, { onEdge: showToast, cityOnly: sample?.cityOnly });
-  const doors = installDoors(core);
+  const doors = installDoors(core, { shop:smith, capital:district.hero });
   const rooms = installPixelRooms(core, roomArt, { district, pop: showToast });
   const steps = movementAudio(allRooms);
   let quietSteps = true;
@@ -111,7 +111,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
       quietSteps = paused || core.stage?.locked;
       // Outside, the renderer advances the gait from the precise world
       // position. The rounded save coordinates can drift on a diagonal.
-      if (area !== 'overworld' && area !== 'mine') steps(st.location, quietSteps, dt, core.stage?.heroPose);
+      if (area !== 'overworld' && area !== 'mine') steps(doors.feet(st.location), quietSteps, dt, core.stage?.heroPose);
       updateSoundscape(st.location, dt, paused || core.stage?.locked, weatherAt(st));
       moods.speaking(area === 'capital' ? district.speaker : allRooms[area] ? rooms.speaker : undefined);
       moods.step(st, dt, paused);
@@ -124,6 +124,7 @@ function install({ streetArt, roomArt }, { WorldEngine, WorldRenderer, showToast
       return allRooms[engine.area] && rooms.tap();
     },
     interact(q, engine) {
+      if (q.action === 'enter-shop') { engine.enterArea('shop'); return true; }
       if (q.action === 'exit-shop') { engine.enterArea('capital', ...streetStops.shop); return true; }
       if (q.action === 'go-north') { engine.enterArea('overworld', ...northGate.outside); showToast('北门外 · 沿路向北，左转去西桥'); return true; }
       if (q.action === 'say') { district.say(q); return true; }

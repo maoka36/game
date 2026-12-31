@@ -214,7 +214,23 @@ export function dressMine({WorldRenderer, INTERIORS}) {
       railService(g,t,restored,s.location);
       if(x>122 || y>148)inkText(g,restored?'救援队':'贝克与蒂娅',46,70,'#ffeba9');
     }
-    lamp(280,142,restored?cold:amber);lamp(224,346,cold);lamp(336,346,amber);
+    lamp(280,142,restored?cold:amber);lamp(336,346,amber);
+    const fix=s.neighbors?.pitLamp, bracket=fix==='make';
+    if(bracket || fix==='share'){
+      const y=bracket?327:337;
+      lamp(224,y,cold);
+      if(bracket){
+        r(198,y-16,36,4,dark);r(199,y-15,33,2,copper);
+        line(201,y,215,y-13,copper,3);r(199,y-17,4,21,copper);
+        r(200,y-14,2,2,light);
+      }else{
+        for(let i=0;i<3;i++)line(220,y-24+i*3,228,y-25+i*3,amber,2);
+      }
+      for(let j=0;j<364-y-8;j++)r(222,y+8+j,6+j*.89,1,cold+'3a');
+      line(201,352,264,371,dark,5);line(201,351,264,370,copper,3);
+      for(let i=0;i<4;i++)line(242+i*3,358+i,239+i*3,367+i,light,2);
+      pool(246,364,cold,29);
+    }else lamp(224,346,cold);
     inkText(g,'回井口',280,393,'#ffe2a6');
     for(let j=0;j<21;j++){
       const u=(j*89+11)%500+24,v=(j*31+t*6)%338;

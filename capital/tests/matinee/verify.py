@@ -13,9 +13,9 @@ if args.screens:
     args.screens.mkdir(parents=True, exist_ok=True)
 html = (Path(__file__).resolve().parents[3] / 'dist/matinee/index.html').read_text('utf8')
 assert 'SIL OPEN FONT LICENSE' in html and 'localStorage' not in html
-scenes = ['axle', 'cage', 'contract', 'pump', 'bell', 'box']
+scenes = ['axle', 'cage', 'contract', 'pump', 'bell', 'box', 'lantern']
 shots = ('release thread depart listen answer litter list clerk proof match count ask '
-         'cable return sample joint stamp ring reply fourth wait bench').split()
+         'cable return sample joint stamp ring reply fourth wait bench tie stride soup').split()
 
 
 def verify(browser, size, auto):
@@ -41,6 +41,21 @@ def verify(browser, size, auto):
 
     tap = page.tap
     check('home', 'html')
+    assert page.title() == '七号铺 · 门前灯 · 演出试映'
+    assert page.locator('[data-lamp=make]').get_attribute('aria-pressed') == 'true'
+    assert page.locator('#all b').inner_text() == '七幕连放'
+    # Check both fitting choices independently, including the last phone row.
+    for kind in ('share', 'make'):
+        tap('[data-lamp=' + kind + ']')
+        assert page.locator('[data-lamp=' + kind + ']').get_attribute('aria-pressed') == 'true'
+        tap('[data-key=lantern]')
+        assert page.locator('.echo-panel').get_attribute('data-shot') == 'tie'
+        assert ('铜架' in page.locator('.echo-words p').inner_text()) == (kind == 'make')
+        if args.screens:
+            page.wait_for_timeout(1050)
+            check(kind, '.echo-panel article')
+        tap('[data-echo=skip]')
+        assert page.evaluate('window.scrollY') == 0
     if w > h:
         tap('[data-role="bran"]')
     else:
@@ -58,7 +73,7 @@ def verify(browser, size, auto):
         first = not played or played[-1] != key
         if first:
             played.append(key)
-        check(key if first else None, '.echo-panel article')
+        check(key if first else frames[-1] if key == 'lantern' else None, '.echo-panel article')
         tap('[data-echo=next]')
     assert frames == shots, (size, frames)
     assert played == expected and not panel.count(), (size, played)

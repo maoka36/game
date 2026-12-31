@@ -32,7 +32,7 @@ def exercise(page, url, out):
         tap(f'[data-scene="{key}"]')
         page.wait_for_function("()=>window.__WORLD_TEST__ && !document.getElementById('load')")
         wait(670)
-        assert page.evaluate("()=>__WORLD_TEST__.getStorageKey()") == "forge_echo_1_" + key
+        assert page.evaluate("()=>__WORLD_TEST__.getStorageKey()") == "forge_lamp_1_" + key
         assert not errors, errors
 
     def primary():

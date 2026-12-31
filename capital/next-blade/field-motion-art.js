@@ -2,7 +2,8 @@ import { hasShoulders, armorFrame, dressWalk, paintLegs, paintHelm, paintPauldro
 import { figure, P } from '../forge/people.js';
 import { drawArm, cutter } from '../a09/kit/arm.js';
 import { walkTracks } from '../pixel/motion.js';
-import { samplePose } from './field-motion.js';
+import { samplePose, turnGuard } from './field-motion.js';
+import { gripElbow, gripPose } from './field-grip.js';
 const frame=walkTracks(P);
 const dot=(g,x,y,w,h,c)=>{
   g.fillStyle=c;
@@ -37,6 +38,9 @@ const sideCut={
     dot(g,-3,-41,10,11,'#512636');
     dot(g,-2,-42,7,10,'#673322');
     dot(g,-2,-41,5,1,'#895433');
+    // A short sling ties the mouth of the scabbard to the apron belt.
+    dot(g,3,-47,8,7,outlines);dot(g,4,-46,6,5,'#814728');
+    dot(g,4,-46,6,1,'#cb7f42');dot(g,6,-44,2,2,'#f8ce7f');
     g.restore();
   },
 };
@@ -63,9 +67,9 @@ function slice(g,c,top,bottom,dx=0,dy=0) {
   const y=Math.max(0,top+c.ay), h=Math.min(c.h,bottom+c.ay)-y;
   if(h>0)g.drawImage(c.c,0,y,c.w,h,-c.ax+dx,y-c.ay+dy,c.w,h);
 }
-function shimmer(g,rig,p) {
+function shimmer(g,rig,p,lead) {
   if(!p.arc) return;
-  const {tip,main}=rig, span=(tip.x-main.x)*p.length;
+  const {tip,main}=rig, span=(tip.x-main.x-lead)*p.length;
   g.save();
   const amount=Math.abs(p.arc);
   const blue=rig.two?'#ffd36f':'#70e3df';
@@ -77,15 +81,27 @@ function shimmer(g,rig,p) {
   }
   g.restore();
 }
-function blade(g,r,p) {
-  shimmer(g,r,p);
+function blade(g,r,p,lead) {
+  shimmer(g,r,p,lead);
   g.rotate(p.angle);g.scale(p.length, Math.min(.95,p.length+.16));
+  g.translate(-lead,0);
   if(p.exposed<1) {
     g.beginPath(); g.rect(-r.main.x,-r.main.y,
       r.main.x+12+(r.tip.x-r.main.x-12)*p.exposed,r.canvas.height);
     g.clip();
   }
   g.drawImage(r.canvas,-r.main.x,-r.main.y);
+}
+function glove(g,x,y,angle) {
+  g.save();g.translate(x,y);g.rotate(angle);
+  dot(g,-4,-4,8,8,outlines);
+  dot(g,-5,-2,10,5,outlines);
+  dot(g,-3,-3,6,6,'#69341e');
+  dot(g,-3,-3,5,2,'#98592b');
+  dot(g,-2,-3,3,1,'#da934d');
+  for(let i=-2;i<=2;i+=2)dot(g,i,0,1,3,'#432016');
+  dot(g,2,-2,2,3,'#b9723c');
+  g.restore();
 }
 function arm(g,who,dir,x,y,hand,hold,shoulder) {
   const flip=dir==='side';
@@ -98,7 +114,8 @@ function arm(g,who,dir,x,y,hand,hold,shoulder) {
     }
     if(hold){if(flip)ctx.scale(-1,1);hold(ctx);}
   }:null;
-  return drawArm(g,who,dir,0,0,{side:hand,flip,hand:[flip?-x:x,y],hold:grip});
+  const tx=flip?-x:x, joint=gripElbow(who,dir,hand,tx,y);
+  return drawArm(g,who,dir,0,0,{side:hand,flip,hand:[tx,y],joint,hold:grip});
 }
 function sparks(g,x,y,k,ore,hurt=false) {
   if(k<=0) return;
@@ -118,19 +135,23 @@ function sparks(g,x,y,k,ore,hurt=false) {
   g.restore();
 }
 export function paintSmith(g,who,m,rig,scale,armor=0) {
-  const {action:a,dir,side,t,walking,phase,calm}=m;
-  const held=a?.pick?pick():rig;
+  const held=m.action?.pick?pick():rig;
   const p=samplePose(m,held);
+  const view=turnGuard(m,p);
+  const {action:a,dir,side,t,walking,phase,calm}=view;
   const draw=!!(a || held && m.draw>.01);
   const profile=dir==='side', up=dir==='up';
   const base=who+'_'+dir;
   const stride=frame(who,{dir,walking,phase});
-  const blink=!calm && !a && t%4.2<.1;
+  const blink=!calm && !a && !m.turn && t%4.2<.1;
   g.save();g.scale(side,1);
   const back=()=>{
     if(!rig)return;
-    g.save();g.translate(...(profile?[-5,-44]:[15,-43]));g.rotate(profile?2.55:2.52);
+    g.save();g.translate((profile?-5:15)+(draw?p.lean:0),(profile?-44:-43)+(draw?p.bend:0));
+    g.rotate(profile?2.55:2.52);
     const len=Math.round((rig.tip.x-rig.main.x)*.62);
+    dot(g,0,-5,12,11,outlines);dot(g,1,-4,10,9,'#79452e');
+    dot(g,3,-4,2,9,'#e6b359');dot(g,4,-4,1,3,'#fff2c3');
     dot(g,7,-5,len-5,11,outlines); dot(g,8,-4,len-8,8,'#502d30');
     dot(g,9,-4,len-11,2,'#9c5833');dot(g,8,-5,4,10,'#efb15e');
     dot(g,len-7,-4,4,9,'#d99755');
@@ -152,15 +173,11 @@ export function paintSmith(g,who,m,rig,scale,armor=0) {
     const grounded=stride || (profile && a ? base+(a.combo===1?'6':'0') : base);
     const legs=figure.cell(grounded);
     const cut=-26;
-    const x=p.x, y=p.y;
-    const second=held?.off && (m.draw>.72 || a);
-    const gap=second ? (held.main.x-held.off.x)*p.length : 0;
-    const h2=second ? [x-gap*Math.cos(p.angle),y-gap*Math.sin(p.angle)]
-      : profile?[a?-17:-6,-34]:[-20,-32];
+    const {x,y,off:h2,lead,joined}=gripPose(who,view,held,p);
     const scales=hasShoulders(armor)?[x,y,h2[1]]:null;
     const cap=sign=>()=>paintPauldrons(g,armor,dir,12,scales,sign);
     const left=()=>arm(g,who,dir,h2[0],h2[1],'L',null,!profile&&!up&&scales?cap(-1):null);
-    const right=()=>arm(g,who,dir,x,y,'R',held?ctx=>blade(ctx,held,p):null,!up&&scales?cap(1):null);
+    const right=()=>arm(g,who,dir,x,y,'R',held?ctx=>blade(ctx,held,p,lead):null,!up&&scales?cap(1):null);
     g.save();
     if(profile)g.scale(-1,1);
     // The edge of a lowered glove on walking frames may overlap the
@@ -187,20 +204,21 @@ export function paintSmith(g,who,m,rig,scale,armor=0) {
     if(up&&scales)paintPauldrons(g,armor,dir,12,scales);
     if(!up)right();
     if(!profile&&!up)left();
-    if(profile && second) {
-      // The front glove covers the hilt. Only its leather knuckles overlap the far arm.
-      dot(g,h2[0]-4,h2[1]-4,9,9,outlines);dot(g,h2[0]-3,h2[1]-3,7,6,'#774023');
-      dot(g,h2[0]-2,h2[1]-3,4,2,'#c17b40');
+    if(!up && joined) {
+      // Fingers curl over the rear grip, under the leading glove.
+      glove(g,...h2,p.angle);
+      glove(g,x,y,p.angle);
     }
     g.restore();
     if(up)back();
     if(a && p.contact) {
       // Sparks stay at the place of contact while the blade follows through.
       const hit=samplePose({...m,progress:p.impact},held);
-      const reach=held ? (held.tip.x-held.main.x)*hit.length : 7;
+      const hand=gripPose(who,m,held,hit);
+      const reach=held ? (held.tip.x-held.main.x-hand.lead)*hit.length : 7;
       const offset=held ? (held.tip.y-held.main.y)*Math.min(.95,hit.length+.16) : 0;
       const dx=Math.cos(hit.angle),dy=Math.sin(hit.angle);
-      const atX=hit.lean+hit.x-dy*offset,atY=hit.bend+hit.y+dx*offset;
+      const atX=hit.lean+hand.x-dy*offset,atY=hit.bend+hand.y+dx*offset;
       const along=(Math.abs(a.dx)/scale-atX)*dx+(a.dy/scale-21-atY)*dy;
       const at=held&&!a.pick?Math.max(reach*.56,Math.min(reach,along)):reach;
       sparks(g,atX+at*dx,atY+at*dy,p.contact,a.pick);

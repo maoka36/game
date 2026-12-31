@@ -1,3 +1,4 @@
+import { doorway, indoors } from '../halls/play/shop-frame.js';
 import { cityMap } from './city-map.js';
 // 《下一把剑》, from the last ticket to the chance at the lamp guild. One small object knows how far the story is.
 import { peopleReady } from '../forge/people.js';
@@ -15,7 +16,7 @@ import { titlePage, chapterCard, createTag, notePage, lastPage } from './ui.js';
 
 export const GOAL = { guild: '申请入会 · 金狮公会', out: '走出大厅', square: '去喷泉边歇口气', nora: '跟上诺拉 · 去见梅芙' };
 const BRAN = face => ({ id: 'bran', name: '布兰', face }), FINN = face => ({ id: 'finn', name: '芬恩', face });
-const SIGN = [114, 196], NAIL = [170, 201], DOORWAY = [[113, 232], [179, 220], [179, 327], [113, 341]];
+const SIGN = [114, 196], NAIL = [170, 201];
 // 门口几个人的位置：门洞正前方一直空着
 const POST = { sill: [147, 331], step: [150, 350], street: [152, 366], bran: [170, 349], finn: [208, 354], boss: [124, 414], aside: [280, 406] };
 
@@ -101,22 +102,6 @@ export function createTale(show, { calm, query, checkpoint, second }) {
     if (!sign.c) { const c = document.createElement('canvas'); c.width = 66; c.height = 22; const q = c.getContext('2d'), r = (x, y, w, h, k) => { q.fillStyle = k; q.fillRect(x, y, w, h); }; r(0, 0, 66, 22, '#2a1620'); r(1, 1, 64, 20, '#9c6238'); r(1, 1, 64, 2, '#c98f5a'); r(1, 18, 64, 3, '#6d4027'); for (const [x, y, w] of [[5, 6, 12], [40, 5, 14], [22, 9, 10], [46, 12, 9], [8, 14, 9]]) r(x, y, w, 1, '#8a5530'); inkText(q, '七号铺', 33, 15, '#ffe7ae'); for (const x of [4, 60]) r(x, 4, 2, 2, '#e4e9f2'); if (document.fonts.check('12px PX', '七号铺')) sign.c = c; else sign.tmp = c; }
     const c = sign.c || sign.tmp; g.save(); g.translate(...SIGN); g.rotate(tilt); g.drawImage(c, -5, -5); g.restore();
   }
-  // 两扇门往里开：里面是炉火映着的暗处，门板贴在两边只看得到边。k 是开到几成
-  const edge = u => [Math.round(lerp(DOORWAY[0][1], DOORWAY[1][1], u)), Math.round(lerp(DOORWAY[3][1], DOORWAY[2][1], u))];
-  function doorway(g, k) {
-    const x0 = DOORWAY[0][0], x1 = DOORWAY[1][0], n = x1 - x0, half = 34 / n, w = Math.max(4, Math.round(33 * (1 - k * 0.8)));
-    if (!doorway.c) {        // 门里一眼看见的：炉口、铁砧、挂着的钳子和一条照亮的地板
-      const c = doorway.c = document.createElement('canvas'); c.width = n; c.height = 124; const q = c.getContext('2d'), r = (k, x, y, w, h) => { q.fillStyle = k; q.fillRect(x, y, w, h); };
-      r('#33202c', 0, 0, n, 124); q.translate(0, 7); r('#4a2f36', 0, 30, n, 3); r('#241621', 0, 33, n, 2); for (const x of [40, 47, 54]) { r('#5e5a68', x, 35, 2, 15); r('#7d7a88', x, 35, 1, 15); r('#5e5a68', x - 1, 50, 4, 3); }
-      r('#4d3b40', 6, 38, 27, 46); r('#665056', 6, 38, 27, 3); for (const [x, y] of [[8, 47], [18, 45], [27, 48], [7, 62], [28, 64]]) r('#3a2a30', x, y, 5, 1); r('#1d0f14', 11, 53, 17, 27); r('#c4481e', 12, 60, 15, 20); r('#ff8a2c', 14, 64, 11, 16); r('#ffc858', 16, 69, 7, 11); r('#fff2b8', 18, 74, 3, 6);
-      r('#54332c', 0, 84, n, 34); for (const y of [90, 98, 108]) r('#3d241f', 0, y, n, 1); r('#8a5230', 8, 85, 26, 5); r('#a3623a', 5, 91, 36, 7); r('#96582f', 3, 99, 46, 9); r('#7d4a30', 0, 109, 56, 9);
-      r('#18101a', 40, 66, 20, 6); r('#18101a', 37, 67, 4, 3); r('#18101a', 45, 72, 10, 5); r('#2a1a1e', 43, 77, 14, 12); r('#8d8796', 41, 66, 17, 1); r('#c4703c', 40, 67, 1, 4); r('#6b3d28', 43, 78, 2, 11);
-    }
-    for (let i = 0; i < n; i++) { const [a, b] = edge(i / n); g.fillStyle = '#3a1f22'; g.fillRect(x0 + i, a, 1, b - a); if (doorway.c) g.drawImage(doorway.c, i, 0, 1, b - a, x0 + i, a, 1, b - a); }
-    for (const s of [0, 1]) for (let i = 0; i < w; i++) { const x = s ? x1 - 1 - i : x0 + i, u = (x - x0) / n, v = i / w, [a, b] = edge(u), in_ = Math.round(v * 7 * k); g.fillStyle = v > 0.94 || i === 0 ? '#1f1018' : v < 0.2 ? '#7a4a36' : s ? '#4c2c26' : '#5a3428'; g.fillRect(x, a + in_, 1, b - a - in_ * 2); if (!s && k < 0.6 && v > 0.2 && v < 0.8) { g.fillStyle = '#d8763a'; g.fillRect(x, a + in_ + 12, 1, 44); } if (v > 0.72 && v < 0.9) { g.fillStyle = '#9aa4b2'; g.fillRect(x, a + 52, 1, 4); } }
-  }
-  // 人还在门洞里：只从门框里露出来，门楣、门柱挡在前面
-  const indoors = g => { g.beginPath(); g.moveTo(DOORWAY[0][0], DOORWAY[0][1]); g.lineTo(...DOORWAY[1]); g.lineTo(DOORWAY[2][0], 420); g.lineTo(DOORWAY[3][0], 420); };
   // 跨门槛：从屋里走到台阶上，或反过来。踩过门槛那一步才换前后
   async function cross(s, a, out, more = [], speed = 78) { const { sill, step } = POST; if (out) { a.at('capital', sill[0], sill[1] - 9); a.clip = indoors; const p = a.go([step, ...more], { speed }); await s.until(() => a.y > sill[1] + 9); a.clip = null; return p; } await a.go([...more, step], { speed }); a.clip = indoors; await a.go([[sill[0], sill[1] - 9]], { speed }); a.on = false; a.clip = null; }
   function air(where, g, t) {

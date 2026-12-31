@@ -32,6 +32,9 @@ export function pages(s) {
   if(r.rubbing)add('井','不能拆的轴','青石矿洞 · 贝克',
     (r.rubbing==='borrow'?'借了贝克的导轮样件，收了三份精钢。':'拿一份秘银做导轮，收了六份精钢。')+
     '担架是车辕和粮袋做的。原来空车用来运人。救生轴留在井下，317 号井和钟楼旧印都拓在纸上。矿车重新跑了，进精钢每份省一金。','cage');
+  if(r.rubbing && ['make','share'].includes(s.neighbors?.pitLamp))add('结','鞋尖前的光','青石矿 · 蒂娅',
+    (s.neighbors.pitLamp==='make'?'铜架锁在第六格。':'灯绳系在第四格。')+
+    '蓝灯照到了绊脚的绳结。贝克今夜用两只手端着汤锅下井，头一回没洒。','lantern');
   if(r.contract){
     const [title,desc]=terms[r.contract];
     add('契',title,'金狮大厅 · 格雷文',

@@ -7,11 +7,13 @@ export const fragments = {
   pump: {place:'灰烬前哨',title:'回来的吊篮',seal:'信'},
   bell: {place:'王都钟楼',title:'第四格',seal:'印'},
   box: {place:'七号铺',title:'门口的箱子',seal:'七'},
+  lantern: {place:'青石矿',title:'鞋尖前的光',seal:'结'},
 };
 export function evidence(state) {
   const c=state.westCart, r=state.road||{};
   const item=state.items?.[c.escortWeaponId];
   return {
+    bracket:state.neighbors?.pitLamp==='make',
     joint:r.bell?.joint,
     // Replay the condition at the bridge even after a repair at the counter.
     blade:item?{...item,damagedGuard:c.escortActual==='lea'}:null,
@@ -21,10 +23,15 @@ export function evidence(state) {
     hand:r.prop==='hand',
   };
 }
-export function script(key,{role,name,hand,joint}) {
+export function script(key,{role,name,hand,joint,bracket}) {
   const scene=(shot,who,text,seconds,sounds=[])=>({shot,who,text,seconds,sounds});
   const mine=role==='smith', lead=mine?name:role==='lea'?'莉雅':'布兰';
   switch(key) {
+    case 'lantern': return [
+      scene('tie','蒂娅',bracket?'铜架拧紧了。贝克，你低头看！':'就系在这儿。贝克，你低头看！',2.85,[[.27,'cloth'],[.92,bracket?'clink':'pluck']]),
+      scene('stride','贝克','瞧得见绳子了！这下两只手都能腾出来端锅了。',3.55,[[.89,'step'],[1.74,'step']]),
+      scene('soup','蒂娅','哎，今天的汤一滴都没洒。来，给你多舀一勺。',3.65,[[1.12,'wood'],[1.92,'bowl']]),
+    ];
     case 'axle': return [
       scene('release',lead,role==='lea'?
         '听见没？刃还好，护手倒给磕松了。回铺帮我瞧瞧。':

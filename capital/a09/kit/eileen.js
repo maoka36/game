@@ -2,6 +2,7 @@
 //   const e = createEileen(img, json);  e.draw(g, x, y, { gait, pose, t, calm, armed, sword })
 //   gait 来自 createGuard()：{ view, flip, phase|null, stop }；pose 来自 stage.pose('eileen', { walking })
 // 扶剑时剑柄会被往手里带 3 像素。先画的在后面。近、远说的是离镜头。朝左时近侧是左手（持盾）；朝右整张翻转，近侧变成右手，盾和剑退到身后。
+import { drawProfile } from './profile.js';
 export const ORDER = {
   left: ['far:r', 'body', 'sword', 'near:l', 'shield'], right: ['shield', 'far:l', 'sword', 'body', 'near:r'],
   down: ['body', 'sword', 'l', 'shield', 'r'], up: ['shield', 'sword', 'l', 'r', 'body'],
@@ -14,7 +15,12 @@ export function createEileen(img, J) {
   // 身体这一层先把脸拼好；头随 bob 整格移动
   function body(name, view, face, bob) {
     const id = `${name}|${face?.brow || ''},${face?.eyes || ''},${face?.mouth || ''}`, hit = cache.get(id); if (hit) return hit; const f = F[name], c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const g = c.getContext('2d'); g.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
-    const V = J.views[view]; if (V) for (const s of ['brow', 'eyes', 'mouth']) { const r = slot(V[s], face?.[s]); if (r) g.drawImage(img, r.x, r.y, r.w, r.h, f.ax - r.ax, f.ay - r.ay + bob, r.w, r.h); } const o = { c, ...f }; if (cache.size > 500) cache.clear(); cache.set(id, o); return o;
+    const V = J.views[view]; if (V) for (const s of ['brow', 'eyes', 'mouth']) { const r = slot(V[s], face?.[s]); if (r) g.drawImage(img, r.x, r.y, r.w, r.h, f.ax - r.ax, f.ay - r.ay + bob, r.w, r.h); }
+    if (view==='side') {
+      const anchor=V.mouth.smile;
+      drawProfile(g,'eileen_side',f.ax,f.ay+bob,{dx:-anchor.ax,dy:-anchor.ay},face?.mouth);
+    }
+    const o = { c, ...f }; if (cache.size > 500) cache.clear(); cache.set(id, o); return o;
   }
   function draw(g, x, y, { gait, pose = {}, t = 0, calm = false, armed = false, shield = true, sword = null } = {}) {
     const { view, flip, phase, stop } = gait, walk = phase != null, i = walk ? Math.floor(phase * N + 1e-6) % N : 0, A = walk ? J.walk[view][i] : J.still[view] || {}, bob = walk ? A.bob : 0, turn = view === 'turn';

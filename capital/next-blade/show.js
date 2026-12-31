@@ -33,6 +33,7 @@ const PACK = {
   crew: { P: crewMeta, fig: createFigures({ meta: crewMeta, sheets: () => img.crew }) },
 };
 for (const p of Object.values(PACK)) p.frame = walkTracks(p.P);
+export const castFigure = PACK.cast.fig;
 const blit = (sheet, meta) => (g, name, x, y, flip = false) => { const m = meta[name]; if (!m) return; x = Math.round(x); y = Math.round(y); if (flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); x = 0; } g.drawImage(sheet, m.x, m.y, m.w, m.h, x - m.ax, y - m.ay, m.w, m.h); if (flip) g.restore(); };
 export const prop = blit(img.props, propMeta), close = blit(img.close, closeMeta);
 export const ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -77,7 +78,12 @@ export function createShow({ calm }) {
       if (pose.walking) { name = a.run && pose.dir === 'side' && K.P[a.who + '_run0'] ? `${a.who}_run${Math.floor(pose.phase * 10) % 10}` : K.frame(a.who, pose); if ((pose.via || pose.dir) === 'side') flip = pose.face * (K.P[name]?.face || 1) < 0; }
       if (!name && a.sprite) { name = a.sprite; flip = a.flip; }
       if (!name) { name = [`${a.who}_${pose.dir}`, a.who + '_down', a.who].find(n => K.P[n]); if (pose.dir === 'side') flip = pose.face * (K.P[name].face || 1) < 0; }
-      const body = () => { a.under?.(g, x, y, t); dress(g, a, x, y + a.dy, pose.dir, flip, o => K.fig.draw(g, name, x + (o.dx || 0), y + a.dy + (o.dy || 0), { flip, face: o.face || a.face, head: o.head, chest: o.chest, cut: o.cut, arm: a.arm, t, seed: a.seed, walking: pose.walking, calm }), { walking: pose.walking }); a.over?.(g, x, y, t); };
+      let face = a.face;
+      if (!calm && chat?.who === id && (name.startsWith('nora_side') || name.startsWith('nora_run'))) {
+        const beat = Math.floor((time - chat.start) * 8);
+        if (beat < 16) face = ['talk','part','press','talk','corner','press','part','calm'][beat % 8];
+      }
+      const body = () => { a.under?.(g, x, y, t); dress(g, a, x, y + a.dy, pose.dir, flip, o => K.fig.draw(g, name, x + (o.dx || 0), y + a.dy + (o.dy || 0), { flip, face: o.face || face, head: o.head, chest: o.chest, cut: o.cut, arm: a.arm, t, seed: a.seed, walking: pose.walking, calm }), { walking: pose.walking }); a.over?.(g, x, y, t); };
       if (a.clip) { g.save(); a.clip(g); g.clip(); body(); g.restore(); } else body();
     };
     actors.set(id, a); return a;
@@ -260,7 +266,7 @@ export function createShow({ calm }) {
     face(dir, f) { for (const h of Object.values(heroes)) { h.gait.stop(); h.gait.pose.dir = dir; if (f) h.gait.pose.face = f; h.gait.pose.still = 0.2; } if (f) state().location.facing = f; },
     put(x, y) { const L = state().location; L.x = x; L.y = y; heroPath.path = null; for (const h of Object.values(heroes)) h.stopNow(); },
     enter(to, x, y) { shot = null; pos = null; heroPath.path = null; engine.enterArea(to, x, y); engine.doorCooldown = 0.6; },
-    talk(who, text, s = 1.8 + text.length * 0.13, at = null) { chat = { who, text, t: s, at, area: here() }; return wait(s); },
+    talk(who, text, s = 1.8 + text.length * 0.13, at = null) { chat = { who, text, t: s, start: time, at, area: here() }; return wait(s); },
     // A face for the dialogue box, from any sheet.
     portrait: (pack, name, dy = 3) => (g, size) => { const K = PACK[pack], c = K.fig.cell(name, null); g.imageSmoothingEnabled = false; g.fillStyle = '#46333b'; g.fillRect(0, 0, size, size); if (c) g.drawImage(c.c, Math.round(size / 2 - c.ax), dy); },
   };

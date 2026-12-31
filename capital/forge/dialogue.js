@@ -1,6 +1,6 @@
 // A trial build supplies local MP3 data, keyed by speaker and the exact script line.
 // Never synthesize at runtime or hold up a scene when playback is unavailable.
-import { context, playDialogue } from '../../docs/collab/gemini/audio/foley.js';
+import { context, currentAudio, mixLevels, onOutputChange, playDialogue } from '../../docs/collab/gemini/audio/foley.js';
 
 export function dialogue(bank, getContext = context, play = playDialogue) {
   let current;
@@ -18,6 +18,11 @@ export function dialogue(bank, getContext = context, play = playDialogue) {
     if (!c || c.state !== 'running') return;
     const line = current = { until: performance.now() + 1200 };
     const finish = () => { if (current === line) current = null; };
+    // A fast hide/show can happen entirely inside one decode. A line from
+    // before that interruption must not start over the following scene.
+    const unwatch = getContext === context && onOutputChange(() => {
+      if (!currentAudio() || !mixLevels().speech) finish();
+    });
     try {
       const data = await (await fetch(url)).arrayBuffer();
       const buffer = await c.decodeAudioData(data);
@@ -27,6 +32,7 @@ export function dialogue(bank, getContext = context, play = playDialogue) {
       line.source = play(buffer, finish);
       if (!line.source) finish();
     } catch { finish(); }
+    finally { if (unwatch) unwatch(); }
   }
   return {
     say, stop,

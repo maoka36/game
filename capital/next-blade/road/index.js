@@ -1,3 +1,4 @@
+import { lampRecord } from '../neighbors/lamps.js';
 import { keepsakePage } from '../neighbors/swallow.js';
 import { playScene } from './echo/play.js';
 import { fragments } from './echo/script.js';
@@ -87,7 +88,8 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
         const {seal,title,place,text,art,gift}=memories.find(entry=>entry.seal===pick);
         const action=await choose({title,seal,note:place+'\n'+text,
           rows:fragments[art]?[['watch','重看 · '+fragments[art].title,'只看这一段，不重新交货或结账。']]:[],
-          leave:'回到手记',illustration:gift?keepsakePage(gift):art?route.insert(art):null});
+          leave:'回到手记',illustration:gift?keepsakePage(gift):
+            art==='lantern'?lampRecord(s.neighbors.pitLamp==='make'):art?route.insert(art):null});
         if(action==='watch')await playScene(art,s,calm,true);
       }
     }

@@ -68,7 +68,8 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
     stage?.cast('shop', Q, { g, t, dt });
     folk = Q.filter((q) => q.solid !== false).map((q) => ({ x: q.x, y: q.y, r: 27 }));
     const who = s.smith.gender === 1 && P.ella ? 'ella' : 'ryan';
-    actor(who, '', lx, ly, false, 0, { draw: (x, y) => stage?.hero(g, who, hero.gait.pose, x, y, t) || cast.draw(who, hero.gait.pose, x, y, t) });
+    const crossing = this.engine.shopPass;
+    actor(who, '', crossing?.x ?? lx, crossing?.y ?? ly, false, 0, { draw: (x, y) => stage?.hero(g, who, hero.gait.pose, x, y, t) || cast.draw(who, hero.gait.pose, x, y, t) });
     Q.sort((a, b) => a.y - b.y); for (const q of Q) cast.shadow(q.x, q.y, q.r); hero.drawDust(g, dt, '214,178,132');
     for (const q of Q) { q.fn(q.x, q.y); for (const p of props) if (q.y < baseAt(p.base, q.x) && q.x + 45 > p.x && q.x - 45 < p.x + p.c.width) g.drawImage(p.c, p.x, p.y); q.after?.(q.x, q.y); }
 
@@ -83,11 +84,12 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
     g.globalCompositeOperation = 'source-over';
 
     for (const q of Q) cast.label(q, t);
-    const pt = this.engine.nearby && POINTS[this.engine.nearby.id]; if (pt) arrow(g, pt[0], pt[1] + (Math.sin(t * 5) > 0 ? 1 : 0));
+    const pt = !crossing && this.engine.nearby && POINTS[this.engine.nearby.id]; if (pt) arrow(g, pt[0], pt[1] + (Math.sin(t * 5) > 0 ? 1 : 0));
     stage?.over?.('shop', g, cx, cy, vw, vh, t);
 
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, Math.ceil(vw * k), Math.ceil(vh * k)); ctx.restore();
   };
+  return hero;
 }
 
 // 家具、招牌这类前景：从背景里按轮廓抠出来，盖在后面的角色身上

@@ -58,7 +58,7 @@ function buffer(key) {
   return !score || item.key === key ? item.buffer : null;
 }
 
-const playing = new Map(), marks = new Map(), rests = new Map();
+const playing = new Map(), marks = new Map(), rests = new Map(), fading = new Set();
 let remaining = 0;
 function stop(key, fade) {
   const entry = playing.get(key);
@@ -69,17 +69,23 @@ function stop(key, fade) {
   marks.set(key, start + (offset - start + now - when) % length);
   playing.delete(key);
   source.onended = null;
-  if (fade) gain.setTargetAtTime(0, now, .23);
+  if (fade) {
+    gain.setTargetAtTime(0, now, .23);
+    fading.add(source);
+    source.onended = () => fading.delete(source);
+  }
   source.stop(now + (fade ? 1.4 : 0));
 }
 function silence() {
   for (const key of playing.keys()) stop(key, false);
+  // A suspended fade must not return under the new room after a short call.
+  for (const source of fading) source.stop();
+  fading.clear();
 }
 onOutputChange(() => {
   remaining = 0;
   if (!currentAudio()) silence();
 });
-globalThis.window?.addEventListener?.('pagehide', silence);
 
 function layer(c, key, volume) {
   const now = c.currentTime;
