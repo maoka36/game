@@ -23,10 +23,12 @@ export function createInspect(show, k) {
   /* 试握：一只手握住柄，看剩下多少、剑尖稳不稳 */
   function grip(g, p) {
     backdrop(g, 'forge'); const c = flat(p.item), two = p.item.grip === 'two', j = p.shake != null && !calm ? shake(show.time - p.shake, 0.09, 34, 2.2) : 0;
-    g.save(); g.translate(150, 118 + Math.round(p.drop * 10)); g.rotate((p.drop || 0) * 0.3 + j); g.imageSmoothingEnabled = false;
-    const gx = 70; g.drawImage(c, -gx, -c.height / 2);
-    if (two && p.mark > 0) { g.fillStyle = '#ffdf8a'; const a = -gx + 24, w = 30; for (let i = 0; i < w * p.mark; i += 4) { g.fillRect(a + i, -24, 2, 2); g.fillRect(a + i, 22, 2, 2); } }
-    piece(g, 'grip_fist', (1 - p.hand) * -80, (1 - p.hand) * 90); g.restore();
+    const X = 104, Y = 104 + Math.round(p.drop * 14), turn = (p.drop || 0) * 0.3 + j, gx = 70;
+    g.save(); g.translate(X, Y); g.rotate(turn); g.imageSmoothingEnabled = false; g.drawImage(c, -gx, -Math.round(c.height / 2));
+    if (two && p.mark > 0) { g.fillStyle = '#ffdf8a'; const a = -gx + 24, w = 30; for (let i = 0; i < w * p.mark; i += 4) { g.fillRect(a + i, -24, 2, 2); g.fillRect(a + i, 22, 2, 2); } } g.restore();
+    // 手从下面上来握住柄：深蓝大衣袖、金边、皮手套
+    const r = (k, ...q) => { g.fillStyle = k; g.fillRect(...q); }; g.save(); g.translate(X, Y + Math.round((1 - p.hand) * 120)); g.rotate(-Math.PI / 2 + turn * 0.4); piece(g, 'grip_fist', 0, 0);
+    r('#17152a', -150, -26, 104, 52); r('#2b3868', -150, -24, 102, 48); r('#3c4c84', -150, -24, 102, 9); r('#1f2850', -150, 8, 102, 16); r('#17152a', -66, -26, 2, 52); r('#e8c46a', -62, -24, 4, 48); r('#a87a34', -62, 8, 4, 16); r('#e8c46a', -54, -24, 3, 48); r('#a87a34', -54, 8, 3, 16); g.restore();
   }
   /* 签字：单子平放在桌上，写名字，落塔印 */
   function paper(g, p) {
@@ -93,7 +95,7 @@ export function createInspect(show, k) {
       if (gold > 0) { M.act(me, 'take', { to: [(HERO[0] + HARK[0]) / 2, HERO[1] - 46] }).catch(() => {}); await s.wait(0.32); snd.coin?.(); show.talk('hero', `工钱 ${gold} 金`, 1.6); await s.wait(0.7); }
       // 同一把剑，柄朝她
       h.turn('side', 1); h.pose = null; h.over = (g, x, y) => { if (h.item) { g.save(); g.translate(Math.round(x + 22), Math.round(y - 50)); held(g, item, Math.PI - 0.12); g.restore(); } }; e.turn('side', -1); await say(s, 'g9'); s.hush();
-      await e.go([[EIL[0] - 2, EIL[1] - 22]], { speed: 60, clock: s.until }); e.turn('side', -1); await s.wait(0.24); h.item = null; h.over = null; e.turn('down', -1); e.item = item; e.pose = { arm: 'hold', sword: 'hand' }; e.mood = { eyes: 'left', brow: 'up', mouth: 'calm' }; state.sword = 'eileen'; snd.snug(); await s.wait(0.55);
+      await e.go([[EIL[0] + 4, EIL[1] - 20]], { speed: 60, clock: s.until }); e.turn('side', -1); await s.wait(0.24); h.item = null; h.over = null; e.turn('down', -1); e.item = item; e.pose = { arm: 'hold', sword: 'hand' }; e.mood = { eyes: 'left', brow: 'up', mouth: 'calm' }; state.sword = 'eileen'; snd.snug(); await s.wait(0.55);
       await s.insert(look, async p => { Object.assign(p, { rise: 0, face: 'eileen_shy' }); await s.wait(0.4); const w = say(s, 'g10'); await s.wait(1.2); p.face = 'eileen_blink'; await s.wait(0.14); p.face = 'eileen_shy'; await w; s.hush(); p.face = 'eileen_smile'; await s.wait(0.5); });
       e.pose = { arm: 'hilt', sword: 'hip' }; snd.scrape(); await s.wait(0.5); e.pose = null; await M.act(h, 'nod');
     }, () => { rest(item, 'signed'); k.end('sign'); state.inspect = 'signed'; deps.onGoal?.('出门 · 看艾琳试剑'); });

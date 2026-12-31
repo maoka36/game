@@ -24,7 +24,7 @@ export function createReceive(show, k) {
     if (p.read >= 0) LINES3.forEach(([u, v, w], i) => { const q = clamp(p.read - i, 0, 1); g.fillStyle = '#c4512e'; for (let j = 0; j < w * q; j++) { const [a, b] = on((u + j) / 140, v / 128); g.fillRect(Math.round(a + x), Math.round(b + y), 2, 2); } });
     if (p.grip > 0) { g.strokeStyle = '#c79a5e'; g.lineWidth = 1; for (const [u, v, w] of [[36, 118, 16], [40, 112, 9]]) { const a = on(u / 140, v / 128), b = on((u + w * p.grip) / 140, (v - 5) / 128); g.beginPath(); g.moveTo(a[0] + x, a[1] + y); g.lineTo(b[0] + x, b[1] + y); g.stroke(); } }
     if (p.hero > 0.9) { piece(g, 'hero_shade', hx, hy); piece(g, 'hero_thumb', hx, hy + (p.grip > 0.5 ? 1 : 0)); }
-    if (p.maeve > 0.9 && !p.lift) { piece(g, 'maeve_shade', mx, my); piece(g, 'maeve_thumb', mx, my); } 
+    if (p.maeve > 0) { if (!p.lift) piece(g, 'maeve_shade', mx, my); piece(g, 'maeve_thumb', mx, my); } 
   }
   /* 近脸：一条横幅，只看眼睛和嘴 */
   function near(g, p) { backdrop(g, 'lamp'); bust(g, lips(show, p, 'maeve_talk'), 176 + Math.round(p.x), 230); }

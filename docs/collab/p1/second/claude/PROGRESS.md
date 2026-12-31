@@ -28,6 +28,20 @@ node capital/next-blade/second-scenes/tests/check.mjs 390x844 receive,finn
 
 尺寸换成 `320x568`、`844x390`，段名还有 `pass,rework,sign,patrol,ending`。每段查跳过、演完、暂停再接、减弱动态以后，人在不在原位、控制权有没有交还、有没有报错。
 
+连续录屏（真摇杆走路，逐帧录，不掉帧）：
+
+```bash
+node capital/next-blade/second-scenes/tests/record.mjs 390x844 out.mp4 f who=ella
+```
+
+最后一个词换成 `g` 录验剑到签收，`h` 录试剑到收章。
+
+## F 段证据
+
+- [连续录屏](shots/F-连续录屏-390x844.mp4)，70 秒，女掌柜。0:00–0:23 接票；0:23–0:37 用真摇杆从后屋走到七号铺，没改坐标；0:38 点门进铺；0:39 走到铁砧，芬恩开始示范；1:08 演完，停在“开炉 · 单手巡防剑”按钮上。
+- [男女掌柜接票关键帧](shots/F-接票-男女掌柜.jpg)。
+- `check.mjs` 在 320×568、390×844、844×390 三个尺寸都通过。
+
 ## 怎么接
 
 ```js

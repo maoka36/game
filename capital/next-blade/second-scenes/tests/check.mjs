@@ -8,14 +8,14 @@ const CALL = { receive: 'S.receive({})', finn: 'S.finn({})', pass: 'S.inspect(I,
 const browser = await chromium.launch();
 async function open(calm) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, reducedMotion: calm ? 'reduce' : 'no-preference' }), p = await ctx.newPage();
-  p.on('pageerror', e => bad.push(size + ' 报错 ' + e.message)); p.on('console', m => m.type() === 'error' && bad.push(size + ' 报错 ' + m.text())); await p.goto(file); await p.waitForFunction('globalThis.__SS_TEST__?.world.ready', { timeout: 40000 }); await p.click('[data-part=shop]'); await p.evaluate("__SS_TEST__.world.phase='test'"); return p;
+  p.on('pageerror', e => bad.push(size + ' 报错 ' + e.message)); p.on('console', m => m.type() === 'error' && bad.push(size + ' 报错 ' + m.text())); await p.goto(file); await p.waitForFunction('globalThis.__SS_TEST__?.world.ready', null, { timeout: 40000 }); await p.click('[data-part=shop]'); await p.evaluate("__SS_TEST__.world.phase='test'"); return p;
 }
 const go = (p, key) => p.evaluate(`(()=>{const S=__SS_TEST__.scenes,I={orderId:'o',itemId:'i',grip:'one',weight:12,handle:'wood'},T={...I,grip:'two'};globalThis.R=null;${CALL[key]}.then(r=>{R=r});})()`);
 const state = p => p.evaluate(`(()=>{const s=__SS_TEST__.show,A=__SS_TEST__.world.A;return{locked:s.locked,scene:!!s.scene,held:s.held,at:[s.area,Math.round(s.me.x),Math.round(s.me.y)],fx:!!s.me.fx?.hand,paused:__SS_TEST__.scenes.paused,step:Object.hasOwn(s.engine,'step'),actors:Object.fromEntries(Object.entries(A).filter(([,a])=>a.on).map(([k,a])=>[k,[a.area,Math.round(a.x),Math.round(a.y),!!a.item,!!a.path]])),r:globalThis.R}})()`);
 const near = (a, b) => a[0] === b[0] && Math.hypot(a[1] - b[1], a[2] - b[2]) < 3;
 async function settled(p, key, how) {
-  await p.waitForFunction('globalThis.R', { timeout: 60000 }); await p.waitForTimeout(250); const s = await state(p), tag = `${size} ${key} ${how}`;
-  if (s.locked || s.scene || s.fx || s.paused || s.step) bad.push(tag + ' 没交还控制 ' + JSON.stringify(s)); if (!near(s.at, WANT[key])) bad.push(tag + ' 掌柜没归位 ' + s.at); if (!s.r.ok) bad.push(tag + ' 没演成'); if (Object.values(s.actors).some(a => a[4])) bad.push(tag + ' 还有人没走完'); return s;
+  await p.waitForFunction('globalThis.R', null, { timeout: 45000 }).catch(() => bad.push(`${size} ${key} ${how} 等不到演完`)); await p.waitForTimeout(250); const s = await state(p), tag = `${size} ${key} ${how}`;
+  if (s.locked || s.scene || s.fx || s.paused || s.step) bad.push(tag + ' 没交还控制 ' + JSON.stringify(s)); if (!near(s.at, WANT[key])) bad.push(tag + ' 掌柜没归位 ' + s.at); if (!s.r?.ok) bad.push(tag + ' 没演成'); if (Object.values(s.actors).some(a => a[4])) bad.push(tag + ' 还有人没走完'); if (!s.r) { console.log(bad.join('\n'), JSON.stringify(s)); process.exit(1); } return s;
 }
 const run = async (key, p) => {
   await go(p, key); await p.waitForTimeout(1600); await p.evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='跳过').click()"); const a = await settled(p, key, '跳过');

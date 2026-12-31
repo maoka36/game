@@ -20,5 +20,6 @@ close['maeve_press'] = hands.cutout('hands', hands.MAEVE); close['maeve_thumb'] 
 if have('table'): close['bg_table'] = (panel('table'), 0, 0)
 close['slip_flat_big'] = papers.sheet_flat(FONT); close['sign_name'] = papers.name(BRUSH); close['sign_stamp'] = papers.stamp(BRUSH); close['invite_big'] = papers.lay_any(papers.invite(FONT, BRUSH), papers.QUAD)
 close.update(rims.make(have))
+close['grip_fist'] = close['finn_fist']      # 哈克也戴皮手套，同一只拳头，袖子由程序画
 sheet('close', close)
 big, heads = busts.make(have); sheet('bust', {**big, **heads}); print('还缺画稿：', miss)
