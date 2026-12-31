@@ -4,6 +4,7 @@
 
 | 目的 | 从这里开始 |
 | --- | --- |
+| 看下一份能玩的交付 | [第一章试玩路线](docs/management/ROADMAP.md) |
 | 查版本、负责人和未完成项 | [项目状态](docs/management/PROJECT_STATUS.md) · [下一次工作](docs/management/NEXT_SESSION.md) |
 | 找程序、运行或打包 | [程序总览](docs/management/program/README.md) · [4c0a6f0 的 543 份文件清单](docs/management/program/files.csv) |
 | 交给其他 AI | [第二炉分工与启动词](docs/management/p1-second/README.md) |

@@ -1,6 +1,6 @@
 # 七号铺 · 任务与启动词
 
-[最新分工与启动词](p1-second/README.md) · [项目状态](PROJECT_STATUS.md)。Gemini 和 Grok 已验，Claude 待收。避免重复派发已验任务。
+[最新分工与启动词](p1-second/README.md) · [项目状态](PROJECT_STATUS.md)。Gemini 和 Grok 上轮已验，Claude F 初稿已见，G、H 待收。后续建议见[第一章路线](ROADMAP.md)。避免重复派发已验任务。
 
 ## 过往任务单
 

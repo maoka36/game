@@ -1,6 +1,6 @@
 # 第一章第二炉 · 并行开发
 
-**本轮查收**　[Gemini 修正、Grok 复算与玩家单文件](review/README.md)。验收分支 codex/p1-second-review 已到 d0f0abf，Claude 暂无任务书之后的提交。
+**本轮查收**　[Gemini 修正、Grok 复算与玩家单文件](review/README.md)。验收分支 codex/p1-second-review 已到 d0f0abf，Claude 随后推送了 F 进度 `44c9740`。接票和芬恩示范已分段试跑，仍需补头像并完成整路复核。见[接续步骤](../NEXT_SESSION.md)。
 
 **上轮已验**　[城内版四条路线和小屏修正](check/README.md)。集成分支更新至 8c854b3。下列三份任务的原基线仍是 1559239，合并时保留两次柜台修正。
 

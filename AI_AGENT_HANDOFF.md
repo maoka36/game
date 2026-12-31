@@ -2,6 +2,8 @@
 
 [当前状态](docs/management/PROJECT_STATUS.md) · [接续](docs/management/NEXT_SESSION.md) · [全部程序](docs/management/program/README.md)。当前源码 [f63fe17](https://github.com/maoka36/game/tree/f63fe17)，五个页面共享构建配置，三份玩家页面和两份审阅页面分开。第二炉仍是独立试玩。
 
+**接续调整**　已撤销按余额排期和等待刷新口令的旧安排，按[试玩路线](docs/management/ROADMAP.md)推进。Claude 最新核对到 `44c9740`，已在独立副本构建并分段检查接票与芬恩演示，见[检查范围和遗留项](docs/management/NEXT_SESSION.md)。本次更新管理文档，未整合游戏、改动订阅、发布版本或另行派单。
+
 **Claude 任务复核**　远端 claude/p1-second-scenes 核对到 0a017bb，仅有原任务，未推送进度不可见。[执行单](docs/management/p1-second/CLAUDE.md)统一 F 回铺、G 验剑、H 试用及收章，注明第一份可玩短样、收据时序和偏轻反馈。旧分镜 H 的莉雅登门另排。Gemini 与 Grok 已验，不重派。此次只整理协作文档，未验收新演出或改动游戏。
 
 **实录音效**　codex/p1-field-audio 替换旧版音效。[素材清单](https://github.com/maoka36/game/blob/f63fe17/docs/collab/gemini/audio/SOURCES.md) 按上游固定版本逐项标注。167 测试、五页启动、三个玩家页断网解码和 320×568 第二炉重玩通过。390×844 录屏核对了从开炉到成剑的声音，实体机听感待回访。main 未变。

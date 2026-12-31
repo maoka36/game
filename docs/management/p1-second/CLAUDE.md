@@ -6,7 +6,7 @@
 
 ## 先找对起点
 
-- 远端核对时，工作分支在 `0a017bb`，只见任务书。先看当前工作区、分支及 [进度目录](https://github.com/maoka36/game/tree/claude/p1-second-scenes/docs/collab/p1/second/claude)。若有在途工作，保留并从第一个缺项接续。沿用已有分支，不从 main 重建。
+- 原任务 `0a017bb` 之后已见 F 阶段提交 `44c9740`，接着现有成果做。先确认芬恩说话时头像框不留空，缺新立绘时可回退现有头像。先看当前工作区、分支及 [进度目录](https://github.com/maoka36/game/tree/claude/p1-second-scenes/docs/collab/p1/second/claude)。若有在途工作，保留并从第一个缺项接续。沿用已有分支，不从 main 重建。
 - 已有布兰新造双手重剑、门前招牌、金狮拒绝、喷泉相遇、绿灯侧门和梅芙推料。上轮走位修订 `7c9956e` 已在本分支。先看 [最后一镜](https://github.com/maoka36/game/blob/0a017bb/capital/next-blade/guild.js#L270-L282)，从桌上的料和票接起，避免梅芙重复推一次。
 - [旧分镜](https://github.com/maoka36/game/blob/0a017bb/docs/collab/claude/next-blade/BOARD.md) 只参考画面。本轮按任务书编号。**F** 是接票回铺和芬恩示范，**G** 是哈克验剑，**H** 是艾琳试用、梅芙邀请和收章。旧 G01–G03 拆入本轮 G/H。旧 H01–H02 莉雅登门与自由接单留到章间。
 - Gemini 的第二炉已在 `d0f0abf` 独立验过，Grok 的 37 个样本已复核。无需合入其他分支或重做锻造面板。Codex 负责把演出、真实试单和存档接进主线。

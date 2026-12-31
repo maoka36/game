@@ -2,10 +2,12 @@
 
 [当前版本](PROJECT_STATUS.md) · [程序定位](program/README.md) · [第二炉任务](p1-second/README.md)
 
-1. 更新远端引用，核对 claude/p1-second-scenes 是否已超过 0a017bb。有提交就先核对 F、G、H 素材和接口。Gemini 和 Grok 成果见[本轮验收](p1-second/review/README.md)。
-2. 在游戏源码工作区从 codex/p1-field-audio 核对差异，f63fe17 已包含 7646134、 4c0a6f0、d0f0abf 和 8c854b3。锻造和剧情用同一音频模块，请保留静音和断网解码。保留五个入口与已有测试，避免重复合入 Gemini。
-3. 在剧情存档中由梅芙授权，玩家走回铺后才上砧。不要引入独立试玩的自动开局或验收工具。接好后复测刷新、跳过、重看、只结一次、实物与收据一致。
-4. 记录对应提交、实际跑过的路线、未通过项。章节联通与对外发布分开验收。
+**按[第一章试玩路线](ROADMAP.md)连续推进。** 无需询问剩余额度或等待刷新。先交同档双炉，再交可以通关的第一章。下方历史排期已退出执行。
+
+1. 以 `codex/p1-field-audio` 的 `f63fe17` 为共享基线开集成分支。此版本已含 Gemini 独立第二炉与柜台修正。另核对本地 `codex/p1-breeze-trial` 到 `392e396` 的对白播放和开箱修复。保留无配音时的字幕和正常存档，试配资源不入库。
+2. Claude 的 F 已到 `44c9740`，先看后续增量。独立样片构建命令为 `node capital/next-blade/second-scenes/build.mjs`，预览 `dist/next-second/index.html`。390×844 Chromium 分别从「从接票开始」「铺里 · 芬恩」进入，后屋接票后回到可操作的背料状态，铺内向上走触发芬恩示范，演完可控。芬恩「这座塔……是巡防队的印！」头像框空白，bust.json 仅有占位。未连走回铺，未测其他尺寸或设备。G/H 待收。
+3. 主线先接梅芙实际授权与 `acceptTrial`，录入真实订单后才让玩家背料。已有承诺对白时用 `receive(order, { said: true })`。玩家走回铁砧再衔接芬恩和第二炉。只借用演出模块，别引入独立开局或预览存档。检查读档恢复、重复触发和跳过。
+4. 开始交付前固定同一把剑。哈克看验剑结果，签收看成功收据，艾琳反应看实际成品。未收齐演出时也可先验证逻辑。每次记录版本、实测路线、未通过项及下一步。公开发布另行确认。
 
 ## 历史接续记录
 
@@ -37,7 +39,7 @@ main 和 codex/v01-integration 同步到 bc02009。先查 Grok fdb87f1、Gemini 
 
 > **本轮 C01 已完成**　[固定版本和入口](v01/C01.md)。C02 正在复核 24d58a8，C03 在隔离副本验第六、七轮。第一次独立检查有邻怪卷入，后续核实按刷新点计时。集成分支计划用 codex/v01-integration。下方保留出单时点。
 
-**先看[任务与完整启动词](TASK_BOARD.md)。** 本分支 `codex/p00-handoff` 存放接续档案。用户报 19% 后已完成 Gemini 上轮交接和独立包启动检查。下次按用户额度做 C01 与 C02，优先固定验收 24d58a8，不把后续 L 系列开发掺进来。[上轮报告](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/CONTINUITY_PROGRESS.md) · [独立试玩包](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/world-continuity-preview.zip) · [新任务](https://github.com/maoka36/game/blob/1bb2a2db0cbc1278978dc884b80ed8d5d9b23859/docs/collab/p00/GEMINI.md)
+**先看[任务与完整启动词](TASK_BOARD.md)。** 本分支 `codex/p00-handoff` 存放接续档案。用户报 19% 后已完成 Gemini 上轮交接和独立包启动检查。当时计划做 C01 与 C02，优先固定验收 24d58a8，不把后续 L 系列开发掺进来。[上轮报告](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/CONTINUITY_PROGRESS.md) · [独立试玩包](https://github.com/maoka36/game/blob/24d58a8de96c93366249ab941bce0687c528e125/docs/collab/gemini/world/world-continuity-preview.zip) · [新任务](https://github.com/maoka36/game/blob/1bb2a2db0cbc1278978dc884b80ed8d5d9b23859/docs/collab/p00/GEMINI.md)
 
 ## Grok 独立研究
 
@@ -47,7 +49,7 @@ main 和 codex/v01-integration 同步到 bc02009。先查 Grok fdb87f1、Gemini 
 
 1. 第七轮进度快照 49f8118 已有两室正式底图与格雷文、梅芙首帧。剩余动作、陈设特写和最终整圈复测以 A07 最终交付为准。Gemini cb41ffb 已提交 L01–08 的显示、巡逻与回访代码。以上均未由 Codex 完整验收。 [A08](https://github.com/maoka36/game/blob/d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850/docs/collab/p00/CLAUDE_A08.md) 已排队，任务版本 `d6d0f02000f0e9fabeb1d421aaf9bb8f3e516850`。先在 `claude/p00-guild-halls` 完成 A07。A08 分支 `claude/a08-market-street` 从过程快照出单，Claude 开工前仅在新分支包含 A07 最终 SHA。分别保留两轮验收基线。启动词见任务板。
 2. Gemini 上轮最终交付 `24d58a8de96c93366249ab941bce0687c528e125`（报告受测代码 `0cdfac7`）。已合入新任务分支 `gemini/p00-city-life` 的 `1bb2a2db0cbc1278978dc884b80ed8d5d9b23859`。L01–16 已在进行。新分支相对交付版只增任务单和共用表。启动词见任务板。
-3. Codex 根据当时的额度从 [C01](ROADMAP.md) 核对远端、工作区、各自最终 SHA 和运行入口。先看 [问题表](KNOWN_ISSUES.md)，可用时在隔离副本建立验收基线。若一组未交，先做独立模块。没有收到交付时不评价通过或退回。C02 与 C03 分开报告，C04 清理与 C05 整合分支尚未开始。
+3. Codex 从 [C01](ROADMAP.md) 核对远端、工作区、各自最终 SHA 和运行入口。先看 [问题表](KNOWN_ISSUES.md)，可用时在隔离副本建立验收基线。若一组未交，先做独立模块。没有收到交付时不评价通过或退回。C02 与 C03 分开报告，C04 清理与 C05 整合分支尚未开始。
 
 ## 下次验收的定位点
 

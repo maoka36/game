@@ -6,7 +6,7 @@
 
 ## 下次启动
 
-1. 先读本页和集成分支 AGENTS.md、docs/IDEA.md 的本轮摘要、AI_AGENT_HANDOFF.md、docs/玩法设计.md、capital/README.md。讨论剧情再看 docs/剧情档案.md。用户称 Cloud 时指 Claude。中文简述可玩的变化。按当前可用额度逐段提交，断点记录到本页。额度不能从 Git 推断。
+1. 先读本页和集成分支 AGENTS.md、docs/IDEA.md 的本轮摘要、AI_AGENT_HANDOFF.md、docs/玩法设计.md、capital/README.md。讨论剧情再看 docs/剧情档案.md。用户称 Cloud 时指 Claude。中文简述可玩的变化。此处为旧版记录，现行排期见[第一章试玩路线](../ROADMAP.md)。
 2. 检查工作区是否有未提交的内容。保留原工作树。从最新集成分支另开工作树继续。不要用旧图的试玩包代替集成验收。
 3. 以本页提交号为下限读取协作者的实际增量。已取得 Gemini d088f5e 和 Claude 3d7b762，先看来件页，再做增量接入。无需重跑整个历史验收。
 4. 每次改变交互都验证一条到交件为止的路线。影响存档或账目时再跑异常档、两种先后顺序和同行。推送前列清版本、结果、未过项与恢复办法。
