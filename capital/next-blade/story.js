@@ -141,11 +141,13 @@ export function createTale(show, { calm, query, checkpoint }) {
       bran.face = null; bran.turn('side', 1); M.set(bran, { hand: 'chest', hold: HAMMER, angle: 0.4 }); await M.hand(bran, me, HAMMER, { angle: 0.5, turn: 0.5, on: { swap: () => snd.snug() } }); await M.act(me, 'tuck', { on: { gone: () => { me.fx.hold = null; } } });
       // 掌柜先退开，布兰才有路下台阶；两个人都站定了，门前是空的
       await s.walk([[206, 418], POST.boss], { speed: 0.62 }); show.face('side', 1); bran.go([[204, 374], [238, 396], POST.aside], { speed: 88 }).then(() => bran.turn('side', -1)).catch(() => {}); await s.until(() => !bran.path); await s.wait(0.25);
-      M.act(bran, 'point', { to: [bran.x + 40, bran.y - 74], side: 'R', stay: true }).catch(() => {}); bran.turn('side', 1); show.shot([968, 168], { cut: true, side: 'front' }); s.line('沿街往右，广场上挂这面旗的就是。', BRAN('calm')); await s.until(() => !s.st.typing); await s.wait(calm ? 1.4 : 1.1);
+      M.act(bran, 'point', { to: [bran.x + 40, bran.y - 74], side: 'R', stay: true }).catch(() => {}); bran.turn('side', 1); show.shot([968, 168], { cut: true, side: 'front' });
+      s.line('沿街往右，广场上挂这面旗的就是。', BRAN('calm')); await s.until(() => !s.st.typing); await s.wait(calm ? 1.4 : 1.1);
+      if (s.st.speaking) await s.until(() => !s.st.speaking || s.tapped());
       show.shot(w => (w ? [200, 326] : wideAt), { cut: true }); M.set(bran, null); bran.turn('side', -1); s.hush(); await s.wait(0.2);
       snd.paper(); show.face('up'); await s.run(calm ? 0.05 : 0.3, k => { T.door = ease(k); }); finn.solid = false; finn.r = 17; finn.face = { brow: 'calm', eyes: 'calm', mouth: 'calm' }; await cross(s, finn, true, [[182, 354], POST.finn]); show.face('side', 1);
       // 先看招牌，再看掌柜
-      finn.turn('side', -1); await M.act(finn, 'lookUp', { stay: true }); s.say('入会找会长格雷文。', BRAN('calm'), 0.9).catch(() => {}); await s.wait(0.5); await M.rest(finn); await s.until(() => !s.st.typing); await s.wait(1.2); finn.turn('down'); finn.face = { eyes: 'left' };
+      finn.turn('side', -1); await M.act(finn, 'lookUp', { stay: true }); s.say('入会找会长格雷文。', BRAN('calm'), 0.9).catch(() => {}); await s.wait(0.5); await M.rest(finn); await s.until(() => !s.st.typing); await s.wait(1.2); if (s.st.speaking) await s.until(() => !s.st.speaking); finn.turn('down'); finn.face = { eyes: 'left' };
       await s.say('那我看铺，你去问问？', FINN('calm'), 1.1); s.hush(); await M.act(me, 'nod');
       // 布兰沿街走，芬恩先回铺，门口空了掌柜才走
       M.act(bran, 'wave', { side: 'R' }).catch(() => {}); await s.wait(calm ? 0.4 : 0.95); bran.go([[330, 420], [430, 440], [500, 470]], { speed: 104 }); await s.wait(0.35); finn.face = null; await cross(s, finn, false, [[182, 354]]);

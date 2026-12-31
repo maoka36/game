@@ -2,6 +2,8 @@
 
 **当前接续**　[程序索引](docs/程序索引.md) · [运行方式](README.md) · [本轮证据](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/p1-second/review/README.md)。以 d0f0abf 的游戏内容为基线。五个入口统一打包，旧命令仍可用。第二炉可独立试玩，连玩尚止于梅芙递料。下一步接入真实剧情授权、哈克验收和艾琳试用。Claude 的 F、G、H 演出待交。
 
+**第二轮试配 · codex/p1-breeze-trial**　接 2edefec，独立存档 `forge_voice_trial_v2`。BreezeBlue TTS 2.6 Master 本轮账户积分差 245.4。A 组独立试玩内嵌 28 条，其中布兰 8、芬恩 3、两种主角各 4，其他三人共 9 条沿用。B 组 11 条仅用于对比。开箱、指路和会长名字三处补等人声结束。按五个场景分段回放，角色与台词配对 28/28，静音、跳过、170 项测试及常规五入口构建通过。对戏室含首轮对照共 44 条，检验过 320×568、390×844、844×390、1240×960。录音不随代码分支发布，拿第二轮试配包按下方命令重建。未做正式选角、发行授权核定或真机听感验收。
+
 **独立试配 · codex/p1-breeze-trial**　从 f63fe17 分出。BreezeBlue TTS 2.6 Master 临时音色，五人 14 句，账号共用 90.5 积分。录音包解压后用 `node capital/next-blade/build-voice.mjs <解压目录>` 生成 `dist/next-play-voice/index.html`，素材只需 `cast.json` 与 `mix/*.mp3`。独立进度 `forge_voice_trial_v1`。常规五个构建不含人声，试配只读内嵌录音。已核对开场三句和分段演出十一句，静音、跳过与 169 项测试通过。云端设备授权、临时音色标识、音频不入 Git。发行前仍需确认选角与使用范围。
 
 **实录音效 · codex/p1-field-audio**　基于 7646134，替换旧生成音效库，50 个剪辑片段来自 8 个公开项目。[来源表](docs/collab/gemini/audio/SOURCES.md) 列明录音师、处理方式和上游版本。Kronland 须使用所列历史版，现行同名文件已改成生成音效。无解码支持时静音继续。未更改剧情、存档或锻造数值。167 项测试、五入口构建和 Chromium 启动通过，三个玩家页加载后断网解码通过。320×568 第二炉实操覆盖搁置读档、四类轻锤采样、一次入水、连续磨刃、交单收款及重玩。未在实体手机上验证。下一步以此版整合第二炉。

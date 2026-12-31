@@ -36,3 +36,20 @@ test('mute, unsupported audio, decode errors and normal completion release the t
     assert.equal(speech.playing, false);
   }
 });
+
+test('shared protagonist subtitles use the selected character and never fall back to the other voice', async () => {
+  const line = '铁匠街七号，我来申请入会。';
+  const both = { ryan: { [line]: 'data:,Ryan' }, ella: { [line]: 'data:,Ella' } };
+  const heard = [];
+  const decodeAudioData = async bytes => ({ name: new TextDecoder().decode(bytes), duration: 1 });
+  const speech = dialogue(both, () => ({ ...ctx, decodeAudioData }), buffer => {
+    heard.push(buffer.name);
+    return { stop() {} };
+  });
+  await speech.say('ryan', line);
+  await speech.say('ella', line);
+  await speech.say('ella', '另一句话');
+  await speech.say('finn', line);
+  assert.deepEqual(heard, ['Ryan', 'Ella']);
+  assert.equal(speech.playing, false);
+});
