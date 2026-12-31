@@ -3,14 +3,14 @@ import titleURL from '../art/title.png?inline';
 import { snd } from '../../forge/sound.js';
 import { close, clamp, ease, lerp } from '../show.js';
 import { MARK } from '../../forge/sword.js';
-import { backdrop, bust, piece, scene } from './kit.js';
+import { backdrop, bust, lips, piece, scene } from './kit.js';
 import { STREET } from './patrol.js';
 import { plain } from './ticket.js';
 
 const title = Object.assign(new Image(), { src: titleURL });
 export function createEnding(show, k) {
   const { deps, say, pause, state } = k, M = show.moves, me = show.me, calm = deps.calm, S = STREET;
-  const near = (g, p) => { backdrop(g, 'street'); bust(g, p.face, 176, 230); };
+  const near = (g, p) => { backdrop(g, 'street'); bust(g, lips(show, p, p.open), 176, 230); };
   function card(g, p) {      // 和接票同一张桌面角度，不过这回两只手都是松的
     piece(g, 'bg_stone', 0, 0) || backdrop(g, 'street'); const x = Math.round(p.x), y = Math.round(p.y); if (p.maeve > 0) piece(g, 'maeve_press', x + Math.round((1 - p.maeve) * 170), y - Math.round((1 - p.maeve) * 120));
     if (p.hero > 0) piece(g, 'hero_hand', x - Math.round((1 - p.hero) * 120), y + Math.round((1 - p.hero) * 150)); piece(g, 'invite_big', x, y);
@@ -32,7 +32,7 @@ export function createEnding(show, k) {
       e.go(show.way(e, 128, 424), { speed: 70, clock: s.until }).then(() => { e.turn('down', 1); e.mood = { eyes: 'right', brow: 'calm', mouth: 'calm' }; }).catch(() => {}); m.on = true; await m.go(show.way(m, ...S.maeve), { speed: 76, clock: s.until }); m.turn('down'); m.mine = 'maeve_calm'; show.face('side', 1);
       await say(s, 'h3'); s.hush(); m.mine = 'maeve_soft';
       await s.insert(card, async p => { Object.assign(p, { rise: 12, x: 40, y: -30, maeve: 0, hero: 0 }); await s.run(0.36, q => { p.maeve = ease(q); }); snd.paper(); await s.run(0.4, q => { p.x = lerp(40, 0, ease(q)); p.y = lerp(-30, 0, ease(q)); }); const w = say(s, 'h4'); await s.wait(0.5); await s.run(0.4, q => { p.hero = ease(q); }); snd.snug(); await s.wait(0.12); await s.run(0.36, q => { p.maeve = 1 - ease(q); }); await w; s.hush(); });
-      await s.insert(near, async p => { Object.assign(p, { rise: 0, face: 'maeve_calm' }); const w = say(s, 'h5'); p.face = 'maeve_talk'; await s.until(() => !s.st.typing); p.face = 'maeve_blink'; await s.wait(0.12); p.face = 'maeve_soft'; await w; s.hush(); });
+      await s.insert(near, async p => { Object.assign(p, { rise: 0, face: 'maeve_calm' }); const w = say(s, 'h5'); p.talk = true; p.open = 'maeve_talk'; await s.until(() => !s.st.typing); p.face = 'maeve_blink'; await s.wait(0.12); p.face = 'maeve_soft'; await w; s.hush(); });
       await M.act(me, 'tuck'); m.mine = null; m.go(show.way(m, ...S.from), { speed: 80, clock: s.until }).then(() => { m.on = false; }).catch(() => {});
       // 走出几步，又回头
       await e.go(show.way(e, ...S.far), { speed: 76, clock: s.until }); await s.wait(0.25); show.face('side', -1); e.turn('side', 1); await s.wait(0.3);

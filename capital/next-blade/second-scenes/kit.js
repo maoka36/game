@@ -18,7 +18,8 @@ const blit = (sheet, meta) => (g, name, x, y, flip = false) => {
   if (flip) { g.save(); g.translate(x, 0); g.scale(-1, 1); x = 0; }
   g.drawImage(sheet, m.x, m.y, m.w, m.h, x - m.ax, y - m.ay, m.w, m.h); if (flip) g.restore(); return true;
 };
-export const piece = blit(img.close, closeMeta), small = blit(img.cast, castMeta), bust = blit(img.bust, bustMeta);
+export const piece = blit(img.close, closeMeta), small = blit(img.cast, castMeta), big = blit(img.bust, bustMeta);
+export const bust = (g, name, x, y) => big(g, bustMeta[name] ? name : name.split('_')[0] + '_calm', x, y);      // 缺的表情先用平时的脸
 export const sizeOf = name => closeMeta[name] || castMeta[name] || bustMeta[name];
 
 // 头像框：优先用本目录画的大脸，缩成框里的大小；没有就用原来的小人头像
@@ -73,6 +74,8 @@ export async function scene(show, pause, label, body, settle, after) {
   const m = show.me; return { ok: true, skipped: !!skipped, area: m.area, x: Math.round(m.x), y: Math.round(m.y) };
 }
 
+// 近脸说话：字还在往外出时嘴一张一合，出完就停在 p.face
+export const lips = (show, p, open) => (p.talk && show.scene?.st.typing && Math.floor(show.time * 6.5) % 2 ? open : p.face);
 export const shake = (t, amp, rate, fade) => Math.sin(t * rate) * amp * Math.exp(-t * fade);
 export const between = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
 export function dither(g, x, y, w, h, colour, k) { g.fillStyle = colour; const n = Math.round(clamp(k, 0, 1) * 4); for (let j = 0; j < h; j += 2) for (let i = ((j / 2) % 2) * 2; i < w; i += 4) if (((i / 2 + j) % 4) < n) g.fillRect(x + i, y + j, 2, 2); }

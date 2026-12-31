@@ -48,7 +48,11 @@ export function createPreview(show, { calm, query }) {
     if (where === 'capital' && W.phase === 'signed' && !show.locked) scenes.patrol.prepare(W.item);
   }
   let was = null;
+  // 剧情里的艾琳出场以后，街上巡逻的那位先挪出画面，免得有两个她。正式版由主线停住巡逻
+  const away = () => ['inspect', 'pending', 'rework', 'sign', 'signed', 'patrol', 'ending', 'done'].includes(W.phase);
+  function single() { const c = show.engine?.cityPatrol; if (!c || c.single) return; c.single = true; const real = c.getActor.bind(c); c.getActor = id => { const a = real(id); return id === 'eileen' && away() ? { ...a, x: -9000 } : a; }; }
   function each() {
+    single();
     const m = show.me; if (show.locked) { was = null; return; }
     if (W.phase === 'carry') { if (was && was[2] === m.area) { const d = Math.hypot(m.x - was[0], m.y - was[1]); if (d < 40) W.walked += d; else W.jumps++; } was = [m.x, m.y, m.area]; if (scenes.finn.near()) toFinn(); }
     if (W.phase === 'signed' && scenes.patrol.near()) toPatrol();

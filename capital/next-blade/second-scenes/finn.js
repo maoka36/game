@@ -21,7 +21,7 @@ export function createFinnScene(show, k) {
     backdrop(g, 'forge');
     const row = (item, y, spots, q, k) => {
       if (q <= 0) return; const c = tone(item, k), x = 26 - Math.round((1 - ease(clamp(q, 0, 1))) * 70);
-      g.drawImage(c, x, Math.round(y - c.height / 2)); spots.forEach((at, i) => { if (p.hands > i || k) piece(g, 'finn_fist', x + at, y); });
+      g.drawImage(c, x, Math.round(y - c.height / 2)); spots.forEach((at, i) => { if (p.hands > i || k) { g.save(); g.translate(x + at, y); g.rotate(-Math.PI / 2); piece(g, 'finn_fist', 0, 0); g.restore(); } });
     };
     row(LONG, 62, [71, 40], p.a, false); row(SHORT, 166, [70], p.b, true);
   }
@@ -55,8 +55,8 @@ export function createFinnScene(show, k) {
       await s.insert(rim, async p => {
         Object.assign(p, { rise: 24, who: 'finn', item: LONG, pull: 0, turn: 0, hand: 0, hit: null }); await s.run(0.36, q => { p.hand = ease(q); }); snd.snug(); await s.wait(0.25);
         // 往上一提，柄头顶在盖沿上，弹回来；再试一次，还是顶着
-        for (const hard of [1, 0.6]) { await s.run(0.2, q => { p.pull = 5 * q * q; }); p.hit = show.time; snd.clang(false, 0.15 * hard); await s.run(0.12, q => { p.pull = lerp(5, 1, q); }); await s.wait(hard === 1 ? 0.4 : 0.2); }
-        await say(s, 'f4'); const ask = say(s, 'f5'); await s.wait(0.2); await s.run(0.34, q => { p.hand = 1 - ease(q); p.pull = 1 - q; }); await ask; s.hush(); await s.wait(0.35);
+        for (const hard of [1, 0.6]) { await s.run(0.2, q => { p.pull = 11 * q * q; }); p.hit = show.time; snd.clang(false, 0.15 * hard); await s.run(0.12, q => { p.pull = lerp(11, 5, q); }); await s.wait(hard === 1 ? 0.4 : 0.2); }
+        await say(s, 'f4'); const ask = say(s, 'f5'); await s.wait(0.2); await s.run(0.34, q => { p.hand = 1 - ease(q); p.pull = 5 * (1 - q); }); await ask; s.hush(); await s.wait(0.35);
       });
       f.mine = 'finn_lid'; show.look({ face: { brow: 'up', eyes: 'calm', mouth: 'calm' } });
       await s.insert(pair, async p => {
