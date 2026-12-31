@@ -1,6 +1,10 @@
 # 七号铺 · 任务与启动词
 
-**七号铺到北境**　[游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) · [北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) · [构建与回归](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/README.md)。分支 `codex/p1-chapter`，主入口 `dist/next-play/index.html`。保留 main 的城内发布版。 先前 Gemini 与 Grok 的复核已记档，Claude 第二炉至 4ea8803 已接。暂未给外部 AI 发新单。后续任务按[接续](NEXT_SESSION.md)准备。
+**听风试剑 · 当前版本**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+**后续候选，尚未派发**　优先在手机上走过木板、喷泉、两桥与矿井，记录哪些声音盖过对白。对照轻重剑的首击、混战朝向和横屏木桩。随后再按西桥护车、矿工归来、店铺回访分工。此前任务保留作对照，避免重复制作已接入的动作、脚步和见闻。
+
+**上一版 · 七号铺到北境**　[游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) · [北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) · [构建与回归](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/README.md)。分支 `codex/p1-chapter`，主入口 `dist/next-play/index.html`。保留 main 的城内发布版。 先前 Gemini 与 Grok 的复核已记档，Claude 第二炉至 4ea8803 已接。暂未给外部 AI 发新单。后续任务按[接续](NEXT_SESSION.md)准备。
 
 ## 过往任务单
 

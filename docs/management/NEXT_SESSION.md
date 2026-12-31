@@ -1,8 +1,14 @@
 # 无名铁匠 · 七号铺接续
 
+**听风试剑 · 当前版本**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+1. 从 `dist/next-play/index.html` 验收剧情，第一章后选「继续开店」。铁砧旁「剑架 → 试挥 · 木桩」对比双手和单手剑。出北门拔剑，停下等敌人进入攻击范围。修风车后「手记 → 沿路见闻」选药袋。旧档无须清空。
+2. 新增 `capital/tests/sound.py`。四种窗口确认声音设置可用，刷新保留音量并测开场出声。再按 README 跑两条签收路线和 `--north`。本轮浏览器见闻定位和完整连玩分开测，木柄重试尾声 456 金，皮缠柄 446 金。
+3. 接续优先真机后台恢复、脚步和配乐音量、近敌首击方向、按步速与滑动移动时机。再精修西桥和矿井的危机与回铺后的后果。暂未动主分支，内部试配与外测分开。
+
 [当前版本](PROJECT_STATUS.md) · [程序定位](program/README.md) · [第二炉任务](p1-second/README.md)
 
-**七号铺到北境**　[游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) · [北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) · [构建与回归](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/README.md)。分支 `codex/p1-chapter`，主入口 `dist/next-play/index.html`。保留 main 的城内发布版。
+**上一版 · 七号铺到北境**　[游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) · [北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) · [构建与回归](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/README.md)。分支 `codex/p1-chapter`，主入口 `dist/next-play/index.html`。保留 main 的城内发布版。
 
 1. 从游戏分支构建，收到请柬点「继续开店」。普通剧情档沿用 `forge_next_play_v1`。内部试配和快进体验使用各自的档，不能混读。
 2. 运行 README 的 `chapter.py --north`。新档 320×568 模拟签收写入失败，木柄拿 24 金。走过风车、西桥、矿井、灰烬前哨，选商驿联署，回铺铸钟收 245 金。尾声带新人试刀，读档保留 456 金。城外美术合入后另跑 390×844 皮缠柄，签收净收 14 金，尾声重载 446 金。最后的手记与屋角导航改动另做专项复测。运费取决于西桥，英雄和剑的签收记录只写一次。

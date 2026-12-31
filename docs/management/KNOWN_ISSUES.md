@@ -1,5 +1,9 @@
 # 需回访的问题
 
+**听风试剑 · 当前版本**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+**需实机复核**　触屏 Chromium 已测开场解锁、分轨设置、静音与恢复，尚未覆盖 iOS 和 Android 真机扬声器、蓝牙、来电、后台长时间挂起及低内存。网页离线文件存档受本机浏览器限制。后九章演出、整套防具、婚后生活和全剧配音尚未齐备。
+
 [当前状态](PROJECT_STATUS.md) · [接续步骤](NEXT_SESSION.md)。以下内容保留原版本语境，状态以对应验收提交为准。
 
 ## 历史记录
