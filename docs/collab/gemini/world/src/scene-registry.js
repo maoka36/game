@@ -430,6 +430,7 @@ export class SceneManager {
     const pad = 48;
     const nextVisible = new Set();
     for (const seg of this.segments.values()) {
+      if (seg.collisionOnly) continue;
       const b = seg.bounds;
       if (rectsOverlap(camLeft - pad, camTop - pad, viewW + pad * 2, viewH + pad * 2, b.x, b.y, b.w, b.h)) {
         nextVisible.add(seg.id);

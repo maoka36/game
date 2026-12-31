@@ -92,7 +92,13 @@ export function createShow({ calm }) {
       if (a.wait > 0.5) for (const turn of [0.9, -0.9, 1.5, -1.5]) { const c = Math.cos(turn), n = Math.sin(turn), u = mx * c - my * n, v = mx * n + my * c; if (floor(a.area, a.x + u, a.y + v) && !blockedBy(a, a.x + u, a.y + v)) { [mx, my] = [u, v]; free = true; break; } }
       if (!free) { a.gait.rest(dt); if (a.wait > 6) { stats.stuck += 1; a.wait = 0; } return; }
     } else a.wait = Math.max(0, a.wait - dt * 0.5);
-    a.x += mx; a.y += my; a.gait.move(mx, my / 0.86); const beat = Math.floor(a.gait.pose.phase * 2); if (beat !== a.beat) { a.beat = beat; if (Math.abs(a.x - me.x) < 200) snd.step(); }
+    a.x += mx; a.y += my; a.gait.move(mx, my / 0.86); const beat = Math.floor(a.gait.pose.phase * 2); if (beat !== a.beat) {
+      a.beat = beat;
+      const distance = Math.hypot(a.x - me.x, (a.y - me.y) / 0.86);
+      if (a.on && a.area === me.area && distance < 206) {
+        snd.step((a.run ? 0.21 : 0.16) * (1 - distance / 220), a.area !== 'capital');
+      }
+    }
   }
 
   // A short way over free floor that keeps its distance from everyone standing around.
@@ -160,7 +166,10 @@ export function createShow({ calm }) {
     g.fillStyle = '#1a0c14'; g.fillRect(x - 4, y0 - 4, W + 8, h + 8); g.fillStyle = '#f0d79c'; g.fillRect(x - 2, y0 - 2, W + 4, h + 4); g.fillStyle = '#1a0c14'; g.fillRect(x - 1, y0 - 1, W + 2, h + 2);
     g.save(); g.beginPath(); g.rect(x, y0, W, h); g.clip(); 
     // Lying phones: the words cover the lower part, so the picture slides up while someone speaks.
-    const up = st.wide && !st.el.classList.contains('silent') ? p.rise ?? 46 : 0; p.up = Math.round((p.up || 0) + clamp(up - (p.up || 0), -6, 6)); g.fillStyle = '#2a1620'; g.fillRect(x, y0, W, h);
+    const covered = Math.max(0, Math.round(y + H - st.paperTop));
+    const up = st.wide && !st.el.classList.contains('silent')
+      ? (p.rise === undefined ? 46 : Math.min(p.rise, covered)) : 0;
+    p.up = Math.round((p.up || 0) + clamp(up - (p.up || 0), -6, 6)); g.fillStyle = '#2a1620'; g.fillRect(x, y0, W, h);
     g.translate(x - ((340 - W) >> 1), y - p.up); p.paint(g, p); g.restore();
   }
   function lock(on) { locked = on; document.body.classList.toggle('nb-lock', on); if (on) { heroPath.path = null; currentHero()?.stopNow(); } else { for (const h of Object.values(heroes)) h.stopNow(); mute = { fresh: false }; } }
@@ -168,7 +177,9 @@ export function createShow({ calm }) {
   /* ---------- joined to the engine ---------- */
   function install(c, more) {
     core = c; rooms = more.rooms_; const E = core.WorldEngine.prototype, step = E.stepInterior, near = E.findNearestInteractable, enter = E.enterArea, tick = E.step;
-    E.step = function (dt, v, seq) { engine = this; const n = window.innerWidth > window.innerHeight * 1.1 ? -1 : 0; viewScale.closer = n; return tick.call(this, dt, v, seq); };
+    E.step = function (dt, v, seq) { engine = this;
+      if ((this.area === 'overworld' || this.area === 'mine') && api.held) return;
+      const n = window.innerWidth > window.innerHeight * 1.1 ? -1 : 0; viewScale.closer = n; return tick.call(this, dt, v, seq); };
     E.stepInterior = function (dt, v, s, where, seq) {
       engine = this; time += dt;
       if (area !== where) { area = where; pos = null; api.entered?.(where); }
@@ -194,6 +205,7 @@ export function createShow({ calm }) {
     const m = h.speed * (last ? clamp(d / 22, 0.22, 1) : 1); return { x: dx / d * m, y: dy / d * m };
   }
   const stage = {
+    get paused() { return api.held || locked; },
     hidePatrol: () => api.hide?.('capital')?.includes('艾琳'),
     get locked() { return locked; },
     adopt(kind, h) { heroes[kind] = h; },
@@ -226,7 +238,7 @@ export function createShow({ calm }) {
       if (chat && chat.area === where) { const o = rooms[where]?.origin || [0, 0], p = chat.who === 'hero' ? me : actors.get(chat.who); if (p || chat.at) {
           const [x, y] = chat.at || [p.x + o[0], p.y + o[1]], H = [me.x + o[0], me.y + o[1]], out = p !== me && H[0] > x ? -1 : 1, top = cy + 52;
           // 头顶放得下就放头顶；躺着的手机放不下，依次试外侧、脚下、窄一点的外侧、里侧，要整个在画面里，也不盖住主角
-          const box = k => { const [kind, n] = k.split(' '), B = wrap(g, chat.text, +n), { w, h } = B, s = kind === 'in' ? -out : out, side = kind === 'out' || kind === 'in'; let a = side ? (s > 0 ? x + 32 : x - 32 - w) : clamp(x - w / 2, cx + 6, Math.max(cx + 6, cx + vw - w - 6)), b = side ? Math.max(top, y - 84 - h / 2) : kind === 'under' ? y + 14 : y - 120 - h; if (chat.at) b = Math.max(top, y - h - 8); return { B, a, b, w, h, tail: side ? (s > 0 ? 'left' : 'right') : kind === 'under' ? 'up' : 'down', at: side ? y - 76 : x }; };
+          const box = k => { const [kind, n] = k.split(' '), B = wrap(g, chat.text, Math.min(+n, Math.max(4, Math.floor((vw - 32) / 12) - 1))), { w, h } = B, s = kind === 'in' ? -out : out, side = kind === 'out' || kind === 'in'; let a = side ? (s > 0 ? x + 32 : x - 32 - w) : clamp(x - w / 2, cx + 6, Math.max(cx + 6, cx + vw - w - 6)), b = side ? Math.max(top, y - 84 - h / 2) : kind === 'under' ? y + 14 : y - 120 - h; if (chat.at) b = Math.max(top, y - h - 8); return { B, a, b, w, h, tail: side ? (s > 0 ? 'left' : 'right') : kind === 'under' ? 'up' : 'down', at: side ? y - 76 : x }; };
           const good = k => { const { a, b, w, h } = box(k); return a >= cx + 5 && a + w <= cx + vw - 5 && b >= top - 1 && b + h <= cy + vh - 4 && (p === me || a > H[0] + 26 || a + w < H[0] - 26 || b > H[1] + 4 || b + h < H[1] - 110); };
           const k = chat.at ? 'over 15' : chat.spot && good(chat.spot) ? chat.spot : ['over 15', 'out 15', 'under 15', 'out 10', 'under 30', 'in 10', 'out 7'].find(good) || (y - 120 < top + 28 ? 'under 30' : 'over 15'), q = box(k); chat.spot = k; paper(g, q.B, q.a, clamp(q.b, top, cy + vh - q.h - 4), q.tail, q.at);
         } }

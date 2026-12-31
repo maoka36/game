@@ -1,3 +1,5 @@
+import { waypoint } from './road/compass.js';
+import { dressMine } from './road/mine.js';
 import { createChapter } from './chapter.js';
 import secondFont from './second-scenes/font.css?inline';
 import forgeCss from '../second-forge/second-forge.css?inline';
@@ -22,7 +24,7 @@ const tale = createTale(show, {
 globalThis.__CAPITAL_SAMPLE__ = {
   storageKey: import.meta.env.HAS_VOICE_TRIAL ? 'forge_voice_trial_v3' : 'forge_next_play_v1',
   guildEnding: true,
-  cityOnly: true,
+  cityOnly: () => !tale.exploring(),
   stage: show.stage,
   seed() {
     // Rebuild the cast at a boundary instead of loading an empty room mid-cutscene.
@@ -30,10 +32,21 @@ globalThis.__CAPITAL_SAMPLE__ = {
     if (commissionStage(s) !== 'done') return;
     const carrying = s.nextBlade === 'carry' && s.social?.smallGuild?.patrolSupply?.state === 'accepted';
     // For a free walk the city already knows how to validate a saved position.
+    if (s.nextBlade === 'roam' && s.social?.smallGuild?.patrolSupply?.state === 'delivered') return;
     if (!carrying) Object.assign(s.location, { area: 'shop', x: 214, y: 494 });
   },
   install(core, scenery, more) {
     show.install(core, more);
+    dressMine(core);
+    const renderer=core.WorldRenderer.prototype, compass=renderer.drawDirectionCompass;
+    renderer.drawDirectionCompass=function(ctx,x,y,target){
+      const direction=target.road ? waypoint(x,y,target) : target;
+      if(direction!==target){
+        const dx=direction.x-x,dy=direction.y-y,d=Math.hypot(dx,dy);
+        if(d>0&&d<70)return compass.call(this,ctx,x,y,{x:x+dx*80/d,y:y+dy*80/d});
+      }
+      return compass.call(this,ctx,x,y,direction);
+    };
     show.held = true;
     const chapter = tale.join(core, scenery, more);
     const resume = async () => {
@@ -43,7 +56,12 @@ globalThis.__CAPITAL_SAMPLE__ = {
     };
     return {
       ...chapter,
-      story(s, { onDone }) {
+      beforeRender(st, dt, paused) {
+        scenery.beforeRender(st, dt, paused || show.held);
+        if (st.location.area === 'overworld' && !paused) tale.outside();
+      },
+      story(s, { onDone, asked }) {
+        if(asked && tale.exploring())return false;
         const stage = commissionStage(s);
         if (stage === 'done') {
           onDone(false);

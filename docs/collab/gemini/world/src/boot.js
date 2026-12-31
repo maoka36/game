@@ -491,7 +491,8 @@ function frame(now) {
 
   const vec = modalOpen ? { x: 0, y: 0 } : joystick.getVector();
   const moving = Math.hypot(vec.x, vec.y) > 0.05;
-  engine.step(dt, vec, joystick.getGestureSeq());
+  // Inspecting the route or the inventory in the field should not cost a life.
+  if (!(modalOpen && engine.area === 'overworld')) engine.step(dt, vec, joystick.getGestureSeq());
   scenery.beforeRender?.(getWorldState(), dt, modalOpen);
   renderer.render(moving);
   syncProximityUI();

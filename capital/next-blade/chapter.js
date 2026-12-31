@@ -3,9 +3,10 @@ import {
   acceptTrial, createMaeveTrialGrant, getTrialStatus, previewTrial, submitTrial,
   recordTrialEileenCheck,
 } from '../../docs/collab/gemini/world/src/second-commission.js';
-import { getWorldState, getWorldPersistenceStatus } from '../../docs/collab/gemini/world/src/state.js';
+import { getWorldState, getWorldPersistenceStatus, commitAtomicWorldTx } from '../../docs/collab/gemini/world/src/state.js';
 import { mountSecondForge } from '../second-forge/index.js';
 import { createSecondScenes } from './second-scenes/index.js';
+import { createRoad } from './road/index.js';
 import { lastPage } from './ui.js';
 
 const LAMP = 'lamp-backroom';
@@ -23,7 +24,8 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
       return [(r.left - b.left + 60) * d, (r.top - b.top + 74) * d];
     },
   });
-  let order = null, modal = null;
+  const road = createRoad(show, { A, calm, summary, setGoal });
+  let order = null, modal = null, replayFrom = null;
   const active = () => !!order;
   const staging = () => ['signed', 'patrol', 'ending'].includes(T.phase);
   function phase(name, goal) {
@@ -116,9 +118,19 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
   }
   async function patrol() {
     if (!verified(order) || show.locked) return;
+    if (road.active() && show.area === 'shop') replayFrom = {x:show.me.x, y:show.me.y};
     phase('patrol', '');
     await scenes.patrol(order.boundItem);
-    if (!order.crossCheck.eileenSeen) recordTrialEileenCheck();
+    finishPatrol();
+  }
+  async function finishPatrol() {
+    if (conflict()) return;
+    if (!order.crossCheck.eileenSeen && !recordTrialEileenCheck().ok) {
+      prompt({ title: '试剑记录还没写下', text: ['哈克已经签收，工钱在账上。腾出一些存储空间后，再记下艾琳的试剑结果。'],
+        again: '重试记录', onAgain: finishPatrol, stay: '稍后再试',
+        onStay: () => { phase('signed', streetGoal); show.enter('shop', 214, 449); } });
+      return;
+    }
     order = getTrialStatus();
     // A reload can go straight from the receipt to the street. The hall
     // sheet only has desk poses. Walking always uses the outdoor sheet.
@@ -126,17 +138,30 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
     A.maeve.sprite = null;
     phase('ending');
     await scenes.ending(order.boundItem);
-    save('done', '');
+    phase('done', '');
+    if (replayFrom) {
+      show.enter('shop', replayFrom.x, replayFrom.y);
+      replayFrom = null;
+    }
+    if (!road.active()) checkpoint('done');
     summary();
   }
   function summary() {
     const grip = order.handle === 'leather' ? '皮缠柄' : '木柄';
-    prompt({ title: '第一章 · 下一把剑', ticket: ['七号铺　·　街灯公会', '哈克已签收'],
-      text: ['布兰的重剑上了路，艾琳的巡防剑也出了鞘。',
-        '单手巡防剑 · ' + grip + ' · 重量 ' + order.weight + ' · 实收 ' + order.paidGold + ' 金',
-        '梅芙把入会请柬给了你。明早，艾琳还会带同伴来。'],
-      again: '重看试剑', onAgain: patrol, stay: '在城里走走',
-      onStay: () => show.talk('hero', '回铺看看那封请柬吧。', 3) });
+    const light = order.weight < order.eileenComfort.min;
+    prompt({ title: '第一章 · 下一把剑', ticket: ['街灯公会　·　哈克签收', order.receiptNo + '　实收 ' + order.paidGold + ' 金'],
+      text: ['单手巡防剑　' + grip + '　重 ' + order.weight,
+        light ? '艾琳说轻了点。下回留够十一，她举着盾也能使得稳。' : '艾琳连拔两次剑，左手的盾纹丝没动。',
+        '梅芙留下一封请柬。入会的事，等你自己决定。'],
+      proceed: true, again: '重看试剑', onAgain: patrol, stay: '继续开店',
+      onStay: () => {
+        if (getWorldState().nextBlade !== 'roam') {
+          const tx = commitAtomicWorldTx(st => { st.nextBlade = 'roam'; st.social.smallGuild.name = '街灯公会'; return { ok: true }; });
+          if (!tx.ok) { summary(); return; }
+        }
+        if (show.area !== 'shop' && !getWorldState().lea.deliveredItemId) show.talk('hero', '柜台来了个牵马的姑娘。回去瞧瞧。', 3);
+        road.update();
+      } });
   }
   function restore() {
     const st = getTrialStatus(), part = getWorldState().nextBlade;
@@ -151,7 +176,9 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
     Object.assign(T, { hooks: true, sign: 0, card: 1, queue: 'done', met: true, table: 'done' });
     show.held = false;
     if (verified(st)) {
-      if (part === 'done' && st.crossCheck.eileenSeen) {
+      if (part === 'roam' && st.crossCheck.eileenSeen) {
+        phase('done', '');
+      } else if (part === 'done' && st.crossCheck.eileenSeen) {
         phase('done', ''); show.enter('capital', 186, 402); summary();
       } else {
         phase('signed', streetGoal); show.enter('shop', 214, 462); show.face('down');
@@ -173,6 +200,7 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
     return true;
   }
   function entered(area) {
+    if (T.phase === 'done' && road.active()) return;
     if (!active() || show.locked) return;
     if (area !== LAMP) A.nora.on = false;
     if (area !== 'shop') A.finn.on = false;
@@ -183,10 +211,12 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
   }
   function each() {
     if (!active() || show.locked || show.held) return;
+    if (T.phase === 'done') road.update();
     if (T.phase === 'carry' && scenes.finn.near()) teach();
     if (T.phase === 'signed' && scenes.patrol.near()) patrol();
   }
   function hint({ location: { area, x, y, streetSide } }) {
+    if (T.phase === 'done' && road.active()) return road.goal().hint;
     if (T.phase === 'done') return '第一章完 · 铺里可看请柬';
     if (T.phase === 'signed') return area === 'shop' ? '往下出门，艾琳在等你' : '去七号铺门口找艾琳';
     if (area === LAMP) return '往下出门，回河边';
@@ -200,6 +230,10 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
   }
   function offer(q) {
     if (!active()) return;
+    if (T.phase === 'done') {
+      const action = road.offer(q);
+      if (action !== undefined) return action;
+    }
     const action = (label, key) => ({ ...q, label, action: 'chapter-' + key });
     if (q.id === 'shop-anvil') return T.phase === 'forge' ? action(forgeGoalFor(order), 'forge') : null;
     if (q.id === 'shop-counter') return T.phase === 'done' ? action('看请柬 · 重温试剑', 'summary') : null;
@@ -209,6 +243,7 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
     if (q.id === 'guild-door') return { ...q, label: '进入金狮大厅' };
   }
   function interact(q) {
+    if (T.phase === 'done' && road.interact(q)) return true;
     switch (q.action) {
       case 'chapter-forge': openForge(); break;
       case 'chapter-summary': summary(); break;
@@ -223,5 +258,5 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
     ...(order.settled ? [] : ['巡防剑只留一手的柄。成剑重 9 到 15，至少用一份精钢。']),
     ...(verified(order) ? ['哈克已签收，工钱 ' + order.paidGold + ' 金。收据 ' + order.receiptNo + '。'] : []),
   ];
-  return { accept, active, staging, each, entered, hint, interact, notes, offer, ready: scenes.ready, restore };
+  return { road, accept, active, staging, each, entered, hint, interact, notes, offer, ready: scenes.ready, restore };
 }

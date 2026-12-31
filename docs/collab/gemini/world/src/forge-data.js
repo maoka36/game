@@ -341,3 +341,25 @@ export function expandRecipeToSlots(counts) {
   while (slots.length < 10) slots.push('iron');
   return slots;
 }
+
+// A commission is priced by the shop's signed contract, never by a number
+// supplied by the UI. Completing the receipt advances the rotation.
+const regulars = [
+  ['smallGuildDeposit','街灯 · 夜巡换班','灯下巡防队','哈克','hark','右手单手，重 10–15，钢当量至少 2。'],
+  ['heavyBreaker','北境 · 开路重剑','灰烬前哨','凯恩','kane','双手，重 14–18，纯精钢至少 4 份。'],
+  ['bigGuildCoop','商驿 · 护车人','河湾商驿','罗兰','roland','单手，重 11–15，钢当量至少 3。'],
+];
+export function supplyLeader(s) {
+  return !!(s.road?.newcomer && s.road?.bell && s.neighbors?.guild==='lamp' &&
+    s.neighbors.finn && s.social.smallGuild.bigGuildCoopDone);
+}
+export function regularOrder(s) {
+  if(!s.road?.bell || s.nextBlade!=='roam')return null;
+  const n=s.road.repeats || 0;
+  const [base,title,org,name,buyerId,spec]=regulars[n%regulars.length];
+  const model=ORDER_SLIPS[base];
+  const bonus=supplyLeader(s) ? 12 : 0;
+  return {...model,slipKey:'regular',orderId:'order-route-'+(n+1),title, spec,
+    customer:name,buyerName:name,buyerOrg:org,buyerId,signature:name,squad:org,wielderId:buyerId,wielderName:name,
+    note:spec,purpose:title,baseGold:model.baseGold+bonus,bonus};
+}

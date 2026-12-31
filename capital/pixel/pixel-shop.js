@@ -49,8 +49,10 @@ export function installPixelShop({ WorldRenderer: Renderer, WorldEngine: Engine,
     const actor = (name, label, wx, wy, flip, seed, o = {}) => P[name] && Q.push({ x: Math.round(wx), y: Math.round(wy), r: o.r || 20, after: o.after, fn: o.draw || ((x, y) => cast.idle(name, x, y, flip, t, seed)), top: P[name].ay, label, mark: o.mark });
     if (s.lea.state === 'atShopCounter' || s.lea.state === 'atShopRepair') { lea = null; actor('lea', '莉雅', ...SPOT.lea, true, 1.3, { mark: !s.forge.activeOrderSlip && !s.lea.deliveredItemId }); }
     else {  // 接过剑，自己走出门去西桥
-      if (s.lea.state === 'walkingToBridge' && lea === null) { lea = createWalker(...SPOT.lea, 96, 58); lea.go([[262, 438], [236, 470], SPOT.door]); }
-      if (lea?.busy) { lea.step(dt); actor('lea', '莉雅', lea.x, lea.y, false, 0, { r: 19, draw: (x, y) => cast.draw('lea', lea.gait.pose, x, y, t, 1.3) }); }
+      if (s.lea.state === 'walkingToBridge' && lea === null) { lea = createWalker(...SPOT.lea, 96, 58); // Keep the customer's exit on the free side of the smith's feet.
+        const path = lx < 283 ? [[311, 440], [305, 479], [273, 505]] : [[244, 400], [224, 447], [210, 495]];
+        lea.go([...path, SPOT.door]); }
+      if (lea?.busy) { if (!stage?.paused) lea.step(dt); actor('lea', '莉雅', lea.x, lea.y, false, 0, { r: 19, draw: (x, y) => cast.draw('lea', lea.gait.pose, x, y, t, 1.3) }); }
     }
     // 布兰离店：引擎一秒多就把他记到街上，画面里让他真的走到门口再消失
     if (s.bran.state === 'inShop') { bran = null; actor('bran', '布兰', ...SPOT.bran, false, 4.1, { r: 27 }); }

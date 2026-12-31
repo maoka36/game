@@ -5,7 +5,8 @@ import { close, img } from './show.js';
 import { snd } from '../forge/sound.js';
 const app = () => document.getElementById('world-app'), root = () => document.getElementById('viewport-wrap');
 const make = (cls, html, tag = 'section') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
-const lines = t => t.map(x => `<p class="px-big">${x}</p>`).join('');
+const plain = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const lines = t => t.map(x => `<p class="px-big">${plain(x)}</p>`).join('');
 // Pixel art at a whole number of device pixels, as wide as asked but never wider.
 export function sharp(el, w, h, share, box) { const d = window.devicePixelRatio || 1, k = Math.max(1, Math.floor(box * share * d / w)); el.style.width = w * k / d + 'px'; el.style.height = h * k / d + 'px'; }
 
@@ -68,8 +69,8 @@ export function notePage({ goal, story, onCard, onClose }) {
   const el = make('nb-note', `<div class="nb-paper"><h2 class="px-big">手记</h2><h3 class="px-big">第一章 · 下一把剑</h3><p class="px-big nb-goal">${goal || '先送布兰出门'}</p>${story.map(s => `<p>${s}</p>`).join('')}<div class="nb-row"><button type="button" class="btn btn-wood" data-do="card">重看章卡</button><button type="button" class="btn btn-gold" data-do="close">合上</button></div></div>`);
   app().append(el); el.addEventListener('pointerdown', e => e.stopPropagation()); el.querySelector('[data-do=card]').onclick = () => { el.remove(); onCard(); }; el.querySelector('[data-do=close]').onclick = () => { el.remove(); onClose(); }; el.querySelector('[data-do=close]').focus({ preventScroll: true });
 }
-export function lastPage({ title, text, ticket, onAgain, onStay, again = '从头再看', stay = '留在这里走走' }) {
-  const el = make('nb-note nb-last', `<div class="nb-paper">${ticket ? `<div class="nb-ticket" aria-label="委托记录">${ticket.map(t => `<b class="px-big">${t}</b>`).join('')}</div>` : ''}<h2 class="px-big">${title}</h2>${lines(text)}<div class="nb-row"><button type="button" class="btn btn-gold" data-do="again">${again}</button><button type="button" class="btn btn-wood" data-do="stay">${stay}</button></div></div>`);
+export function lastPage({ title, text, ticket, onAgain, onStay, proceed = false, again = '从头再看', stay = '留在这里走走' }) {
+  const el = make('nb-note nb-last', `<div class="nb-paper">${ticket ? `<div class="nb-ticket" aria-label="委托记录">${ticket.map(t => `<b class="px-big">${plain(t)}</b>`).join('')}</div>` : ''}<h2 class="px-big">${plain(title)}</h2>${lines(text)}<div class="nb-row"><button type="button" class="btn btn-${proceed ? 'wood' : 'gold'}" data-do="again">${again}</button><button type="button" class="btn btn-${proceed ? 'gold' : 'wood'}" data-do="stay">${stay}</button></div></div>`);
   app().append(el); el.addEventListener('pointerdown', e => e.stopPropagation()); el.style.pointerEvents = 'none'; const row = el.querySelector('.nb-row'); row.style.visibility = 'hidden'; setTimeout(() => { el.style.pointerEvents = ''; row.style.visibility = ''; }, 900); // a last quick tap from the scene must not restart it
   el.querySelector('[data-do=again]').onclick = () => { el.remove(); onAgain(); }; el.querySelector('[data-do=stay]').onclick = () => { el.remove(); onStay(); };
 }

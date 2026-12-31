@@ -74,7 +74,7 @@ function actor(who, x, y, dir = 'down', { flip = false, face = null, r = 22 } = 
     },
     async to(D, tx, ty, speed = 1.15) {
       const x0 = a.x, y0 = a.y, d = Math.hypot(tx - x0, (ty - y0) / 0.86), dx = tx - x0, dy = ty - y0; a.dir = Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down'; if (a.dir === 'side') a.flip = (P[who + '_side']?.face || 1) * dx < 0; else a.flip = false;
-      a.walking = true; let last = 0; await D.run(Math.max(1, Math.round(d / speed)), k => { a.x = lerp(x0, tx, k); a.y = lerp(y0, ty, k); a.phase += d * (k - last) / 64; last = k; if (Math.floor(a.phase * 2) !== a.beat) { a.beat = Math.floor(a.phase * 2); snd.step(); } }); a.walking = false;
+      a.walking = true; let last = 0; await D.run(Math.max(1, Math.round(d / speed)), k => { a.x = lerp(x0, tx, k); a.y = lerp(y0, ty, k); a.phase += d * (k - last) / 64; last = k; if (Math.floor(a.phase * 2) !== a.beat) { a.beat = Math.floor(a.phase * 2); snd.step(0.18, D.size[0] === 448); } }); a.walking = false;
     } };
   return a;
 }
@@ -142,7 +142,7 @@ export async function playOpening({ gender = 0, short = false, onDone, crateOnly
   bran.dir = 'side'; bran.flip = false; await D.wait(6); bran.dir = 'down'; await D.wait(5);
   bran.face = { brow: 'grit', eyes: 'down', mouth: 'grit' }; hold = { bend: 0, grip: 0, box: step }; step = null; await D.run(16, k => { hold.bend = ease(k); hold.grip = ease(k); }); hold.box = null; snd.snug(); await D.wait(5);
   await D.run(24, k => { hold.bend = 1 - ease(k); }); bran.face = { brow: 'grit', eyes: 'calm', mouth: 'grit' }; await D.wait(4);
-  bran.walking = true; await D.run(84, k => { const y = lerp(544, 432, k); bran.phase -= Math.abs(y - bran.y) / 50; bran.y = y; bran.x = lerp(212, 230, k); const b = Math.floor(bran.phase * 2); if (b !== bran.beat) { bran.beat = b; snd.step(); } }); bran.walking = false; bran.face = { brow: 'grit', eyes: 'down', mouth: 'grit' }; await D.wait(6);
+  bran.walking = true; await D.run(84, k => { const y = lerp(544, 432, k); bran.phase -= Math.abs(y - bran.y) / 50; bran.y = y; bran.x = lerp(212, 230, k); const b = Math.floor(bran.phase * 2); if (b !== bran.beat) { bran.beat = b; snd.step(0.22, true); } }); bran.walking = false; bran.face = { brow: 'grit', eyes: 'down', mouth: 'grit' }; await D.wait(6);
   // Knees, crate on the boards, a beat with both hands still on it, then the hands, then he stands.
   await D.run(30, k => { hold.bend = k * k * (2.2 - 1.2 * k); }); hold.bend = 1; hold.box = [230, 444]; snd.thud(); st.kick(5); st.ps.burst(210, 444, 12, ['#8a7468', '#b59c86', '#5d4a48'], 2.0); st.ps.burst(250, 444, 12, ['#8a7468', '#b59c86', '#5d4a48'], 2.0); finn.dir = 'down'; hop = 1; await D.wait(14);
   await D.run(12, k => { hold.grip = 1 - ease(k); }); await D.wait(3); bran.face = calmFace; await D.run(22, k => { hold.bend = 1 - ease(k); }); hop = 0; hold = null; box = { x: 230, y: 444, open: 0, lid: 0 }; await D.wait(6);

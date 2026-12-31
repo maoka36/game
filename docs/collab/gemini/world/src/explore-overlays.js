@@ -217,7 +217,7 @@ export function mountMiraOverlay(layerEl, engine, { onToast, onClose }) {
           </button>
         ` : `
           <div style="padding:7px 9px;border-radius:7px;background:#e4f2de;border:1px solid #2b703d;font-size:12px;color:#1e4a29;margin-bottom:8px">
-            ✅ <b>风车已恢复转动</b> · 已领首批精钢 ×6 与工钱 +65 金（流水 <code>${vv.miraLedgerId || '已记账'}</code>，重进不重复发放）。
+            ✅ <b>风车已恢复转动</b> · 已领首批精钢 ×6 与工钱 +${cur.road?.mill==='loan'?48:65} 金（流水 <code>${vv.miraLedgerId || '已记账'}</code>，重进不重复发放）。
           </div>
 
           <!-- W39 & R07: Village Reorder with exact FIFO single-order batch cost vs historical spend! -->

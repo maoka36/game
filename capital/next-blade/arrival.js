@@ -3,7 +3,7 @@
 import street from '../royal/play/art/front0.png?inline';
 import { close, prop, ease, clamp } from './show.js';
 
-function toolbox(g, cx, y) {
+export function toolbox(g, cx, y) {
   const bar = (x, z, w, h, ink) => { g.fillStyle = ink; g.fillRect(x + cx, z + y, w, h); };
   const rim = '#160f1b', steel = '#ada297';
   bar(36, -13, 44, 15, rim); bar(40, -9, 36, 9, '#332937');

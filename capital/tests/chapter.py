@@ -265,6 +265,10 @@ def play(page, options):
         assert read()["gold"] == done["gold"] and len(snapshot()["receipts"]) == 2
         assert snapshot()["next"]["phase"] == "done"
         print("PASS", options.size, options.handle, last["delta"], done["gold"])
+        if options.north:
+            from north import play_north
+            play_north(page, out)
+            assert not errors, errors
     except Exception:
         page.screenshot(path=out / "failure.png", scale="css")
         print(errors)
@@ -278,6 +282,7 @@ if __name__ == "__main__":
     args.add_argument("--out", type=Path, default=Path("dist/verification"))
     args.add_argument("--handle", choices=["wood", "leather"], default="wood")
     args.add_argument("--fail", action="store_true", help="Fail one write at signing and retry")
+    args.add_argument("--north", action="store_true", help="Keep walking to the mine, rescue, bell and epilogue")
     args.add_argument("--watch", action="store_true", help="Watch scenes before testing replay skips")
     options = args.parse_args()
     with sync_playwright() as pw:

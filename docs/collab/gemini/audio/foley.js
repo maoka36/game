@@ -1,7 +1,7 @@
 import { clips } from './clips.js';
 
 // One context and one decoded buffer for the world, cutscenes and both benches.
-let ac, master, bank, muted = false;
+let ac, master, effects, bank, muted = false;
 const voices = new Set();
 const silent = () => muted || globalThis.document?.hidden;
 export const isMuted = () => muted;
@@ -34,6 +34,8 @@ export function context() {
     if (!AC) return null;
     try { ac = new AC(); } catch { return null; }
     master = ac.createGain();
+    effects = ac.createGain();
+    effects.connect(master);
     const limit = ac.createDynamicsCompressor();
     limit.threshold.value = -6;
     limit.knee.value = 6;
@@ -43,7 +45,7 @@ export function context() {
     document.addEventListener('visibilitychange', syncOutput);
     loadBank(ac).catch(() => { /* Audio is optional. Keep the game playable without a decoder. */ });
   }
-  if (ac.state === 'suspended') ac.resume().catch(() => {});
+  if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {});
   return ac;
 }
 if (globalThis.document?.addEventListener) {
@@ -60,8 +62,14 @@ export function playDialogue(buffer, finish) {
   const source = speech = ac.createBufferSource();
   source.buffer = buffer;
   source.connect(master);
+  // Lower only the workshop and street beneath an actual spoken line. During
+  // the trial, most lines remain silent and need no change to the mix.
+  effects.gain.setTargetAtTime(0.58, ac.currentTime, 0.024);
   source.onended = () => {
-    if (speech === source) speech = null;
+    if (speech === source) {
+      speech = null;
+      effects.gain.setTargetAtTime(1, ac.currentTime, 0.14);
+    }
     finish();
   };
   source.start();
@@ -70,7 +78,10 @@ export function playDialogue(buffer, finish) {
 
 function voice(level, rate) {
   if (voices.size >= 16) {
-    const oldest = voices.values().next().value;
+    // Keep continuous contact sound when several metal transients overlap.
+    let oldest;
+    for (const v of voices) if (!v.loop) { oldest = v; break; }
+    oldest ??= voices.values().next().value;
     oldest.stop();
     voices.delete(oldest);
   }
@@ -78,18 +89,18 @@ function voice(level, rate) {
   source.buffer = bank;
   source.playbackRate.value = rate;
   gain.gain.value = level;
-  source.connect(gain).connect(master);
+  source.connect(gain).connect(effects);
   voices.add(source);
   source.onended = () => voices.delete(source);
   return { source, gain: gain.gain };
 }
 
 // Never queue a late strike while the bank is decoding.
-export function play(id, level, rate = 1, length = Infinity) {
-  if (!context() || !bank) return;
+export function play(id, level, rate = 1, length = Infinity, delay = 0) {
+  if (context()?.state !== 'running' || !bank || !(level > 0)) return;
   const [start, size] = clips[id], duration = Math.min(size / rate, length);
   const { source, gain } = voice(level, rate);
-  const now = ac.currentTime;
+  const now = ac.currentTime + delay;
   gain.setValueAtTime(level, now + duration * 0.68);
   gain.linearRampToValueAtTime(0, now + duration);
   source.start(now, start);
@@ -99,24 +110,29 @@ export function play(id, level, rate = 1, length = Infinity) {
 // Preserve the pitch of the recorded anvil. Vary material, attack and damping.
 let heavyHit = 0, lightHit = 0;
 export function strike(heavy, heat = 0.5, position = 0.5) {
-  const hot = Math.min(1, Math.max(0, heat)), tip = position > 0.72;
-  const tail = 0.72 - hot * 0.34;
+  const hot = Math.min(1, Math.max(0, heat));
+  const along = Math.min(1, Math.max(0, position));
+  const tip = along > 0.72;
+  // Thin steel rings longer. Hot steel absorbs the blow. The recorded
+  // contact leads the body by a few ms instead of stacking all three peaks.
+  const tail = 0.56 + along * 0.18 - hot * 0.32;
   if (heavy) {
     const i = heavyHit++ % 3;
-    play('mass' + i, 0.55);
-    play(hot > 0.52 ? 'hot' : tip ? 'plate' : 'thick', 0.47, 1, tail - i * 0.04);
-    play(tip ? 'tap' + i : 'rivet' + i, 0.08 + position * 0.13, 1, 0.32);
+    play(hot > 0.52 ? 'hot' : tip ? 'plate' : 'thick', 0.49, 1, tail);
+    play('mass' + i, 0.44 - along * 0.11, 1, 0.28 - hot * 0.06, 0.009);
+    play(tip ? 'tap' + i : 'rivet' + i, 0.08 + along * 0.11, 1, 0.24, 0.015);
   } else {
     const i = lightHit++;
-    play('tap' + i % 4, tip ? 0.39 : 0.31);
-    play(tip ? 'plate' : 'rivet' + i % 3, 0.29 - hot * 0.13, 1, tail);
+    play('tap' + i % 4, 0.3 + along * 0.075);
+    play(tip ? 'plate' : 'rivet' + i % 3, 0.26 - hot * 0.13, 1, tail, 0.008);
   }
-  if (hot < 0.42) play('ring', (0.42 - hot) * 0.35);
+  if (hot < 0.42) play('ring', (0.42 - hot) * (0.24 + along * 0.16), 1, tail, 0.023);
 }
 
 export function quench(heat = 0.6) {
-  play('splash', 0.21, 1, 0.43);
-  play('steam', 0.14 + heat * 0.28, 1, 0.88 + heat);
+  const hot = Math.min(1, Math.max(0, heat));
+  play('splash', 0.24, 1, 0.44);
+  play('steam', 0.13 + hot * 0.24, 1, 0.88 + hot, 0.045);
 }
 
 // A renewed contact extends one looping voice. It fades automatically when
@@ -126,6 +142,10 @@ function sustained(id, hold, release) {
   return (level, rate = 1) => {
     if (!bank || silent() || ac.state !== 'running') return;
     const now = ac.currentTime;
+    // The roaming scene may request the hearth every frame. Refresh a
+    // steady level at most twice per hold, keeping a safety margin to fade.
+    if (track && voices.has(track.source) && now < track.refresh &&
+        Math.abs(track.level - level) < 0.006 && track.rate === rate) return;
     if (!track || !voices.has(track.source) || now >= track.end) {
       const [start, size] = clips[id];
       track = voice(0, rate);
@@ -135,7 +155,10 @@ function sustained(id, hold, release) {
       track.source.start(now, start);
     }
     const { source, gain } = track;
-    source.playbackRate.setTargetAtTime(rate, now, 0.04);
+    if (track.rate !== rate) source.playbackRate.setTargetAtTime(rate, now, 0.04);
+    track.rate = rate;
+    track.level = level;
+    track.refresh = now + hold * 0.5;
     gain.cancelScheduledValues(now);
     gain.setTargetAtTime(level, now, release / 6);
     gain.setTargetAtTime(0, now + hold, release / 5);

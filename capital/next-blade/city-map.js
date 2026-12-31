@@ -19,18 +19,20 @@ function point({ area, x, y, streetSide }) {
   return [a[2] + (b[2] - a[2]) * k, i ? a[3] + (b[3] - a[3]) * k : 180];
 }
 
-export function cityMap(location, story, close) {
+export function cityMap(location, story, close, target = null) {
   const here = point(location), p = story.phase;
   const back = ['carry', 'forge', 'signed'].includes(p);
-  const goal = back ? 0 : p === 'walk' ? 1 : p === 'nora' ? 4 : p === 'done' ? -1 : 2;
+  const gate = target?.landmark === 'north';
+  const goal = target ? streets.findIndex(p => p[0] === target.landmark) : back ? 0 : p === 'walk' ? 1 : p === 'nora' ? 4 : p === 'done' ? -1 : 2;
   const route = [
     '沿河向左，穿过拱门往下走。回到大街再向左，七号铺门口挂着锤子。',
     '出铺往右走，蓝底金狮旗下就是公会大门。',
     '走下台阶，往右去喷泉边。', '',
     '跟诺拉往右，穿过拱门，沿河找挂绿灯的侧门。',
   ][goal] || '沿河再往东，面包房和铜壶酒馆还开着。';
-  let message = route;
-  const { area, x, streetSide } = location;
+  let message = target?.hint || route;
+  if (gate) message = '七号铺右边，朝上穿北门。' + message;
+  const { area, x, y, streetSide } = location;
   if (back && area === 'shop') {
     message = p === 'signed' ? '艾琳就在铺外，顺着地毯往下走。' :
       p === 'carry' ? '你回到铺里了，背着料去铁砧旁找芬恩。' : '去铁砧旁，点下方金色按钮，接着做巡防剑。';
@@ -54,6 +56,8 @@ export function cityMap(location, story, close) {
     <svg viewBox="0 0 316 233" aria-label="铁匠街在左，河岸在右，拱门相通">
       <path d="M-5 89 Q70 162 172 142 T324 70" stroke="#82b3ac" stroke-width="22" fill="none"/>
       <path d="M-5 89 Q70 162 172 142 T324 70" stroke="#c9e0c6" stroke-width="2" stroke-dasharray="11 8" fill="none"/>
+      ${target ? '<path stroke="#bc8948" stroke-width="7" d="M58 180V135"/><rect x="52" y="126" height="9" width="12" fill="#63341f"/><text x="26" y="116" font-family="PX" font-size="14" fill="#5c3329">北门</text>' : ''}
+      ${gate ? '<circle cx="58" cy="130" r="11" fill="none" stroke="#ab3320" stroke-width="3"/>' : ''}
       <path d="M5 180 H172 V114 L285 31 M172 180 V215" stroke="#bd834b" stroke-width="14" stroke-linejoin="round" fill="none"/>
       <path d="M5 180 H172 V114 L285 31 M172 180 V215" stroke="#ffeec0" stroke-width="8" fill="none"/>
       <g fill="#48261d" font-family="PX,sans-serif" font-size="13">
@@ -65,7 +69,7 @@ export function cityMap(location, story, close) {
             <text x="${x+dx}" y="${y+dy}" fill="${ink}">${i === 4 && !story.met ? '绿灯侧门' : label}</text>`;
         }).join('')}
         <text x="225" y="181" fill="#0d6456">● 你在这里</text>
-        ${goal >= 0 ? '<text x="225" y="204" fill="#ab3320">◎ 目的地</text>' : ''}
+        ${goal >= 0 || gate ? '<text x="225" y="204" fill="#ab3320">◎ 目的地</text>' : ''}
       </g>
       ${goal >= 0 ? `<circle cx="${streets[goal][2]}" cy="${streets[goal][3]}" r="11" stroke="#ab3320" stroke-width="3" fill="none"/>` : ''}
       <circle cx="${here[0]}" cy="${here[1]}" r="6" fill="#0d6456" stroke="#fff5ca" stroke-width="2"/>

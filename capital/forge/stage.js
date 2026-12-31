@@ -83,10 +83,11 @@ export function createStage({ label, steps = null, exit = null, skip = null, roo
     if (low.width !== W || low.height !== H) { low.width = W; low.height = H; }
     const free = { x0: Math.ceil(a(room.x)), y0: Math.ceil(a(room.y)), x1: Math.floor(a(room.x + room.w)), y1: Math.floor(a(room.y + room.h)) }, o = st.free;
     const same = st.W === W && st.H === H && ['x0', 'y0', 'x1', 'y1'].every(p => o[p] === free[p]);
-    Object.assign(st, { W, H, k, wide, free }); if (!same) st.resized?.();
+    const paperTop = wide ? a(q('.fb-paper').getBoundingClientRect().top - box.top) : H;
+    Object.assign(st, { W, H, k, wide, free, paperTop }); if (!same) st.resized?.();
   }
   st.measure = measure;
-  const watch = new ResizeObserver(measure); watch.observe(el); watch.observe(q('.fb-gap'));
+  const watch = new ResizeObserver(measure); watch.observe(el); watch.observe(q('.fb-gap')); watch.observe(q('.fb-paper'));
 
   const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * st.W / r.width, y: (e.clientY - r.top) * st.H / r.height }; };
   cv.onpointerdown = e => { if (st.ptr) return; snd.wake(); const p = pt(e); try { cv.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ } st.ptr = { id: e.pointerId, x0: p.x, y0: p.y, x: p.x, y: p.y, at: performance.now(), far: 0 }; st.down?.(st.ptr); };

@@ -326,9 +326,8 @@ export class WorldRenderer {
     const ox = Math.round(this.camX - vw / 2);
     const oy = Math.round(this.camY - vh / 2);
 
-    // 1) Draw real pre-baked 2200x3800 cel-shaded anime terrain from src/ui/anime.ts
-    const terr = this.ensureTerrain();
-    ctx.drawImage(terr, ox, oy, vw, vh, 0, 0, vw, vh);
+    if (this.drawValley) this.drawValley(ctx, ox, oy, vw, vh);
+    else ctx.drawImage(this.ensureTerrain(), ox, oy, vw, vh, 0, 0, vw, vh);
 
     ctx.save();
     ctx.translate(-ox, -oy);
@@ -355,7 +354,11 @@ export class WorldRenderer {
     });
 
     // 2) Outpost safe auras & post-bridge wheel ruts (W24, W42)
-    drawOutpostAuras(ctx, this.engine.time);
+    if(this.drawValley) {
+      ctx.save(); ctx.globalAlpha = 0.36;
+      drawOutpostAuras(ctx, s.settings?.reduceFlash ? 0 : this.engine.time);
+      ctx.restore();
+    } else drawOutpostAuras(ctx, this.engine.time);
     if (s.westCart.cleared) {
       this.drawWheelRuts(ctx);
     }
@@ -378,10 +381,11 @@ export class WorldRenderer {
     const drawables = [];
 
     for (const p of WORLD_PROPS) {
-      if (p.x < ox - 160 || p.x > ox + vw + 160 || p.y < oy - 160 || p.y > oy + vh + 160) continue;
+      if (p.x < ox - 160 || p.x > ox + vw + 160 || p.y < oy - 160 || p.y > oy + vh + 184) continue;
       drawables.push({
         y: p.y,
         fn: () => {
+          if (this.drawValleyProp?.(ctx, p, s)) return;
           drawProp(ctx, p, this.engine.time);
           // W42: Hang player's carved signboard on Dawn Capital Blacksmith Shop once Bran's repair done!
           if (p.kind === 'forge' && s.smith.signboardHung) {
@@ -443,14 +447,14 @@ export class WorldRenderer {
     // Live West Bridge Grain Cart + Axle Rope + Encounter Wolves + Post-Clear Caravan (W05, W19, W21, W24)
     drawables.push({
       y: s.westCart.cartY,
-      fn: () => this.drawWestBridgeCartWorld(ctx, s),
+      fn: () => this.drawValleyCart?.(ctx, s) || this.drawWestBridgeCartWorld(ctx, s),
     });
 
     for (const w of this.engine.cartEvent.wolves || []) {
       if (w.hp <= 0) continue;
       drawables.push({
         y: w.y,
-        fn: () => this.drawBridgeWolf(ctx, w),
+        fn: () => this.drawValleyWolf?.(ctx, w, s) || this.drawBridgeWolf(ctx, w),
       });
     }
 
@@ -458,7 +462,7 @@ export class WorldRenderer {
       const pc = this.engine.passingCaravan;
       drawables.push({
         y: pc.y,
-        fn: () => this.drawPassingCaravan(ctx, pc.x, pc.y, s.caravan.tripCount),
+        fn: () => this.drawValleyCart?.(ctx, s, pc) || this.drawPassingCaravan(ctx, pc.x, pc.y, s.caravan.tripCount),
       });
     }
 
@@ -468,20 +472,22 @@ export class WorldRenderer {
       if (e.x < ox - 80 || e.x > ox + vw + 80 || e.y < oy - 80 || e.y > oy + vh + 80) continue;
       drawables.push({
         y: e.y,
-        fn: () => drawWorldEntity(ctx, e, this.engine.time),
+        fn: () => this.drawValleyMob?.(ctx, e, s) || drawWorldEntity(ctx, e, L.atk, this.engine.time),
       });
     }
 
     // Mira standing at Windmill Creek Village (W26)
     drawables.push({
       y: 2660,
-      fn: () => this.drawVillagerNpc(ctx, 1520, 2660, '磨坊主·米拉', '#d98f32', '#f1ca5b'),
+      fn: () => this.drawFieldVillager?.(ctx, 'mira', 1520, 2660, '磨坊主·米拉') ||
+        this.drawVillagerNpc(ctx, 1520, 2660, '磨坊主·米拉', '#d98f32', '#f1ca5b'),
     });
 
     // Roland standing at Riverbend Inn (W38)
     drawables.push({
       y: 1960,
-      fn: () => this.drawVillagerNpc(ctx, 430, 1960, '驿长·罗兰', '#396070', '#c9a66b'),
+      fn: () => this.drawFieldVillager?.(ctx, 'roland', 430, 1960, '驿长·罗兰') ||
+        this.drawVillagerNpc(ctx, 430, 1960, '驿长·罗兰', '#396070', '#c9a66b'),
     });
 
     // C11: Maeve standing by the Bakery Backroom lantern in Dawn Capital Streetlamp Alley (1560, 3466)
@@ -1062,7 +1068,7 @@ export class WorldRenderer {
       { x: 1100, y: 2740, text: '←西桥 ｜ 风车村→' },
       { x: 895, y: 3448, text: '🚪 铁匠铺门口' },
       { x: 1310, y: 3448, text: '🚪 公会门口' },
-      { x: 1690, y: 1945, text: '⛏️ 青石矿洞井口' },
+      ...this.drawValley ? [] : [{ x: 1690, y: 1945, text: '青石矿洞井口' }],
     ];
     for (const sg of signs) {
       ctx.fillStyle = 'rgba(34, 21, 14, 0.8)';
@@ -1120,18 +1126,21 @@ export class WorldRenderer {
 
     // East Mine-Cart Tracks from Windmill -> East Bridge -> Mine Camp (W25 landmark!)
     ctx.save();
-    ctx.strokeStyle = 'rgba(72, 54, 42, 0.62)';
-    ctx.lineWidth = 2.2;
-    for (const off of [-6, 6]) {
-      ctx.beginPath();
-      ctx.moveTo(1540 + off, 2610);
-      ctx.lineTo(1610 + off, 2440);
-      ctx.lineTo(1635 + off, 2220);
-      ctx.lineTo(1685 + off, 1985);
-      ctx.stroke();
+    if (!this.drawValley) {
+      ctx.strokeStyle = 'rgba(72, 54, 42, 0.62)';
+      ctx.lineWidth = 2.2;
+      for (const off of [-6, 6]) {
+        ctx.beginPath();
+        ctx.moveTo(1540 + off, 2610);
+        ctx.lineTo(1610 + off, 2440);
+        ctx.lineTo(1635 + off, 2220);
+        ctx.lineTo(1685 + off, 1985);
+        ctx.stroke();
+      }
     }
     // Surface steel outcrop at Mine Camp (W27)
     const minedSurf = (s.mine.nodesMined || []).includes('surface');
+    if (this.drawValleyOre) { this.drawValleyOre(ctx, minedSurf); ctx.restore(); return; }
     ctx.fillStyle = minedSurf ? '#58616a' : '#5bb6d8';
     ctx.strokeStyle = '#1d242b';
     ctx.lineWidth = 2;

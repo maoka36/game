@@ -75,7 +75,7 @@ export function installPixelDistrict({ WorldRenderer: Renderer, WorldEngine: Eng
     if (speech && (speech.t -= dt) <= 0) nextLine(); if (speech && Math.hypot(speech.x - x, speech.y - y) > 120) speech = null;
     if (this.doorCooldown <= 0 && v.y < -0.3 && Math.abs(x - DOOR[0]) < 26 && y < DOOR[1] + 5) { this.doorCooldown = 0.6; hero.stopNow(); this.enterArea('shop'); return; }
     if (side === 'front' && x > 385 && x < 490 && y < 295 && v.y < -0.35 && this.doorCooldown <= 0) {
-      if (cityOnly) {
+      if (typeof cityOnly === 'function' ? cityOnly() : cityOnly) {
         this.doorCooldown = 2;
         onEdge?.('先把城里的事办完吧');
         return;

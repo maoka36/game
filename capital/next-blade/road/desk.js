@@ -1,0 +1,104 @@
+import { getWorldState as world } from '../../../docs/collab/gemini/world/src/state.js';
+import { MATERIALS_TABLE as metals, supplyLeader } from '../../../docs/collab/gemini/world/src/forge-data.js';
+import { evaluateCraftOrder } from '../../../docs/collab/gemini/world/src/forge-rules.js';
+import { applyItemDestination, takeSmallGuildDeposit, refundSmallGuildDeposit } from '../../../docs/collab/gemini/world/src/forge-tx.js';
+import { choose } from '../neighbors/card.js';
+import { available, counters, onBench, slipFor, buy, refillCost, write, nextStop, finish, guardJob } from './progress.js';
+import { snd } from '../../forge/sound.js';
+
+export const notice = (title,note,leave='收好',seal='七') => choose({title,note,rows:[],leave,seal});
+export const failed = () => notice('没记进账本','请核对手头的料和工钱，检查浏览器的存储空间，再试一次。','知道了','账');
+const labels = {
+  whiteFeather: ['白羽 · 护运剑','单手，重不超过 12，至少 2 份精钢，合金可折算。'],
+  heavyBreaker: ['驮队 · 破壳重剑','双手，重 14–18，纯精钢至少 4 份。'],
+  smallGuildDeposit: ['街灯 · 续单','单手，重 10–15，精钢至少 2 份，合金可折算。'],
+  bigGuildCoop: ['金狮 · 护路试单','单手，重 11–15，精钢至少 3 份，合金可折算。'],
+  goldCollector: ['神殿 · 纯金仪剑','十格全用黄金，成剑重 24–32，供典礼陈列。'],
+};
+const issues={tooHeavy:'太重',tooLight:'太轻',needOneHand:'要单手剑',needTwoHand:'要双手剑',needSteel:'精钢不足',needPureGold:'要十格黄金'};
+function wording(s,key){
+  if(key!=='regular')return labels[key];
+  const o=slipFor(s,key);
+  return [o.title+' · 第 '+((s.road.repeats||0)+1)+' 批',o.spec+(o.bonus?' 街灯领供，基价已加 12 金。':'')];
+}
+export async function ticket(key) {
+  const s=world(), order=slipFor(s,key);
+  if(!available(s,key))return;
+  const [title,spec]=wording(s,key), blades=Object.values(s.items).filter(it => it.formed && it.owner==='warehouse' && it.itemId?.startsWith('sw-forged-'));
+  const list=blades.map(b=>[b,evaluateCraftOrder(order,b)]).sort((a,b)=>b[1].total-a[1].total);
+  const dep=key==='smallGuildDeposit', held=dep&&s.social.smallGuild.depositActive?.status==='held';
+  const rows=[['pin','把这张单带到铁砧','可随时回来换单，成品先留在剑架上。']];
+  if(dep) rows.push(held?['refund','退回订金 35 金','退清这笔款，委托仍可接。']:['deposit','预收 35 金','交货时从货款里抵扣。']);
+  for(const [b,e] of list) rows.push([b.itemId,b.customName || b.label,
+    '重 '+b.weight+' · '+(e.eligible?'交付收 '+(e.total-(held?35:0))+' 金':(issues[e.reason]||'不合单')+'，留在架上')]);
+  const action=await choose({title,note:spec+' 基价 '+order.baseGold+' 金，皮缠柄多 '+order.tipGold+' 金。'+(held?'已收 35 金。':''),
+    rows,leave:'收起单子',seal:'单'});
+  if(!action) return;
+  if(action==='pin'){
+    if(!write((w,r)=>{r.ticket=key;}).ok)return failed();
+    snd.accept();return notice('订单压在铁砧旁','进铺向上走到铁砧，照单开炉。已有的成品留在原处。','去看看','单');
+  }
+  if(dep && ['refund','deposit'].includes(action)){
+    if(!(held?refundSmallGuildDeposit():takeSmallGuildDeposit()).ok)return failed();
+    snd.accept();return ticket(key);
+  }
+  const entry=list.find(([b])=>b.itemId===action);
+  if(!entry || !entry[1].eligible)return ticket(key);
+  const [blade,e]=entry;
+  const yes=await choose({title:'交给'+order.customer,note:(blade.customName||blade.label)+'，重 '+blade.weight+'。一旦签收，剑就归客人了。',
+    rows:[['sign','交剑 · 实收 '+(e.total-(held?35:0))+' 金']],leave:'留在剑架',seal:'验'});
+  if(!yes)return;
+  const tx=applyItemDestination(action,'deliver:order',{orderId:order.orderId});
+  if(!tx.ok)return failed();
+  snd.stamp();
+  const after=key==='regular'?'收货人盖好印。下一批委托已经夹在柜台的订单簿里。':
+    key==='whiteFeather'&&s.westCart.cleared?'“第一车麦早就到驿站了。这把剑我留着押下一趟。”莉雅收起缰绳。':
+    key==='whiteFeather'?'莉雅把佩带往上收了一孔，左手攥着缰绳，右手一抽，刀尖刚好让过马耳朵。她说，西桥见。':
+    key==='smallGuildDeposit'?'哈克把你的名字添进了给金狮的引荐信。柜台上多了一封蓝色火漆的试单。':
+    key==='bigGuildCoop'?'上次叫你让开的那位会长，这回托人问你下个月还有没有空。':'货送到了。柜台上又空出了一格。';
+  await notice(order.customer+'已签收',after+'　'+tx.receiptNo+' · 收到 '+tx.paid+' 金。','收好回单','收');
+}
+export async function supply() {
+  for (;;) {
+    const s=world();
+    const ids=['iron','steel','copper','silver','mithril','gold'];
+    const id=await choose({title:'炉边进货　'+s.gold+' 金',note:s.westCart.cleared?'西桥通车，轻铁每份少付 1 金运费。':'西桥还堵着，轻铁每份含 1 金绕路费。缺钱可以到城外采料。',
+      rows:ids.map(id=>[id,metals[id].name+'　'+refillCost(s,id)+' 金','手头 '+(s.materials[id]||0)+' 份']),leave:'合上货单',seal:'料'});
+    if(!id)return;
+    const cost=refillCost(s,id);
+    const qty=await choose({title:metals[id].name,note:metals[id].trait,rows:[1,2,5,10].filter(n=>n*cost<=s.gold).map(n=>[String(n),'进 '+n+' 份 · '+cost*n+' 金']),
+      leave:cost>s.gold?'钱不够，看看别的':'返回货单',seal:'料'});
+    if(!qty)continue;
+    if(!buy(id,Number(qty)).ok)return failed();
+    snd.accept();
+  }
+}
+export async function desk({visit, apprentice, replay, recruit, repair, journal}) {
+  const s=world(), n=s.neighbors||{}, pinned=onBench(s), r=s.road||{};
+  const rows=[];
+  if (r.bell)rows.push(['regular',...wording(s,'regular')]);
+  if (r.newcomer)rows.push(['rank','年会 · 长期供货榜',supplyLeader(s)?'街灯第一，续单每把多收 12 金。':'查看街灯离领供还差什么。']);
+  if (r.bell&&!r.newcomer) rows.unshift(['new','门口的新人','他的箱子里只有一把试样。']);
+  if (guardJob()) rows.push(['repair','莉雅带回了原剑','护手松了，替她看看。']);
+  if(!s.lea.deliveredItemId)rows.push(['lea',n.lea?'莉雅 · 交白羽委托':'招呼莉雅','她进门还攥着一截缰绳。']);
+  rows.push(['slips','订单簿','街灯、驮队与商会的来信。'],['supply','进货 · 看库存','买料入库，记入现金账。']);
+  if(n.finn) rows.push(['finn','托芬恩看铺','熟单交给他，出城一趟再来核账。']);
+  rows.push(['journal','翻看手记和收据'],['replay','重温艾琳试剑','只看往事，不重复结账。']);
+  const what=await choose({title:'七号铺 · 柜台',note:pinned?'铁砧上压着「'+wording(s,pinned.slipKey)[0]+'」。':nextStop(s)[3],rows,leave:'回到铺里',seal:'七'});
+  if(!what)return;
+  if(what==='regular')return ticket('regular');
+  if(what==='rank'){
+    const missing=[n.guild!=='lamp'&&'到河边找梅芙，挂上街灯的会牌', !n.finn&&'回铺请芬恩记熟客的要求',
+      !s.social.smallGuild.bigGuildCoopDone&&'在订单簿完成街灯续单和金狮试单'].filter(Boolean);
+    return notice('长期供货榜', missing.length?'街灯还缺几项。'+missing.join('。')+'。':
+      '街灯第一次排在了金狮前面。梅芙伸手揭下那张榜，又抄了三份。她说，后屋太潮，总得有一份能留到明年。每批长期单基价增加 12 金。','收好','榜');
+  }
+  if(what==='slips'){
+    const keys=counters.filter(k=>k!=='regular'&&available(s,k));
+    const picked=await choose({title:'公会与散客',note:keys.length?'选单查看验收条件和能交的剑。':'暂时没有新信。也可以自由锻造，寄售给公会。',
+      rows:keys.map(k=>[k,labels[k][0],labels[k][1]]),leave:'放下订单簿',seal:'单'});
+    if(picked)await ticket(picked);
+    return;
+  }
+  return ({new:recruit,repair,lea:visit,finn:apprentice,supply,journal,replay})[what]();
+}

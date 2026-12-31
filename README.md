@@ -2,13 +2,13 @@
 
 玩家在铁匠街开铺，亲手锻剑，沿街找订单，再去看客人怎样使用自己打的剑。
 
-**第一次试玩选「序章与第一章连玩」**。打开 `dist/next-play/index.html`，从七号铺开张一直玩到梅芙送来入会请柬。两把剑共用同一份进度。保留了独立第二炉，方便单测锻造。
+**第一次试玩选「七号铺到北境」**。打开 `dist/next-play/index.html`。序章与第一章有两次完整新造和交付。看到请柬后点「继续开店」，能接散客单、逛街坊或出北门。第二至十章和尾声是可玩的短任务原型。
 
-- 点「给第一位客人开门」。沿着画面提示熔炼、锻打、开刃、落柄。布兰要的是新造双手重剑。
-- 走动时按住地面拖动，或用方向键。靠近人和门时，点下方金色按钮。用「手记」回顾线索，用「地图」看街区和目的地。任务签可以收起。
-- 梅芙出料后自己走回七号铺，靠近铁砧。给举盾的艾琳做单手巡防剑。签收后出门看她试剑，章末能继续逛城、回柜台重看。当前范围到收到请柬为止。
+- 点「给第一位客人开门」，跟着画面提示熔炼、锻打、开刃、落柄。布兰要新造双手重剑，艾琳举盾，用单手巡防剑。
+- 走动时按住地面拖动，或用方向键。靠近人和门时点下方金色按钮。「手记」可以切换主线和街坊，看做过的事、订单与签收记录。「地图」可以选地标。
+- 想试自由锻造，回七号铺找柜台，往上走到铁砧。想出城，先找右上方停转的风车。铸完钟舌别急着退出，柜台有个抱箱子的新人。
 
-[程序目录与职责](docs/程序索引.md) · [剧情档案](docs/剧情档案.md) · [独立第二炉验收](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/p1-second/review/README.md) · [当前任务](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/PROJECT_STATUS.md)
+[北境路线、经营条件与验收范围（含剧透）](docs/北境连玩.md) · [程序目录与职责](docs/程序索引.md) · [剧情档案](docs/剧情档案.md) · [独立第二炉验收](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/p1-second/review/README.md) · [当前任务](https://github.com/maoka36/game/blob/codex/p00-handoff/docs/management/PROJECT_STATUS.md)
 
 **听锻造音效**　[录音来源和许可](docs/collab/gemini/audio/SOURCES.md)。　直接进第二炉，轻点和长按落锤，再试回炉、淬火与开刃。共用的声音开关在锻造界面右上角。页面首次交互后启用浏览器音频，音效已包含在页面内。
 
@@ -24,7 +24,7 @@ npm run preview -- --host 127.0.0.1 --port 5180 --strictPort
 
 | 想做什么 | 单独构建 | 本地页面 | 进度 |
 | --- | --- | --- | --- |
-| 序章与第一章连玩 | `npm run build:story` | [next-play](http://127.0.0.1:5180/next-play/) | 同档双炉、哈克签收、艾琳试剑、请柬与章末 |
+| 七号铺到北境 | `npm run build:story` | [next-play](http://127.0.0.1:5180/next-play/) | 双炉、街坊、经营、出城、矿井、北境与尾声 |
 | 试打第二把剑 | `npm run build:second` | [second-play](http://127.0.0.1:5180/second-play/) | 独立开局，锻造至哈克签收，可重玩 |
 | 玩原城内经营版 | `npm run build` | [capital](http://127.0.0.1:5180/capital/) | 旧任务、自由接单、街坊和回访 |
 | 审阅剧情镜头 | `npm run build:scenes` | [next-blade](http://127.0.0.1:5180/next-blade/) | 内存样片，刷新清空 |
@@ -32,12 +32,12 @@ npm run preview -- --host 127.0.0.1 --port 5180 --strictPort
 
 本地页面仅在上述服务器运行时可用。也可以直接取 `dist/<页面名>/index.html` 单文件。要稳定续玩，请使用同一浏览器、地址和端口。直接打开本地文件时，存档能力由浏览器决定。
 
-## 复测第一章
+## 复测剧情与经营
 
-安装 Python Playwright 和 Chromium，先按上面的方法构建并启动本地服务。测试只使用新建的浏览器上下文，截图写入 `dist/verification`。默认跳过可跳的演出，`--watch` 观看完整演出，`--fail` 模拟一次签收写入失败再重试。
+安装 Python Playwright 和 Chromium，先按上面的方法构建并启动本地服务。测试只使用新建的浏览器上下文，截图写入 `dist/verification`。默认跳过可跳的演出，`--watch` 观看完整演出，`--fail` 模拟一次签收写入失败再重试。`--north` 继续走西桥、矿井和北境，检查铸钟收款和尾声读档。
 
 ```sh
-python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 320x568 --fail
+python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 320x568 --fail --north
 python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 390x844 --handle leather --watch
 ```
 

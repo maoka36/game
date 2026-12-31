@@ -70,7 +70,8 @@ export function createPause(show, talk) {
 export async function scene(show, pause, label, body, settle, after) {
   if (show.scene) return { ok: false, reason: 'busy' };
   // 近景开合的那一小段没人等着，这时跳过会冒出一条没人接的“跳过”，先垫一层接住
-  const safe = async s => { for (const n of ['run', 'until', 'wait']) { const f = s[n]; if (f) s[n] = (...a) => { const q = f(...a); q?.catch?.(() => {}); return q; }; } await body(s); };
+  const safe = async s => { for (const n of ['run', 'until', 'wait']) { const f = s[n]; if (f) s[n] = (...a) => { const q = f(...a); q?.catch?.(() => {}); return q; }; }
+    await body(s); };
   const skipped = await show.play(label, safe, s => { pause.set(false); settle(s); });
   after?.();      // show.play 收场时会清掉掌柜身上的附加画面，要留的在这里再挂上
   const m = show.me; return { ok: true, skipped: !!skipped, area: m.area, x: Math.round(m.x), y: Math.round(m.y) };

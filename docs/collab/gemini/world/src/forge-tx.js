@@ -11,7 +11,7 @@ import { consumeMaterialUnifiedMut, syncMaterialsView } from './inventory.js';
 import { GRADE_META, HANDLE_LABELS } from '../../data/preview.js';
 import { FORGE_PROFILES, checkForgeMaterialAvailability, checkHiddenPatternDiscovery, computeBilletMetrics, evaluateCraftOrder } from './forge-rules.js';
 import { learnedRecipe } from './recipe-book.js';
-import { expandRecipeToSlots, getOrderSpecById, GRIP_LABELS } from './forge-data.js';
+import { expandRecipeToSlots, getOrderSpecById, regularOrder, GRIP_LABELS } from './forge-data.js';
 
 /**
  * R02: Atomically validates & commits ONE real forged sword from a 10-slot recipe.
@@ -252,9 +252,9 @@ export function applyItemDestination(itemId, destination, opts = {}) {
   }
 
   if (destination === 'equip:smith') {
-    mutateWorld((st) => {
+    return commitAtomicWorldTx((st) => {
       const it = st.items[itemId];
-      if (!it || !it.formed || it.owner !== 'warehouse') return;
+      if (!it || !it.formed || it.owner !== 'warehouse') return { ok: false, reason: 'owner_locked' };
       const prevId = st.smith.equippedWeaponId;
       if (prevId && st.items[prevId] && st.items[prevId].owner === 'equipped:smith') {
         st.items[prevId].owner = 'warehouse';
@@ -262,8 +262,8 @@ export function applyItemDestination(itemId, destination, opts = {}) {
       it.owner = 'equipped:smith';
       st.smith.equippedWeaponId = itemId;
       recordFirstWielderIfUnset(st, it, st.smith.name);
+      return { ok: true, owner: 'equipped:smith' };
     });
-    return { ok: true, owner: 'equipped:smith' };
   }
 
   if (destination === 'equip:bran') {
@@ -372,8 +372,11 @@ export function applyItemDestination(itemId, destination, opts = {}) {
   }
 
   if (destination === 'deliver:order') {
-    const slip = getOrderSpecById(opts.orderId || opts.slipKey);
+    const key = opts.orderId || opts.slipKey;
     return commitAtomicWorldTx((st) => {
+      const repeat = typeof key === 'string' && key.startsWith('order-route-');
+      const slip = repeat ? regularOrder(st) : getOrderSpecById(key);
+      if (!slip || (key && key !== slip.orderId && key !== slip.slipKey)) return { ok:false, reason:'unknown_order' };
       const it = st.items[itemId];
       if (!it) return { ok: false, reason: 'not_found' };
       if (it.formed !== true) return { ok: false, reason: 'unformed' };
@@ -430,7 +433,7 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         : 0;
       const netPaid = Math.max(0, freshEval.total - depositDeducted - suppliedDeduction);
 
-      const receiptNo = `${isWF ? 'WY' : 'OD'}-${String(Date.now()).slice(-4)}`;
+      const receiptNo = repeat ? 'LD-' + (1 + (st.road.repeats || 0)) : `${isWF ? 'WY' : 'OD'}-${String(Date.now()).slice(-4)}`;
       const cashKind = isWF ? 'feather_delivery' : 'order_delivery';
       const cashLabel = suppliedDeduction > 0
         ? `${slip.title}客供净加工费（梅芙借料8铁2钢·料值${suppliedDeduction}金）：${it.customName || it.label}（总价${freshEval.total}-客料${suppliedDeduction}=${netPaid}金，基${freshEval.base}+小费${freshEval.tip}）`
@@ -469,6 +472,10 @@ export function applyItemDestination(itemId, destination, opts = {}) {
         }
       }
 
+      if (repeat) {
+        st.road.repeats = (st.road.repeats || 0) + 1;
+        if(st.road.ticket === 'regular') delete st.road.ticket;
+      }
       if (isWF) {
         st.lea.orderAccepted = true;
         st.lea.deliveredItemId = itemId;
