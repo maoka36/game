@@ -4,6 +4,7 @@
 
 | 版本或交付 | 用途 | 进度 |
 | --- | --- | --- |
+| [f63fe17](https://github.com/maoka36/game/tree/f63fe17) | [重做实录音效](https://github.com/maoka36/game/blob/f63fe17/docs/collab/gemini/audio/SOURCES.md) | 167 项测试、第二炉与断网解码通过，待主创试听 |
 | [7646134](https://github.com/maoka36/game/tree/7646134) | 锻造、剧情和城内拟音 | 166 项测试、五页构建与启动通过，第二炉竖屏通过，实体机听感待回访 |
 | [4c0a6f0](https://github.com/maoka36/game/tree/4c0a6f0) | 已整理源码与构建 | 五页可启动，产物与 d0f0abf 一致 |
 | 8c854b3 | 连玩与城内柜台修复 | 序章到梅芙递料，尚未接第二炉 |
