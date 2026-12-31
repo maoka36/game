@@ -4,6 +4,7 @@
 
 | 版本或交付 | 用途 | 进度 |
 | --- | --- | --- |
+| [游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) | 炉火归途 · 提剑研制、救援、营火护具、柜台与晚饭 | 五入口、307 项通过，双路线至尾声，[玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md)。实体机体验待确认 |
 | [游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) | 听风试剑 · 动作和声音、剑架试挥、沿路见闻 | 五入口、271 项自动化测试，双路线至尾声，[试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md)。待真机回访 |
 | [游戏源码 781f487](https://github.com/maoka36/game/tree/781f487a526800f0c13eef66dac0e97e1a7cdd18) | 北境连玩、像素城外、锻造与经营 | Claude 核至 4ea8803，226 项测试和五入口通过，[北境路线和验证范围](https://github.com/maoka36/game/blob/781f487a526800f0c13eef66dac0e97e1a7cdd18/docs/北境连玩.md) |
 | [8119c38](https://github.com/maoka36/game/tree/8119c3897b2d5d5761b033a851a3e10a08edbb23) | `codex/p1-chapter` 第一章连玩 | 171 项测试通过，竖屏两种握柄从新档到收章，横屏分段复测。[实测范围](NEXT_SESSION.md) |

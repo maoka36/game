@@ -1,6 +1,10 @@
 # 七号铺 · 试玩路线
 
-**听风试剑 · 当前版本**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**炉火归途 · 当前版本**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+已经从新档连玩至尾声，接入城外亲手救援、图样研制、四件护具、同住与换防三单。下一轮以手机实测为先，再做井口归来与饭桌演出、长期合金和维修平衡、人物穿戴外观、城内日程与阵营竞争。试配只沿 BreezeBlue 续做。
+
+**上一版 · 听风试剑**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 第一章后已经能连续走到铸钟，也能在赶路时发现需要用料的见闻。下一步先检验手机听感、前两单教学和出城首击，再把西桥、矿井和经营回访做细。之后完善研发、装备、阵营与城内作息。完整的配音、盔甲和婚后共同生活仍为规划。
 

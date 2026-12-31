@@ -1,6 +1,10 @@
 # 需回访的问题
 
-**听风试剑 · 当前版本**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**炉火归途 · 当前版本**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+**验证边界**　Chromium 触屏与 HTTP 分发已验。云端策略限制 file URL，未验手机文件预览、iOS 和 Android 真机、后台长时挂起、音频中断与低内存。二至十章仍有短任务和局部演出。护具当前在图样、行囊和防御值可见，未更新角色逐帧外观。一次王室合约、两条同住关系与既有配音不能覆盖整套长期规划。
+
+**上一版 · 听风试剑**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 **需实机复核**　触屏 Chromium 已测开场解锁、分轨设置、静音与恢复，尚未覆盖 iOS 和 Android 真机扬声器、蓝牙、来电、后台长时间挂起及低内存。网页离线文件存档受本机浏览器限制。后九章演出、整套防具、婚后生活和全剧配音尚未齐备。
 

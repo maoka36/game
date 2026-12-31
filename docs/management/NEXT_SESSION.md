@@ -1,6 +1,12 @@
 # 无名铁匠 · 七号铺接续
 
-**听风试剑 · 当前版本**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**炉火归途 · 当前版本**　[游戏源码 1a98e6b](https://github.com/maoka36/game/tree/1a98e6b92c46691ecabbfb853ad832c69402677a) · [玩法、验收与计划](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/炉火归途.md) · [复测](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/README.md) · [程序索引](https://github.com/maoka36/game/blob/1a98e6b92c46691ecabbfb853ad832c69402677a/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+
+1. 从 `dist/next-play/index.html` 新档，确认布兰的重剑、提剑时机、诺拉进门后提示和哈克验单。木柄注入一次签收失败再试为 119 金，尾声 456 金。试配皮缠柄为 109 金，尾声 446 金。
+2. 需要定位后段时解压验收包的 seeds，按游戏 README 运行 review-scenes.py 和 review-touch.py。西桥、矿井、制甲、饭桌、剑架、风车溪进度各自独立，分段内为测试关系、材料和样剑。
+3. 跟进玩家手机反馈、外放与来电恢复、故事过渡。再按玩法文档补动作、长期平衡、护具外观与日程。游戏的 docs/剧情档案.md 记录 24·317 的揭示次序。
+
+**上一版 · 听风试剑**　[游戏源码 f1ea34c](https://github.com/maoka36/game/tree/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5) · [试玩、范围和计划](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/听风试剑.md) · [复测](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/README.md) · [程序索引](https://github.com/maoka36/game/blob/f1ea34c15b3ce9aa2312cb8a1b3114cecc08e0e5/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 1. 从 `dist/next-play/index.html` 验收剧情，第一章后选「继续开店」。铁砧旁「剑架 → 试挥 · 木桩」对比双手和单手剑。出北门拔剑，停下等敌人进入攻击范围。修风车后「手记 → 沿路见闻」选药袋。旧档无须清空。
 2. 新增 `capital/tests/sound.py`。四种窗口确认声音设置可用，刷新保留音量并测开场出声。再按 README 跑两条签收路线和 `--north`。本轮浏览器见闻定位和完整连玩分开测，木柄重试尾声 456 金，皮缠柄 446 金。
