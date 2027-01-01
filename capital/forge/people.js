@@ -1,7 +1,7 @@
 // Faces and bodies for the forge scenes, cut from the game's own sheets.
 import { createFigures } from '../a09/kit/figure.js';
 import P from '../pixel/art/people.json';
-import peopleURL from '../pixel/art/people.png';
+import peopleURL from '../pixel/art/people.png?inline';
 import bran from '../a09/cast/bran/art.json';
 import branURL from '../a09/cast/bran/art.png?inline';
 import smith from '../a09/cast/smith/art.json';

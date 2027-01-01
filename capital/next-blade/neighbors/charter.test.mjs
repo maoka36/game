@@ -3,7 +3,7 @@ import { getWorldState as world, loadWorldState, mutateWorld, verifyCashInvarian
 import { applyItemDestination } from '../../../docs/collab/gemini/world/src/forge-tx.js';
 import { regularOrder } from '../../../docs/collab/gemini/world/src/forge-data.js';
 import { bond, part } from './life.js';
-import { courtProgress, signCourt, settleCourt, helpTown, bridgeStory, mineStory } from './charter.js';
+import { courtProgress, signCourt, settleCourt, helpTown, breadReady, bridgeStory, mineStory } from './charter.js';
 import { atHome, household, table, shareTable } from './home.js';
 import { write } from '../road/progress.js';
 
@@ -91,7 +91,7 @@ test('收据和会长认可都有前置，写入失败不赠料',()=>{
 });
 
 test.each([['lea','莉雅','borrow','样件'],['bran','布兰','mithril','秘银'],['smith','你护车','borrow','样件']])('回访记得 %s 押车和井下工艺', (escort,name,rubbing,tool)=>{
-  write((s,r)=>{Object.assign(s.westCart,{cleared:true,escortActual:escort});r.rubbing=rubbing;});
+  write((s,r)=>{Object.assign(s.westCart,{cleared:true,escortActual:escort});s.village.windmillFixed=true;r.rubbing=rubbing;});
   const s=world(),{gold,materials}=s;
   expect(bridgeStory(s)).toContain(name);
   expect(mineStory(s)).toContain(tool);
@@ -111,7 +111,7 @@ test.each([['lea','莉雅','borrow','样件'],['bran','布兰','mithril','秘银
   expect(verifyCashInvariant().ok).toBe(true);
 });
 test('帮忙有不用料的选择，缺料时不吞委托',()=>{
-  write((s,r)=>{s.westCart.cleared=true;r.rubbing='borrow';s.warehouseMaterials.iron=0;s.bag.slots[0]=null;});
+  write((s,r)=>{s.westCart.cleared=true;s.village.windmillFixed=true;r.rubbing='borrow';s.warehouseMaterials.iron=0;s.bag.slots[0]=null;});
   const {gold,materials}=world();
   expect(helpTown('breadRun','make').ok).toBe(false);
   expect(helpTown('breadRun','share').ok).toBe(true);
@@ -167,4 +167,20 @@ test('中途离开、婚约解除、存档失败都不消耗新的共餐机会',
   write(s=>{part(s.neighbors);});
   expect(meal().ok).toBe(false);
   expect(world().neighbors.suppers).toBeUndefined();
+});
+
+test('先救车后修磨坊，开磨前没有新面包，开磨后只能领一次报酬',()=>{
+  write(s=>{s.westCart.cleared=true;});
+  const {gold,materials}=world();
+  expect(breadReady(world())).toBe(false);
+  expect(helpTown('breadRun','share').ok).toBe(false);
+  expect(helpTown('breadRun','make').ok).toBe(false);
+  expect(world().materials).toEqual(materials);
+  write(s=>{s.village.windmillFixed=true;});
+  expect(breadReady(world())).toBe(true);
+  expect(helpTown('breadRun','make').ok).toBe(true);
+  loadWorldState();
+  expect(breadReady(world())).toBe(false);
+  expect(helpTown('breadRun','make').ok).toBe(false);
+  expect(world().gold).toBe(gold+22);
 });

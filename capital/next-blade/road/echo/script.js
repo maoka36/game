@@ -1,7 +1,11 @@
+import { reinsScript } from './reins-script.js';
+
 // All lines and visual cues refer to the saved trip, including in the notebook.
 // "seconds" is reading time. A separate action clock settles in the last pose.
 export const fragments = {
+  reins: {place:'七号铺',title:'先看左手',seal:'缰'},
   axle: {place:'西桥',title:'粮袋上的蓝线',seal:'桥'},
+  bread: {place:'七号铺门口',title:'给你留的座',seal:'座'},
   cage: {place:'青石矿',title:'第三声',seal:'井'},
   contract: {place:'金狮大厅',title:'四十七个名字',seal:'契'},
   pump: {place:'灰烬前哨',title:'回来的吊篮',seal:'信'},
@@ -13,6 +17,9 @@ export function evidence(state) {
   const c=state.westCart, r=state.road||{};
   const item=state.items?.[c.escortWeaponId];
   return {
+    notebook:!!state.neighbors?.reins?.notebook,
+    late:!!state.neighbors?.reins?.late,
+    hoop:state.neighbors?.breadRun==='make',
     bracket:state.neighbors?.pitLamp==='make',
     joint:r.bell?.joint,
     // Replay the condition at the bridge even after a repair at the counter.
@@ -23,10 +30,15 @@ export function evidence(state) {
     hand:r.prop==='hand',
   };
 }
-export function script(key,{role,name,hand,joint,bracket}) {
+export function script(key,{role,name,hand,joint,bracket,hoop,late}) {
   const scene=(shot,who,text,seconds,sounds=[])=>({shot,who,text,seconds,sounds});
   const mine=role==='smith', lead=mine?name:role==='lea'?'莉雅':'布兰';
   switch(key) {
+    case 'reins': return reinsScript({late});
+    case 'bread': return [
+      scene('breadCart','乔里',(mine?'你':lead)+'护过桥的那车麦，磨成粉啦。头一炉，闻闻！',3.6,[[.1,'wheel'],[.68,'wheel'],[1.25,'wood']]),
+      scene('frontSeat','乔里',(hoop?'新箍':'那几颗旧钉子')+'可牢了。来，往前坐。给你留着呢。',3.5,[[.64,'cloth'],[1.65,'wood'],[1.96,'wood']]),
+    ];
     case 'lantern': return [
       scene('tie','蒂娅',bracket?'铜架拧紧了。贝克，你低头看！':'就系在这儿。贝克，你低头看！',2.85,[[.27,'cloth'],[.92,bracket?'clink':'pluck']]),
       scene('stride','贝克','瞧得见绳子了！这下两只手都能腾出来端锅了。',3.55,[[.89,'step'],[1.74,'step']]),

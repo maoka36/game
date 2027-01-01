@@ -20,6 +20,9 @@ def scenes(folder):
 
     sword = get("watch_light.save")
     sword["workshop"].pop("draft", None)
+    door = get("mill.json")
+    door["location"].update(area="shop", x=240, y=428)
+    door["road"].update(seen=[2, 3])
     cart = get("mill.json")
     cart["location"].update(x=541, y=2321, overworldPos={"x": 541, "y": 2321})
     cart["road"].update(delay=True, seen=[2, 4])
@@ -63,7 +66,7 @@ def scenes(folder):
             blade["technique"]["finalWeight"] = blade["weight"]
         desk["items"][item] = blade
         desk["forge"]["forgeCount"] = seq
-    return dict(anvil=sword, cart=cart, pit=mine, camp=camp, kit=kit, desk=desk)
+    return dict(door=door, anvil=sword, cart=cart, pit=mine, camp=camp, kit=kit, desk=desk)
 
 
 def build(samples, target):

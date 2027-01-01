@@ -4,7 +4,7 @@ import { evidence,fragments,script } from './script.js';
 test('每段戏有独立的镜头，字幕可读，动作音不能落在镜头外',()=>{
   const keys=Object.keys(fragments);
   const all=keys.flatMap(k=>script(k,{name:'小七',role:'smith'}));
-  expect(keys).toEqual(['axle','cage','contract','pump','bell','box','lantern']);
+  expect(keys).toEqual(['reins','axle','bread','cage','contract','pump','bell','box','lantern']);
   expect(new Set(all.map(l=>l.shot)).size).toBe(all.length);
   for(const line of all){
     expect(line.who).toBeTruthy();

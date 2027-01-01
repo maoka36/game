@@ -68,6 +68,12 @@ h1{margin:0;font:30px/1 PX,serif;letter-spacing:2px;color:#ffedae;text-shadow:0 
 @media (max-width:600px) and (orientation:landscape){
   .picture header>span{display:none}
 }
+@media (max-width:799px) and (orientation:portrait) {
+  #trailer{max-width:calc((100dvh - 502px)*1.64);margin:auto}
+}
+@media (max-height:620px) and (orientation:portrait) {
+  #trailer{max-width:calc((100dvh - 443px)*1.64)}
+}
 /* The phone program stays beside the live preview on short screens. */
 @media (max-width:799px), (max-height:590px){
   #scenes.extended{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7px}
@@ -84,7 +90,7 @@ h1{margin:0;font:30px/1 PX,serif;letter-spacing:2px;color:#ffedae;text-shadow:0 
   main{gap:12px}
   .program{gap:10px}
   #scenes.extended button{min-height:54px;padding-block:5px}
-  #trailer{max-width:calc((100dvh - 360px)*1.64);margin:auto}
+  #trailer{max-width:calc((100dvh - 481px)*1.64);margin:auto}
 }
 /* The epilogue occupies the full row, with two independent lamp fittings.
    Its buttons never obscure the title, duration or play target. */
@@ -95,9 +101,11 @@ h1{margin:0;font:30px/1 PX,serif;letter-spacing:2px;color:#ffedae;text-shadow:0 
 @media (max-width:799px), (max-height:590px) {
   #scenes.extended>[data-key="lantern"]{min-height:50px;padding-block:3px}
 }
-@media (max-height:340px) and (orientation:landscape){
-  #scenes.extended button{min-height:48px;padding-block:4px}
-  .program{gap:8px}
+@media (max-height:414px) and (orientation:landscape){
+  #scenes.extended button{min-height:clamp(42px,calc(20dvh - 24px),54px);padding-block:1px}
+  .program{gap:5px}
+  #all{min-height:38px}
+  #scenes.extended>[data-key=lantern]{min-height:42px}
 }
 /* Mid-height landscape just above the game's side-by-side breakpoint. */
 @media (min-height:501px) and (max-height:579px) and (orientation:landscape){

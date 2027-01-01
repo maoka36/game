@@ -8,13 +8,14 @@ import { remember } from './life.js';
 
 const cargo = (s,id,count,detail) => addMaterialToWarehouseMut(s,id,count,{source:'reward',detail});
 const pay = (s,amount,detail,id) => appendCashMut(s,amount,'road_work',detail,id);
+export const breadReady = s => s.westCart.cleared && s.village.windmillFixed && !s.neighbors?.breadRun;
 export function bridgeStory(s) {
   const escort=s.westCart.escortActual;
-  const line=escort==='lea' ? '莉雅左手一直攥着缰绳，松开时手心都是红印。'
-    :escort==='bran' ? '布兰替我扛了两袋麦子，嘴上还说只扛了一袋。'
-    :escort==='smith' ? '我看见你护车了。麦子保住了，车上倒少了一件东西。'
+  const line=escort==='lea' ? '莉雅松开缰绳，左手全是红印。'
+    :escort==='bran' ? '布兰扛了两袋麦，偏说只扛一袋。'
+    :escort==='smith' ? '你护车那会儿，我听见两声响。'
     :'这趟麦子好歹到了。';
-  return line+' 粮车颠掉两颗旧铆钉。能打个新箍，把车栏箍牢吗？';
+  return line+'车栏颠掉两颗铆钉，能打个新箍吗？';
 }
 export function mineStory(s) {
   return (s.road?.rubbing==='borrow'?'贝克借给你的导轮样件已经挂回了井壁。':'秘银导轮还在转，粮袋缝的担架洗干净了。')+
@@ -26,7 +27,7 @@ export function helpTown(scene,choice) {
   return write((s,r)=>{
     const n=s.neighbors, bridge=scene==='breadRun';
     if (!bridge && scene!=='pitLamp')return false;
-    if (n[scene] || (bridge ? !s.westCart.cleared : !['borrow','mithril'].includes(r.rubbing)))return false;
+    if (n[scene] || (bridge ? !breadReady(s) : !['borrow','mithril'].includes(r.rubbing)))return false;
     if (choice==='make') {
       if (!bridge && !n.lit)return false;
       if (!consumeMaterialUnifiedMut(s,bridge?'iron':'copper',1,{reason:bridge?'粮车 · 加固车栏':'井口 · 铜灯架'}).ok)return false;

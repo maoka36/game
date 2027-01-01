@@ -26,7 +26,7 @@
 #ws-shop .ws-desk :is(nav,.ws-row) > button { flex:1; }
 #ws-shop .ws-desk nav { padding:0 8px 5px; gap:4px; }
 #ws-shop .ws-desk nav button { min-height:36px; }
-#ws-shop .ws-desk button.on { background:#17665b; color:#fff4cf; box-shadow:inset 0 2px #60ab8b,inset 0 -3px #134243; }
+#ws-shop .ws-desk button.ws-practice, #ws-shop .ws-desk button.on { background:#17665b; color:#fff4cf; box-shadow:inset 0 2px #60ab8b,inset 0 -3px #134243; }
 #ws-shop .ws-desk button.gold { background:#f0ad43; color:#381726; box-shadow:inset 0 3px #ffdc86,inset 0 -4px #ab5230; }
 #ws-shop .ws-desk header button { min-height:34px; padding-inline:12px; }
 #ws-shop .ws-body {
@@ -186,6 +186,9 @@
   #ws-shop .ws-compare > div:not(.ws-display,.ws-wear) { padding-block:1px; }
   #ws-shop .ws-desk[data-step=compare] .ws-body .ws-display canvas { width:194px; }
   #ws-shop .ws-desk[data-tab=rack] .ws-row button { padding-inline:1px; }
+}
+@media (min-height:660px), (orientation:landscape) and (min-height:375px) {
+  #ws-shop .ws-desk[data-tab=rack] .ws-body .ws-row button { min-height:44px; }
 }
 #ws-shop .ws-desk[data-step=compare] footer .ws-row { gap:3px; }
 #ws-shop .ws-desk[data-step=compare] footer button { padding-inline:2px; }

@@ -1,17 +1,22 @@
+import { drawReins } from './reins.js';
+import { guardReady } from '../../second-scenes/guard.js';
+import { breadViews } from './bread.js';
 import { pen,mountains } from '../../bell/paint.js';
 import { img, close, prop } from '../../show.js';
 import { swordRig } from '../../../pixel/pixel-sword.js';
-import { figure } from '../../../forge/people.js';
+import { figure, peopleReady } from '../../../forge/people.js';
 import { river, sack, wheel, timber, serial, lamp, mine } from '../rescue-art.js';
 import { toolbox } from '../../arrival.js';
 import cast from '../../art/cast.json';
 import crew from '../../../halls/play/art/people.json';
 import hallURL from '../../../halls/play/art/royal-hall.png?inline';
+import streetURL from '../../../royal/play/art/front0.png?inline';
 import shopURL from '../../../pixel/art/shop.png?inline';
 
 const image=src=>Object.assign(new Image(),{src});
-const hall=image(hallURL),shop=image(shopURL);
-export const imagesReady=()=>Promise.all([hall,shop,...Object.values(img)].map(i=>i.decode()));
+const hall=image(hallURL),shop=image(shopURL),street=image(streetURL);
+export const imagesReady=()=>Promise.all([peopleReady(),guardReady(),
+  ...[hall,shop,street,...Object.values(img)].map(i=>i.decode())]);
 const ink='#1c1527',slate='#475275',iron='#8ba8bc',ice='#d6fbff',shade='#402433',oak='#974e36',rust='#c56a3e',
   wheat='#e5a85f',cream='#ffebac',skin='#ffce93',rose='#ca7954',blue='#248cca',aqua='#62eee0';
 const round=Math.round;
@@ -188,13 +193,19 @@ function arm(p,sx,sy,ex,ey,hx,hy,c,hi) {
   dot(p,hx,hy,7,ink);dot(p,hx,hy,6,'#673434');
   glove(p,hx-4,hy);
 }
-function driver(p,x,y,t,reach) {
+function driver(p,x,y,t,reach,speaking=true) {
   const {g,r}=p;
   layer(g,x,y,1,()=>{
     const offset=round(Math.sin(t*3)),h=round(2*pulse(t,.4,1.5));
     // The cap and facial silhouette belong to the carter. Cover the
     // merchant's folio with the carter's work vest and striped scarf.
-    clip(g,-31,-116,62,46,()=>actor(g,'old_side',0,h+3));
+    clip(g,-25,h-114,40,38,()=>actor(g,'old_side',0,h+3));
+    if(t>.67 && t<.8){
+      r(-15,h-92,6,4,'#fcdaba');r(-15,h-90,5,1,ink);
+    }
+    if(speaking && t<2.72 && Math.sin(t*19)>.14){
+      r(-15,h-83,5,2,ink);r(-14,h-82,3,1,'#d07a63');
+    }
     r(-16,-112+h,24,8,ink);r(-20,-109+h,35,9,ink);
     r(-14,-111+h,20,7,'#39645d');r(-19,-108+h,32,7,'#508876');
     r(-20,-102+h,37,3,'#27484c');r(-23,-101+h,24,2,wheat);
@@ -202,7 +213,11 @@ function driver(p,x,y,t,reach) {
     p.bolt(8,-104+h);
     r(-16,-73,35,80,ink);r(-21,-66,44,65,ink);r(-18,-67,38,60,'#31434b');
     r(-6,-66,15,52,'#4c6662');r(-14,-52,7,35,'#698677');
-    r(-21,-76+h,38,10,shade);r(-19,-76+h,33,7,'#c76c35');r(-16,-75+h,19,2,wheat);
+    for(let j=0;j<36;j++){
+      const u=j-19,v=h-78+round(3*Math.sin(j/10));
+      r(u,v,1,10,ink);r(u,v+1,1,8,oak);r(u,v+1,1,5,'#c76c35');r(u,v+2,1,1,wheat);
+    }
+    r(10,h-74,5,9,shade);r(11,h-74,3,7,rust);
     r(-24,-24,44,10,ink);r(-23,-22,41,5,oak);r(-9,-23,8,8,wheat);
     for(let n=0;n<3;n++) p.bolt(-8,-58+n*13);
     if(reach==null)return;
@@ -313,7 +328,7 @@ function gallery(p,d,t,land){
   // its owner before, during and after the tap.
   const hit=land?pulse(t,.84,1.22):0,cx=151-round(10*hit),cy=y+65+round(4*hit);
   clip(g,120,y,111,101,()=>{
-    driver(p,179,y+123,t);
+    driver(p,179,y+123,t,null,land);
     r(131,y+62,3,38,oak);r(131,y+64,3,12,wheat);
     lines(p,185,y+62,173,y+78,10,'#35595b','#73907b');
     lines(p,173,y+78,cx+3,cy+4,10,'#35595b','#73907b');
@@ -795,6 +810,7 @@ function soup(p,d,t){
   motes(p,t);
 }
 const shots={
+  ...breadViews({street,driver,smith,arm,layer,oval,motes,ease}),
   tie,stride,soup,
   cable:(p,d,t)=>crossing(p,d,t,false),return:(p,d,t)=>crossing(p,d,t,true),
   sample:(p,d,t)=>sample(p,t,false),joint:(p,d,t)=>sample(p,t,true),
@@ -809,6 +825,8 @@ const shots={
 export function take(canvas,shot,d,t){
   const g=canvas.getContext('2d');
   g.save();g.imageSmoothingEnabled=false;g.fillStyle=ink;g.fillRect(0,0,240,146);
-  shots[shot](pen(g),d,t);
-  g.restore();
+  try {
+    if(shot.startsWith('reins-'))drawReins(pen(g),shot,d,t,shop,street);
+    else shots[shot](pen(g),d,t);
+  } finally { g.restore(); }
 }

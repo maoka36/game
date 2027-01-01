@@ -18,14 +18,51 @@ with sync_playwright() as api:
     p.goto(url)
     p.wait_for_function("()=>Object.values(images).every(i=>i.complete)&&document.fonts.status==='loaded'")
     tap = lambda key: p.locator(key).tap()
+    has_trial = p.evaluate('hasTrial')
+    assert p.locator('nav button').count() == (9 if has_trial else 8)
     for w, h in [(390, 844), (320, 568), (568, 320), (844, 390)]:
         p.set_viewport_size({'width': w, 'height': h})
+        if has_trial:
+            tap("nav button:nth-child(2)")
+            assert p.locator('#trial').is_visible() and not p.locator('.choose').is_visible()
+            p.evaluate("()=>{line=4;load()}")
+            assert '木柄趁手' in p.locator('p').inner_text()
+            p.screenshot(path=out / f"trial-{w}.png", scale="css")
+        # Include long dialogue, the nine-scene menu and both settings panels.
+        assert p.evaluate("""() => {
+          const fits=()=>document.body.scrollHeight<=innerHeight && document.body.scrollWidth<=innerWidth;
+          for (scene=0;scene<parts.length;scene++) {
+            for(line=0;line<list().length;line++) {
+              load();
+              if(!fits() || $('article').getBoundingClientRect().top < $('h1').getBoundingClientRect().bottom)return false;
+            }
+          }
+          return true;
+        }""")
         tap("nav button:last-child")
         p.wait_for_timeout(120)
         p.screenshot(path=out / f"{w}.png", scale="css")
         print(w, h, p.evaluate('()=>[document.body.scrollWidth,document.body.scrollHeight]'))
         assert p.evaluate('()=>document.body.scrollWidth<=innerWidth && document.body.scrollHeight<=innerHeight')
-    tap('nav button:nth-child(7)')
+    if has_trial:
+        tap("nav button:nth-child(2)")
+        assert '沉，稳' in p.locator('p').inner_text()
+        tap('#play')
+        p.wait_for_function("()=>line===1 && !audio.paused")
+        p.wait_for_function("()=>line===2 && !audio.paused")
+        assert '一剑就开' in p.locator('p').inner_text()
+        for picker, key, sample in [('edge','bran13','刃卷'),('grip','bran17','湿手'),('detail','bran22','柄有点歪')]:
+            p.locator('#'+picker).select_option(key)
+            p.wait_for_function('()=>single && !audio.paused')
+            assert sample in p.locator('p').inner_text()
+        p.wait_for_function('()=>complete && audio.paused')
+        tap('#prev')
+        assert '震手' in p.locator('p').inner_text() and '湿手' in p.locator('p').inner_text()
+        tap('#next')
+        tap('#next')
+        assert '下一把剑' in p.locator('h1').inner_text()
+        assert p.locator('.choose').is_visible() and not p.locator('#trial').is_visible()
+    tap('nav button:nth-last-child(2)')
     tap('#play')
     p.wait_for_function('()=>line===1 && !audio.paused')
     tap('#play')
@@ -54,6 +91,18 @@ with sync_playwright() as api:
             if (!ctx.getImageData(0,0,64,64).data.some((n,i)=>i%4===3&&n))throw Error('Empty portrait');
           }
         }
+        if(hasTrial) {
+          scene=trialIndex;
+          for(const picker of $('#trial').children) {
+            line=list().indexOf(picker.id);
+            for(const option of picker.options) {
+              picker.value=option.value;
+              load();
+              if(audio.src!==clips[option.value].url || $('p').textContent!==clips[option.value].text)throw Error('Wrong trial line');
+              visited.add(audio.src);
+            }
+          }
+        }
         const ac=new AudioContext();
         for(const url of visited) {
           const response=await fetch(url);
@@ -64,6 +113,7 @@ with sync_playwright() as api:
         if(visited.size!==Object.keys(clips).length)throw Error('Missing lines');
         return visited.size;
     }''')
+    assert count == (83 if has_trial else 67)
     assert not errors, errors
     print("PASS", count, "unique recordings, heroes, reactions, dialogue transitions, no saves or network")
     b.close()

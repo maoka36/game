@@ -33,12 +33,18 @@ export async function townVisit(scene) {
   if(!helpTown(scene,choice).ok)return fail();
   if(choice==='make')snd.rivet();else snd.accept();
   const made=choice==='make';
-  await paper(bridge?'下趟车，给你留个座':'鞋尖前一小截光',bridge?
-    (made?'车夫用力扳了两下，车栏纹丝不动。面包师数出 22 金。':'车夫把长钉打回车栏，剩下两截断头，回炉得轻铁 2。')+
-      '“下回坐前头。后头坐不得，都是刚出炉的面包。”':
+  if(bridge){
+    const fixed=made?'车栏箍牢了。面包师数出 22 金。':'长钉打回车栏。两截断头回炉，得轻铁 2。';
+    const watch=await choose({title:'下趟车，给你留个座',seal:'麦',
+      note:fixed+'乔里说：“下回坐前头。后头坐不得，都是热面包。”',
+      rows:s.settings.skipAnim?[]:[['watch','看看下一趟车']],leave:'收好'});
+    if(watch==='watch')await playScene('bread',world());
+    return;
+  }
+  await paper('鞋尖前一小截光',
     (made?'灯架锁好了，蓝光刚好落在绳结上。精钢 2 份入库。':'蒂娅记下绳结的位置。精钢 1 份入库。')+
-      '蒂娅提着灯回了矿上。',bridge?'麦':'井',bridge?'收好':'看看当晚的井口',bridge?art('bread',{choice}):null);
-  if(!bridge)await playScene('lantern',world());
+      '蒂娅提着灯回了矿上。','井','看看当晚的井口');
+  await playScene('lantern',world());
 }
 export function rankLabel(s) {
   const c=courtProgress(s);

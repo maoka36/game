@@ -13,8 +13,8 @@ if args.screens:
     args.screens.mkdir(parents=True, exist_ok=True)
 html = (Path(__file__).resolve().parents[3] / 'dist/matinee/index.html').read_text('utf8')
 assert 'SIL OPEN FONT LICENSE' in html and 'localStorage' not in html
-scenes = ['axle', 'cage', 'contract', 'pump', 'bell', 'box', 'lantern']
-shots = ('release thread depart listen answer litter list clerk proof match count ask '
+scenes = ['reins', 'axle', 'bread', 'cage', 'contract', 'pump', 'bell', 'box', 'lantern']
+shots = ('reins-door reins-paper reins-mark release thread depart breadCart frontSeat listen answer litter list clerk proof match count ask '
          'cable return sample joint stamp ring reply fourth wait bench tie stride soup').split()
 
 
@@ -41,9 +41,9 @@ def verify(browser, size, auto):
 
     tap = page.tap
     check('home', 'html')
-    assert page.title() == '七号铺 · 引路版 · 演出试映'
+    assert page.title() == '七号铺 · 第三把剑 · 演出试映'
     assert page.locator('[data-lamp=make]').get_attribute('aria-pressed') == 'true'
-    assert page.locator('#all b').inner_text() == '七幕连放'
+    assert page.locator('#all b').inner_text() == '九幕连放'
     # Check both fitting choices independently, including the last phone row.
     for kind in ('share', 'make'):
         tap('[data-lamp=' + kind + ']')

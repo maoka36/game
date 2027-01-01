@@ -2,7 +2,6 @@ import { bearing, streetGuide, atShop } from '../guidance.js';
 import { waypoint } from './compass.js';
 import { MAP_LANDMARKS } from '../../../docs/collab/gemini/world/src/map-overlay.js';
 import { evaluateCraftOrder } from '../../../docs/collab/gemini/world/src/forge-rules.js';
-import { ORDER_SLIPS } from '../../../docs/collab/gemini/world/src/forge-data.js';
 import { onBench } from './progress.js';
 
 const reasons = {
@@ -70,20 +69,14 @@ function mineStep({x,y},seeking,near) {
 // World transactions replace the item table. Don't grade the whole rack
 // on every frame while the player moves around the shop.
 const racks=new WeakMap();
-function hasSword(items) {
-  if (!racks.has(items)) racks.set(items,Object.values(items).some(b=>
+export function hasSword(items,order) {
+  if(!racks.has(items))racks.set(items,new Map());
+  const ready=racks.get(items);
+  if(!ready.has(order.orderId))ready.set(order.orderId,Object.values(items).some(b=>
     b.formed && b.owner==='warehouse' && b.itemId?.startsWith('sw-forged-') &&
-    evaluateCraftOrder(ORDER_SLIPS.whiteFeather,b).eligible));
-  return racks.get(items);
+    evaluateCraftOrder(order,b).eligible));
+  return ready.get(order.orderId);
 }
-function leaStep(s,near){
-  const counter=action=>atShop(s.location,near,'shop-counter',action);
-  if (!s.neighbors?.lea) return [counter('点按钮找莉雅'),'在柜台听莉雅说完要求，接下白羽单。'];
-  if (hasSword(s.items)) return [counter('点按钮给莉雅交剑'),'剑架上有合格的剑。到柜台找莉雅，选一把交付。'];
-  if (onBench(s)?.slipKey!=='whiteFeather') return [counter('点按钮换白羽单'),'选莉雅的委托，再选「把这张单带到铁砧」。'];
-  return [atShop(s.location,near,'shop-anvil','点按钮打造单手剑'),'试试 8 轻铁、2 精钢。单手剑重不超过 12，打好回柜台交。'];
-}
-
 export function roadGuide(s,[n,,place,info],near) {
   if (!place) return null;
   const l=s.location, dest=fieldTarget(place);
@@ -92,6 +85,25 @@ export function roadGuide(s,[n,,place,info],near) {
   if (n===2 && !s.road?.gate && l.area!=='overworld') {
     reason='面包师提着空面袋在北门找人，去听听他遇到了什么难处。';
     route='出铺右转，走到七号铺和金狮之间的北门，往上走。';
+  }
+  if(l.area==='shop' && (n===2||n===3)) {
+    const o=onBench(s);
+    if(o){
+      const gold=o.requirePureMaterial==='gold',ready=hasSword(s.items,o),who=o.customer.split('·').at(-1);
+      const label=gold?'纯金仪剑':o.grip==='two'?'双手剑':'单手剑';
+      const step=ready?atShop(l,near,'shop-counter','点按钮给'+who+'交剑'):
+        atShop(l,near,'shop-anvil','点按钮打造'+label);
+      const weight=o.minWeight?'重 '+o.minWeight+'–'+o.maxWeight:'重不超 '+o.maxWeight;
+      const metal=gold?'十格全用黄金，握法不限':'至少 '+o.minSteel+' 份'+(o.acceptAlloySteelEquiv?'':'纯')+'精钢';
+      const tip=ready?'架上有合格的剑。':o.slipKey==='whiteFeather'?'试试 8 轻铁、2 精钢。':'';
+      return {landmark:'shop',step,reason:who+'的'+label+'，'+weight+'，'+metal+'。',
+        route:tip+'柜台能换单。'+(n===2?info:'出门也可以直接去西桥。'),hint:info};
+    }
+    if(n===3 || (s.neighbors?.reins && !s.neighbors.lea && !s.lea.deliveredItemId)){
+      return {landmark:'shop',step:atShop(l,near,'shop-counter','点按钮看委托'),
+        reason:s.neighbors?.reins?'艾琳把莉雅带来了。莉雅左手攥缰，右手才能拔剑。':reasons[3],
+        route:n===2?'可以先接单。'+info:'柜台可以选委托。也可以先去西桥。',hint:info};
+    }
   }
   if (l.area==='mine') {
     step=mineStep(l,n===6,near);
@@ -107,8 +119,7 @@ export function roadGuide(s,[n,,place,info],near) {
       route='留在粮车附近，别让狼追上来。';
     }
   } else if (l.area==='shop' && place==='shop') {
-    if (n===3) [step,route]=leaStep(s,near);
-    else if (n===10) step=atShop(l,near,'shop-anvil','点按钮试铸钟舌');
+    if (n===10) step=atShop(l,near,'shop-anvil','点按钮试铸钟舌');
     else step=atShop(l,near,'shop-counter','点按钮迎接新人');
   } else {
     ({step,point}=streetGuide(l,landmark,near));

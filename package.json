@@ -12,6 +12,7 @@
     "test:capital": "vitest run capital",
     "demo:refresh": "npm run build && node capital/refresh.mjs",
     "build:story": "node capital/next-blade/build.mjs --play",
+    "package:story": "python3 capital/next-blade/package.py",
     "build:second": "node capital/second-forge/build.mjs --play",
     "build:scenes": "node capital/next-blade/build.mjs",
     "build:bench": "node capital/second-forge/build.mjs",

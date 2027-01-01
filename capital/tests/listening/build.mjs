@@ -10,8 +10,17 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = file => readFile(join(root,file),'utf8');
 const data = async (path,type) => 'data:'+type+';base64,'+(await readFile(path)).toString('base64');
 const cast = JSON.parse(await readFile(join(dir,'cast.json'),'utf8'));
+// The previous private bank ends at bran8. A newer one adds the trial
+// in full, including four takes where the second cut and grip share a line.
+const trial = cast.bran?.lines.length > 8;
+const variants = trial ? {
+  edge: ['第一剑', {bran12:'锋利',bran13:'卷刃',bran14:'钝刃'}],
+  grip: ['第二剑与握柄', {bran16:'木柄·稳',bran15:'皮缠·稳',bran18:'木柄·震手',bran17:'皮缠·震手'}],
+  detail: ['看剑身', {bran20:'折纹',bran19:'过烧',bran21:'裂口',bran22:'柄歪',bran23:'干净',bran24:'黑点'}],
+} : {};
 const parts = [
   ['首位客人','shop','bran4 bran bran2 bran5 finn'],
+  ...(trial ? [['布兰试剑','shop','bran9 bran10 edge bran11 grip detail']] : []),
   ['下一把剑','street','finn2 bran3 bran6 bran7 bran8 finn3'],
   ['金狮大厅','hall','hero greven hero2 greven2 greven3'],
   ['喷泉边','street','nora8 nora5 hero3 nora3 nora6 nora7'],
@@ -45,7 +54,7 @@ for(const [id,{name,lines}] of Object.entries(cast)){
   }
 }
 for (const [, , sequence] of parts)for(const cue of sequence.split(' ')){
-  const keys=cue.startsWith('hero') ? ['ryan','ella'].map(id=>cue.replace('hero',id)) :
+  const keys=variants[cue] ? Object.keys(variants[cue][1]) : cue.startsWith('hero') ? ['ryan','ella'].map(id=>cue.replace('hero',id)) :
     LINES[cue]?.who==='hero' ? ['ryan_'+cue,'ella_'+cue] : [cue];
   for(const k of keys){
     if(!clips[k]?.rect)throw Error('Missing take or portrait for '+k);
@@ -58,7 +67,7 @@ for(const k of Object.keys(clips))if(!refs.has(k))throw Error('Unscheduled take 
 const font=await data(join(root,'pixel/art/px-extra.woff2'),'font/woff2');
 const page=(await read('tests/listening/index.html'))
   .replace('/*font*/',()=>font)
-  .replace('/*payload*/',()=>JSON.stringify({parts,clips,art}).replaceAll('<','\\u003c'))
+  .replace('/*payload*/',()=>JSON.stringify({parts,clips,art,variants}).replaceAll('<','\\u003c'))
   +'\n<!-- '+(await read('pixel/art/FusionPixel-OFL.txt')).replaceAll('-->','-- >')+' -->';
 const out=join(root,'../dist/listening');
 await mkdir(out,{recursive:true});

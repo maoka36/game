@@ -154,7 +154,7 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
       text: ['单手巡防剑　' + grip + '　重 ' + order.weight,
         light ? '艾琳说轻了点。下回留够十一，她举着盾也能使得稳。' : '艾琳连拔两次剑，左手的盾纹丝没动。',
         '梅芙留下一封请柬。入会的事，等你自己决定。',
-        ...(opening ? ['北门那边，面包师正抱着只空面袋四处找人。'] : [])],
+        ...(opening ? ['回铺能见到艾琳引荐的客人。北门那边，面包师正抱着空面袋找人。'] : [])],
       proceed: true, again: '重看试剑', onAgain: patrol, stay: '继续开店',
       onStay: () => {
         if (getWorldState().nextBlade !== 'roam') {

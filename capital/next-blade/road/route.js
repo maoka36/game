@@ -107,7 +107,7 @@ export function createRoute(show, calm) {
     await watch('axle');
     return choose({title:'乔里 · 粮袋上的蓝线',seal:'车',rows:[],leave:'放行',illustration:insert('axle'),
       note:(role==='lea'?'莉雅的护手磕松了。回铺后记得替她修。\n':'')+
-        '蓝线是从里面挑开的。带着线头过西桥，去河湾商驿找给粮袋缝边的罗兰。'});
+        '蓝线是从里面挑开的。'+(world().village.windmillFixed?'带着线头过西桥，去河湾商驿找给粮袋缝边的罗兰。':'收好线头。麦子运到了也得磨成粉，先去风车溪找米拉。')});
   }
   async function waybill(){
     const how=await choose({title:'罗兰 · 长桌多了一把椅子',seal:'驿',illustration:insert('waybill'),

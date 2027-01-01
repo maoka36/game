@@ -103,7 +103,9 @@ test('white feather switches from counter to bench to eligible warehouse blade o
   s.neighbors.lea=true;
   expect(current(s,'shop-anvil').step).toContain('单手剑');
   s.road.ticket='heavyBreaker';
-  expect(current(s,'shop-counter').step).toContain('换白羽单');
+  expect(current(s,'shop-anvil').step).toContain('双手剑');
+  expect(current(s).reason).toContain('布兰');
+  expect(current(s).route).toContain('换单');
   s.road.ticket='whiteFeather';
   const sword={itemId:'sw-forged-example',formed:true,owner:'warehouse',grip:'one',kind:'sword',weight:12,steelEquiv:2};
   for (const change of [{owner:'bag'},{weight:13},{formed:false},{grip:'two'},{steelEquiv:1}]) {
@@ -135,4 +137,20 @@ test('detour, mine exit and manual pin recovery stay on the same errand',()=>{
   s.location={area:'overworld',x:1100,y:2990};
   expect(current(s).step).toContain('进王都');
 
+});
+
+test('先救车再修风车，神殿单只指引十格黄金，任意握法有现货就能交',()=>{
+  const s=campaign();
+  s.location={area:'shop',x:204,y:352};
+  s.westCart.cleared=true;
+  s.road.ticket='goldCollector';
+  const g=current(s,'shop-anvil');
+  expect(g.step).toContain('纯金仪剑');
+  expect(g.reason).toMatch(/24–32.*十格全用黄金.*握法不限/);
+  expect(g.reason).not.toMatch(/精钢|单手|双手/);
+  for(const grip of ['one','two']){
+    s.items={x:{itemId:'sw-forged-gold',formed:true,kind:'sword',owner:'warehouse',weight:30,materialCounts:{gold:10},grip}};
+    expect(current(s,'shop-counter').step).toContain('交剑');
+  }
+  expect(nextStop(s)[0]).toBe(2);
 });

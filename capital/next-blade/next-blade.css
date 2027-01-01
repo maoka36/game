@@ -30,6 +30,11 @@ body.nb-lock :is(.hud-top, .ctx-action-wrap, .joy-ring, #nb-tag, .toast, .openin
 /* side tag */
 #nb-tag { position: absolute; left: max(6px, env(safe-area-inset-left, 0px)); top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 12; display: flex; max-width: calc(100% - 12px); filter: drop-shadow(0 2px 0 #1a0c14); } #nb-tag button { border: 0; font: inherit; font-size: 12px; min-height: 32px; cursor: pointer; }
 #nb-tag .nb-open { padding: 0 8px 0 12px; background: #f6dfae; color: #3a1c1e; box-shadow: inset 5px 0 #b8382f, inset 0 -2px #d9b272; text-align: left; } #nb-tag .nb-x { min-width: 32px; background: #6b3b34; color: #ffe7ae; } #nb-tag.folded .nb-open { display: none; } #nb-tag.new { animation: nb-tag .3s steps(6); } @keyframes nb-tag { from { transform: translateX(-60%); opacity: 0; } }
+/* A note or cutscene takes the foreground. Leave the street visible
+   underneath, and preserve the exact camera height and folded task state. */
+#world-app:has(> :is(.nb-note,.echo-panel,.rd-chapter,.nb-workbench)) :is(.hud-top,#nb-tag,.ctx-action-wrap,.bottom-dock > *) {
+  visibility:hidden;
+}
 body.nb-quiet :is(#nb-tag, #hud-sub, .opening-guide) { display: none !important; }
 /* note and last page */
 .nb-note { position: absolute; inset: 0; z-index: 92; display: grid; place-items: center; padding: 16px; background: rgba(20, 8, 18, .6); } .nb-paper { width: min(400px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 16px 18px; background: #f6dfae; color: #3a1c1e; box-shadow: 0 0 0 2px #8a4b32, 0 0 0 5px #2a1620; }

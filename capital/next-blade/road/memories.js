@@ -10,6 +10,10 @@ export function pages(s) {
   const add=(seal,title,place,text,art,gift)=>out.push({seal,title,place,text,art,gift});
   add('炉','空着的剑钩','七号铺 · 布兰与艾琳',
     '布兰押车，双手挥剑。艾琳左手举盾，只能用右手拔剑。哈克签过字，梅芙才把街灯的请柬送来。想答复她，就去河边的小侧门。');
+  if(s.neighbors?.reins)add('缰','先看左手','七号铺 · 艾琳和莉雅',
+    '艾琳真把同伴带来了。莉雅左手攥着缰绳，连纸都按不住。芬恩把缰绳画在了'+
+    (s.neighbors.reins.notebook?'熟客簿里。':'订单一角。')+
+    (s.lea.deliveredItemId?'':'她要单手剑，重不超 12，精钢至少 2 份。'),'reins');
   if(s.village.windmillFixed)add('麦','铜扣上的燕羽','风车溪村 · 米拉',
     '风车转了，米拉还留着那只当钟敲的锅盖。她父亲从井下带回来的铜扣上，燕羽底下刻着 24·317。'+
     (r.rubbing?'井轴的末三位是井号，旧名册第 24 行是米拉的父亲。':'有机会去矿营，问问有没有人认得。'),'token');
@@ -25,8 +29,11 @@ export function pages(s) {
       record='我打了薄钢楔稳住后轮。'+credit+'割开麻绳，系粮的蓝绳留着。';
     }else if(c.escortActual==='smith'&&r.prop)record='我请护卫挡狼，跟乔里合力稳住车轮。';
     add('桥','车辙为什么这么浅','西桥 · 第'+c.tripNo+'车麦',
-      record+'轻铁每份少一金运费。'+(r.waybill?'北上的空车留下几道浅辙。':'回程的车辙浅得奇怪。带上空粮袋的蓝线，去河湾商驿找罗兰。'),'axle');
+      record+'轻铁每份少一金运费。'+(r.waybill?'北上的空车留下几道浅辙。':s.village.windmillFixed?'回程的车辙浅得奇怪。带上空粮袋的蓝线，去河湾商驿找罗兰。':'先到风车溪修好磨坊，再带蓝线去河湾商驿。'),'axle');
   }
+  if(c.cleared && ['make','share'].includes(s.neighbors?.breadRun))add('座','给你留的座','七号铺门口 · 乔里',
+    (s.neighbors.breadRun==='make'?'给车栏换了新箍。':'几颗旧钉敲直了还能用。')+
+    '乔里掸了掸前座。','bread');
   if(r.waybill)add('驿','纸背的铅字','河湾商驿 · 罗兰',
     (r.waybill==='stamp'?'回程戳上写着空载。':'灯光照透了货单。')+'空车往北，为什么还要多带灯油？纸背有半句“井里还有人”。从西桥回南岸，过东木桥就是矿营。','waybill');
   if(r.rubbing)add('井','不能拆的轴','青石矿洞 · 贝克',

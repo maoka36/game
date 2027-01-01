@@ -1,21 +1,22 @@
 # 炉印与远征 · 七号铺
 
-**引路版 · 当前版本**　[试玩与核验记录](docs/引路版.md)。从七号铺到北境，点任务签看下一步和原因。人物页可慢放拔剑，试配另有独立的逐句试听页。公开试玩包不带试配。
+**第三把剑 · 当前版本**　[试玩路线、包体与核验](docs/第三把剑.md)。第一章后回铺看《先看左手》，挑一把想打的剑。也可以直接出城。先前版本见[引路版](docs/引路版.md)与[门前灯](docs/门前灯.md)。
 
-私下验收时，使用本地持有的试配目录，内含 `cast.json` 和 `mix/*.mp3`。下面两个构建分别输出 `dist/next-play-voice/index.html` 和 `dist/listening/index.html`。前者接正篇，后者按八场对戏编排，使用本轮 67 句的台词表。不要上传私人声源和构建产物。
+**离线交付**　安装依赖后运行 `npm run package:story`，生成 `dist/next-play.zip`。解压打开七号铺目录内的 `index.html`。ZIP 达到 50,000,000 字节时打包失败，旧包保留。运行 `python capital/tests/package-story.py` 检查包内容、上限与断网启动。
+
+**内部试配**　私有目录含 `cast.json` 和 `mix/*.mp3`。生成 `dist/next-play-voice.zip` 和独立的 `dist/listening/index.html`。试听页可听九场 83 段，包括布兰随成品变化的评语。私有音频与产物只留在本地。
 
 ```sh
-node capital/next-blade/build-voice.mjs /path/to/audition
+npm run package:story -- --voice /path/to/audition
+python capital/tests/package-story.py --voice
 node capital/tests/listening/build.mjs /path/to/audition
 python capital/tests/listening/verify.py /tmp/listening
 ```
 
-**上一版 · 门前灯**　[试玩路线与验收记录](docs/门前灯.md)。从柜台回访蒂娅可解锁《鞋尖前的光》。人物页能放大看侧脸、转身和出剑。两份独立预览都不写游戏进度。
-
 | 单独看 | 构建 | 入口 |
 |---|---|---|
 | 七人侧脸和双主角持剑 | `node capital/tests/poses/build.mjs` | `dist/poses/index.html` |
-| 七幕 25 镜与井灯两种做法 | `node capital/tests/matinee/build.mjs` | `dist/matinee/index.html` |
+| 九幕 30 镜与井灯两种做法 | `node capital/tests/matinee/build.mjs` | `dist/matinee/index.html` |
 
 构建后用 Python Playwright 和 Chromium 检查。最后一行依赖下文「仅供分段测试」的分段页，使用全新浏览器上下文。
 
@@ -74,11 +75,12 @@ python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --siz
 python capital/tests/chapter.py http://127.0.0.1:5180/next-play/index.html --size 390x844 --handle leather --watch
 ```
 
-**仅供分段测试**　构建正篇后，解压本轮验收包里的 `seeds` 目录，运行 `python capital/tests/review-scenes.py /path/to/seeds dist/chapters.html`。打开本地预览的 `/chapters.html`。测试进度含预备的材料、关系与试用库存，按场景使用 `forge_guide_1_*` 存档。勿用个人存档制作对外样本。运行 `python capital/tests/review-touch.py http://127.0.0.1:5180/chapters.html /tmp/hearth-review` 检查入口、签收、喝汤与存档隔离。
+**仅供分段测试**　构建正篇后，准备保存有四份测试进度的 `seeds` 目录，文件名见 [review-scenes.py](capital/tests/review-scenes.py)，运行 `python capital/tests/review-scenes.py /path/to/seeds dist/chapters.html`。打开本地预览的 `/chapters.html`。测试进度含预备的材料、关系与试用库存，七个场景分别使用 `forge_third_1_*` 存档。勿用个人存档制作对外样本。运行 `python capital/tests/review-touch.py http://127.0.0.1:5180/chapters.html /tmp/hearth-review` 检查入口、签收、喝汤与存档隔离。
 
-分段页还支持三组专项复测。以下各次运行都新建空白浏览器上下文。
+分段页还支持第三炉换单与交付、手记回放和两种西桥读档时机的复测。以下各次运行都新建空白浏览器上下文。
 
 ```sh
+python capital/tests/third-sword.py http://127.0.0.1:5180/chapters.html /tmp/third-sword
 python capital/tests/diary.py http://127.0.0.1:5180/chapters.html /tmp/seven-diary
 python capital/tests/cart-escort.py http://127.0.0.1:5180/chapters.html /tmp/seven-cart
 python capital/tests/cart-escort.py http://127.0.0.1:5180/chapters.html /tmp/seven-resume --early-reload

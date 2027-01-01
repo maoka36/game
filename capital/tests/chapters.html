@@ -12,14 +12,15 @@
 #hearth b{color:#8cdacc;font:14px PX,system-ui}
 #hearth p{margin:12px 0 0;font:13px/1.6 PX,system-ui;color:#c2b5be}
 @media(max-height:765px){#hearth article{padding:10px 12px}#hearth canvas{max-height:88px;object-fit:cover;object-position:center 60%}#hearth button{padding:8px 10px;margin-bottom:6px;font-size:16px}#hearth h1{margin:9px 0;font-size:21px}}
-@media(max-height:610px) and (max-width:519px){#hearth canvas{max-height:62px}#hearth button{padding:5px 9px;gap:1px;min-height:52px}#hearth small{font-size:13px}#hearth p{font-size:12px;line-height:1.4}}
-@media(max-height:440px) and (min-width:520px){#hearth article{max-width:760px}#hearth canvas{max-height:45px}#hearth nav{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#hearth h1{font-size:18px;margin:5px 0}#hearth p{margin:3px 0;font-size:12px}#hearth button{min-height:52px;padding:5px 8px;gap:1px}#hearth small{font-size:12px}}
+@media(max-height:610px) and (max-width:519px){#hearth canvas{display:none}#hearth button{padding:5px 9px;gap:1px;min-height:52px}#hearth small{font-size:13px}#hearth p{font-size:12px;line-height:1.4}}
+@media(max-height:440px) and (min-width:520px){#hearth article{max-width:760px}#hearth canvas{display:none}#hearth nav{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}#hearth h1{font-size:18px;margin:5px 0}#hearth p{margin:3px 0;font-size:12px}#hearth button{min-height:52px;padding:5px 8px;gap:1px}#hearth small{font-size:12px}}
 </style>
 <section style="visibility:hidden" id="hearth" aria-label="分段试玩">
 <article><header>七号铺 <span>分段试玩</span></header>
 <canvas aria-hidden="true"></canvas>
-<h1>引路版</h1>
+<h1>第三把剑</h1>
 <nav>
+<button data-scene="door">第三把剑给谁<b>进入 ›</b><small>看艾琳带朋友进门，点柜台选一单</small></button>
 <button data-scene="anvil">三把新剑<b>进入 ›</b><small>点铁砧，去剑架比较短打和持久战</small></button>
 <button data-scene="cart">西桥救车<b>进入 ›</b><small>稳住车轮，找出缠住车轴的绳子</small></button>
 <button data-scene="pit">蓝灯矿井<b>进入 ›</b><small>装好导轮，转动绞盘，提起救生篮</small></button>
@@ -27,7 +28,7 @@
 <button data-scene="kit">四件护具<b>进入 ›</b><small>点制甲，把火边学来的图样做出来</small></button>
 <button data-scene="desk">七号铺的晚饭<b>进入 ›</b><small>去柜台找蒂娅试灯，或邀人共餐</small></button>
 </nav>
-<p>六段各自存档，刷新可换一段。使用测试进度、备料和样剑，不影响正篇。</p>
+<p>七段各自存档，刷新可换一段。使用测试进度、备料和样剑，不影响正篇。</p>
 </article></section>
 <script type="module">
 globalThis.__hearthSlot=await new Promise(resolve=>{
@@ -38,7 +39,7 @@ globalThis.__hearthSlot=await new Promise(resolve=>{
   const stop=firelight('mill',matchMedia('(prefers-reduced-motion:reduce)').matches)(page.querySelector('canvas'));
   document.querySelector('#world-app').inert=true;
   for(const btn of page.querySelectorAll('[data-scene]')){
-    const id=btn.dataset.scene, key='forge_guide_1_'+id;
+    const id=btn.dataset.scene, key='forge_third_1_'+id;
     try {if(localStorage.getItem(key))btn.querySelector('b').textContent='继续 ›';} catch{}
     btn.onclick=()=>{
       try {if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(seeds[id]));}

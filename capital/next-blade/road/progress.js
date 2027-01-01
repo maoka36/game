@@ -19,6 +19,25 @@ export function available(s,key) {
     default: return false;
   }
 }
+// Remember the meeting independently of taking the job. Later visits, a
+// new apprentice and a cleared bridge must not change this first impression.
+export const convoyStarted = s => !!(s.westCart.cleared || s.westCart.ropeCut);
+export function newGuest(s) {
+  return s.nextBlade==='roam' && s.location.area==='shop' && !s.neighbors?.reins &&
+    !s.neighbors?.lea && !s.lea.orderAccepted && !s.lea.deliveredItemId && !paid(s,'whiteFeather');
+}
+export function introduceLea() {
+  return write(s=>{
+    if(!newGuest(s))return false;
+    s.neighbors.reins={notebook:!!s.neighbors.finn,late:convoyStarted(s)};
+    s.lea.state='atShopCounter';
+  });
+}
+export function counterOrders(s) {
+  const keys=counters.filter(k=>k!=='regular'&&available(s,k));
+  if(!s.lea.deliveredItemId && !paid(s,'whiteFeather'))keys.unshift('whiteFeather');
+  return keys;
+}
 export function onBench(s) {
   const pinned = s.road?.ticket;
   if (pinned && available(s,pinned)) return slipFor(s,pinned);
@@ -29,7 +48,7 @@ export function onBench(s) {
 export function nextStop(s) {
   const r = s.road || {};
   if (!s.village.windmillFixed) return [2,'风车不转的午后','windmill','出北门向右上方走，找风车下的米拉。'];
-  if (!s.lea.deliveredItemId && !s.westCart.cleared && !r.delay)
+  if (!s.lea.deliveredItemId && !convoyStarted(s) && !r.delay)
     return [3,'白羽的左手','shop','回七号铺找莉雅，或先去西桥帮忙。'];
   if (!s.westCart.cleared) return [4,'西桥第一车麦','westBridge','西桥南岸有辆粮车。先稳住后轮。'];
   if (!r.waybill) return [5,'长桌多了一把椅子','riverInn','到西桥北面的河湾商驿找罗兰。'];

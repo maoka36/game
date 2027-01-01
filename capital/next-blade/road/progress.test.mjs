@@ -3,7 +3,7 @@ import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { getWorldState as world, loadWorldState, mutateWorld, verifyCashInvariant } from '../../../docs/collab/gemini/world/src/state.js';
 import { regularOrder, supplyLeader } from '../../../docs/collab/gemini/world/src/forge-data.js';
 import { applyItemDestination } from '../../../docs/collab/gemini/world/src/forge-tx.js';
-import { available, buy, finish, guardJob, nextStop, onBench, refillCost, write } from './progress.js';
+import { available, buy, finish, guardJob, newGuest, introduceLea, counterOrders, nextStop, onBench, refillCost, write } from './progress.js';
 
 let value, full;
 beforeEach(()=>{
@@ -143,4 +143,67 @@ test('notebook only reveals evidence the smith has found, and keeps payment and 
   expect(history[0].text).toContain('街灯');
   expect(history[1].text).toContain('245 金');
   expect(JSON.stringify(world())).toEqual(snap);
+});
+
+test('初访写不进手记时可以重试。见过客人不会自动接单、收钱或增加好感',()=>{
+  mutateWorld(s=>{Object.assign(s.location,{area:'shop',x:240,y:428});});
+  expect(newGuest(world())).toBe(true);
+  const before=structuredClone(world());
+  full=true;
+  expect(introduceLea().ok).toBe(false);
+  expect(world()).toEqual(before);
+  full=false;
+  expect(introduceLea().ok).toBe(true);
+  expect(introduceLea().ok).toBe(false);
+  expect(write(s=>{s.neighbors.finn=true;s.westCart.cleared=true;}).ok).toBe(true);
+  loadWorldState();
+  const s=world();
+  expect(s.neighbors.reins).toEqual({notebook:false,late:false});
+  expect(s.neighbors.lea).toBeFalsy();
+  expect(s.neighbors.bonds?.lea).toBeFalsy();
+  expect(s.lea.orderAccepted).toBeFalsy();
+  expect(s.gold).toBe(before.gold);
+  expect(s.receipts).toEqual(before.receipts);
+  expect(s.materials).toEqual(before.materials);
+  expect(pages(s).filter(x=>x.seal==='缰')).toHaveLength(1);
+  expect(onBench(s)).toBeNull();
+});
+
+test('柜台只列出可接的单，收过的单与老存档见过的客人不会重来',()=>{
+  const s=structuredClone(world());
+  s.location.area='shop';
+  s.neighbors={};
+  s.social.smallGuild.depositUnlocked=true;
+  expect(counterOrders(s)).toEqual(['whiteFeather','heavyBreaker']);
+  s.neighbors.guild='ally';
+  expect(counterOrders(s)).toContain('smallGuildDeposit');
+  s.social.smallGuild.depositUnlocked=false;
+  expect(counterOrders(s)).not.toContain('smallGuildDeposit');
+  s.road={ticket:'heavyBreaker'};
+  s.neighbors.lea=true;
+  expect(newGuest(s)).toBe(false);
+  expect(onBench(s).slipKey).toBe('heavyBreaker');
+  s.receipts.push({orderId:onBench(s).orderId});
+  expect(counterOrders(s)).toEqual(['whiteFeather']);
+  expect(onBench(s).slipKey).toBe('whiteFeather');
+  delete s.neighbors.lea;
+  s.lea.orderAccepted=true;
+  expect(newGuest(s)).toBe(false);
+  s.lea.orderAccepted=false;
+  s.lea.deliveredItemId='old';
+  expect(newGuest(s)).toBe(false);
+  expect(counterOrders(s)).toEqual([]);
+});
+
+test.each(['ropeCut','cleared'])('割绳后才见莉雅只谈下趟车，保留原来的护送者 · %s',flag=>{
+  write(s=>{
+    Object.assign(s.location,{area:'shop',x:240,y:428});
+    s.neighbors.finn=true;
+    s.village.windmillFixed=true;
+    Object.assign(s.westCart,{[flag]:true,escortActual:'bran'});
+  });
+  expect(introduceLea().ok).toBe(true);
+  expect(world().neighbors.reins).toEqual({notebook:true,late:true});
+  expect(world().westCart.escortActual).toBe('bran');
+  expect(step()).toBe(flag==='ropeCut'?4:5);
 });

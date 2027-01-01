@@ -15,9 +15,10 @@ header small,footer{font-size:14px;color:#d7ac80}
 header b{color:#ffd38c;font-weight:400}
 header b:before{content:"";display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:2px solid #ffc979;background:#a2452f;margin:0 11px 2px 4px}
 nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-button{cursor:pointer;font:inherit;font-size:15px;touch-action:manipulation;color:#ffe3bd;min-height:42px;border:1px solid #7b5141;box-shadow:inset 0 -3px #211722;background:#352532;padding:4px 6px}
+nav.trial{grid-template-columns:repeat(3,1fr)}
+button,select{cursor:pointer;font:inherit;font-size:15px;touch-action:manipulation;color:#ffe3bd;min-height:42px;border:1px solid #7b5141;box-shadow:inset 0 -3px #211722;background:#352532;padding:4px 6px}
 button:active{transform:translateY(1px)}
-button:focus-visible{outline:2px solid #8de2d5}
+select:focus-visible,button:focus-visible{outline:2px solid #8de2d5}
 button[aria-pressed=true]{background:#eeb773;color:#331c20;border-color:#ffda9c;box-shadow:inset 0 -3px #bd774c}
 button:disabled{opacity:.48}
 section{position:relative;align-items:end;isolation:isolate;padding:14px;min-height:216px;border:2px solid #b58054;box-shadow:0 0 0 3px #251925}
@@ -32,19 +33,25 @@ p{margin:3px 0 0;min-height:3em;color:#fff0cd;font-size:17px}
 #play{background:#205151;border-color:#64ad9c;color:#e2fffa}
 .choose{color:#e2bf90;font-size:15px}
 .choose button{min-width:62px}
+#trial{display:grid;grid-template-columns:1fr 1.36fr 1fr;gap:5px}
+select{min-width:0;width:100%;padding:4px;color:#ffdc9c}
+select.active{border-color:#8ce3cf;background:#224041;color:#d8fff3}
 #weight{margin-left:auto}
 footer{justify-content:space-between;gap:10px}
 progress{min-width:60px;width:100%;height:7px;flex:1;accent-color:#5cc6b3}
-[hidden]{display:none}
+#trial[hidden],[hidden]{display:none}
 @media(max-width:425px){
- main{gap:7px}nav,button{font-size:14px}button{padding:4px 2px}
+ main{gap:7px}nav,button,select{font-size:14px}button,select{padding:4px 2px}
  section{min-height:210px;padding:7px}article{gap:8px;padding:8px}
  canvas{width:57px}p{font-size:16px}header small,footer{font-size:13px}
 }
-@media(max-width:355px){button,.choose{font-size:13px}header{font-size:18px}.choose button{min-width:52px}#weight{padding-inline:6px}}
+@media(max-width:355px){button,select,.choose{font-size:13px}header{font-size:18px}.choose button{min-width:52px}#weight{padding-inline:6px}}
 @media(orientation:landscape) and (min-width:520px) and (max-height:495px){
  main{width:min(97vw,860px);grid-template-columns:minmax(216px,1fr) 1.58fr;padding:6px;gap:6px 10px}
- header{grid-column:1/-1;font-size:17px}nav{grid-template-columns:1fr 1fr;grid-row:2/4}
+ header{grid-column:1/-1;font-size:17px}nav,nav.trial{grid-template-columns:1fr 1fr;grid-row:2/4}
+ nav.trial button:last-child{grid-column:1/-1}
+ #trial{grid-row:4;grid-column:1;gap:3px}
+ select{font-size:13px;min-height:36px;padding:1px}
  section{min-height:150px;height:100%;grid-column:2;grid-row:2;padding:6px}
  h1{top:4px;left:6px;font-size:15px}
  button,.choose{font-size:14px;min-height:36px}
@@ -58,7 +65,7 @@ progress{min-width:60px;width:100%;height:7px;flex:1;accent-color:#5cc6b3}
   button{min-height:46px}.bar button{font-size:16px}
 }
 @media(orientation:landscape) and (max-width:640px) and (max-height:495px){
-  .choose{white-space:nowrap}article{gap:3px}canvas{width:48px}
+  select{font-size:12px;padding:0}.choose{white-space:nowrap}article{gap:3px}canvas{width:48px}
   .bar button{font-size:13px}section{padding-top:38px}p{font-size:14px}
 }
 </style>
@@ -75,6 +82,7 @@ progress{min-width:60px;width:100%;height:7px;flex:1;accent-color:#5cc6b3}
 <button data-who="ryan">莱恩</button><button data-who="ella">艾拉</button>
 <button id="weight" hidden title="切换艾琳对剑重的反应"></button>
 </div>
+<div id="trial" aria-label="切换布兰的试剑评语" hidden></div>
 <div class="bar">
 <button id="prev">上一句</button><button id="play">播放</button>
 <button id="again">重听这句</button><button id="next">下一句</button>
@@ -82,13 +90,26 @@ progress{min-width:60px;width:100%;height:7px;flex:1;accent-color:#5cc6b3}
 <footer><output></output><progress value="0" max="1" aria-label="单句进度"></progress><span id="hint">按剧情顺序连播</span></footer>
 </main>
 <script>
-const {art,clips,parts}=/*payload*/;
+const {art,clips,parts,variants}=/*payload*/;
 const $=selector=>document.querySelector(selector), audio=new Audio(), ctx=$('canvas').getContext('2d');
 const images={};
 for(const name of ['nora','people','greven','bust'])images[name]=Object.assign(new Image(),{src:art[name]});
-let scene=6, line=0, hero='ryan', light=false, single=false, complete=false, generation=0;
+const trialIndex=parts.findIndex(([, , cues])=>cues.split(' ').includes('edge'));
+const hasTrial=trialIndex>=0;
+$('nav').classList.toggle('trial',hasTrial);
+let scene=hasTrial?trialIndex:parts.length-2, line=0, hero='ryan', light=false, single=false, complete=false, generation=0;
 const pressed=(node,on)=>node.setAttribute('aria-pressed',String(on));
 const list=()=>parts[scene][2].split(' ');
+for(const [cue,[label,options]] of Object.entries(variants)){
+  const picker=document.createElement('select');
+  picker.id=cue;picker.title=label;picker.setAttribute('aria-label',label);
+  for(const [key,title] of Object.entries(options))picker.add(new Option(title,key));
+  picker.onchange=()=>{
+    line=list().indexOf(cue);
+    load(true,true);
+  };
+  $('#trial').append(picker);
+}
 function select(index){
   const on=!audio.paused;
   scene=index;line=0;load(on);
@@ -103,7 +124,11 @@ function load(on=false,repeat=false){
   audio.pause();
   complete=false;single=repeat;
   const [title,bg]=parts[scene],raw=list()[line];
-  const cue=raw==='h_mid'&&light?'h_low':raw;
+  const trial=scene===trialIndex;
+  $('.choose').hidden=trial;
+  $('#trial').hidden=!trial;
+  for(const picker of $('#trial').children)picker.classList.toggle('active',raw===picker.id);
+  const cue=variants[raw]?$('#'+raw).value:raw==='h_mid'&&light?'h_low':raw;
   const key=cue.startsWith('hero')?cue.replace('hero',hero):clips[cue]?cue:hero+'_'+cue;
   const take=clips[key];
   $('h1').textContent='0'+(scene+1)+'　'+title;
@@ -122,9 +147,9 @@ function load(on=false,repeat=false){
   $('p').textContent=take.text;$('#speaker').textContent=take.name;
   $('output').textContent=(line+1)+' / '+list().length;
   $('progress').value=0;
-  $('#weight').hidden=scene!==7;
+  $('#weight').hidden=!list().includes('h_mid');
   $('#weight').textContent=light?'重 10 · 偏轻':'重 12 · 趁手';
-  $('#hint').textContent=repeat?'只听这一句':'按剧情顺序连播';
+  $('#hint').textContent=repeat?'只听这一句':trial?'选评语可单独听':'按剧情顺序连播';
   $('#prev').disabled=!scene&&!line;$('#next').disabled=last();
   document.querySelectorAll('nav button').forEach((b,i)=>pressed(b,i===scene));
   document.querySelectorAll('[data-who]').forEach(b=>pressed(b,b.dataset.who===hero));

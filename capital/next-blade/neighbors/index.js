@@ -2,6 +2,9 @@ import { getWorldState } from '../../../docs/collab/gemini/world/src/state.js';
 import { snd } from '../../forge/sound.js';
 import { face } from '../second-scenes/kit.js';
 import { choose } from './card.js';
+import { convoyStarted } from '../road/progress.js';
+import { hasSword } from '../road/guide.js';
+import { breadReady } from './charter.js';
 import { townVisit } from './afterwork.js';
 import { plaque, paintStreet } from './panels.js';
 import { SPOT } from '../../pixel/shop-scene.js';
@@ -40,7 +43,7 @@ function speaker(show, id, mood) {
   return person;
 }
 
-export function createNeighborhood(show, { get, commit, onDelivery }) {
+export function createNeighborhood(show, { get, commit, onDelivery, introduce }) {
   const save = update => {
     if (commit(update)) return true;
     show.talk('hero','手记没存好。先别走，等能保存了再试一次。');
@@ -67,22 +70,22 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
       if(cart.escortActual!=='lea')return tell('lea','头一车麦子过桥那天，我没赶上。下一趟我可要坐头车。');
       return tell('lea',cart.guardRepaired?'上回你铆紧的护手，一路过了两座桥，连响都没响。':'过桥时剑磕了下车辕。柜台上那把，麻烦你看看护手。');
     }
-    await tell('lea',[
-      '我是白羽的莉雅。艾琳说，你会先看客人的左手。',
-      ['hero','你左手那截绳子……'],
-      '马缰。我护车过西桥，碰上麻烦，这只手也不能松。'
-    ]);
+    if(await introduce()===false)return;
+    const late=convoyStarted(getWorldState()), ready=hasSword(getWorldState().items,white);
     const take = await choose({
       title:'白羽游侠队 · 莉雅', seal:'羽', hue:'blue',
-      note:'西桥护运　·　右手单手剑',
-      rows:[['take','接下这张单　'+white.baseGold+' 金',
+      note:late?'下一趟还得押车。左手攥缰绳，给我一把右手拔的单手剑。':
+        '左手得攥着缰绳。过西桥前交给我，我就能带上这把单手剑护车。',
+      rows:[['take',(ready?'接单 · 架上有合适的剑　':'接单带到铁砧　')+white.baseGold+' 金',
         '重不超 '+white.maxWeight+'，至少 '+white.minSteel+' 份精钢，合金折算也算。皮缠柄另加 '+white.tipGold+' 金。自备材料，交到我手里。']],
       leave:'等我想好再说',
     });
-    if (!take || !learn('lea','lea')) return;
+    if (!take || !save((people,s)=>{
+      if(!remember(people,'lea','lea'))return false;
+      s.road.ticket='whiteFeather';
+    })) return;
     snd.accept();
-    await tell('lea','我就在这儿等。剑打好了，叫我一声。');
-    show.talk('hero','八份轻铁，两份精钢。先去铁砧边看看。',3.5);
+    show.talk('hero',ready?'架上有把合适的，去柜台让莉雅试试。':'八份轻铁，两份精钢。先去铁砧边看看。',3.5);
   }
 
   async function maeve(n) {
@@ -126,7 +129,7 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
     ]);
   }
   async function baker(n) {
-    if (getWorldState().westCart.cleared && !n.breadRun && n.bread) return townVisit('breadRun');
+    if (breadReady(getWorldState()) && n.bread) return townVisit('breadRun');
     if (n.breadRun && n.bread && n.bread!=='wrapped')return tell('baker', n.breadRun==='make'?'车栏结实得很。今儿我在车上睡了一路，醒来还在车上。':'两颗旧钉子又走了一趟西桥。你说，这车还能跑多少年？');
     if (n.bread) return tell('baker',n.bread==='wrapped' ? '还热着呢。送给广场的诺拉，或留给学徒，都赶得上。' : '有人肯分着吃，这么大个儿的面包就不怕剩了。');
     await tell('baker',['昨早梅芙来买面包，说七号铺有人住了。','这包留给你。你吃一半，还有一半带给谁？']);
@@ -168,7 +171,7 @@ export function createNeighborhood(show, { get, commit, onDelivery }) {
       'mk-potter':'问陶匠尤安', 'mk-well':n.lit?'看井灯':'看看井边的灯罩',
       'mk-view':n.meet?'赴约 · 河街看灯':'眺望河街', barkeep:'铜壶酒馆 · 试刀会',
     };
-    if(q.id==='baker'&&getWorldState().westCart.cleared&&!n.breadRun&&n.bread)labels.baker='回访 · 西桥的粮车';
+    if(q.id==='baker'&&breadReady(getWorldState())&&n.bread)labels.baker='回访 · 西桥的粮车';
     if(q.id==='mk-well'&&getWorldState().road?.rubbing&&n.lit&&!n.pitLamp)labels['mk-well']='回访 · 蒂娅的蓝灯';
     return {...q, label:labels[q.id],action:'neighbors-talk'};
   }

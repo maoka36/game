@@ -6,7 +6,7 @@ import css from './play.css?inline';
 
 function sound(key) {
   const samples={
-    cloth:['paper',.13,.79,.22],wood:['thud',.18,.88,.23],pluck:['latch',.13,1.24,.12],
+    bell:['ring',.115,1.45,.42],cloth:['paper',.13,.79,.22],wood:['thud',.18,.88,.23],pluck:['latch',.13,1.24,.12],
     pipe:['rivet2',.22,.76,.34],stop:['thick',.21,.79,.36],bowl:['ring',.25,1.19,.85],
     page:['book',.22,1,.32],pencil:['set',.15,1.2,.22],scratch:['rasp',.067,1.2,.18],
     soft:['plate',.14,.86,.32],clink:['coin',.16,.95,.3],slide:['book',.23,.65,.4],

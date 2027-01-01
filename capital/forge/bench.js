@@ -16,7 +16,7 @@ const CARD = { smelt: ['熔炼', '把脏东西推出去'], hammer: ['锻打', '�
 const PART = ['护手', '握柄', '柄头'];
 const FINN = face => ({ id: 'finn', name: '芬恩', face });
 
-export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, patternForFit = null, save, commit, done, exit = null, parent }) {
+export function openBench({ craft: c, metrics, order = null, client = null, first = false, opened = false, patternForFit = null, workshopTips = null, save, commit, done, exit = null, parent }) {
   const st = createStage({ parent, label: '锻造台', room: [W0, H0], steps: ['熔炼', '锻打', '开刃', '落柄'], exit: exit && (() => leave()) });
   function leave() {
     if (item || paused) return; // The sword exists. It leaves through its own button.
@@ -75,6 +75,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
       if (h.key === 'spot' || (c.spots.length && !seen.spot && first)) { const p = at(c.spots[0]); return { text: seen.spot ? h.text : '黑点就是没推净的渣。轻点两下，把它挤出来。', key: 'spot', spot: [p.x, p.y, 26], hand: k => [p.x, p.y, (k * 4 | 0) % 2 === 1] }; }
       if (h.key === 'shape' && !seen.heavy) return { text: '要快就用重锤。按住不放，圈转满了再松。', key: 'heavy', spot: [CX, y, 34], hand: k => [CX, y, k > 0.2 && k < 0.85] };
       if (h.key === 'fold') return { text: h.text, key: 'fold', face: 'oh', hand: up };
+      if (hammerTip) return {text:hammerTip.text, key:h.key, face:hammerTip.segment == null ? 'oh' : 'calm'};
       if (h.key === 'dunk' && canTime()) return {text:'往下拖住，白汽变细再松手。也能点入水。',key:'dunk',button:'#fb-dunk',face:'grin',hand:down};
       if (h.key === 'dunk' && C.fitOf(c) >= 88) return { text: h.text, key: 'dunk', face: 'grin', hand: down };
       return { text: h.text, key: h.key, face: h.key === 'dead' ? 'oh' : 'calm', button: h.key === 'reheat' || h.key === 'dead' ? '#fb-reheat' : null, hand: h.key === 'shape' ? k => [CX, y, k > 0.4] : null };
@@ -96,10 +97,10 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
       if (K.miss) return { text: '擦过去了。没事，捡起来再来。', face: 'oh' };
       return { text: ['剑倒夹好了。护手晃到正中，点一下放手。', '咔！轮到握柄，晃得快一点了。', '最后是柄头，看准了。'][c.part], key: 'drop', hand: () => [CX + 34, 120, Math.abs(K.x) < 7] };
     }
-    if (mode === 'done') return { text: '出炉了！', face: 'grin' };
+    if (mode === 'done') return { text: finishTip?.text || '出炉了！', face: 'grin' };
     return { text: '' };
   }
-  let now = {};
+  let now = {}, hammerTip, finishTip;
   function talk() {
     if (note && st.tick >= note.till) note = null; if (voice && st.tick >= voice.till) voice = null;
     now = guide(); if (soak != null) { st.say(now.text, FINN(now.face)); st.finishLine(); return; } if (voice) return st.say(voice.text, voice.who); if (note) return st.say(note.text, FINN(note.face));
@@ -114,9 +115,10 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     if (mode === 'smelt') acts.push({ id: 'fb-pour', text: c.up.includes(0) || c.deep.includes(0) ? '带渣浇铸' : '倒出铁水', kind: !c.up.includes(0) && !c.deep.includes(0) ? 'btn-gold' : 'btn-wood', run: pour });
     if (mode === 'hammer') {
       const out = c.reheats >= C.MAX_REHEATS, key = C.hammerHint(c).key;
+      hammerTip = key === 'dunk' && workshopTips?.lastTap(c, metrics);
       acts.push(out ? { id: 'fb-reheat', text: '化掉重打', kind: key === 'dead' ? 'btn-gold' : 'btn-wood', run: remelt } : { id: 'fb-reheat', text: `回炉 ×${C.MAX_REHEATS - c.reheats}`, off: c.heat > 0.9, kind: key === 'reheat' ? 'btn-gold' : 'btn-wood', run: reheat });
       if (c.cracks.length || c.folds) acts.push({ id: 'fb-fold', text: '对折', off: c.heat < 0.3, kind: key === 'fold' ? 'btn-gold' : 'btn-wood', run: fold });
-      acts.push({ id: 'fb-dunk', text: canTime() ? '入水 · 可下拉' : '入水', off: !C.formed(c), kind: key === 'dunk' ? 'btn-gold' : 'btn-wood', run: dunk });
+      acts.push({ id: 'fb-dunk', text: canTime() ? '入水 · 可下拉' : '入水', off: !C.formed(c), kind: key === 'dunk' && !(hammerTip && c.heat > C.BOIL) ? 'btn-gold' : 'btn-wood', run: dunk });
     }
     if (mode === 'grind') { const E = C.edgeOf(c); acts.push({ id: 'fb-regrind', text: '磨平重来', off: E.mean < 0.2, kind: E.burr ? 'btn-gold' : 'btn-wood', run: () => { const before = C.weightOf(c); C.regrind(c); if (!first) tell('磨平了。'+change(before)); G.red = false; snd.hone(); keep(); ui(); } }, { id: 'fb-ground', text: '收手，去装柄', kind: E.low > 0.75 && !E.burr ? 'btn-gold' : 'btn-wood', off: E.mean < 0.08, run: startFit }); }
     if (mode === 'fit' && K.st === 'crook') acts.push({ id: 'fb-leave', text: '歪着就歪着', run: () => { C.leavePart(c); next(); } });
@@ -255,7 +257,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
       for(const v of [.25, C.BOIL]) R(134,192-164*v,12,1,'#fff0bd');
       const line=192-164*heat;
       for(let i=0;i<5;i++) R(150-i,line-i,1,i*2+1,'#fff6df');
-      if (!p && !c.spots.length && fit < 88 && C.hammerHint(c).key==='shape') {
+      if (!p && !c.spots.length && (hammerTip?.segment != null || (fit < 88 && C.hammerHint(c).key==='shape'))) {
         const d = c.w.map((w,i)=>w-C.FORM[c.form].T[i]);
         const y = BY - C.SEG_AT[d.indexOf(Math.max(...d))]*disp.len;
         const x=28 + (st.calm ? 0 : Math.round(Math.sin(st.tick/9)*2));
@@ -364,17 +366,20 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
 
   /* ---------- the sword itself ---------- */
   function reveal() {
+    finishTip = workshopTips?.finishTip(item, metrics, live());
     mode = 'done'; A = 0; resultShown = false; st.stepTo(4); st.el.querySelector('.fb-exit')?.remove(); final = swordCells(swordLook(item), item.handle, { mark: !first }); snd.ding(); ps.clear();
-    st.need(C.wishStatus({ ...c }, metrics, wishes)); st.acts([]); talk();
+    st.need(finishTip?.stats || live()); st.acts([]); talk();
   }
   function showResult() {
     if (resultShown) return;
     resultShown = true;
-    const box = document.createElement('div'), n = C.wishStatus(c, metrics, wishes).filter(w => w.ok).length; box.className = 'fb-done';
+    const box = document.createElement('div'); box.className = 'fb-done';
     const heading = document.createElement('h3');
     heading.className='px-big'; heading.textContent = item.customName || item.patternName;
     box.append(heading, ...item.history.slice(0,4).map(text=>Object.assign(document.createElement('p'),{textContent:text}))); st.panel(box);
     st.acts([{ id: 'fb-done', text: first ? '递给布兰试剑' : '收下这把剑', kind: 'btn-gold', run: () => { if (st.closed) return; st.close(); done(item); } }]);
+    if (finishTip) return;
+    const n = live().filter(w => w.ok).length;
     tell(n === 3 ? '三样全中！掌柜，这把真漂亮！' : n === 2 ? '三样中了两样，拿得出手！' : '能使。下一把会更好。', 'grin');
   }
   function drawDone() {

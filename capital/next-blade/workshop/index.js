@@ -16,6 +16,7 @@ import {
 import { canRefit, canService, fit, fittings, library, mend, recipeOf, sameRecipe, saveRecipe } from './library.js';
 import { matchPattern,patterns } from './research.js';
 import { alternatives, comparisonPage, feel, trialTarget } from './compare.js';
+import { lastTap, finishTip, orderTip } from './temper.js';
 import { workshopPages } from './pages.js';
 import { displayBlade, displayScrap } from './art.js';
 import css from './workshop.css?inline';
@@ -130,6 +131,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     }
     bench = openBench({
       parent:host, craft:d.craft, metrics:computeBilletMetrics(d.mix.slots), order, save,
+      workshopTips:{lastTap,finishTip},
       patternForFit:(craft,m,t)=>t.formed && matchPattern(craft,m,t.finalWeight),
       commit() {
         const result = finish(d);
@@ -203,7 +205,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     const info = focusMetal && metals[focusMetal];
     const note = info ? info.name+' ×1　重 '+info.weight+'　锋利度 '+info.sharpness+'　韧性 '+info.toughness :
       mix.ridge && diagram(mix,m).every(([ok])=>ok)
-        ? '和图上的尺寸一样，打出来看看！' : materialHint(m);
+        ? '和图上的尺寸一样，打出来看看！' : (verdict?.eligible && orderTip(order,m)) || materialHint(m);
     // Until the discovery, show only what the smith can infer from the metals.
     const pattern = researchStage.pattern && full && checkHiddenPatternDiscovery({
       metrics:m, technique:{formed:true,finalWeight:m.weight}, keepRidge:mix.ridge, guardFold:mix.guard,
@@ -308,10 +310,16 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       <h2>${esc(label(blade))} · ${GRADE_META[blade.grade]?.tier||''}</h2>
       <p>${GRIP_LABELS[blade.grip]} · ${HANDLE_LABELS[blade.handle]}　${countsText(blade.materialCounts)}</p>`+
       baseStats(blade);
+    const copy = chip('copy','照方再打','',draft || !hasRecipe?'disabled':'');
+    const recordButton = recipeOf(blade) ? chip('record',saved?'改方名':'记方子') : '';
+    const more = sub === 'more';
+    const tools = free || recordButton ? chip('more',more?'收起':'更多',more?'on':'',`aria-expanded="${more}"`) : copy;
     let right = `<p class="ws-warm">${desc}</p>` +
-      (free || worn ? tray(chip('equip',worn?'放回架上':'佩在腰间')+chip('name','刻名','',worn?'disabled':'')+chip('sale','寄售','',worn?'disabled':'')+(canRefit(blade)?chip('setting','装配') : '')) : '') +
-      tray(chip('try','试挥')+compareButton+(recipeOf(blade)?chip('record',saved?'改方名':'记方子'):'')+chip('copy','照方再打','',draft || !hasRecipe?'disabled':'')) +
-      (knownType?'<p>'+knownType.name+' · '+knownType.effect+'</p>':'')+
+      tray(chip('try','试挥','ws-practice') + compareButton +
+        (free || worn ? chip('equip',worn?'放回架上':'佩在腰间') : '') + tools) +
+      (more && free ? tray(chip('name','刻名') + (canRefit(blade)?chip('setting','装配'):'') + chip('sale','寄售')) : '') +
+      (more ? tray(recordButton + copy) : '');
+    if (!more) right += (knownType?'<p>'+knownType.name+' · '+knownType.effect+'</p>':'')+
       (saved?'<p>方子 · '+esc(saved.title)+'</p>':'')+
       `<p>${esc(blade.makerMark)}　${blade.firstWielder ? '首用 · '+esc(blade.firstWielder) : '未用过'}</p>` +
       (blade.history?.length ? `<p>${blade.history.map(esc).join('。')}。</p>` : '');
@@ -412,6 +420,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
         if (accepted(result)){savedPage=0;change('book','personal');notice='「'+result.title+'」已记入剑谱。';snd.stamp();}
         break;
       }
+      case 'more': sub=sub==='more'?'':'more'; break;
       case 'compare': reference=0; duration=12; change('rack','compare'); snd.page(); break;
       case 'duration': duration=duration===12?90:12; snd.page(); break;
       case 'cycle': reference=(reference+1)%Math.max(1,alternatives(w,blade).length); snd.page(); break;
@@ -502,7 +511,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
         change('rack', sub==='try'?'try':''); break;
       }
       case 'equip':
-        if (accepted(equip(blade.itemId))) { snd.fit(); notice=world().items[blade.itemId].owner==='equipped:smith'?'已佩上剑。':'已放回剑架。'; }
+        if (accepted(equip(blade.itemId))) { sub=''; snd.fit(); notice=world().items[blade.itemId].owner==='equipped:smith'?'已佩上剑。':'已放回剑架。'; }
         break;
       case 'sale': case 'name': case 'try': change('rack',action); break;
       case 'prefix': prefix=Number(key); break;

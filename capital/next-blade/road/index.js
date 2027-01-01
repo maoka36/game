@@ -1,3 +1,4 @@
+import { townInsert } from '../neighbors/table-art.js';
 import { lampRecord } from '../neighbors/lamps.js';
 import { keepsakePage } from '../neighbors/swallow.js';
 import { playScene } from './echo/play.js';
@@ -15,7 +16,7 @@ import { createNeighborhood } from '../neighbors/index.js';
 import { choose } from '../neighbors/card.js';
 import { openWorkshop } from '../workshop/index.js';
 import { snd } from '../../forge/sound.js';
-import { nextStop, write, onBench, guardJob } from './progress.js';
+import { nextStop, write, onBench, guardJob, newGuest, introduceLea, convoyStarted } from './progress.js';
 import { desk, ticket, supply, notice } from './desk.js';
 import { pages } from './memories.js';
 import { createRoute, chapterTitle, heading } from './route.js';
@@ -25,7 +26,15 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
   document.head.append(Object.assign(document.createElement('style'),{textContent:style}));
   const active=()=>world().nextBlade==='roam';
   const get=()=>({...world().neighbors, delivered: !!world().lea.deliveredItemId});
-  const neighbors=createNeighborhood(show,{A,get,
+  async function introduce(){
+    if(!newGuest(world()))return;
+    if(!introduceLea().ok){
+      show.engine.onToast?.('来客没记进手记。看看存储空间，再试一次。',3200);
+      return false;
+    }
+    await playScene('reins',world(),calm);
+  }
+  const neighbors=createNeighborhood(show,{A,get,introduce,
     commit:fn=>write((s)=>{
       if(fn(s.neighbors,s)===false)return false;
       if(s.neighbors.lea)s.lea.orderAccepted=true;
@@ -95,6 +104,7 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
         const action=await choose({title,seal,note:place+'\n'+text,
           rows:fragments[art]?[['watch','重看 · '+fragments[art].title,'只看这一段，不重新交货或结账。']]:[],
           leave:'回到手记',illustration:gift?keepsakePage(gift):
+            art==='reins'?null:art==='bread'?townInsert('bread',{choice:s.neighbors.breadRun},s.settings):
             art==='lantern'?lampRecord(s.neighbors.pitLamp==='make'):art?route.insert(art):null});
         if(action==='watch')await playScene(art,s,calm,true);
       }
@@ -156,7 +166,7 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
     const s=world(),r=s.road||{},act=(label,key)=>({...q,label,action:'road-'+key});
     if(q.action==='road-errand')return q;
     if(q.id==='shop-anvil')return act(r.pump&&!r.bell?'最后一炉 · 试铸钟舌':'开炉 · 配料与剑架','forge');
-    if(q.id==='shop-counter')return act(r.bell&&!r.newcomer?'门口 · 抱箱的新人':guardJob()?'莉雅 · 修护手':!s.lea.deliveredItemId?'莉雅 · 柜台接单':'柜台 · 委托与进货','counter');
+    if(q.id==='shop-counter')return act(r.bell&&!r.newcomer?'门口 · 抱箱的新人':guardJob()?'莉雅 · 修护手':!s.lea.deliveredItemId?'柜台 · 看单与交剑':'柜台 · 委托与进货','counter');
     if(q.id==='shop-hearth')return act('炉边进货','supply');
     if(q.action==='go-north')return act(s.village.windmillFixed?'出北门 · 去原野':'出北门 · 往风车溪','gate');
     if(q.id==='windmillMira'&&!s.village.windmillFixed)return act('米拉 · 风车停了','mill');
@@ -193,6 +203,7 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
   };
   // Battle and wedge repair are two ways to free the same cart. The latter
   // owns its own close-up, while combat completes in the live map update.
+  let welcomed=false;
   let last=0,retryAfter=0,combatCutShown=false;
   function update(){
     if(!active()||show.locked||show.held)return;
@@ -223,7 +234,13 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
     const key=n===2?'overworld':n===3||n>=10?'shop':n===6?'mine':n===7?'royal-hall':'overworld';
     if(!s.road?.city && n<12 && s.location.area===key && !s.road?.seen?.includes(n) && n!==last){
       last=n;
-      if(write((_,r)=>{r.seen||=[];r.seen.push(n);}).ok)run(()=>chapterTitle(n,title,calm));
+      if(write((_,r)=>{r.seen||=[];r.seen.push(n);}).ok)return run(()=>chapterTitle(n,title,calm));
+    }
+    // Leave late returns (bell, repairs, etc.) alone until the smith asks
+    // for Lea at the counter. A failed save shouldn't open a dialog per tick.
+    if(!welcomed && !convoyStarted(s) && !s.road?.delay && newGuest(s)){
+      welcomed=true;
+      return run(introduce);
     }
   }
   return {active,offer,interact,update,goal,secondary:q=>beside(q,world()),paint:neighbors.paint,journal:()=>run(journal)};
