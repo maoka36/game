@@ -30,6 +30,7 @@ export function bearing(dx,dy,facing) {
   return {dir:Math.abs(dy)>Math.abs(dx)*1.3 ? dy<0?'up':'down' : 'side',
     side:Math.abs(dx)>3 ? Math.sign(dx) : facing<0?-1:1};
 }
+const pivotDuration=.14, pivotReady=.85;
 export function fieldMotion() {
   let prev, action, heldAim, turn, hurtAt=-Infinity, draw=0, raisedUntil=0, lastStrike=-Infinity, combo=0;
   function reset() {
@@ -77,28 +78,38 @@ export function fieldMotion() {
     const talking=['windmillMira','riverpost'].includes(engine.nearby?.id);
     const raised=!!weapon && ((hand&&!talking)||t<raisedUntil);
     const calm=!!(s.settings?.reduceFlash||s.settings?.skipAnim);
+    // Complete a pivot already in view before lowering the blade. Otherwise
+    // the draw threshold would cut it off before the palms cross centre.
+    const finishTurn=turn && !raised && !action && t-turn.at<pivotDuration;
     if (calm || (action && !action.pick)) draw=raised?1:0;
-    else draw=clamp(draw+(raised?1:-1)*dt/(raised ? .32 : .38));
+    else if (!finishTurn) draw=clamp(draw+(raised?1:-1)*dt/(raised ? .32 : .38));
     const progress=action?clamp((t-action.at)/action.duration):0;
     const recoil=clamp(1-(t-hurtAt)/.25);
     const idleDir=gait.via||gait.dir;
-    const dir=action?.dir||heldAim?.dir||idleDir;
+    let dir=action?.dir||heldAim?.dir||idleDir;
     // Preserve the grip side through vertical strides. Small changes in
     // horizontal joystick noise must not repeatedly flip the whole actor.
     const stance=idleDir==='side' || gait.via==='down' ? gait.face : draw>0 && prev?.model.side;
-    const side=action?.side || heldAim?.side || stance || 1;
+    let side=action?.side || heldAim?.side || stance || 1;
+    // Keep a single scabbard through the pull, even if the stick reverses.
+    // A real attack takes priority. Normal turn blending resumes at release.
+    if (!action && !calm && draw>0 && prev?.model && !prev.model.action &&
+        (!raised || draw<.9 || prev.model.draw<pivotReady)) {
+      dir=prev.model.dir;
+      side=prev.model.side;
+    }
     const model={action,progress,calm,draw,raised,recoil,dir,side,walking:gait.walking,
       phase:gait.phase, t, heavy:action?.heavy || weapon?.grip==='two' || (weapon?.weight||0)>=14};
     // The walk cycle already turns the body via a middle view. Only pivot
     // the held sword when changing hands on screen, never rotate a hit.
-    if (calm || draw<.85 || action?.pick || !weapon) turn=null;
-    else if(prev?.model.draw>=.85 && side!==prev.model.side) {
+    if (calm || draw<pivotReady || action?.pick || !weapon) turn=null;
+    else if(prev?.model.draw>=pivotReady && side!==prev.model.side) {
       const pose=samplePose(prev.model,{two:weapon.grip==='two'});
       const old=turnGuard(prev.model,pose);
       turn={from:{...pose,dir:old.dir,side:old.side},at:prev.t};
     }
     if(turn){
-      const time=clamp((t-turn.at)/.14);
+      const time=clamp((t-turn.at)/pivotDuration);
       if(time<1)model.turn={from:turn.from,time};
       else turn=null;
     }
@@ -110,6 +121,18 @@ export function fieldMotion() {
 
 // Local coordinates face right. The renderer mirrors the whole pose, so the
 // glove, blade and trail all share the same hand pivot on both sides.
+export const sheathPose = dir => dir==='side' ? [2,-44,2.55] : [15,-43,2.52];
+const clearDraw = .52;
+export const guardOffset = rig => rig?.two ? 19 : 12;
+// The mouth already sits beyond the guard. Count only steel from here.
+// Leave room for a full stride, flinch and wrist turn (8px), and the
+// thickness of the tip. Size stays constant across the whole gait.
+export function sheathLength(rig,dir) {
+  const [,y,angle]=sheathPose(dir), guard=guardOffset(rig);
+  const length=Math.round((rig.tip.x-rig.main.x-guard)*.62)+4;
+  const ground=(-y-8-5*Math.abs(Math.cos(angle))-1)/Math.sin(angle);
+  return Math.min(length,Math.floor(ground)-Math.round(guard*.62)+5);
+}
 export function samplePose(m,rig) {
   const {dir,action:a,progress:p,heavy,calm,draw,walking,phase,t}=m;
   const side=dir==='side', up=dir==='up';
@@ -121,20 +144,30 @@ export function samplePose(m,rig) {
   x+=step*(heavy?1:3); y+=step*2; angle+=step*.07;
   let lean=0,bend=0,arc=0,contact=0,exposed=1;
   let length=rig?.two ? .92 : .82;
-  const stow=side?[-5,-44,2.55]:[15,-43,2.52];
+  const stow=sheathPose(dir);
+  // The tang and guard always retain their size. Only the blade points
+  // into depth as it slides free. Distances are relative to the lead hand.
+  const collar=guardOffset(rig);
+  const tipX=rig?.tip ? rig.tip.x-rig.main.x : 98;
+  let bladeScale=1, stopAt=null;
   if (!a) {
-    // Draw along the sheath, turning the tip out of the picture plane
-    // before swinging forward. Sheathing retraces exactly the same path.
-    const pull=smooth(draw/.48);
-    const take=smooth((draw-.36)/.64);
-    const tip=Math.sin(take*Math.PI);
-    const distance=pull*(side?24:15);
-    x=mix(stow[0]-Math.cos(stow[2])*distance,x,take)+tip*4;
-    y=mix(stow[1]-Math.sin(stow[2])*distance,y,take)-tip*3;
-    angle=mix(stow[2],angle,take);
-    exposed=mix(pull*.48,1,take);
+    const pull=smooth(draw/clearDraw);
+    const take=smooth((draw-clearDraw)/(1-clearDraw));
+    const reach=side?32:27;
+    const distance=pull*reach;
+    const turn=Math.sin(take*Math.PI);
     length=mix(.62,length,take);
-    lean=-tip*2; bend=tip*2;
+    x=mix(stow[0]-Math.cos(stow[2])*distance,x,take)+turn*(side?6:8);
+    y=mix(stow[1]-Math.sin(stow[2])*distance,y,take)-turn*2;
+    angle=mix(stow[2],angle,take);
+    // The sheath mouth is just beyond the crossguard. At the last
+    // straight frame the whole tip is visible, with room to turn.
+    const edge=Math.max(1,tipX-collar);
+    const projection=Math.min(1,(reach-2)/(.62*edge));
+    bladeScale=mix(projection,1,smooth((take-.62)/.38));
+    exposed=clamp(distance/(.62*projection*edge));
+    if(exposed<1)stopAt=collar+distance/(.62*projection);
+    lean=-turn*2; bend=turn*2;
   } else {
     const rise=a.mode==='rise', thrust=a.mode==='thrust'||a.mode==='punch';
     const prep=smooth(p/(impact*.42));
@@ -173,13 +206,26 @@ export function samplePose(m,rig) {
   if(hurt && !calm) {
     const flinch=Math.sin(hurt*Math.PI*.79);
     lean-=side?5*flinch:0; bend+=flinch*4;
-    if(!a) angle-=flinch*.21;
+    if(!a) angle-=flinch*.21*smooth((draw-clearDraw)/.48);
   }
   const face=hurt>.46?{eyes:'shut',brow:'knit',mouth:'press'}:
     a?{eyes:'calm',brow:'knit',mouth:p<.52?'press':'breath'}:
     draw>.5?{eyes:'calm',brow:'calm',mouth:'calm'}:null;
-  return {x:Math.round(x),y:Math.round(y),angle,lean:Math.round(lean),bend:Math.round(bend+bounce),
-    length,arc,contact,face,exposed,impact};
+  const pose={x:Math.round(x),y:Math.round(y),angle,lean:Math.round(lean),bend:Math.round(bend+bounce),
+    length,arc,contact,face,exposed,impact,bladeScale,collar,stopAt,tipX,
+    offset:(rig?.tip?.y??0)-(rig?.main?.y??0)};
+  clearFloor(m,pose);
+  return pose;
+}
+
+// Shorten only projected steel. The pivot can lower a long blade after
+// samplePose has run, so check the new angle again before painting.
+function clearFloor(m,p) {
+  if(m.action || p.stopAt!==null || Math.sin(p.angle)<=0)return;
+  const tipDrop=p.offset*Math.cos(p.angle)*Math.min(.95,p.length+.16);
+  const floor=(-6-p.y-p.bend-tipDrop)/(p.length*Math.sin(p.angle));
+  const maxScale=(floor-p.collar)/Math.max(1,p.tipX-p.collar);
+  p.bladeScale=Math.min(p.bladeScale,clamp(maxScale));
 }
 
 export function turnGuard(m, p) {
@@ -194,6 +240,7 @@ export function turnGuard(m, p) {
   if(from.side===m.side){
     const back=smooth(k);
     for(const key of ['x','y','length','angle'])p[key]=mix(from[key],p[key],back);
+    clearFloor(m,p);
     return {...m,dir:back<.5?from.dir:m.dir};
   }
   const cross=Math.sin(Math.PI*k);
@@ -203,5 +250,6 @@ export function turnGuard(m, p) {
   p.x=Math.round(mix(k<.5?from.x:p.x,3,cross));
   p.y=Math.round(mix(k<.5?from.y:p.y,-48,cross));
   p.arc=0;
+  clearFloor(m,p);
   return {...m,dir,side:k<.5?from.side:m.side};
 }

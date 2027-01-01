@@ -10,7 +10,11 @@ export function paintRim(g, p, time, calm) {
   const w = p.who || 'finn', j = p.hit != null && !calm ? Math.round(shake(time - p.hit, 3, 46, 9)) : 0, turn = p.turn || 0, a = slant(turn), c = flat(p.item), [x, y] = along(p.pull, turn); g.imageSmoothingEnabled = false;
   g.save(); g.translate(j, -Math.abs(j >> 1)); piece(g, p.hand > 0 ? w + '_plate_arm' : w + '_plate', 0, 0);
   const frame = (px, py, fn) => { g.save(); g.translate(Math.round(px), Math.round(py)); g.rotate(a); fn(); g.restore(); };
-  frame(x, y, () => { g.drawImage(c, -GUARD, -Math.round(c.height / 2)); });
+  // 鞘口以下整段刃都在鞘内，异形刃也不应从鞘边穿出来。
+  frame(x, y, () => {
+    g.beginPath(); g.rect(-GUARD, -c.height / 2, GUARD + p.pull, c.height); g.clip();
+    g.drawImage(c, -GUARD, -Math.round(c.height / 2));
+  });
   frame(...RIM.hip, () => { const L = w === 'eileen' ? ['#e6c878', '#a87a34', '#2c3560', '#1d2344', '#141833'] : ['#d6a45c', '#94602e', '#6b4028', '#4c2a1e', '#331b16']; const r = (k, ...q) => { g.fillStyle = k; g.fillRect(...q); };
     r('#26161f', 1, -12, 150, 24); r(L[2], 2, -11, 149, 22); r(L[3], 2, 1, 149, 10); r(L[4], 2, 8, 149, 3); r('#26161f', -1, -13, 13, 26); r(L[1], 0, -12, 11, 24); r(L[0], 0, -12, 11, 5); r('#26161f', 11, -12, 1, 24); });
   if (p.hand > 0) {      // 前臂从手肘接到拳头：手到哪儿，胳膊跟到哪儿

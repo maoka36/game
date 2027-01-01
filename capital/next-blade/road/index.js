@@ -6,7 +6,7 @@ import { shelters, smithNotes } from './shelter.js';
 import { beside, canSew } from './camps.js';
 import { beginRound, needsRound } from './errands.js';
 import { meet, consult } from './wayside.js';
-import { MAP_LANDMARKS } from '../../../docs/collab/gemini/world/src/map-overlay.js';
+import { fieldTarget, roadGuide, restoreTrail } from './guide.js';
 import { getWorldState as world } from '../../../docs/collab/gemini/world/src/state.js';
 import { mountApprenticeOverlay } from '../../../docs/collab/gemini/world/src/apprentice-overlay.js';
 import { mountWestBridgeOverlay } from '../../../docs/collab/gemini/world/src/west-bridge-overlay.js';
@@ -47,10 +47,17 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
   }
   const apprentice=()=>native(mountApprenticeOverlay);
   async function journal(){
-    let s=world(), [ch,title,,info]=nextStop(s);
+    const s=world(), stop=nextStop(s), [ch,title,place,info]=stop;
     const line=heading(ch)+' · '+title;
-    const answer=await choose({title:'铁匠手记 · '+s.guild.rank+' 级',seal:'记',note:line+'　'+info,rows:[
-      ...(s.road?.flask&&['overworld','mine'].includes(s.location.area)?[['soup','喝汤 · 体力 +360','现在 '+s.smith.hp+' / '+show.engine.sim.leader.maxHp+'，一壶够喝一次。']]:[]),
+    const main=roadGuide(s,stop,show.engine.nearby);
+    const outdoors=['overworld','mine'].includes(s.location.area);
+    const pin=s.map.targetLandmark;
+    const restore=main && outdoors && (!pin?.road || pin.id!==fieldTarget(place).id);
+    const note=main ? [line,main.step,main.reason,main.route].join('\n') : line+'　'+info;
+    const answer=await choose({title:'铁匠手记 · '+s.guild.rank+' 级',seal:'记',note,rows:[
+      ...(s.road?.flask&&outdoors?[['soup','喝汤 · 体力 +360','现在 '+s.smith.hp+' / '+show.engine.sim.leader.maxHp+'，一壶够喝一次。']]:[]),
+      ...(restore&&!s.road?.city ? [['map','重新指向主线','替换地图标记，保留已经接下的委托。']] : []),
+      ...(ch===3 ? [['delay','先去西桥','白羽单稍后还能接。想让莉雅用新剑护车，先交剑再过桥。']]:[]),
       [s.road?.city ? 'map' : 'track', s.road?.city ? '改跟主线走' : '改跟街坊走', s.road?.city ? info : neighbors.hint()],
       ...(s.road?.round ? [['wayside','沿路见闻','听听这趟的消息，在野外指路。']] : []),
       ...(s.village.windmillFixed ? [['camp',canSew(s)?'火边的防具图样':'原野上的四堆火','看沿途的歇脚处和当地人的手艺。']] : []),
@@ -58,7 +65,6 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
       ['city', '城里的人', '查公会身份、来往和约定。'],
       ['pay','炉印与收据',s.receipts.length+' 笔交剑，手头 '+s.gold+' 金。'],
       ['past','做过的事',s.westCart.cleared?'重看沿途的故事，查通车和签约记录。':'看留下的痕迹与通车记录。'],
-      ...(ch===3 ? [['delay','先去西桥','白羽单稍后还能接。想让莉雅用新剑护车，先交剑再过桥。']]:[]),
     ],leave:'合上'});
     if(!answer)return;
     if(answer==='soup')return fires.sip();
@@ -93,11 +99,17 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
         if(action==='watch')await playScene(art,s,calm,true);
       }
     }
-    if(answer==='delay')write((_,r)=>{r.delay=true;r.city=false;});
-    if(answer==='track')write((_,r)=>{r.city=true;r.pointed=null;lastPoint=null;});
-    if(answer==='map'){
-      write((st,r)=>{r.city=false;r.pointed=null;lastPoint=null;st.map.targetLandmark=null;});
-      show.engine.onToast?.(info,3400);
+    if(answer==='track') {
+      write((st,r)=>{r.city=true;r.pointed=null;});
+      return;
+    }
+    if(answer==='map' || answer==='delay'){
+      const result=write((st,r)=>{
+        if(answer==='delay')r.delay=true;
+        restoreTrail(st,r,nextStop(st)[2]);
+      });
+      if(result.ok)show.engine.onToast?.(nextStop(world())[3],3400);
+      else await notice('指路没记下来','地图还留着原来的标记。看看存储空间，再试一次。');
     }
   }
   const handlers={
@@ -170,18 +182,18 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
     run(fn);return true;
   }
   const goal=()=>{
-    const s=world(),[n,title,place,info]=nextStop(s);
+    const s=world(),stop=nextStop(s),[n,title,place]=stop;
     const outdoors=['overworld','mine'].includes(s.location.area);
     if(s.road?.city)return {tag:'街坊 · '+(neighbors.landmark()==='shop'?'七号铺':'王都往来'),hint:outdoors?'往南回王都，再打开城里地图。':neighbors.hint(),landmark:neighbors.landmark()};
-    if(outdoors)return {tag:heading(n)+' · '+title,hint:s.location.area==='mine'?(s.road?.rubbing?'往下回到井口，带拓印回城。':'向左进蓝灯巷，右边采矿。'):info,landmark:place};
-    if(s.location.area==='shop' && !s.lea.deliveredItemId && n<5 && !s.road?.delay)return {tag:n===3?'第三章 · 白羽的左手':'七号铺 · 柜台来客',hint:neighbors.hint(),landmark:'shop'};
-    if(s.location.area==='shop'&&guardJob())return {tag:'回访 · 原剑的护手',hint:'莉雅在柜台等你。',landmark:'shop'};
     if(!place)return {tag:'七号铺 · 日常',hint:neighbors.hint(),landmark:neighbors.landmark()};
-    return {tag:heading(n)+' · '+title,hint:info,landmark:['windmill','westBridge','riverInn','mineCamp','ashFort'].includes(place)?'north':place};
+    const main=roadGuide(s,stop,show.engine.nearby);
+    if (s.location.area==='overworld' && !s.map.targetLandmark?.road && !main.step.startsWith('点'))
+      main.step='点任务签恢复主线指引';
+    return {tag:heading(n)+' · '+title,...main};
   };
   // Battle and wedge repair are two ways to free the same cart. The latter
   // owns its own close-up, while combat completes in the live map update.
-  let last=0,lastPoint=null,retryAfter=0,combatCutShown=false;
+  let last=0,retryAfter=0,combatCutShown=false;
   function update(){
     if(!active()||show.locked||show.held)return;
     const s=world(),[n,title,place]=nextStop(s);
@@ -197,16 +209,17 @@ export function createRoad(show,{A,calm,summary,setGoal}) {
         if(!beginRound().ok)retryAfter=performance.now()+5000;
         else if(!s.road?.round?.previous?.length)show.engine.onToast?.('路上有新消息，翻开手记看「沿路见闻」。',2600);
       }
-      const dest=MAP_LANDMARKS.find(k=>k.id===(s.road?.city?'northGate':place)) || MAP_LANDMARKS.find(k=>k.id==='northGate');
-      if(s.road?.pointed!==dest.id && lastPoint!==dest.id){
-        lastPoint=dest.id;
-        write((w,r)=>{
+      const dest=fieldTarget(s.road?.city ? null : place);
+      const pin=s.map.targetLandmark;
+      if((s.road?.pointed!==dest.id || (pin?.road && pin.id!==dest.id)) && performance.now()>=retryAfter){
+        const saved=write((w,r)=>{
           r.pointed=dest.id;
-          if(!w.map.targetLandmark || w.map.targetLandmark.road)w.map.targetLandmark={...dest,road:true};
+          if(!pin || pin.road)w.map.targetLandmark={...dest,road:true};
         });
+        if(!saved.ok)retryAfter=performance.now()+5000;
       }
     }
-    setGoal(goal().tag);
+    setGoal(s.road?.city || !place ? goal().tag : heading(n)+' · '+title);
     const key=n===2?'overworld':n===3||n>=10?'shop':n===6?'mine':n===7?'royal-hall':'overworld';
     if(!s.road?.city && n<12 && s.location.area===key && !s.road?.seen?.includes(n) && n!==last){
       last=n;

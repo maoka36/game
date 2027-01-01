@@ -11,43 +11,44 @@ const streets = [
 function point({ area, x, y, streetSide }) {
   const room = streets.find(p => p[0] === area);
   if (room) return room.slice(2, 4);
-  const i = streetSide === 'back' || x > 1530 ? 3 : 0;
-  if (i === 0 && x > 1130 && y < 490) return [172, Math.max(114, 180 - (490 - y) * 0.39)];
-  let j = i;
-  while (j < (i ? 5 : 1) && x > streets[j + 1][4]) j++;
-  const a = streets[j], b = streets[j + 1], k = Math.max(0, Math.min(1, (x - a[4]) / (b[4] - a[4])));
-  return [a[2] + (b[2] - a[2]) * k, i ? a[3] + (b[3] - a[3]) * k : 180];
+  const river = streetSide === 'back' || x > 1530;
+  if (!river) {
+    if (x > 1140 && x < 1400 && y < 470) return [172, Math.max(114, 180 - (470 - y) * .39)];
+    if (Math.abs(x-430) < 55 && y < 415) return [58, Math.max(130, 180 - (415-y)*.44)];
+    if (x > 1120 && y > 500) return [172, Math.min(215, 180 + (y-500)*.4)];
+    return [x > 955 ? Math.min(172,111+(x-955)*61/255) : Math.max(30,30+(x-160)*81/795),180];
+  }
+  let j=3;
+  while (j<5 && x>streets[j+1][4]) j++;
+  const a=streets[j], b=streets[j+1], k=Math.max(0,Math.min(1,(x-a[4])/(b[4]-a[4])));
+  return [a[2]+(b[2]-a[2])*k,a[3]+(b[3]-a[3])*k];
+}
+
+// Project the two ends onto the same street tree. In particular the dashed
+// line must cross the river at the arch, never diagonally through a building.
+export function cityRoute(location, landmark) {
+  const here=point(location);
+  const end=landmark==='north' ? [58,130] : streets.find(p=>p[0]===landmark)?.slice(2,4);
+  if (!end) return {here,path:[]};
+  const [x,y]=here, [tx,ty]=end;
+  const path=[here];
+  if ((x===172 && ty<114 && y>=114) || (tx===172 && y<114 && ty>=114)) {
+    path.push([172,114]);
+  } else if (x!==tx && !(y<=114 && ty<=114)) {
+    if (y<114) path.push([172,114]);
+    if (y!==180) path.push([Math.min(172,x),180]);
+    if (ty!==180) path.push([Math.min(172,tx),180]);
+    if (ty<114) path.push([172,114]);
+  }
+  path.push(end);
+  return {here,path:path.filter(([a,b],i)=>i===0 || a!==path[i-1][0] || b!==path[i-1][1])};
 }
 
 export function cityMap(location, story, close, target = null) {
-  const here = point(location), p = story.phase;
-  const back = ['carry', 'forge', 'signed'].includes(p);
-  const gate = target?.landmark === 'north';
-  const goal = target ? streets.findIndex(p => p[0] === target.landmark) : back ? 0 : p === 'walk' ? 1 : p === 'nora' ? 4 : p === 'done' ? -1 : 2;
-  const route = [
-    '沿河向左，穿过拱门往下走。回到大街再向左，七号铺门口挂着锤子。',
-    '出铺往右走，蓝底金狮旗下就是公会大门。',
-    '走下台阶，往右去喷泉边。', '',
-    '跟诺拉往右，穿过拱门，沿河找挂绿灯的侧门。',
-  ][goal] || '沿河再往东，面包房和铜壶酒馆还开着。';
-  let message = target?.hint || route;
-  if (gate) message = '七号铺右边，朝上穿北门。' + message;
-  const { area, x, y, streetSide } = location;
-  if (back && area === 'shop') {
-    message = p === 'signed' ? '艾琳就在铺外，顺着地毯往下走。' :
-      p === 'carry' ? '你回到铺里了，背着料去铁砧旁找芬恩。' : '去铁砧旁，点下方金色按钮，接着做巡防剑。';
-  } else if (back && area === 'capital' && streetSide !== 'back' && x > 1150 && x < 1530 && y < 410) {
-    message = '顺着墙往下走，看到广场再向左。沿着大街就能回到七号铺。';
-  } else if (back && area === 'capital' && streetSide !== 'back' && x < 1530) {
-    message = x > 235 ? '沿街往左走，挂着锤子的那扇门就是七号铺。' :
-      p === 'signed' ? '艾琳在七号铺门口，往路中间走几步。' : '你到七号铺了，走到门前推门进去。';
-  } else if (p === 'walk' && area === 'royal-hall') {
-    message = '沿着地毯往里走，到柜台前排队。';
-  } else if (p === 'nora' && area === 'capital' && streetSide === 'back') {
-    message = x > 1780 ? '绿灯就在侧门上，走近门口跟诺拉进去。' : '往右沿河走，诺拉会在绿灯下等你。';
-  } else if (p === 'rejected') {
-    message = '沿着地毯往下走，先出大厅。';
-  }
+  const gate=target?.landmark==='north';
+  const goal=streets.findIndex(p=>p[0]===target?.landmark);
+  const {here,path}=cityRoute(location,target?.landmark);
+  const message=target?.route || target?.hint || '沿河再往东，面包房和铜壶酒馆还开着。';
   const el = document.createElement('section');
   el.className = 'nb-note nb-city-map';
   el.setAttribute('role', 'dialog');
@@ -56,12 +57,13 @@ export function cityMap(location, story, close, target = null) {
     <svg viewBox="0 0 316 233" aria-label="铁匠街在左，河岸在右，拱门相通">
       <path d="M-5 89 Q70 162 172 142 T324 70" stroke="#82b3ac" stroke-width="22" fill="none"/>
       <path d="M-5 89 Q70 162 172 142 T324 70" stroke="#c9e0c6" stroke-width="2" stroke-dasharray="11 8" fill="none"/>
-      ${target ? '<path stroke="#bc8948" stroke-width="7" d="M58 180V135"/><rect x="52" y="126" height="9" width="12" fill="#63341f"/><text x="26" y="116" font-family="PX" font-size="14" fill="#5c3329">北门</text>' : ''}
+      ${gate || story.phase==='done' ? '<path stroke="#bc8948" stroke-width="7" d="M58 180V135"/><rect x="52" y="126" height="9" width="12" fill="#63341f"/><text x="26" y="116" font-family="PX" font-size="14" fill="#5c3329">北门</text>' : ''}
       ${gate ? '<circle cx="58" cy="130" r="11" fill="none" stroke="#ab3320" stroke-width="3"/>' : ''}
       <path d="M5 180 H172 V114 L285 31 M172 180 V215" stroke="#bd834b" stroke-width="14" stroke-linejoin="round" fill="none"/>
       <path d="M5 180 H172 V114 L285 31 M172 180 V215" stroke="#ffeec0" stroke-width="8" fill="none"/>
-      <g fill="#48261d" font-family="PX,sans-serif" font-size="13">
-        <text x="22" y="36" font-size="19">铁匠街</text><text x="22" y="58" fill="#7b4128">往东到河边 →</text>
+      ${path.length ? `<polyline data-route points="${path.map(p=>p.map(Math.round).join(',')).join(' ')}" fill="none" stroke="#b4452d" stroke-width="3" stroke-dasharray="5 3" stroke-linejoin="round"/>` : ''}
+      <g fill="#48261d"  font-family="PX,sans-serif" font-size="13">
+        <text x="22" y="36" font-size="19">铁匠街</text><text x="22" y="58" fill="#7b4128">${path.length ? '跟红线走' : '往东到河边 →'}</text>
         ${streets.map(([id, label, x, y], i) => {
           const [dx, dy] = [[-15, 28], [-25, 28], [16, 5], [-42, 2], [-62, -9], [-47, -10], [-62, -8]][i];
           const ink = goal === i ? '#ab3320' : '#553326';
@@ -73,8 +75,15 @@ export function cityMap(location, story, close, target = null) {
       </g>
       ${goal >= 0 ? `<circle cx="${streets[goal][2]}" cy="${streets[goal][3]}" r="11" stroke="#ab3320" stroke-width="3" fill="none"/>` : ''}
       <circle cx="${here[0]}" cy="${here[1]}" r="6" fill="#0d6456" stroke="#fff5ca" stroke-width="2"/>
-    </svg><p class="px-big">${message}</p>
+    </svg><p></p>
     <button type="button" class="btn btn-wood">收起地图</button></div>`;
+  const caption=el.querySelector('p');
+  if (target?.step) {
+    const tip=document.createElement('strong');
+    tip.textContent=target.step;
+    caption.append(tip);
+  }
+  caption.append(message);
   const dismiss = () => { el.remove(); window.removeEventListener('keydown', escape, true); close(); };
   const escape = e => { if (e.key === 'Escape') { e.stopPropagation(); dismiss(); } };
   window.addEventListener('keydown', escape, true);

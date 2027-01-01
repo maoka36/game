@@ -1,3 +1,5 @@
+import { paintTrail } from './street-trail.js';
+import { firstGuide } from './guidance.js';
 import { doorway, indoors } from '../halls/play/shop-frame.js';
 import { cityMap } from './city-map.js';
 // 《下一把剑》, from the last ticket to the chance at the lamp guild. One small object knows how far the story is.
@@ -59,11 +61,22 @@ export function createTale(show, { calm, query, checkpoint, second }) {
   }
   const exploring = () => T.phase === 'done' && chapter?.road.active();
   function inspect() { return { phase: T.phase, goal: T.goal, sign: T.sign, locked: show.locked, stats: show.stats, chat: show.chat?.text || null, cards: T.cards || 0, last: T.last || 0, actors: Object.fromEntries([...show.actors.values()].filter(a => a.on).map(a => [a.id, { area: a.area, x: Math.round(a.x), y: Math.round(a.y) }])) }; }
+  function guide(s) {
+    return exploring() ? chapter.road.goal() : firstGuide(s, T, show.engine?.nearby);
+  }
+  let trail;
+  const shortScreen=matchMedia('(orientation:landscape) and (min-width:520px) and (max-height:480px)');
   function hint(s) {
+    if (show.held || show.locked) return tag?.text || s.smith.name;
+    const current = guide(s);
+    trail=current?.point;
+    tag?.step(current?.step || '');
+    if (current?.step) {
+      if (shortScreen.matches && !['overworld','mine'].includes(s.location.area)) return tag?.text;
+      return tag?.expanded ? '点任务签看路线' : '点签展开引导';
+    }
+    if (current?.hint) return current.hint;
     if (chapter?.active()) return chapter.hint(s);
-    const a = s.location.area; if (T.phase === 'walk') return a === 'shop' ? '往下出门，沿街往右' : a === 'capital' ? '沿街往右，找蓝底金狮' : a === 'royal-hall' ? '柜台前排着队' : '';
-    if (T.phase === 'nora' && T.lamp === 1 && a === 'capital') return '门开了，走近绿灯跟进去';
-    if (T.phase === 'rejected') return '走出大厅'; if (T.phase === 'steps') return a === 'capital' ? '喷泉边人少，去歇口气' : '走出大厅'; if (T.phase === 'nora') return a === 'capital' ? (s.location.x > 1640 ? '绿灯底下那扇门' : '跟着诺拉，过拱门沿河走') : '诺拉在外面等着';
     return `${s.smith.name} · 铁匠街七号`;
   }
   // The counter has no order and the old errands are not part of this trial.
@@ -82,11 +95,11 @@ export function createTale(show, { calm, query, checkpoint, second }) {
   }
   function interact(q, engine) {
     if (chapter?.interact(q)) return true;
-    if (q.action === 'nb-gate') { show.talk('hero', '先把城里的事办完吧。'); return true; }
-    if (q.action === 'nb-empty') { show.talk('hero', '先找下一张单子。'); return true; }
-    if (q.action === 'nb-finn') { show.talk('hero', T.met ? '先跟诺拉去见梅芙。' : '我去金狮问问。芬恩，铺子交给你了。'); return true; }
+    if (q.action === 'nb-gate') { show.talk('hero', guide(S())?.step || '先把城里的事办完吧。'); return true; }
+    if (q.action === 'nb-empty') { show.talk('hero', T.met ? '诺拉在等我，先去街灯问问。' : '得去金狮问问，能不能接驮队的下一单。'); return true; }
+    if (q.action === 'nb-finn') { finnSays(T.met ? '街灯在河边，过拱门找绿灯！' : '金狮在北门右边。绕过街角那栋房子就到啦。'); return true; }
     if (q.action === 'nb-lamp') { show.talk('hero', '绿灯亮着，里头有人在算账。'); return true; }
-    if (q.action === 'nb-counter') { show.talk('hero', '台面空着，一张单子也没有。'); return true; }
+    if (q.action === 'nb-counter') { show.talk('hero', T.met ? '先去见梅芙，看看她要什么剑。' : '一张单子也没有……去金狮试试吧。'); return true; }
     if (G.interact(q)) return true;
     return sc0(q, engine);
   }
@@ -96,6 +109,10 @@ export function createTale(show, { calm, query, checkpoint, second }) {
   function ground(where, g, t) {
     if (exploring()) chapter.road.paint?.(where,g,t);
     if (where === 'shop' && T.hooks) { prop(g, 'hooks', 249, 173); if (T.ticket) prop(g, 'ticket', 258, 181); }
+    if (where==='capital' && trail && !quiet && tag?.expanded && !show.held && !show.locked && !show.engine.shopPass) {
+      const {x,y}=show.me;
+      paintTrail(g,x,y,trail,t,calm || S().settings.reduceFlash);
+    }
     if (where === 'capital') { sign(g, T.sign); if (T.door > 0) doorway(g, T.door); G.ground(where, g); }
   }
   function sign(g, tilt) {
@@ -174,7 +191,7 @@ export function createTale(show, { calm, query, checkpoint, second }) {
       T.wagon = null; show.moves.clear(); for (const a of [A.bran, A.finn]) { a.fx = null; a.clip = null; } show.look({ gone: false }); show.look(null); show.actors.get('double') && (show.actors.get('double').on = false); T.door = 0; T.sign = 0; T.hooks = true; T.ticket = false; show.dim(null); show.things.length = 0; A.bran.on = false; A.bran.arm = null; A.bran.sprite = null; A.finn.on = false; A.finn.over = null; A.finn.solid = true; A.finn.r = 17; A.finn.face = null;
       show.shot(null, { cut: true }); show.enter('shop', 214, 494); show.face('down'); T.phase = 'walk'; T.skippedB = !!skipped; T.card = 1; setGoal(GOAL.guild);
     });
-    sealAway(); if (!T.line) { T.line = true; await show.wait(0.5); if (show.area === 'shop') finnSays('蓝底的那面，别跑去卖布的了。'); }
+    sealAway(); if (!T.line) { T.line = true; await show.wait(0.5); if (show.area === 'shop') finnSays('出门往右！蓝底金狮旗下，找格雷文。'); }
   }
   // 掌柜自己跨门槛：门里没有地板，换一个一模一样的替身走最后几步，走进去就收
   async function inside(s) { const m = show.me, d = show.actor('double', { who: m.who, pack: 'people', solid: false, on: false }); d.at('capital', m.x, m.y).turn('up'); show.look({ gone: true }); show.put(1300, 480); await cross(s, d, false, [], 74); }
@@ -221,7 +238,13 @@ export function createTale(show, { calm, query, checkpoint, second }) {
   function openNote() { if (show.held || show.locked) return;
     snd.journal();
     if (exploring()) { chapter.road.journal(); return; }
-    show.held = true; const past = ['布兰的双手重剑，已交。', '布兰说：他们驮队每个月都去金狮订剑，入了会才能接。', ...G.notes(), ...(chapter?.notes() || [])]; notePage({ goal: T.goal || (chapter?.active() ? '已收到街灯公会的邀请' : ''), story: past, onCard: () => { chapterCard({ calm, again: true }).then(() => { show.held = false; }); }, onClose: () => { show.held = false; } }); }
+    const current=guide(S());
+    const past=['布兰的双手重剑，已交。', ...G.notes(), ...(chapter?.notes() || [])];
+    show.held = true;
+    notePage({ guide: current, goal: T.goal || (chapter?.active() ? '已收到街灯公会的邀请' : ''), story: past,
+      onCard: () => { chapterCard({ calm, again: true }).then(() => { show.held = false; }); },
+      onClose: () => { show.held = false; } });
+  }
   function setQuiet(q) { quiet = q; document.body.classList.toggle('nb-quiet', q); }
 
   // A05 on its own: the formal opening from the door to the crate on the boards, at normal speed and then four times slower.
@@ -247,7 +270,7 @@ export function createTale(show, { calm, query, checkpoint, second }) {
       if (show.held || show.locked) return;
       snd.page();
       show.held = true;
-      cityMap(S().location, T, () => { show.held = false; }, exploring() ? chapter.road.goal() : null);
+      cityMap(S().location, T, () => { show.held = false; }, guide(S()));
     }, true);
     tag = createTag({ onOpen: openNote }); await Promise.all([chapter?.ready(), artReady(), peopleReady(), document.fonts.load('12px PX', '第一章下一把剑申请入会铺')]); T.ready = true;
     const parts = { list: [['walk', '直接出门'], ['c', '金狮大厅'], ['d', '台阶到喷泉'], ['e', '绿灯侧门'], ['a05', '布兰抱箱'], ['moves', '动作总览']] };

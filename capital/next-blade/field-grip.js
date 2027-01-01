@@ -10,7 +10,7 @@ export function gripPose(who,m,rig,p) {
   const cos=Math.cos(p.angle),sin=Math.sin(p.angle);
   const span=rig?.off ? rig.main.x-rig.off.x : 0;
   const lead=a?.pick ? 0 : span/2;
-  const join=span ? (a ? 1 : smooth((m.draw-.56)/.28)) : 0;
+  const join=span ? (a ? 1 : smooth((m.draw-.62)/.34)) : 0;
   const gap=span*p.length;
   const dx=Math.round(gap*cos),dy=Math.round(gap*sin);
   const shoulder=hand=>{
@@ -29,7 +29,14 @@ export function gripPose(who,m,rig,p) {
     y=sy+(y-sy)*radius/d;
   }
   bringIn(rx,ry);
-  if(join)bringIn(lx+dx,ly+dy);
+  if(join) {
+    // The free hand is still reaching. Applying its full constraint on the
+    // first finger movement snaps a broad sword back through the apron.
+    const vx=x,vy=y;
+    bringIn(lx+dx,ly+dy);
+    x=mix(vx,x,join);
+    y=mix(vy,y,join);
+  }
   x=Math.round(x);y=Math.round(y);
   const idle=profile ? [a?-11:-7,-35] : [-20,-32];
   const off=[Math.round(mix(idle[0],x-dx,join)),Math.round(mix(idle[1],y-dy,join))];

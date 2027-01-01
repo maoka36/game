@@ -19,7 +19,14 @@ export function chapterTitle(n,title,calm) {
   el.className='rd-chapter';
   const a=document.createElement('span'),b=document.createElement('strong'),skip=document.createElement('button');
   a.textContent=heading(n); b.textContent=title; skip.textContent='继续';
-  el.append(a,b,skip);
+  el.append(a,b);
+  const [current,,,direction]=nextStop(world());
+  if(current===n) {
+    const subtitle=document.createElement('small');
+    subtitle.textContent=direction;
+    el.append(subtitle);
+  }
+  el.append(skip);
   if(calm)el.classList.add('still');
   document.getElementById('world-app').append(el);
   snd.page();

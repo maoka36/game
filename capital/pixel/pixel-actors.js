@@ -36,7 +36,7 @@ export function createCast(g, sheet, P) {
     P, blit, idle,
     shadow(x, y, r) { g.fillStyle = 'rgba(24,10,22,.42)'; for (let i = -4; i <= 4; i++) { const w = Math.round(r * Math.sqrt(1 - (i / 4.6) ** 2)); g.fillRect(x - w, y + i - 1, w * 2, 1); } },
     // 按步态画一个人：走路取帧；刚停下保持侧身，站久了转回四分之三正面
-    draw(who, pose, x, y, t, seed = 0, front = who === 'ryan') {
+    draw(who, pose, x, y, t, seed = 0, front = who === 'ryan' || who === 'ella') {
       const frame = frameAt(who, pose);
       // The street, shop and rooms all draw the walking smith here. Room
       // transitions may change area before the feet clear the threshold.

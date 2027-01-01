@@ -109,8 +109,24 @@ def play(page, options):
         else:
             skip()
         phase("walk")
+        page.wait_for_function("()=>document.querySelector('#nb-tag small')?.textContent.includes('铺门')")
+        tap("#nb-tag .nb-open")
+        assert "驮队" in page.locator(".nb-goal").inner_text()
+        shot("walk-journal")
+        tap('[data-do="close"]')
+        tap("#nb-tag .nb-x")
+        assert not page.locator("#nb-tag .nb-open").is_visible()
         hold("ArrowDown", "s.area==='capital'")
+        wait(600)
+        assert not page.locator("#nb-tag .nb-open").is_visible()
+        tap("#nb-tag .nb-x")
+        tap("#btn-dock-map")
+        assert "金狮旗" in page.locator(".nb-city-map p").inner_text()
+        assert page.locator(".nb-city-map [data-route]").count() == 1
+        shot("walk-map")
+        tap(".nb-city-map button")
         walk("__GO__([955,337])")
+        page.wait_for_function("()=>document.querySelector('#nb-tag small')?.textContent.includes('进公会')")
         act()
         hold("ArrowUp", "s.next.phase==='queue'")
         if not options.watch:
@@ -124,6 +140,11 @@ def play(page, options):
             skip()
         phase("nora")
         wait(1900)
+        shot("nora-turn")
+        tap("#btn-dock-map")
+        assert "拱门" in page.locator(".nb-city-map p").inner_text()
+        assert "172,114" in page.locator(".nb-city-map [data-route]").get_attribute("points")
+        tap(".nb-city-map button")
         walk("__GO__([1838,191])")
         # Arriving before Nora can leave the player at either side of the
         # door. She must go in first, and the next step must work from there.
@@ -262,6 +283,7 @@ def play(page, options):
         wait(1200)
         tap('[data-do="stay"]')
         wait(600)
+        page.wait_for_function("()=>document.querySelector('#nb-tag small')?.textContent.includes('北门')")
         shot("city")
         assert order() == paid and read()["ledger"] == done["ledger"]
         assert read()["gold"] == done["gold"] and len(snapshot()["receipts"]) == 2

@@ -1,9 +1,10 @@
 // 哈克。候选造型，待审：换人时只换 art/cast 里 hark 开头的帧和下面的 HAND，剧情代码不用动。
 import { fig, small, sizeOf } from './kit.js';
 import { held } from './blade.js';
+import { PALM, PRESENT } from './handoff.js';
 
 // 每个姿势里手在哪儿、剑朝哪边（以脚底为原点，面朝左）
-export const HAND = { hark_take: [-20, -72, 2.72], hark_sight: [-5, -82, 3.44], hark_grip: [-33, -66, -1.75] };
+export const HAND = { hark_take: PALM, hark_sight: [-5, -82, 3.44], hark_grip: [-33, -66, -1.75] };
 const STEP = 46;      // 走一个来回（两步）的路程
 export function dressHark(a, calm) {
   if (a.hark) return a; a.hark = true; a.item = null; a.pose = null; a.tilt = 0; a.lift = 0; let lx, ly, dist = 0;
@@ -15,9 +16,14 @@ export function dressHark(a, calm) {
       small(g, base + '_coat', x, y - bob, flip);
     } else {
       const name = a.pose || (p.dir === 'side' ? 'hark' : p.dir === 'up' ? 'hark_up' : 'hark_front'), H = HAND[name], w = a.item && H, out = a.pose && flip;      // out：转身把剑递给另一边，柄朝外
-      fig.draw(g, sizeOf(name) ? name : 'hark', x + (f.dx || 0), y + (f.dy || 0), { flip, head: f.head || null, chest: f.chest || 0, t, seed: 5, calm });
+      // 掂量时肩、手腕和剑一起动，脚留在原地。
+      const lift = w ? a.lift : 0;
+      x += f.dx || 0; y += f.dy || 0;
+      fig.draw(g, sizeOf(name) ? name : 'hark', x, y, { flip, head: f.head || null, chest: (f.chest || 0) + lift, t, seed: 5, calm });
       if (w) {      // 掌心托着时剑在手上面；看刃和试握时手在剑外面
-        g.save(); g.translate(Math.round(x + (out ? 44 : H[0])), Math.round(y + (out ? -63 : H[1]) + a.lift)); held(g, a.item, out ? Math.PI - 0.1 : H[2] + a.tilt); g.restore();
+        g.save();
+        g.translate(Math.round(x + (out ? -H[0] : H[0])), Math.round(y + H[1] + lift));
+        held(g, a.item, (out ? PRESENT : H[2]) + a.tilt); g.restore();
         if (sizeOf(name + '_hands')) small(g, name + '_hands', x, y, flip); if (name === 'hark_grip') small(g, 'hark_fist', x, y, flip);
       }
     }

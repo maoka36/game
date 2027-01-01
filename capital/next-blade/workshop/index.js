@@ -4,7 +4,8 @@ import { getWorldState as world, getWorldPersistenceStatus } from '../../../docs
 import { MATERIALS_TABLE as metals, TEN_SLOT_SAMPLES, WEAPON_NAME_PREFIXES, WEAPON_NAME_SUFFIXES, CHARACTER_COMFORT, GRIP_LABELS, expandRecipeToSlots } from '../../../docs/collab/gemini/world/src/forge-data.js';
 import { checkHiddenPatternDiscovery, computeBilletMetrics, evaluateCraftOrder, smeltAlloyPure } from '../../../docs/collab/gemini/world/src/forge-rules.js';
 import { orderQuote } from '../../../docs/collab/gemini/world/src/forge-quote.js';
-import { MAX_LOSS } from '../../../docs/collab/gemini/world/src/craft-rules.js';
+import { mixAdvice, deliveredFeel } from '../../forge/weight.js';
+import { MAX_LOSS, weightOf } from '../../../docs/collab/gemini/world/src/craft-rules.js';
 import { previewSwings, quietTrial } from './trial.js';
 import { computeWielderCombatProfile, simulateSparringTrial } from '../../../docs/collab/gemini/world/src/forge-combat.js';
 import { GRADE_META, HANDLE_LABELS } from '../../../docs/collab/gemini/data/preview.js';
@@ -28,7 +29,7 @@ const paper = body => `<div class="ws-slip">${body}</div>`;
 const {personal,sketch,setting}=workshopPages({chip,tray,paper,esc,toggle});
 const swatch = id => `<i aria-hidden="true" style="--ingot:${metals[id].color}"></i>`;
 const stats = pairs => `<div class="ws-stats">${pairs.map(([k,v]) => `<span>${k}<b>${v}</b></span>`).join('')}</div>`;
-const baseStats = m => stats([['重量',m.weight],['锋利度',m.sharpness],['韧性',m.toughness],['钢当量',m.steelEquiv]]);
+const baseStats = (m,weightLabel='重量') => stats([[weightLabel,m.weight],['锋利度',m.sharpness],['韧性',m.toughness],['钢当量',m.steelEquiv]]);
 const requirements = order => {
   const steel = order.requirePureMaterial ? '纯金十份' : (order.acceptAlloySteelEquiv ? '钢当量' : '纯精钢') + '≥' + order.minSteel;
   const weight = order.minWeight ? order.minWeight + '–' + order.maxWeight : '≤' + order.maxWeight;
@@ -45,7 +46,7 @@ const materialHint = m => m.isPureGold ? '纯金软而重，适合典礼，不�
         : m.counts.mithril ? '秘银减重。让轻铁填芯，韧性更好。'
           : m.counts.goldGleamSteel ? '金辉钢有金色纹路，留着精钢的韧劲。'
             : m.counts.redCopperSteel ? '赤铜钢兼顾韧性与刃口。'
-              : '轻铁填芯，精钢撑刃。点格子退料。';
+              : '轻铁每份重 '+metals.iron.weight+'，精钢重 '+metals.steel.weight+'。点格子退料。';
 const missingText = missing => '缺' + missing.map(m => m.name + '×' + m.lack).join('、');
 const scrapNames = {shoe:'马蹄铁',link:'断链',bolts:'旧螺栓',gear:'磨损齿轮',plank:'木板',oak:'断木柄',brick:'碎砖',rope:'麻绳'};
 const tabs = { mix:'配料', book:'剑谱', alloy:'合金', rack:'剑架' };
@@ -180,8 +181,8 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       : paper('<b>七号铺 · 自选新造</b><span>成剑可自用或寄售。落铆钉才扣料。</span>');
     if (draft) {
       return {
-        left:ticket + paper(`<b>留在砧上的剑坯 · ${steps[draft.craft.stage]}</b>${countsText(m.counts)}`) + baseStats(m),
-        right:`<p>上次做到${steps[draft.craft.stage]}。继续就从这里开始。想换料，先放弃这炉，库存不会少。</p>`,
+        left:ticket + paper(`<b>留在砧上的剑坯 · ${steps[draft.craft.stage]}</b>${countsText(m.counts)}`) + baseStats({...m,weight:weightOf(draft.craft)},'现重'),
+        right:`<p>坯重 ${m.weight}，已损耗 ${draft.craft.loss}。从${steps[draft.craft.stage]}接着打。想换料，先放弃这炉，库存不会少。</p>`,
         foot:tray(help + chip('abandon','放弃这炉') + chip('start','接着打','gold','id="ws-start"'+(ready?'':' disabled'))),
         tip:missing.length ? missingText(missing) : '料还在库里。成剑后才扣。',
       };
@@ -195,10 +196,9 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       return chip('metal:'+id, swatch(id)+metals[id].name+`<span>${n<have?"缺"+(have-n):n-have}</span>`, id===focusMetal ? 'on' : '', `aria-label="${metals[id].name} 可用${Math.max(0,n-have)}"`);
     }).join('');
     const txt = !full ? '点金属添料，还差 ' + (10-m.slotCount) + ' 份。' : missing.length ? missingText(missing) :
-      verdict && !verdict.eligible ? problems[verdict.reason] || '与订单不符，可以另作他用。' :
-        verdict ? (order.minWeight && m.weight - MAX_LOSS < order.minWeight ? '回炉可能低于下限。多留些分量。' :
-          money.depositText || '预计 ' + money.total + ' 金，' + money.comparison + '。') :
-          '铆好柄头才扣料。出炉后最多减重 2。';
+      mixAdvice(m,order,verdict) || (verdict && !verdict.eligible ? problems[verdict.reason] || '与订单不符，可以另作他用。' :
+        verdict ? money.depositText || '预计 ' + money.total + ' 金，' + money.comparison + '。' :
+          '铆好柄头才扣料。出炉后最多减重 '+MAX_LOSS+'。');
     const feature = researchStage.stage > 1 || mix.ridge || mix.guard === 'inward';
     const info = focusMetal && metals[focusMetal];
     const note = info ? info.name+' ×1　重 '+info.weight+'　锋利度 '+info.sharpness+'　韧性 '+info.toughness :
@@ -216,7 +216,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
       tray(toggle('wood','木柄',mix.handle==='wood')+toggle('leather','皮缠柄',mix.handle==='leather')) + '</div>'
       + (feature ? tray(toggle('ridge',mix.ridge?'剑脊留厚':'普通剑脊',mix.ridge)+toggle('guard',mix.guard==='inward'?'护手内折':'平直护手',mix.guard==='inward')) : '');
     return {
-      left:ticket + `<div class="ws-display"><canvas width="284" height="88" aria-label="剑型预览"></canvas></div>` + baseStats(m) + toggleRows,
+      left:ticket + `<div class="ws-display"><canvas width="284" height="88" aria-label="剑型预览"></canvas></div>` + baseStats(m,'坯重') + toggleRows,
       right:`<div class="ws-line"><b>炉料 ${m.slotCount}/10</b><span>料值 ${m.materialCost} 金</span></div>
         <div class="ws-slots">${slots}</div>
         <div class="ws-stock">${stock}</div>
@@ -298,7 +298,7 @@ export function openWorkshop({ order = null, onClose = () => {} } = {}) {
     const verdict = order && free ? evaluateCraftOrder(order, blade) : null;
     const money = orderQuote(order, verdict, blade.materialCost, w.social.smallGuild.depositActive);
     const desc = verdict ? (verdict.eligible ? `回柜台交给${esc(order.customer)}，${money.depositText || '报酬 ' + money.total + ' 金'}。` : '这把剑不合单，'+(problems[verdict.reason] || '可以自用或寄售')+'。')
-      : free ? '收进剑架了，随时能来取。' : worn ? '放回剑架才能交单或寄售。' : '只留锻造记录，可照方再打。';
+      : free ? '收进剑架了，随时能来取。' : worn ? '放回剑架才能交单或寄售。' : deliveredFeel(blade,w.receipts) || '只留锻造记录，可照方再打。';
     const hasRecipe = blade.materialCounts && Object.values(blade.materialCounts).reduce((a,n)=>a+n,0)===10;
     const index = list.findIndex(x=>x.itemId===blade.itemId);
     const line = `<div class="ws-line">${chip('prev','上把','',list.length===1?'disabled':'')}<span>${index+1} / ${list.length} · ${owner}</span>${chip('next','下把','',list.length===1?'disabled':'')}</div>`;

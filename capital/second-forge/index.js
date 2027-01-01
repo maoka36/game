@@ -31,6 +31,7 @@ import {
 } from '../../docs/collab/gemini/world/src/second-commission.js';
 import { openBench as defaultOpenBench } from '../forge/bench.js';
 import { swordLook, swordFlat } from '../forge/sword.js';
+import { trialWeight } from '../forge/weight.js';
 import { peopleReady } from '../forge/people.js';
 
 const SIM_RECIPES = {
@@ -297,6 +298,9 @@ export function mountSecondForge(container, {
       previewOnly: simRecipeKey !== 'maeve',
     }, state);
 
+    const scale = trialWeight(status, realSupplyPrev.weight, state.social?.smallGuild?.patrolSupply?.craft);
+    const shownWeight = reviewTools && !status.boundItem ? preForgePrev.weight : scale.weight;
+    const weightPass = shownWeight >= status.orderSpec.minWeight && shownWeight <= status.orderSpec.maxWeight;
     const selectedItem = selectedItemId ? state.items[selectedItemId] : null;
     const handle = status.handle || status.handleChoice;
     const net = status.paidGold ?? realSupplyPrev.handleQuotes[handle].netPaid;
@@ -341,7 +345,7 @@ export function mountSecondForge(container, {
 
         <div class="sf-finn" id="sf-finn-cue">
           <span class="sf-finn-tag">芬恩</span>
-          <p>${onInspect && stage === 'ready' ? (status.weight < status.eileenComfort.min ? '这把偏轻，但在哈克要的分量里。' : '分量正合适。请哈克来看看吧。') : esc(FINN_SECOND_FORGE_CUE)}</p>
+          <p>${onInspect && stage === 'ready' ? esc(scale.result) : esc(FINN_SECOND_FORGE_CUE)}</p>
         </div>
 
         <div class="sf-slip" id="sf-kraft-slip" data-collapsed="${slipCollapsed ? '1' : '0'}">
@@ -364,9 +368,9 @@ export function mountSecondForge(container, {
             <small>剑型 / 握法</small>
             <strong>${preForgePrev.grip === 'one' ? '单手剑 ✓' : '双手重剑 ✕'}</strong>
           </div>
-          <div class="sf-metric ${preForgePrev.weight >= 9 && preForgePrev.weight <= 15 ? 'ok' : 'bad'}">
-            <small>${status.boundItem ? '成品重' : '坯重'}(9–15)</small>
-            <strong>${stage === 'ready' || stage === 'delivered' ? `${status.weight ?? preForgePrev.weight}` : `${preForgePrev.weight}`}</strong>
+          <div class="sf-metric ${weightPass ? 'ok' : 'bad'}">
+            <small>${reviewTools && !status.boundItem ? '坯重' : scale.name} ${status.orderSpec.minWeight}–${status.orderSpec.maxWeight}</small>
+            <strong>${shownWeight}</strong>
           </div>
           <div class="sf-metric ${preForgePrev.steelEquiv >= 1 ? 'ok' : 'bad'}">
             <small>精钢(≥1)</small>
@@ -379,7 +383,7 @@ export function mountSecondForge(container, {
         </div>
 
         <div class="sf-lock-box" id="sf-lock-note">
-          ${reviewTools ? `梅芙只出这一炉专料（8 轻铁 + 2 精钢，料值 84 金），<b>不入仓、不扣你的库存</b>（铺内炉房仓 ${whIron}铁${whSteel}钢 + 行囊 ${bagIron}铁${bagSteel}钢 完好不动），要求亲手新造，不可用货架现货或旧剑替交。` : `梅芙给了 8 份轻铁和 2 份精钢。反复回炉会损耗铁料，哈克只称成剑。`}
+          ${reviewTools ? `梅芙只出这一炉专料（8 轻铁 + 2 精钢，料值 84 金），<b>不入仓、不扣你的库存</b>（铺内炉房仓 ${whIron}铁${whSteel}钢 + 行囊 ${bagIron}铁${bagSteel}钢 完好不动），要求亲手新造，不可用货架现货或旧剑替交。` : esc(status.boundItem ? scale.result : scale.instruction)}
         </div>
       </section>
     `;
@@ -408,15 +412,15 @@ export function mountSecondForge(container, {
       const leatherNet = realSupplyPrev.handleQuotes.leather.netPaid;
       const canLaunch = preForgePrev.eligible && simRecipeKey === 'maeve';
       bodyHtml += `
-        <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;color:#4a2414">选握柄 · 落柄前还能换</div>
+        <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;color:#4a2414">选握柄 · 不改重量，落柄前能换</div>
         <div class="sf-choice-row">
           <button type="button" class="sf-choice-btn ${status.handleChoice === 'wood' ? 'on' : ''}" id="sf-handle-wood" data-sf-handle="wood">
             <b>木柄 · 净收 ${woodNet} 金</b>
-            <small>${realSupplyPrev.handleQuotes.wood.grossTotal} − 料值 ${status.suppliedMaterialCost}（含小费）</small>
+            <small>含 ${status.orderSpec.tipGold} 金小费</small>
           </button>
           <button type="button" class="sf-choice-btn ${status.handleChoice === 'leather' ? 'on' : ''}" id="sf-handle-leather" data-sf-handle="leather">
             <b>皮缠柄 · 净收 ${leatherNet} 金</b>
-            <small>${realSupplyPrev.handleQuotes.leather.grossTotal} − 料值 ${status.suppliedMaterialCost}（无小费）</small>
+            <small>挥剑稍快，无小费</small>
           </button>
         </div>
 

@@ -17,7 +17,7 @@ const profile = {
 };
 const lips = {
   calm:['','mm'], press:['','dm'], breath:['','m'], part:['','dp'],
-  talk:['ddm','pp'], oh:['dd','dp'], corner:['  m','mm'], smile:['  m','dm'],
+  talk:['ddm','pp'], open:['ddm','dp'], oh:['dd','dp'], corner:['  m','mm'], smile:['  m','dm'],
   grin:['ttm','dm'], joy:['ttm','dp'], frown:['','mm','  m'], wave:['','m m',' m'], pout:['','m',' m'],
 };
 function strip(g,left,top,row) {
@@ -61,4 +61,28 @@ export function drawNoraProfile(g,name,ax,mood) {
   if(!mood || mood==='calm') mood=run?'breath':name==='nora_side'||name==='nora_side_blink'?'corner':'calm';
   const rows=Object.hasOwn(lips,mood)?lips[mood]:lips.calm;
   rows.forEach((row,j)=>strip(g,x+1,24+j,row.replaceAll('m','n')));
+}
+
+// The front atlas bakes in a curved smile on all twelve walking frames.
+// A turn through the front must keep the same neutral expression as a stride.
+// The three-quarter stills only have four painted expressions, so supply
+// small speaking shapes there too, preserving the hand-drawn happy/sad ones.
+const direct = {
+  calm:['',' mmmm'], breath:['','  mm'], press:['',' mddm'],
+  part:['','  dd','  p'], talk:[' mddm','  pp'], open:[' mddm',' dppd','  pp'], oh:['  dd','  dp','  p'],
+};
+const angled = {
+  calm:['',' mmm'], corner:['    m',' mmm'], breath:['','  mm'], press:['',' mdm'],
+  part:['',' dd',' p'], talk:[' ddm',' pp'], open:[' ddm',' dpp','  p'], oh:[' dd',' dp',' p'],
+};
+export function drawSmithMouth(g,view,ox,oy,mouth,mood='calm') {
+  const front=view==='ryan_down'||view==='ella_down';
+  if (!front && view!=='ryan' && view!=='ella') return;
+  const rows=(front?direct:angled)[mood || 'calm'];
+  if (!Array.isArray(rows)) return;
+  const anchor=front?mouth.press:mouth.calm;
+  const x=ox+anchor.dx, y=oy+anchor.dy;
+  g.fillStyle=front?(view==='ryan_down'?profile.ryan_side:profile.ella_side).skin:'#feecc7';
+  g.fillRect(x,y,anchor.w,view==='ryan'?4:3);
+  rows.forEach((row,j)=>strip(g,x+(view==='ryan'?1:0),y+j,row));
 }

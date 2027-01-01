@@ -30,3 +30,5 @@
  #world-app[data-area="mine"] .hud-loc { margin-left:auto; margin-right:8px; }
  #world-app[data-area="mine"] #nb-tag { top:auto; bottom:8px; left:auto; right:12px; }
 }
+
+.rd-chapter small { max-width:min(90%,430px); text-wrap:balance; font:normal 15px/1.5 PX,sans-serif; color:#f4d5a5; }

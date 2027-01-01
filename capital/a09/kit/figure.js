@@ -2,7 +2,7 @@
 //   const fig = createFigures({ meta, sheets, packs, old })
 //   fig.draw(g, 'ella_down', x, y, { flip, face:{eyes:'down',mouth:'press'}, arm:'look', chest:0, head:[0,1], t, seed, calm })
 // face 也可以只写一个旧表情名：face:'smile'。arm 只在站着、正面时画。
-import { drawProfile, drawBranProfile, drawNoraProfile } from './profile.js';
+import { drawSmithMouth, drawProfile, drawBranProfile, drawNoraProfile } from './profile.js';
 const NEXT = { press: 'calm', breath: 'calm', part: 'calm', corner: 'smile', knit: 'frown', up: 'calm', soft: 'calm', flat: 'calm', hide: 'calm', down: 'calm', left: 'calm', right: 'calm', wide: 'calm', shut: 'calm' };
 export function createFigures({ meta, sheets, packs = {}, old = null }) {
   // meta：帧名 → {x,y,w,h,ax,ay,waist,face}；sheets(帧名) → 图；packs：人 → {img,json}；old：{img,json} 第八轮后做的整脸贴片
@@ -30,6 +30,7 @@ export function createFigures({ meta, sheets, packs = {}, old = null }) {
         else {
           put(slot(e.q.mouth, p.mouth, 'calm'));
           drawProfile(g,e.v,ox,oy,e.q.mouth.talk,p.mouth);
+          if (e.who==='smith') drawSmithMouth(g,e.v,ox,oy,e.q.mouth,p.mouth);
         }
       }
     } else if (name.startsWith('nora_side') || name.startsWith('nora_run')) {

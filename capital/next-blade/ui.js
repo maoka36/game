@@ -74,13 +74,29 @@ export function chapterCard({ calm, st, again = false }) {
 
 // One small slip at the edge. It never covers the stick's side of the screen and can be folded away.
 export function createTag({ onOpen }) {
-  let text = '', hidden = false, el = null;
-  const draw = () => { el?.remove(); el = null; if (!text) return; el = make(hidden ? 'folded' : '', `<button type="button" class="nb-open"><span>${text}</span></button><button type="button" class="nb-x" aria-label="${hidden ? '展开目标' : '收起目标'}">${hidden ? '签' : '收'}</button>`, 'aside'); el.id = 'nb-tag'; root().append(el); el.querySelector('.nb-open').onclick = () => onOpen(); el.querySelector('.nb-x').onclick = () => { hidden = !hidden; snd.snug(); draw(); }; for (const b of el.querySelectorAll('button')) b.addEventListener('pointerdown', e => e.stopPropagation()); };
-  return { set(t) { if (t !== text) { text = t; hidden = false; draw(); el?.classList.add('new'); } }, get text() { return text; } };
+  let text = '', step = '', hidden = false, el = null;
+  const draw = () => { el?.remove(); el = null; if (!text) return; el = make(hidden ? 'folded' : '', `<button type="button" class="nb-open"><span>${plain(text)}</span><small>${plain(step)}</small></button><button type="button" class="nb-x" aria-label="${hidden ? '展开目标' : '收起目标'}">${hidden ? '签' : '收'}</button>`, 'aside'); el.id = 'nb-tag'; root().append(el); el.querySelector('.nb-open').onclick = () => onOpen(); el.querySelector('.nb-x').onclick = () => { hidden = !hidden; snd.snug(); draw(); }; for (const b of el.querySelectorAll('button')) b.addEventListener('pointerdown', e => e.stopPropagation()); };
+  return {
+    set(t) {
+      if (t === text) return;
+      text = t; step = ''; hidden = false; draw(); el?.classList.add('new');
+    },
+    step(t) {
+      if (step === t) return;
+      step = t;
+      if (el) el.querySelector('small').textContent = t;
+    },
+    get expanded() { return !!text && !hidden; },
+    get text() { return text; }
+  };
 }
 
-export function notePage({ goal, story, onCard, onClose }) {
-  const el = make('nb-note', `<div class="nb-paper"><h2 class="px-big">手记</h2><h3 class="px-big">第一章 · 下一把剑</h3><p class="px-big nb-goal">${goal || '先送布兰出门'}</p>${story.map(s => `<p>${s}</p>`).join('')}<div class="nb-row"><button type="button" class="btn btn-wood" data-do="card">重看章卡</button><button type="button" class="btn btn-gold" data-do="close">合上</button></div></div>`);
+export function notePage({ goal, guide, story, onCard, onClose }) {
+  const tip = guide ? `<strong>${plain(guide.step)}</strong><span>${plain(guide.reason)}</span><span>${plain(guide.route)}</span>` : '';
+  const el = make('nb-note', `<div class="nb-paper nb-journal"><h2 class="px-big">手记</h2><h3 class="px-big">第一章 · 下一把剑</h3>
+    <p class="nb-goal">${plain(goal || '先送布兰出门')}${tip}</p>
+    <div class="nb-history">${story.map(s => `<p>${plain(s)}</p>`).join('')}</div>
+    <div class="nb-row"><button type="button" class="btn btn-wood" data-do="card">重看章卡</button><button type="button" class="btn btn-gold" data-do="close">合上</button></div></div>`);
   app().append(el); el.addEventListener('pointerdown', e => e.stopPropagation()); el.querySelector('[data-do=card]').onclick = () => { el.remove(); onCard(); }; el.querySelector('[data-do=close]').onclick = () => { el.remove(); onClose(); }; el.querySelector('[data-do=close]').focus({ preventScroll: true });
 }
 export function lastPage({ title, text, ticket, onAgain, onStay, proceed = false, again = '从头再看', stay = '留在这里走走' }) {

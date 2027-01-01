@@ -16,7 +16,7 @@ const eileen=createEileen(guard,eMeta), nora=createFigures({meta:cast,sheets:()=
 const weapons=['one','two'].map((grip,i)=>({grip,grade:i+2,handle:i?'wood':'leather',weight:i?16:11}));
 const swords=weapons.map(w=>swordRig(w));
 const toggle=(button,value)=>button.setAttribute('aria-pressed',String(value));
-const preview=()=>mode==='转身'||mode==='挥剑';
+const preview=()=>mode==='转身'||mode==='挥剑'||mode==='拔剑';
 let who='ryan',mode='走路',zoom=true,armor=false,grip=1,slow=false,frame=0,loaded=false;
 let flipped=false;
 let playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -33,7 +33,8 @@ function sequence(){
     const pivot=mode==='转身', left=pivot&&i>=26&&i<87;
     const via=pivot&&[26,87].some(f=>i>=f&&i<f+5)?'down':null;
     const sign=left?-1:1;
-    leader.swingT=!pivot&&(i===12||i===68) ? .25 : 0;
+    engine.smithDrawn=mode!=='拔剑'||(i>=10 && i<68);
+    leader.swingT=mode==='挥剑'&&(i===12||i===68) ? .25 : 0;
     leader.strikePoint={x:65,y:0};
     return tick.read(engine,{settings:{}},{x:0,y:0,t:4.5+i/60,facing:sign,weapon:weapons[grip]},
       {dir:'side',phase:(i%40)/40,face:sign,via,walking:pivot});
@@ -101,7 +102,7 @@ const mirror=document.createElement('button');
 mirror.textContent='镜像';
 mirror.onclick=()=>{flipped=!flipped;update();};
 $('.people').append(mirror);
-buttons('#mode',{'走路':'走路','说话':'说话','转身':'转身','挥剑':'挥剑'},k=>{mode=k;zoom=!preview();frame=preview()?26:0;},()=>mode);
+buttons('#mode',{'走路':'走路','说话':'说话','转身':'转身','挥剑':'挥剑','拔剑':'拔剑'},k=>{mode=k;zoom=!preview();frame=mode==='拔剑'?20:preview()?26:0;},()=>mode);
 for(const b of [...$('#mode').children].slice(2))b.dataset.lock='';
 function seek(n){playing=false;frame=(n+max)%max;update();resume();}
 bar.oninput=()=>seek(Number(bar.value));

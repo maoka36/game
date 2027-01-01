@@ -147,19 +147,21 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
     summary();
   }
   function summary() {
+    const opening = getWorldState().nextBlade !== 'roam';
     const grip = order.handle === 'leather' ? '皮缠柄' : '木柄';
     const light = order.weight < order.eileenComfort.min;
     prompt({ title: '第一章 · 下一把剑', ticket: ['街灯公会　·　哈克签收', order.receiptNo + '　实收 ' + order.paidGold + ' 金'],
       text: ['单手巡防剑　' + grip + '　重 ' + order.weight,
         light ? '艾琳说轻了点。下回留够十一，她举着盾也能使得稳。' : '艾琳连拔两次剑，左手的盾纹丝没动。',
-        '梅芙留下一封请柬。入会的事，等你自己决定。'],
+        '梅芙留下一封请柬。入会的事，等你自己决定。',
+        ...(opening ? ['北门那边，面包师正抱着只空面袋四处找人。'] : [])],
       proceed: true, again: '重看试剑', onAgain: patrol, stay: '继续开店',
       onStay: () => {
         if (getWorldState().nextBlade !== 'roam') {
           const tx = commitAtomicWorldTx(st => { st.nextBlade = 'roam'; st.social.smallGuild.name = '街灯公会'; return { ok: true }; });
           if (!tx.ok) { summary(); return; }
         }
-        if (show.area !== 'shop' && !getWorldState().lea.deliveredItemId) show.talk('hero', '柜台来了个牵马的姑娘。回去瞧瞧。', 3);
+        if (opening) show.talk('hero', '去北门瞧瞧，他准是遇上麻烦了。', 3);
         road.update();
       } });
   }
@@ -215,18 +217,8 @@ export function createChapter(show, { T, A, calm, setGoal, checkpoint }) {
     if (T.phase === 'carry' && scenes.finn.near()) teach();
     if (T.phase === 'signed' && scenes.patrol.near()) patrol();
   }
-  function hint({ location: { area, x, y, streetSide } }) {
-    if (T.phase === 'done' && road.active()) return road.goal().hint;
-    if (T.phase === 'done') return '第一章完 · 铺里可看请柬';
-    if (T.phase === 'signed') return area === 'shop' ? '往下出门，艾琳在等你' : '去七号铺门口找艾琳';
-    if (area === LAMP) return '往下出门，回河边';
-    if (area === 'capital') {
-      if (streetSide === 'back') return x > 1240 ? '沿河往左，找拱门' : '往下穿过拱门';
-      if (x > 1150 && y < 410) return '顺着墙往下，到广场';
-      return x > 420 ? '沿街往左，回铁匠街' : '走近七号铺的门';
-    }
-    if (area === 'shop') return T.phase === 'carry' ? '走到铁砧边，找芬恩' : '靠近铁砧，点下方金色按钮';
-    return '从正门回铁匠街';
+  function hint() {
+    return T.phase === 'done' ? '第一章完 · 铺里可看请柬' : '铁匠街七号';
   }
   function offer(q) {
     if (!active()) return;

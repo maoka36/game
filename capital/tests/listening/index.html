@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>七号铺 · 剧情试听</title>
+<style>
+@font-face{font-family:PX;src:url("/*font*/") format("woff2")}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at center,#392432 0%,#17111e 76%);color:#ffe7c3;font:16px/1.5 PX,system-ui;margin:0;display:grid;place-content:center;min-height:100vh;min-height:100dvh}
+main{width:min(95vw,600px);padding:12px 5px 16px;display:grid;gap:10px}
+header,.bar,footer,section,.choose{display:flex;align-items:center;gap:6px}
+header{justify-content:space-between;font-size:20px}
+header small,footer{font-size:14px;color:#d7ac80}
+header b{color:#ffd38c;font-weight:400}
+header b:before{content:"";display:inline-block;width:10px;height:10px;transform:rotate(45deg);border:2px solid #ffc979;background:#a2452f;margin:0 11px 2px 4px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+button{cursor:pointer;font:inherit;font-size:15px;touch-action:manipulation;color:#ffe3bd;min-height:42px;border:1px solid #7b5141;box-shadow:inset 0 -3px #211722;background:#352532;padding:4px 6px}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid #8de2d5}
+button[aria-pressed=true]{background:#eeb773;color:#331c20;border-color:#ffda9c;box-shadow:inset 0 -3px #bd774c}
+button:disabled{opacity:.48}
+section{position:relative;align-items:end;isolation:isolate;padding:14px;min-height:216px;border:2px solid #b58054;box-shadow:0 0 0 3px #251925}
+#art,section:before{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 52%;image-rendering:pixelated}
+section:before{content:"";z-index:-1;background:linear-gradient(#21172367,transparent 46%,#1a1021ad)}
+h1{position:absolute;top:9px;left:10px;font-size:17px;font-weight:400;margin:0;padding:3px 12px;border-left:4px solid #d35a33;background:#27182cee}
+article{width:100%;display:flex;align-items:center;gap:12px;background:#211626f5;border:1px solid #b07850;padding:10px 12px}
+canvas{display:block;image-rendering:pixelated;flex:none;width:76px;border:1px solid #dbaf80;background:#554052}
+#speaker{color:#8ce3cf;font-size:16px}
+p{margin:3px 0 0;min-height:3em;color:#fff0cd;font-size:17px}
+.bar button{flex:1}
+#play{background:#205151;border-color:#64ad9c;color:#e2fffa}
+.choose{color:#e2bf90;font-size:15px}
+.choose button{min-width:62px}
+#weight{margin-left:auto}
+footer{justify-content:space-between;gap:10px}
+progress{min-width:60px;width:100%;height:7px;flex:1;accent-color:#5cc6b3}
+[hidden]{display:none}
+@media(max-width:425px){
+ main{gap:7px}nav,button{font-size:14px}button{padding:4px 2px}
+ section{min-height:210px;padding:7px}article{gap:8px;padding:8px}
+ canvas{width:57px}p{font-size:16px}header small,footer{font-size:13px}
+}
+@media(max-width:355px){button,.choose{font-size:13px}header{font-size:18px}.choose button{min-width:52px}#weight{padding-inline:6px}}
+@media(orientation:landscape) and (min-width:520px) and (max-height:495px){
+ main{width:min(97vw,860px);grid-template-columns:minmax(216px,1fr) 1.58fr;padding:6px;gap:6px 10px}
+ header{grid-column:1/-1;font-size:17px}nav{grid-template-columns:1fr 1fr;grid-row:2/4}
+ section{min-height:150px;height:100%;grid-column:2;grid-row:2;padding:6px}
+ h1{top:4px;left:6px;font-size:15px}
+ button,.choose{font-size:14px;min-height:36px}
+ article{padding:5px;gap:7px}p{font-size:15px;line-height:1.28}canvas{width:54px}
+ .choose{grid-row:4;grid-column:1;font-size:13px;gap:3px}.choose button{min-width:39px;padding:3px}
+ .bar{grid-row:3;grid-column:2}footer{grid-row:4;grid-column:2}
+}
+@media(orientation:portrait) and (min-height:690px){
+  main{gap:13px}section{min-height:clamp(270px,39dvh,395px);padding:10px}
+  nav{gap:6px}article{padding:12px}canvas{width:70px}
+  button{min-height:46px}.bar button{font-size:16px}
+}
+@media(orientation:landscape) and (max-width:640px) and (max-height:495px){
+  .choose{white-space:nowrap}article{gap:3px}canvas{width:48px}
+  .bar button{font-size:13px}section{padding-top:38px}p{font-size:14px}
+}
+</style>
+<main>
+<header><b>七号铺 · 剧情试听</b><small id="count"></small></header>
+<nav aria-label="选择片段"></nav>
+<section>
+<img alt="" id="art">
+<h1></h1>
+<article><canvas width="64" height="64" aria-hidden="true"></canvas>
+<div aria-live="polite"><span id="speaker"></span><p></p></div></article>
+</section>
+<div class="choose">掌柜
+<button data-who="ryan">莱恩</button><button data-who="ella">艾拉</button>
+<button id="weight" hidden title="切换艾琳对剑重的反应"></button>
+</div>
+<div class="bar">
+<button id="prev">上一句</button><button id="play">播放</button>
+<button id="again">重听这句</button><button id="next">下一句</button>
+</div>
+<footer><output></output><progress value="0" max="1" aria-label="单句进度"></progress><span id="hint">按剧情顺序连播</span></footer>
+</main>
+<script>
+const {art,clips,parts}=/*payload*/;
+const $=selector=>document.querySelector(selector), audio=new Audio(), ctx=$('canvas').getContext('2d');
+const images={};
+for(const name of ['nora','people','greven','bust'])images[name]=Object.assign(new Image(),{src:art[name]});
+let scene=6, line=0, hero='ryan', light=false, single=false, complete=false, generation=0;
+const pressed=(node,on)=>node.setAttribute('aria-pressed',String(on));
+const list=()=>parts[scene][2].split(' ');
+function select(index){
+  const on=!audio.paused;
+  scene=index;line=0;load(on);
+}
+parts.forEach(([name],i)=>{
+  const button=document.createElement('button');
+  button.textContent=name;button.onclick=()=>select(i);$('nav').append(button);
+});
+$('#count').textContent='私下试配 · '+Object.keys(clips).length+' 句';
+function load(on=false,repeat=false){
+  const seq=++generation;
+  audio.pause();
+  complete=false;single=repeat;
+  const [title,bg]=parts[scene],raw=list()[line];
+  const cue=raw==='h_mid'&&light?'h_low':raw;
+  const key=cue.startsWith('hero')?cue.replace('hero',hero):clips[cue]?cue:hero+'_'+cue;
+  const take=clips[key];
+  $('h1').textContent='0'+(scene+1)+'　'+title;
+  if($('#art').dataset.place!==bg){
+    $('#art').src=art[bg];$('#art').dataset.place=bg;
+    $('#art').style.objectPosition=bg==='street'?'37% 50%':'50% 55%';
+  }
+  const sheet=images[take.sheet];
+  ctx.clearRect(0,0,64,64);
+  const paint=()=>{
+    if(seq!==generation)return;
+    const {x,y,w,h,ax}=take.rect,head=take.sheet==='bust';
+    ctx.drawImage(sheet,x,y,w,h,head?0:32-ax,head?0:3,w,h);
+  };
+  if(sheet.complete)paint();else sheet.onload=paint;
+  $('p').textContent=take.text;$('#speaker').textContent=take.name;
+  $('output').textContent=(line+1)+' / '+list().length;
+  $('progress').value=0;
+  $('#weight').hidden=scene!==7;
+  $('#weight').textContent=light?'重 10 · 偏轻':'重 12 · 趁手';
+  $('#hint').textContent=repeat?'只听这一句':'按剧情顺序连播';
+  $('#prev').disabled=!scene&&!line;$('#next').disabled=last();
+  document.querySelectorAll('nav button').forEach((b,i)=>pressed(b,i===scene));
+  document.querySelectorAll('[data-who]').forEach(b=>pressed(b,b.dataset.who===hero));
+  audio.src=take.url;
+  if(on)play();else $('#play').textContent='播放';
+}
+function last(){return scene===parts.length-1 && line===list().length-1}
+function advance(d,on){
+  if(d<0&&!scene&&!line || d>0&&last())return;
+  line+=d;
+  if(line<0){scene--;line=list().length-1}
+  if(line===list().length){scene++;line=0}
+  load(on);
+}
+function play(){
+  const seq=generation;
+  audio.play().catch(()=>{if(seq===generation)$('#hint').textContent='请点播放重试'});
+}
+audio.onplaying=()=>$('#play').textContent='暂停';
+audio.onpause=()=>{if(audio.paused)$('#play').textContent='播放'};
+audio.ontimeupdate=()=>{$('progress').value=audio.duration?audio.currentTime/audio.duration:0};
+audio.onended=()=>{
+  if(!audio.ended)return;
+  if(!single&&!last())return advance(1,true);
+  complete=true;$('#play').textContent=single?'连播':'从头听';
+  $('#hint').textContent=single?'单句结束':'播放完毕';
+};
+$('#play').onclick=()=>{
+  if(!audio.paused){audio.pause();return}
+  if(complete){if(!single){scene=0;line=0}load(true);return}
+  play();
+};
+$('#prev').onclick=()=>advance(-1,!audio.paused);
+$('#next').onclick=()=>advance(1,!audio.paused);
+$('#again').onclick=()=>load(true,true);
+$('#weight').onclick=()=>{light=!light;line=1;load(true,true)};
+for(const b of document.querySelectorAll('[data-who]'))b.onclick=()=>{
+  if(b.dataset.who!==hero){hero=b.dataset.who;load(!audio.paused,single)}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause()});
+load();
+</script>
+</html>

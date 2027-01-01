@@ -41,7 +41,7 @@ def verify(browser, size, auto):
 
     tap = page.tap
     check('home', 'html')
-    assert page.title() == '七号铺 · 门前灯 · 演出试映'
+    assert page.title() == '七号铺 · 引路版 · 演出试映'
     assert page.locator('[data-lamp=make]').get_attribute('aria-pressed') == 'true'
     assert page.locator('#all b').inner_text() == '七幕连放'
     # Check both fitting choices independently, including the last phone row.

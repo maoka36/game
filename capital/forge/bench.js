@@ -3,6 +3,7 @@
 // craft-rules.js decides what a gesture does. This file draws it, sounds it and coaches.
 import * as C from '../../docs/collab/gemini/world/src/craft-rules.js';
 import { checkHiddenPatternDiscovery } from '../../docs/collab/gemini/world/src/forge-rules.js';
+import { weightChange } from './weight.js';
 import { inkText } from '../pixel/pixel-text.js';
 import { createStage } from './stage.js';
 import { snd } from './sound.js';
@@ -104,6 +105,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     now = guide(); if (soak != null) { st.say(now.text, FINN(now.face)); st.finishLine(); return; } if (voice) return st.say(voice.text, voice.who); if (note) return st.say(note.text, FINN(note.face));
     st.say(now.text, now.who || FINN(now.face || 'calm'));
   }
+  const change = before => weightChange(c, before, order);
   const learned = key => { seen[key] = 1; };
 
   /* ---------- buttons and numbers ---------- */
@@ -116,7 +118,7 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
       if (c.cracks.length || c.folds) acts.push({ id: 'fb-fold', text: '对折', off: c.heat < 0.3, kind: key === 'fold' ? 'btn-gold' : 'btn-wood', run: fold });
       acts.push({ id: 'fb-dunk', text: canTime() ? '入水 · 可下拉' : '入水', off: !C.formed(c), kind: key === 'dunk' ? 'btn-gold' : 'btn-wood', run: dunk });
     }
-    if (mode === 'grind') { const E = C.edgeOf(c); acts.push({ id: 'fb-regrind', text: '磨平重来', off: E.mean < 0.2, kind: E.burr ? 'btn-gold' : 'btn-wood', run: () => { C.regrind(c); G.red = false; snd.hone(); keep(); ui(); } }, { id: 'fb-ground', text: '收手，去装柄', kind: E.low > 0.75 && !E.burr ? 'btn-gold' : 'btn-wood', off: E.mean < 0.08, run: startFit }); }
+    if (mode === 'grind') { const E = C.edgeOf(c); acts.push({ id: 'fb-regrind', text: '磨平重来', off: E.mean < 0.2, kind: E.burr ? 'btn-gold' : 'btn-wood', run: () => { const before = C.weightOf(c); C.regrind(c); if (!first) tell('磨平了。'+change(before)); G.red = false; snd.hone(); keep(); ui(); } }, { id: 'fb-ground', text: '收手，去装柄', kind: E.low > 0.75 && !E.burr ? 'btn-gold' : 'btn-wood', off: E.mean < 0.08, run: startFit }); }
     if (mode === 'fit' && K.st === 'crook') acts.push({ id: 'fb-leave', text: '歪着就歪着', run: () => { C.leavePart(c); next(); } });
     if (mode === 'fit' && (K.st === 'ask' || (c.part === 1 && K.st === 'swing'))) for (const [h, text] of [['leather', '缠皮条'], ['wood', '夹木柄']]) acts.push({ id: `fb-${h}`, text, kind: K.st === 'ask' ? (h === 'leather' ? 'btn-teal' : 'btn-wood') : c.handle === h ? 'btn-teal' : 'btn-wood', run: () => { c.handle = h; c.asked = true; K.parts[1] = swordCells(K.o, h, { only: 'grip' }); if (K.st === 'ask') { swing(); remark(h === 'leather' ? '好，淋了雨也攥得住。' : '木头也成，擦干了照样使。'); } keep(); ui(); } });
     st.acts(acts); st.stepTo(STEP[mode]);
@@ -134,8 +136,8 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
       const b = blobs[i]; b.age += 1; b.in = Math.min(1, b.in + 0.08); const dx = b.x - CX, dy = b.y - PY;
       b.vx -= dy * 0.00035; b.vy += dx * 0.00035; b.x += b.vx; b.y += b.vy; b.vx *= 0.93; b.vy *= 0.93;
       if (Math.hypot(dx, dy) > PR - 2) {
-        blobs.splice(i, 1); C.skim(c, i); idle = 0; ps.burst(b.x, b.y, 12, b.gray ? ['#ffbd48', '#8b7468'] : ['#4a3230', '#f58a26'], 2.4); snd.scoop(b.gray);
-        if (b.gray && !seen.gray) { learned('gray'); tell('灰的裹着好铁，料少了一点。', 'oh'); }
+        const before = C.weightOf(c); blobs.splice(i, 1); C.skim(c, i); idle = 0; ps.burst(b.x, b.y, 12, b.gray ? ['#ffbd48', '#8b7468'] : ['#4a3230', '#f58a26'], 2.4); snd.scoop(b.gray);
+        if (b.gray && !seen.gray) { learned('gray'); tell('灰渣带走了好铁。'+change(before), 'oh'); }
         if (c.took === 2 && first) remark('这手法，是老铺子的路数。');
         keep(); ui();
       } else if (!first && b.age > 720 && !st.ptr) { blobs.splice(i, 1); C.sink(c, i); }
@@ -221,12 +223,12 @@ export function openBench({ craft: c, metrics, order = null, client = null, firs
     keep(); ui();
   }
   function fold() {
-    const spots = c.spots.length, cracks = c.cracks.length; if (!C.fold(c)) { tell('太冷，折不动。先回炉。', 'oh'); snd.no(); return ui(); }
+    const before = C.weightOf(c), spots = c.spots.length, cracks = c.cracks.length; if (!C.fold(c)) { tell('太冷，折不动。先回炉。', 'oh'); snd.no(); return ui(); }
     learned('fold'); hit = { x: CX, y: BY - disp.len / 2, heavy: true, a: 0 }; snd.clang(true, c.heat); st.kick(6); ps.burst(CX, BY - disp.len / 2, 46); disp.len *= 0.55; idle = 0;
-    tell(cracks ? '裂口焊回去了！铁也厚了，再敲敲。' : spots ? `黑点从 ${spots} 个剩 ${c.spots.length} 个，铁也厚了。` : '折了一道，更韧，铁也厚了。', 'grin'); if (cracks && first) remark('这也能救回来？', 'joy'); keep(); ui();
+    tell((cracks ? '裂口焊回去了。' : spots ? `黑点从 ${spots} 个剩 ${c.spots.length} 个。` : '折厚了，更韧。') + (first ? '接着敲。' : change(before)), 'grin'); if (cracks && first) remark('这也能救回来？', 'joy'); keep(); ui();
   }
-  function reheat() { if (!C.reheat(c)) return; snd.fire(); ps.burst(CX, 120, 40); tell('烧亮了！料少了一点，接着敲。', 'grin'); keep(); ui(); }
-  function remelt() { C.remelt(c); keep(); tell('化了重倒，从头再来。'); snd.pour(); enter('pour'); }
+  function reheat() { const before = C.weightOf(c); if (!C.reheat(c)) return; snd.fire(); ps.burst(CX, 120, 40); tell(first ? '烧亮了！接着敲。' : '回炉烧亮了。'+change(before), 'grin'); keep(); ui(); }
+  function remelt() { const before = C.weightOf(c); C.remelt(c); keep(); tell('化了重倒。'+change(before)); snd.pour(); enter('pour'); }
   let soak = null;
   const canTime = () => C.formed(c) && c.heat >= .25 && c.heat <= C.BOIL;
   function dunk(ticks) {

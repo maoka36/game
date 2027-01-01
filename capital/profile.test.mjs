@@ -30,7 +30,7 @@ for (const [key,view,top,edge,lip] of [
     const rig=createFigures({meta,sheets:()=>null,packs:{smith:{json:smith},finn:{json:finn}},old:{json:old}});
     assert.equal(Object.keys(view.at).length,13);
     for (const [name,[dx,dy]] of Object.entries(view.at)) {
-      for (const mood of ['calm','talk','oh','joy']) {
+      for (const mood of ['calm','talk','open','oh','joy']) {
         const {pixels}=rig.cell(name,mood==='talk'?{mouth:mood}:mood).c;
         const at=(x,y)=>pixels.get([x+dx,y+dy].join(','));
         edge.forEach((x,i)=>{
@@ -86,6 +86,27 @@ test('Eileen’s side smile stays clear of the contour through her twelve shield
       assert.equal(color(-11),'#722e2a');
       guard.draw(g,0,0,{gait,pose:{face:{mouth:'talk'}}});
       assert.equal(color(-11),'#ee8874');
+    }
+  } finally { vi.unstubAllGlobals(); }
+});
+
+test('both smiths turn without flashing a grin, and can speak at a three-quarter angle',()=>{
+  vi.stubGlobal('document',{createElement:canvas});
+  try {
+    const rig=createFigures({meta,sheets:()=>null,packs:{smith:{json:smith}}});
+    for(const key of ['ella_down','ryan_down','ella','ryan']){
+      const front=key.endsWith('_down'), view=smith.views[key];
+      const anchor=front?view.mouth.press:view.mouth.calm;
+      for(const [frame,[dx,dy]] of Object.entries(view.at)){
+        const x=dx+anchor.dx+(key==='ryan'?1:0), y=dy+anchor.dy;
+        const neutral=rig.cell(frame,{}).c.pixels;
+        assert.equal(neutral.get([x+1,y+1].join(',')),'#945247',frame);
+        assert.equal(neutral.get([x,y].join(',')),neutral.get([x+1,y].join(',')),frame);
+        const speaking=['press','breath','part','talk','oh','open'].map(mood=>rig.cell(frame,{mouth:mood}).c.pixels);
+        assert.equal(new Set([neutral,...speaking].map(p=>JSON.stringify([...p]))).size,7,frame);
+        // Explicit expressions continue to use the unchanged atlas cells.
+        assert.equal(rig.cell(frame,'joy').c.pixels.size,0);
+      }
     }
   } finally { vi.unstubAllGlobals(); }
 });

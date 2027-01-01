@@ -72,3 +72,5 @@
   .ward-paper.town-adjust .ward-cancel {min-height:40px}
   .ward-paper:not(.ward-options) .ward-cut.town-cut {height:74px;object-fit:contain}
 }
+
+.ward[aria-label^="铁匠手记"] .ward-paper > p { white-space:pre-line; font-size:14px; line-height:1.45; }

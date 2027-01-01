@@ -13,7 +13,10 @@ export function createGait(stride = STRIDE) {
       const { dir, face } = pose;
       const side = Math.abs(dx) > Math.abs(dy) * (dir === 'side' ? 0.78 : 1.05);
       pose.dir = side ? 'side' : dy < 0 ? 'up' : 'down';
-      if (Math.abs(dx) > 0.02) pose.face = dx > 0 ? 1 : -1;
+      // During a forward/back pivot, keep the same cheek in view despite
+      // horizontal stick jitter. A new axis cancels the unfinished pivot.
+      if (side || (!pose.via && Math.abs(dx) > Math.abs(dy) * .3)) pose.face = dx > 0 ? 1 : -1;
+      if (dir !== pose.dir) pose.via = null;
       if (dir === 'side' && side && face !== pose.face) { pose.via = 'down'; turn = TURN; }        // 左右掉头：经过正面
       else if (dir !== 'side' && !side && dir !== pose.dir) { pose.via = 'side'; turn = TURN; }     // 前后掉头：经过侧面
       if (!pose.walking && pose.still > 0.12) pose.phase = pose.phase < 0.5 ? 0.25 : 0.75;          // 从并脚的一帧起步

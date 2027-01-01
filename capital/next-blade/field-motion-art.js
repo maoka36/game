@@ -2,7 +2,7 @@ import { hasShoulders, armorFrame, dressWalk, paintLegs, paintHelm, paintPauldro
 import { figure, P } from '../forge/people.js';
 import { drawArm, cutter } from '../a09/kit/arm.js';
 import { walkTracks } from '../pixel/motion.js';
-import { samplePose, turnGuard } from './field-motion.js';
+import { samplePose, turnGuard, sheathPose, sheathLength, guardOffset } from './field-motion.js';
 import { gripElbow, gripPose } from './field-grip.js';
 const frame=walkTracks(P);
 const dot=(g,x,y,w,h,c)=>{
@@ -85,12 +85,14 @@ function blade(g,r,p,lead) {
   shimmer(g,r,p,lead);
   g.rotate(p.angle);g.scale(p.length, Math.min(.95,p.length+.16));
   g.translate(-lead,0);
-  if(p.exposed<1) {
-    g.beginPath(); g.rect(-r.main.x,-r.main.y,
-      r.main.x+12+(r.tip.x-r.main.x-12)*p.exposed,r.canvas.height);
-    g.clip();
+  if(p.bladeScale===1 && p.stopAt===null) {
+    g.drawImage(r.canvas,-r.main.x,-r.main.y);
+    return;
   }
-  g.drawImage(r.canvas,-r.main.x,-r.main.y);
+  const cut=r.main.x+p.collar, h=r.canvas.height;
+  const end=p.stopAt===null ? r.canvas.width : r.main.x+p.stopAt;
+  g.drawImage(r.canvas,0,0,cut,h,-r.main.x,-r.main.y,cut,h);
+  if(end>cut)g.drawImage(r.canvas,cut,0,end-cut,h,p.collar,-r.main.y,(end-cut)*p.bladeScale,h);
 }
 function glove(g,x,y,angle) {
   g.save();g.translate(x,y);g.rotate(angle);
@@ -147,9 +149,13 @@ export function paintSmith(g,who,m,rig,scale,armor=0) {
   g.save();g.scale(side,1);
   const back=()=>{
     if(!rig)return;
-    g.save();g.translate((profile?-5:15)+(draw?p.lean:0),(profile?-44:-43)+(draw?p.bend:0));
-    g.rotate(profile?2.55:2.52);
-    const len=Math.round((rig.tip.x-rig.main.x)*.62);
+    const [sx,sy,axis]=sheathPose(dir);
+    g.save();g.translate(sx+(draw?p.lean:0),sy+(draw?Math.min(8,p.bend):0));
+    g.rotate(axis);
+    const collar=guardOffset(rig);
+    const rim=Math.round(collar*.62);
+    const len=sheathLength(rig,dir);
+    g.translate(rim-7,0);
     dot(g,0,-5,12,11,outlines);dot(g,1,-4,10,9,'#79452e');
     dot(g,3,-4,2,9,'#e6b359');dot(g,4,-4,1,3,'#fff2c3');
     dot(g,7,-5,len-5,11,outlines); dot(g,8,-4,len-8,8,'#502d30');
@@ -159,7 +165,9 @@ export function paintSmith(g,who,m,rig,scale,armor=0) {
     dot(g,12,-3,1,7,'#642c21');
     dot(g,len-7,-4,3,2,'#ffefb5');
     if (!draw || a?.pick) {
-      g.scale(.62,.78);g.drawImage(rig.canvas,0,0,rig.main.x+16,rig.canvas.height,-rig.main.x,-rig.main.y,rig.main.x+16,rig.canvas.height);
+      g.translate(7-rim,0);
+      const grip=rig.main.x+collar;
+      g.scale(.62,.78);g.drawImage(rig.canvas,0,0,grip,rig.canvas.height,-rig.main.x,-rig.main.y,grip,rig.canvas.height);
     }
     g.restore();
   };

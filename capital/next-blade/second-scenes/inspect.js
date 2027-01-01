@@ -5,9 +5,11 @@
 import { snd } from '../../forge/sound.js';
 import { clamp, ease, lerp } from '../show.js';
 import { flat, held } from './blade.js';
+import { TAKE } from './guard.js';
+import { SMITH as HERO, HARK, OFFER, OFFER_ANGLE, PRESENT, EXAMINE, STEP_BACK, WAIT as EIL } from './handoff.js';
 import { backdrop, bust, lips, piece, scene, shake } from './kit.js';
 
-const HERO = [178, 402], HARK = [248, 404], EIL = [286, 444], DOOR = [214, 488], TAKE = [312, 424], CODES = ['two', 'heavy', 'light', 'steel'];
+const DOOR = [214, 488], CODES = ['two', 'heavy', 'light', 'steel'];
 export function createInspect(show, k) {
   const { deps, say, pause, state } = k, M = show.moves, me = show.me, calm = deps.calm;
   const put = item => (g, x, y) => { g.save(); g.translate(x ?? 0, y ?? 0); held(g, item, 0); g.restore(); };
@@ -29,10 +31,10 @@ export function createInspect(show, k) {
   /* 试握：一只手握住柄，看剩下多少、剑尖稳不稳 */
   function grip(g, p) {
     backdrop(g, 'forge'); const c = flat(p.item), two = p.item.grip === 'two', j = p.shake != null && !calm ? shake(show.time - p.shake, 0.09, 34, 2.2) : 0;
-    const X = 104, Y = 104 + Math.round(p.drop * 14), turn = (p.drop || 0) * 0.3 + j, gx = 70;
+    const X = 104, Y = 104 + Math.round(p.drop * 14 + (calm ? 0 : (1 - p.hand) * 40)), turn = (p.drop || 0) * 0.3 + j, gx = 70;
     g.save(); g.translate(X, Y); g.rotate(turn); g.imageSmoothingEnabled = false; g.drawImage(c, -gx, -Math.round(c.height / 2));
     if (two && p.mark > 0) { g.fillStyle = '#ffdf8a'; const a = -gx + 24, w = 30; for (let i = 0; i < w * p.mark; i += 4) { g.fillRect(a + i, -24, 2, 2); g.fillRect(a + i, 22, 2, 2); } } g.restore();
-    arm(g, X, Y + Math.round((1 - p.hand) * 120), turn * 0.4);
+    arm(g, X, Y, turn * 0.4);
   }
   /* 签字：单子平放在桌上，写名字，落塔印 */
   function paper(g, p) {
@@ -51,19 +53,21 @@ export function createInspect(show, k) {
     if (how === 'start') { h.at('shop', ...DOOR).turn('up'); e.at('shop', DOOR[0] + 4, DOOR[1] + 2).turn('up'); h.on = e.on = false; } else if (how === 'rework') { h.at('shop', ...DOOR); e.at('shop', ...DOOR); h.on = e.on = false; } else { h.at('shop', ...HARK).turn('side', how === 'signed' ? 1 : -1); e.at('shop', ...(how === 'signed' ? TAKE : EIL)).turn('down', -1); }
     h.item = how === 'pending' ? item : null; h.pose = how === 'pending' ? 'hark_take' : null; e.item = how === 'signed' ? item : null; show.shot(null, how === 'start' ? { cut: true } : {});
   }
-  const shot = () => show.shot(w => (w ? [232, 360] : [226, 376]), { rate: 3 }), hold = item => M.set(me, { hand: 'chest', side: 'R', angle: -0.35, hold: put(item) });
+  const shot = (x = 236) => show.shot(w => (w ? [x, 360] : [x, 376]), { rate: 3 }), hold = item => M.set(me, { hand: 'front', side: 'R', angle: OFFER_ANGLE, hold: put(item) });
 
   function inspect(item, result = {}) {
     k.begin('inspect', item); const code = result.ok ? null : CODES.includes(result.reason?.code) ? result.reason.code : 'other'; rest(item, 'start');
     const end = result.ok ? 'pending' : 'rework';
     return scene(show, pause, '哈克验剑', async s => {
-      const [h, e] = cast(); hold(item); show.face('down'); show.look({ face: { eyes: 'down', brow: 'calm', mouth: 'calm' } }); show.shot([214, 420], { cut: true }); await s.wait(0.25); snd.knock(); await s.wait(0.35);
+      const [h, e] = cast(); show.face('down'); M.set(me, { hand: 'chest', side: 'R', angle: 1.3, hold: put(item) }); show.look({ face: { eyes: 'down', brow: 'calm', mouth: 'calm' } }); show.shot([214, 420], { cut: true }); await s.wait(0.25); snd.knock(); await s.wait(0.35);
       h.on = true; h.go(show.way(h, ...HARK), { speed: 78, clock: s.until }).catch(() => {}); show.look({ face: 'calm' }); await s.wait(0.75); e.on = true; e.go(show.way(e, ...EIL), { speed: 74, clock: s.until }).catch(() => {}); shot(); await s.until(() => !h.path); h.turn('side', -1); show.face('side', 1); hold(item); await s.until(() => !e.path); e.turn('down', -1); e.mood = { eyes: 'left', brow: 'calm', mouth: 'calm' };
       await say(s, 'g1'); s.hush(); M.act(me, 'nod').catch(() => {}); await say(s, 'g2'); s.hush();
       // 递过去：哈克手到了，掌柜才松
-      await M.act(me, 'give', { to: [(HERO[0] + HARK[0]) / 2 - 4, HERO[1] - 48], stay: true, hold: put(item), angle: -0.15 }); h.pose = 'hark_take'; await s.wait(0.22); me.fx.hold = null; h.item = item; state.sword = 'hark'; snd.snug(); await s.wait(0.12); M.rest(me);
+      await M.act(me, 'give', { to: OFFER, stay: true, hold: put(item), angle: OFFER_ANGLE }); h.pose = 'hark_take'; await s.wait(0.22); me.fx.hold = null; h.item = item; state.sword = 'hark'; snd.snug(); await s.wait(0.12); M.rest(me);
       // 掂量：手掌托着，往下沉一下
       for (const n of [3, 2]) { await s.run(0.2, q => { h.lift = Math.round(n * Math.sin(q * Math.PI / 2)); }); await s.run(0.24, q => { h.lift = Math.round(n * (1 - ease(q)) - (1 - q) * q * 6); }); } await s.wait(0.2);
+      // 掌柜先退半步，给哈克抬起的剑尖让出位置。
+      await s.goto(...STEP_BACK, { speed: 0.6 }); show.face('side', 1);
       h.pose = 'hark_sight'; await s.wait(0.3);
       await s.insert(sight, async p => {
         Object.assign(p, { rise: 44, item, face: 'hark_calm', x: 60, light: -1 }); await s.run(0.4, q => { p.x = lerp(60, 0, ease(q)); }); p.face = 'hark_look'; const w = say(s, 'g3'); snd.ding(); const stop = code === 'steel' ? 0.46 : 1;
@@ -79,11 +83,11 @@ export function createInspect(show, k) {
           const w = say(s, code ? 'g_' + code : 'g6', result.reason?.text && code === 'other' ? { text: result.reason.text } : {}); if (code === 'heavy') s.run(2.2, q => { p.drop = ease(q); }).catch(() => {}); if (code === 'light') { await s.wait(0.9); p.shake = show.time; } await w; s.hush();
         }); h.tilt = 0;
       }
-      h.pose = 'hark_take'; await s.wait(0.2);
+      h.pose = 'hark_take'; await s.goto(...HERO, { speed: 0.6 }); show.face('side', 1);
       if (end === 'pending') { e.mood = { eyes: 'left', brow: 'soft', mouth: 'press' }; await M.act(h, 'nod');
         await s.insert(look, async p => { Object.assign(p, { rise: 0, face: 'hark_calm', open: 'hark_talk', talk: true }); await s.wait(0.25); const w = say(s, 'g7'); await s.until(() => !s.st.typing); p.face = 'hark_blink'; await s.wait(0.12); p.face = 'hark_soft'; await w; s.hush(); }); return; }
       // 退回来：剑还在，机会也在，单子上没有章
-      await say(s, 'g4'); s.hush(); M.act(me, 'take', { to: [(HERO[0] + HARK[0]) / 2 - 4, HERO[1] - 48], stay: true }).catch(() => {}); await s.wait(0.36); h.item = null; h.pose = null; me.fx.hold = put(item); me.fx.angle = -0.15; state.sword = 'hero'; snd.snug(); await s.wait(0.14); hold(item);
+      await say(s, 'g4'); s.hush(); await M.act(me, 'take', { to: OFFER, stay: true }); h.item = null; h.pose = null; me.fx.hold = put(item); me.fx.angle = OFFER_ANGLE; state.sword = 'hero'; snd.snug(); await s.wait(0.14); hold(item);
       show.look({ face: { brow: 'knit', eyes: 'down', mouth: 'calm' } }); await say(s, 'g5'); s.hush(); e.mood = { eyes: 'left', brow: 'soft', mouth: 'corner' }; M.act(h, 'nod').catch(() => {}); await s.wait(0.35);
       e.go(show.way(e, ...DOOR), { speed: 84, clock: s.until }).then(() => { e.on = false; }).catch(() => {}); await s.wait(0.5); await h.go(show.way(h, ...DOOR), { speed: 84, clock: s.until }); h.on = false; snd.knock();
     }, () => { rest(item, end); k.end('inspect'); state.inspect = end; deps.onGoal?.(end === 'pending' ? '验完 · 等哈克签收' : '改剑 · 只改哈克说的那一处'); });
@@ -94,15 +98,28 @@ export function createInspect(show, k) {
     const no = receipt.receiptNo ?? item?.receiptNo; if (!no) return Promise.resolve({ ok: false, reason: 'no-receipt' });
     k.begin('sign', item); rest(item, 'pending'); const gold = receipt.paidGold ?? item?.paidGold;
     return scene(show, pause, '签收', async s => {
-      const [h, e] = cast(); shot(); h.item = item; await s.wait(0.3);
-      await s.insert(paper, async p => { Object.assign(p, { rise: 26, name: 0, pen: 0, stamp: false, no }); await s.run(0.32, q => { p.pen = ease(q); }); const w = say(s, 'g8'); snd.paper(); await s.run(1.5, q => { p.name = q; }); await s.run(0.3, q => { p.pen = 1 - ease(q); }); p.stamp = true; snd.stamp(); await w; s.hush(); await s.wait(0.35); });
+      const [h, e] = cast(); shot(246); h.item = item; await s.wait(0.3);
+      await s.insert(paper, async p => { Object.assign(p, { rise: 26, name: 0, pen: 0, stamp: false, no }); await s.run(0.32, q => { p.pen = ease(q); }); const w = say(s, 'g8'); snd.paper(); await s.run(1.5, q => { p.name = q; }); await s.run(0.3, q => { p.pen = 1 - ease(q); }); p.stamp = true; snd.stamp(); await w; s.hush(); h.turn('side', 1); await s.wait(0.35); });
       state.signed = true; deps.onSigned?.({ receiptNo: no });
       if (gold > 0) { M.act(me, 'take', { to: [(HERO[0] + HARK[0]) / 2, HERO[1] - 46] }).catch(() => {}); await s.wait(0.32); snd.coin?.(); show.talk('hero', `工钱 ${gold} 金`, 1.6); await s.wait(0.7); }
       // 同一把剑，柄朝她
-      h.turn('side', 1); h.pose = 'hark_take'; e.turn('side', -1); await say(s, 'g9'); s.hush();
-      await e.go([[TAKE[0], TAKE[1]]], { speed: 60, clock: s.until }); e.turn('side', -1); await s.wait(0.24); h.item = null; h.pose = null; e.turn('down', -1); e.item = item; e.pose = { arm: 'hold', sword: 'hand' }; e.mood = { eyes: 'left', brow: 'up', mouth: 'calm' }; state.sword = 'eileen'; snd.snug(); await s.wait(0.55);
-      await s.insert(look, async p => { Object.assign(p, { rise: 0, face: 'eileen_calm' }); await s.wait(0.4); const w = say(s, 'g10'); await s.wait(1.2); p.face = 'eileen_blink'; await s.wait(0.14); p.face = 'eileen_calm'; await w; s.hush(); p.face = 'eileen_smile'; await s.wait(0.5); });
-      e.pose = { arm: 'hilt', sword: 'hip' }; snd.sheathe(); await s.wait(0.5); e.pose = null; await M.act(h, 'nod');
+      e.turn('side', -1);
+      await say(s, 'g9'); s.hush();
+      await e.go([TAKE], { speed: 60, clock: s.until });
+      // 先转正再接。走动和转身帧的剑挂在腰间，过早换手会闪出第二把剑。
+      e.turn('down', -1); e.mood = { eyes: 'left', brow: 'calm', mouth: 'press' };
+      await s.wait(0.32);
+      e.pose = { arm: 'hold', sword: 'none', head: [-1, 1] };
+      await s.wait(0.16);
+      h.item = null; e.item = item; e.pose.sword = 'hand'; e.pose.angle = PRESENT;
+      state.sword = 'eileen'; snd.snug(); await s.wait(0.12); h.pose = null;
+      e.mood = { eyes: 'down', brow: 'up', mouth: 'calm' };
+      await s.run(0.32, t => { e.pose.angle = lerp(PRESENT, EXAMINE, ease(t)); });
+      await s.wait(0.12);
+      await s.insert(look, async p => { Object.assign(p, { rise: 0, face: 'eileen_calm' }); await s.wait(0.4); const w = say(s, 'g10'); await s.wait(1.2); p.face = 'eileen_blink'; await s.wait(0.14); p.face = 'eileen_calm'; await w; s.hush(); p.face = 'eileen_smile'; await s.wait(0.25);
+        e.pose = { arm: 'hilt', sword: 'hip' }; snd.sheathe(); await s.wait(0.25);
+      });
+      await s.wait(0.3); e.pose = null; await M.act(h, 'nod');
       // 先让出门前的通道，玩家恢复控制后只需顺着地毯往下走。
       await e.go(show.way(e, ...DOOR), { speed: 108, clock: s.until }); e.on = false;
       await h.go(show.way(h, ...DOOR), { speed: 110, clock: s.until }); h.on = false;

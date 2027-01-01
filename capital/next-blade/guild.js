@@ -4,10 +4,9 @@ import { FOLK, onStairs, sideOf } from '../market/play/scene.js';
 import { patrolPoint } from '../space.js';
 import { clamp, close, ease, lerp, prop } from './show.js';
 import { lastPage } from './ui.js';
+import { riverWalk as WAY } from './street-trail.js';
 
 const HALL = 'royal-hall', LAMP = 'lamp-backroom';
-// Street corners for Nora, checked against the floor with tools/route.mjs.
-const WAY = [[1122, 480], [1180, 475], [1194, 462], [1217, 356], [1213, 334], [1226, 294], [1440, 258], [1700, 218], [1782, 208]];
 // 拱门这一段只容一个人过。YIELD 是诺拉退出来让路的地方
 const PASS = p => p.x > 1158 && p.x < 1264 && p.y > 290 && p.y < 476, YIELD = [1254, 462];
 // 绿灯侧门：KNOCK 敲门站的位置，SILL 门槛，IN 是进屋后她等人的地方（后屋坐标）。门板在街上的四个角
@@ -160,7 +159,10 @@ export function createGuild(show, T, { A, calm, setGoal, HERO, GOAL, checkpoint,
       const off = { id: 'nora', name: '有人喊', face: 'off', picture: CROWD }; s.line('七号铺！', off); await s.wait(0.35);
       // 先停住，再循着声音转过去
       show.look({ face: { brow: 'up', eyes: 'calm', mouth: 'open' } }); await M.act(show.me, 'startle'); show.face('side', d); show.shot(w => [(m.x + near[0]) / 2 + (w ? 10 : 6), m.y - (w ? 26 : 34)], { rate: 2.4 }); await s.wait(0.5);
-      n.at('capital', ...far); n.side = 'front'; n.solid = true; const run = n.go(show.way(n, ...near), { speed: calm ? 260 : 188, run: true, clock: s.until }); await s.until(() => Math.abs(n.x - m.x) < 110 || !n.path); s.hush(); await run; n.turn('side', -d); snd.scrape(); if (!calm) await M.act(n, 'startle', { face: 'calm' });
+      n.at('capital', ...far); n.side = 'front'; n.solid = true; const run = n.go(show.way(n, ...near), { speed: calm ? 260 : 188, run: true, clock: s.until }); await s.until(() => Math.abs(n.x - m.x) < 110 || !n.path);
+      // Let the off-screen call finish as Nora approaches, even on a short route.
+      if (s.st.speaking) await s.until(() => !s.st.speaking || s.tapped());
+      s.hush(); await run; n.turn('side', -d); snd.scrape(); if (!calm) await M.act(n, 'startle', { face: 'calm' });
       const f = d < 0; show.face('side', d); pose(n, 'nora_talk', f); await s.say('我画的那把锤子，你认出来没有？', NORA('grin'), 0.9); pose(n, 'nora_tender', f);
       show.look({ face: 'calm' }); M.act(show.me, 'give', { to: [m.x + 25 * d, m.y - 38], hold: SEAL, face: { brow: 'worry', eyes: 'calm', mouth: 'corner' }, stay: true }); await s.say('铺子找到了。金狮没收我。', HERO({ brow: 'worry', eyes: 'calm', mouth: 'corner' }), 0.8);
       pose(n, 'nora_oh', f); await s.say('你头一家就挑了金狮啊？', NORA('oh'), 0.8); pose(n, 'nora_worry', f); s.hush(); M.act(show.me, 'stow', { face: LOW, on: { gone: () => { show.me.fx.hold = null; } } }); await s.wait(0.45); pose(n, 'nora_think', f); await s.wait(0.4);
