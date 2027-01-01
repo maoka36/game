@@ -1,12 +1,18 @@
 # 无名铁匠 · 七号铺接续
 
-**门前灯 · 当前版本**　[游戏源码 77a9f7a](https://github.com/maoka36/game/tree/77a9f7a569bf5a6644298db29631267a07d8be15) · [玩法、验收与计划](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/门前灯.md) · [复测](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/README.md) · [程序索引](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**引路版 · 当前版本**　[游戏源码 795b1ad](https://github.com/maoka36/game/tree/795b1adb00d0e5dba3f4d2894d1baa826a63058a) · [试玩与复测](https://github.com/maoka36/game/blob/795b1adb00d0e5dba3f4d2894d1baa826a63058a/docs/引路版.md) · [构建入口](https://github.com/maoka36/game/blob/795b1adb00d0e5dba3f4d2894d1baa826a63058a/README.md)
+
+1. 从 codex/p1-chapter 的固定提交接续，读 AGENTS、创意档案、交接记录和玩法设计。继续保留 main、旧试玩和玩家的正篇存档。
+2. 五入口和 416 项测试通过。优先看低帧率反向拔剑、艾琳盾沿试剑、跟丢诺拉、面包房小巷回程和野外手选标记。独立人物页支持逐帧查看。按 README 用各自测试存档复核第一炉、第二炉、北境和尾声。
+3. 试配含 9 人 67 句。试听页支持 8 个片段与两种重量。私人声源和试配构建不进 Git。确认哈克与艾琳声线后再扩录，未经确认保留当前试配。继续收集实体手机触控、过场音频中断与主线迷路反馈。
+
+**上一版 · 门前灯**　[游戏源码 77a9f7a](https://github.com/maoka36/game/tree/77a9f7a569bf5a6644298db29631267a07d8be15) · [玩法、验收与计划](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/门前灯.md) · [复测](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/README.md) · [程序索引](https://github.com/maoka36/game/blob/77a9f7a569bf5a6644298db29631267a07d8be15/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 1. 从上方固定提交继续，读源码的 AGENTS、创意档案、交接、玩法设计和门前灯记录。保留旧试玩、正式存档和 main。
 2. 运行 npm run build:all 与 npm test。试映和人物页分别运行 node capital/tests/matinee/build.mjs 和 node capital/tests/poses/build.mjs。用验收包 seeds 制作分段页，按 README 运行 lamp.py、diary.py、review-touch.py。
 3. 优先跟进实机反馈、声音中断和门槛构图。后续提案包括粮车回访与长期经营测试，先查旧档，再做新演出。
 
-**上一版 · 第三声**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
+**前版 · 第三声**　[游戏源码 dfa6cb0](https://github.com/maoka36/game/tree/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7) · [玩法、验收与计划](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/第三声.md) · [复测](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/README.md) · [程序索引](https://github.com/maoka36/game/blob/dfa6cb0e5a809edffe374a03e484ea63c16fcbe7/docs/程序索引.md)。开发分支 `codex/p1-chapter`，main 仍为 401cdfa。
 
 1. 从上方固定版本继续，先读源码仓库的创意档案、交接和玩法设计。试映另运行 `node capital/tests/matinee/build.mjs`。回访侧脸与脚步，特别看持剑、转向和门框遮挡。
 2. 用验收包 seeds 构建分段页。review-touch.py 走六入口、日常、燕尾钩，diary.py 测另一张回单与回看。cart-escort.py 复测护车和过桥时刷新。
